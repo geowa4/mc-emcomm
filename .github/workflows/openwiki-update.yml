@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Lets the job request a GitHub OIDC token, which the Claude API exchanges
+  # for a short-lived access token (Workload Identity Federation).
+  id-token: write
 
 jobs:
   update:
@@ -30,13 +33,41 @@ jobs:
         # mermaid + jsdom are optional; they add high-fidelity validation of Mermaid diagrams. Remove if your wiki has none.
         run: npm install --global openwiki@0.9.0 mermaid@11.16.0 jsdom@29.1.1
 
+      - name: Start Claude API federation proxy
+        # OpenWiki only accepts a static ANTHROPIC_API_KEY, so a local proxy
+        # swaps its placeholder key for a federated bearer token and refreshes
+        # that token for the length of the run. Tokens are never logged.
+        env:
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+          ANTHROPIC_SERVICE_ACCOUNT_ID: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID }}
+          ANTHROPIC_WIF_AUDIENCE: https://api.anthropic.com
+          ANTHROPIC_WIF_READY_FILE: ${{ runner.temp }}/anthropic-wif-proxy.ready
+        run: |
+          nohup node .github/scripts/anthropic-wif-proxy.mjs > "$RUNNER_TEMP/anthropic-wif-proxy.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            if [ -f "$ANTHROPIC_WIF_READY_FILE" ]; then
+              cat "$RUNNER_TEMP/anthropic-wif-proxy.log"
+              exit 0
+            fi
+            if ! kill -0 $! 2>/dev/null; then break; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/anthropic-wif-proxy.log"
+          echo "::error title=Claude API federation::The token exchange failed; see the log above and the authentication history in the Claude Console."
+          exit 1
+
       - name: Run OpenWiki
         id: openwiki
         continue-on-error: true
         run: openwiki code --update --print
         env:
           OPENWIKI_PROVIDER: anthropic
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Not a credential: OpenWiki requires the variable to be set, and the
+          # proxy strips it and sends the federated bearer token instead.
+          ANTHROPIC_API_KEY: wif-proxy-placeholder
+          ANTHROPIC_BASE_URL: http://127.0.0.1:8787
           OPENWIKI_MODEL_ID: "claude-sonnet-5-5"
           # Required for the LangSmith connector's code-mode pull to authenticate.
           # For extra workspaces, add OPENWIKI_LANGSMITH_API_KEY_2, _3, ... as repo
