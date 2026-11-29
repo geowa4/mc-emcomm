@@ -5,7 +5,7 @@ description: How the app is built into a release image, deployed blue-green on F
 tags: [deployment, fly-io, docker, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -23,7 +23,7 @@ sources:
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-ea66ac51c429646e988e0451
     resource: repo://rel/overlays/bin/server
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Deployment and Configuration
@@ -34,7 +34,7 @@ Production runs as an Elixir release in a Docker image on Fly.io, deployed **blu
 
 The `Dockerfile` is a two-stage build.
 
-- **Builder** (`hexpm/elixir` image, pinned via `ELIXIR_VERSION` / `OTP_VERSION` / `DEBIAN_VERSION` args, `MIX_ENV=prod`): fetches deps, compiles them against `config/config.exs` and `config/prod.exs` only (so config changes recompile deps), then runs `mix ua_inspector.download` to bake the UAInspector parser databases into the release (sightings parse user agents at record time), `mix assets.setup`, `mix compile`, `mix assets.deploy`, and finally `mix release`. `config/runtime.exs` is copied late, because changing it needs no recompilation.
+- **Builder** (`hexpm/elixir` image, pinned via `ELIXIR_VERSION` / `OTP_VERSION` / `DEBIAN_VERSION` args, `MIX_ENV=prod`): fetches deps, compiles them against `config/config.exs` and `config/prod.exs` only (so config changes recompile deps), then runs `mix assets.setup`, `mix compile`, `mix assets.deploy`, and finally `mix release`. `config/runtime.exs` is copied late, because changing it needs no recompilation.
 - **Final** (plain Debian slim, same Debian version as the builder; Debian rather than Alpine to avoid DNS and NIF problems): installs only runtime libs and sets a UTF-8 locale, copies the release, runs as `nobody`, and starts with `CMD ["/app/bin/server"]`.
 - `GIT_SHA` is a build arg baked into the image as an env var. The remote Fly builder never sees `.git`, so it must be passed explicitly: `fly deploy --remote-only --build-arg GIT_SHA="$(git rev-parse HEAD)"` (the deploy workflow does this). `runtime.exs` exposes it as `:git_sha` (served at `/healthz/version`) and as the OpenTelemetry `service.version`. Baking it into the image keeps it correct across rollbacks.
 

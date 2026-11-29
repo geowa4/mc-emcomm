@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b7d9ac5c2b200cad7c5b434692baea19a4cffca79e6e0d4ffe43b0226ce65df8",
+  "pageVersion": "sha256:35d8d0d90303b73f8dda2073f762086bc98a07f44841b40cbb16cba499610c11",
   "claims": [
     {
       "id": "claim_530371def70a4dcc9f179d7ac7b8b058",
@@ -36,11 +36,11 @@
     },
     {
       "id": "claim_88caf64f5eef4a779a931e59123bce99",
-      "statement": "The Dockerfile is a two-stage build: a builder compiling deps, baking UAInspector databases, building assets and running mix release, and a slim Debian runner that runs as nobody with CMD /app/bin/server; GIT_SHA is a build arg baked into the image because the remote builder lacks .git, exposed at /healthz/version and as OpenTelemetry service.version.",
+      "statement": "The Dockerfile is a two-stage build: a builder compiling deps, building assets and running mix release, and a slim Debian runner that runs as nobody with CMD /app/bin/server; GIT_SHA is a build arg baked into the image because the remote builder lacks .git, exposed at /healthz/version and as OpenTelemetry service.version.",
       "evidence": [
         {
-          "resource": "repo://Dockerfile#L19-L118",
-          "version": "repo-lines-v1:sha256:55c7acbbcca77114958bd9255dc48058992784cf98fd5233950fc556bfa9c10e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1MDI1YmJmZDE4M2IxN2E3YzNiYWRmMGE0MjllMTk2MDM4OTc5ZTI4OTRiMTJlM2I4ODhjZjU0OGNmM2NjY2RmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzY2NiZDc3MGE0ZTE5ZjBmNjQ5MzZjNDY4ZjU0OGU3NGM4ZTc3ZTgwMTA3Yzk0NDIzYjY5MWY5NDNiMWY3MmJlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://Dockerfile#L19-L113",
+          "version": "repo-lines-v1:sha256:4a24668a42b5758832a63deabab9f1a66bc298b22c6a8b60a90c72b952d4345d:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjViYmZkMTgzYjE3YTdjM2JhZGYwYTQyOWUxOTYwMzg5NzllMjg5NGIxMmUzYjg4OGNmNTQ4Y2YzY2NjZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjY2JkNzcwYTRlMTlmMGY2NDkzNmM0NjhmNTQ4ZTc0YzhlNzdlODAxMDdjOTQ0MjNiNjkxZjk0M2IxZjcyYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://config/runtime.exs#L10-L16",
@@ -183,6 +183,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:27:26.390Z"
+    "at": "2026-11-29T21:28:57.497Z"
   }
 }

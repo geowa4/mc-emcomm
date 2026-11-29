@@ -5,7 +5,7 @@ description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto sch
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -43,13 +43,13 @@ sources:
     resource: repo://priv/repo/migrations/20260905204308_create_oauth_tables.exs
   - id: openwiki-source-1e61685f7cfad244d2114086
     resource: repo://priv/repo/migrations/20260905204309_add_idempotency_key_to_net_checkins.exs
-  - id: openwiki-source-c73be43209973aa05cc630a6
-    resource: repo://priv/repo/migrations/20260927185812_add_user_emails_and_account_merge.exs
   - id: openwiki-source-6c8e6535f7bb24eab09a3d83
     resource: repo://priv/repo/migrations/20260927203010_add_directory_name_index_to_members.exs
+  - id: openwiki-source-e8e7bc06b6ca32c016c55dcc
+    resource: repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Data Model and Persistence
@@ -128,7 +128,7 @@ Caption: main entities and their foreign-key relationships; leaf catalogs (`capa
 Foreign-key behaviour is chosen per relationship (`SPEC.md` §7.23):
 
 - **`delete_all`** for owned children: tokens, recovery codes and additional emails of a user; `members.user_id`; positions and catalog join rows; `membership_audit.member_id`; `operation_locations`, attachments, attendance and RSVPs of an operation; `sightings.asset_id`; `net_checkins.net_session_id`; OAuth codes and tokens by `user_id`. Deleting a user therefore removes their member profile and everything under it.
-- **`nilify_all`** where history should survive the referent: `sightings.{member_id, operation_id, operation_location_id}`, `operation_attendance.sighting_id`, `net_sessions.{net_control_member_id, operation_id}`, `net_checkins.member_id`, `certifications.prerequisite_course_id`, and `users.merged_into_id`.
+- **`nilify_all`** where history should survive the referent: `sightings.{user_id, member_id, operation_id, operation_location_id}`, `operation_attendance.sighting_id`, `net_sessions.{net_control_member_id, operation_id}`, `net_checkins.member_id`, `certifications.prerequisite_course_id`, and `users.merged_into_id`.
 - **`nothing`** (the delete is blocked) where deletion would orphan authorship: `membership_audit.actor_user_id`, `operations.created_by_id`, `operation_attachments.uploaded_by_id`, and `net_sessions.started_by_member_id`.
 - OAuth `client_id` on codes and tokens is a plain string, not a foreign key, because the optional static client configured from the environment has no row.
 
@@ -180,8 +180,10 @@ All migrations live in `priv/repo/migrations/`:
 | `20260908185657_create_operation_rsvps` | RSVP table. | New table. |
 | `20260927185812_add_user_emails_and_account_merge` | `users_emails` plus nullable `users.deactivated_at`, `merged_into_id`. | New table plus nullable columns. |
 | `20260927203010_add_directory_name_index_to_members` | Partial index `members_directory_name_index` on `(name, id)` where `status = 'approved'`. | `concurrently: true`, outside a transaction. |
+| `20261129210509_record_user_on_sightings` | Nullable `sightings.user_id` (the logged-in account that scanned the code); drops the five parsed user-agent columns. | Add and drop in one release: **not** expand-contract. |
+| `20261129210510_index_sightings_user_id` | Index on `sightings.user_id`. | `concurrently: true`, outside a transaction. |
 
-Every post-baseline migration is expand-only, and each header comment states there is no contract step for its feature.
+Every post-baseline migration up to `20260927203010` is expand-only. The one exception is `20261129210509_record_user_on_sightings`, which drops columns in the same release as the code that stopped using them. Its header says this was accepted only because no production database existed yet, and that the pattern must not be copied.
 
 ## Expand-contract policy
 
@@ -202,7 +204,7 @@ In development, `mix setup` / `mix ecto.setup` creates, migrates and seeds. `pri
 
 ## Retention and privacy at the data layer
 
-`sightings` is the one table with raw telemetry (IP, user agent, client hints, geolocation). `McEmcomm.RetentionScrubber` periodically applies `Sighting.scrub_changeset/1`, nulling those columns and stamping `scrubbed_at`; the horizon is `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` (default 90). Member-facing queries select only the submission columns of rows with a non-null `submitted_at`, while admin views return whole rows. `webhook_events` stores only the delivery id and event type.
+`sightings` is the one table with raw telemetry (IP, user agent, client hints, geolocation), alongside the `user_id` of the account that made the scan. `McEmcomm.RetentionScrubber` periodically applies `Sighting.scrub_changeset/1`, nulling those columns and stamping `scrubbed_at`; the horizon is `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` (default 90). Member-facing queries select only the submission columns of rows with a non-null `submitted_at`, while admin views return whole rows. `webhook_events` stores only the delivery id and event type.
 
 ## Safe-change checklist
 

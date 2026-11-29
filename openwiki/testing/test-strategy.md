@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:17:33.094Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -65,7 +65,7 @@ sources:
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 
@@ -215,7 +215,7 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Accounts, scope, notifier, 2FA, account merge | `test/mc_emcomm/accounts*`, `account_merge_test.exs`, `test/mc_emcomm_web/user_auth_test.exs`, `live/user_live/*`, `controllers/user_session_controller_test.exs` |
 | Members, positions, directory, deletion | `test/mc_emcomm/members*`, `live/app_live/*`, `live/admin_live/member_index_test.exs`, `position_index_test.exs` |
 | Operations and RSVPs | `operations_test.exs`, `live/operation_live/*`, `live/admin_live/operation_index_test.exs` |
-| Sightings and inventory | `sightings_test.exs`, `sightings_crawler_test.exs`, `retention_scrubber_test.exs`, `live/sighting_live/*`, `live/inventory_live/*`, `plugs/record_sighting_test.exs` |
+| Sightings and inventory | `sightings_test.exs`, `retention_scrubber_test.exs`, `live/sighting_live/*`, `live/inventory_live/*`, `plugs/record_sighting_test.exs` |
 | Net logger and APRS | `net_test.exs`, `net_aprs_test.exs`, `aprs/*`, `live/net_live/*`, `active_net_test.exs` |
 | Locations, content, catalogs (capabilities, courses, certifications) | `locations_test.exs`, `live/admin_live/*_index_test.exs`, `live/public_live/*` |
 | MCP and OAuth | `test/mc_emcomm/mcp/*`, `oauth/*`, `test/mc_emcomm_web/mcp/*`, `controllers/oauth_controller_test.exs`, `live/oauth_live/consent_test.exs`, `plugs/mcp_rate_limit_test.exs` (see [MCP Testing](mcp-testing.md)) |

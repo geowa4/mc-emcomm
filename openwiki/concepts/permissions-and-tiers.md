@@ -5,7 +5,7 @@ description: How the app's three access tiers (public, member, admin) are derive
 tags: [permissions, authorization, scope, live_session, admin, member-auth]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-23b10bb375ab1f820f00d366
     resource: repo://lib/mc_emcomm_web/live/inventory_live/show.ex
@@ -27,7 +27,9 @@ sources:
     resource: repo://lib/mc_emcomm/sightings.ex
   - id: openwiki-source-6dd25bcd89a48e01aa906460
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+  - id: openwiki-source-1e58d24aacb4bc9700c42ff0
+    resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Permissions, Tiers and Scope
@@ -60,9 +62,9 @@ Because the scope is computed per request (plug) or per socket mount (`mount_cur
 | Members-only documents | no | yes | yes |
 | Operations portal, RSVP, own attendance (`/app/operations`) | no | yes | yes |
 | Operations CRUD (`/admin/operations`) | no | no | yes |
-| Asset sighting form (`/a/:public_id/s`: image, name, form only) | yes | yes | yes |
+| Asset sighting form (`/a/:public_id/s`: image, name, form only) | no (log in first; any logged-in account, approved or not) | yes | yes |
 | Inventory list and detail with submitted sightings (`/app/inventory`) | no | yes | yes |
-| Sighting log with IP/UA/client-hint/geolocation columns, sighting map | no | no | yes |
+| Sighting log with the visiting account and IP/UA/client-hint/geolocation columns, sighting map | no | no | yes |
 | Asset CRUD and QR codes (`/admin/inventory`) | no | no | yes |
 | Net console, net control role, past nets | no | yes (any approved member) | yes |
 | Own profile, capabilities, courses, certifications, emergency contact | no | own | own |
@@ -82,7 +84,7 @@ Because the scope is computed per request (plug) or per socket mount (`mount_cur
 | live_session | Paths | Hook | Who passes |
 |---|---|---|---|
 | `:public` | `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations`, `/operations/:id` | `UserAuth :mount_current_scope` | everyone |
-| `:sighting` | `/a/:public_id/s` | `UserAuth :mount_current_scope` (plus the `:record_sighting` pipeline) | everyone |
+| `:sighting` | `/a/:public_id/s` | `UserAuth :require_authenticated` (plus the `:sighting` pipeline, which runs `require_authenticated_user` before recording the visit) | any logged-in account; anonymous scans go to `/users/log-in` and return |
 | `:member` | `/app/*` | `MemberAuth :require_member` | approved member **or** admin |
 | `:admin` | `/admin/*` | `MemberAuth :require_admin` | admin only |
 | `:require_authenticated_user` | `/users/settings*` | `UserAuth :require_authenticated` | any logged-in user |
@@ -133,7 +135,7 @@ The test moduledoc says `:admin` "requires `is_admin`". The implementation is br
 
 ## Query-layer enforcement for admin-only columns
 
-Some pages are visible to members but contain admin-only data. The inventory detail page (`InventoryLive.Show`, `/app/inventory/:public_id`) is member-reachable. Its sightings carry IP, user agent, client hints, and geolocation, and members must not see these. The rule (SPEC §3, §7.11, §9.1) is that these columns must be gated **in the template and in the query layer**, not hidden with CSS or only in the template.
+Some pages are visible to members but contain admin-only data. The inventory detail page (`InventoryLive.Show`, `/app/inventory/:public_id`) is member-reachable. Its sightings carry the visiting account, IP, user agent, client hints, and geolocation, and members must not see these. The rule (SPEC §3, §7.11, §9.1) is that these columns must be gated **in the template and in the query layer**, not hidden with CSS or only in the template.
 
 `McEmcomm.Sightings` implements it with two projections:
 

@@ -5,7 +5,7 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the Fl
 tags: [ci, github-actions, deployment, fly-io, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:15:39.626Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -27,7 +27,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T20:15:39.626Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # CI and Continuous Deployment
@@ -72,10 +72,7 @@ Steps run in this order, and any failure fails the job:
 | `mix sobelow --config` | Phoenix security analysis; accepted findings live in `.sobelow-conf` |
 | bridge check (`grep -qxF '@AGENTS.md'` on `CLAUDE.md` and `GEMINI.md`) | Each agent-instruction file contains a line that is exactly `@AGENTS.md` |
 | `mix usage_rules.sync --check` | Drift guard: fails if syncing would change the managed section of `AGENTS.md` |
-| ua_inspector download | Downloads parser databases only if `_build/test/lib/ua_inspector/priv/*.yml` is missing from the cache |
 | `mix test --cover` | Test suite plus the coverage threshold |
-
-The ua_inspector step exists because sightings parse user agents when recorded, and the parser databases live in `_build`. See [Geofencing and Sightings](../concepts/geofencing-and-sightings.md).
 
 ### `dialyzer` job
 
@@ -99,14 +96,14 @@ If you add a module that tests cannot reach, add it to this list with a reason. 
 
 ### Dependency advisory handling
 
-Advisories acknowledged after review are spelled twice in `mix.exs`, because `mix hex.audit` matches by CVE (`hex/0` `ignore_advisories`) while `mix deps.audit` matches by GHSA id (`acknowledged_advisory_ids/0`, passed through `--ignore-advisory-ids` in the `audit` alias). They are the dev-only Sprites SDK transitive deps (gun/cowlib) and hackney via ua_inspector's offline download task. The in-file comments record why each has no exercised code path. When you add or remove an acknowledgement, update both lists. Cowlib has no GHSA counterpart in mix_audit's database, and the source says this is deliberate so a later appearance is visible.
+Advisories acknowledged after review live in `acknowledged_advisory_ids/0` in `mix.exs` as GHSA ids, which the `audit` alias passes to `mix deps.audit --ignore-advisory-ids`. Nothing is acknowledged for `mix hex.audit`; the project no longer sets a `hex:` `ignore_advisories` list. The one entry is gun, which comes in through the dev-only Sprites SDK, and the in-file comment records why it has no exercised code path. The hackney and idna acknowledgements were removed when the `ua_inspector` dependency was dropped and Swoosh was updated to allow the fixed idna.
 
 ## Local mirrors: aliases and hooks
 
 `cli/0` in `mix.exs` sets `preferred_envs` so `precommit`, `prepush` and `prepush.ci` run in `:test`.
 
 - **`mix precommit`** is the five-step fast subset: `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `test`.
-- **`mix prepush.ci`** is the full CI mirror: `deps.get`, `audit`, format, unlock check, compile, credo, `sobelow --config`, the `@AGENTS.md` bridge check (a Mix function that raises when `CLAUDE.md` or `GEMINI.md` lacks the line), `usage_rules.sync --check`, `ensure_ua_inspector_databases` (download only if no `.yml` exists in the build path), `test --cover`, and finally dialyzer.
+- **`mix prepush.ci`** is the full CI mirror: `deps.get`, `audit`, format, unlock check, compile, credo, `sobelow --config`, the `@AGENTS.md` bridge check (a Mix function that raises when `CLAUDE.md` or `GEMINI.md` lacks the line), `usage_rules.sync --check`, `test --cover`, and finally dialyzer.
 - **`mix prepush`** is the entry point to use. It checks `ulimit -n` and, if the soft limit is below 10,240, re-runs `prepush.ci` via `sh -c "ulimit -n 10240; exec mix prepush.ci"`. macOS defaults to 256, and the combined run exhausts that with `:emfile`. The re-exec targets `prepush.ci`, not `prepush`, so a shell whose hard cap blocks the raise still runs once and does not recurse.
 - Because the main run is in `:test`, the dialyzer step shells out with `MIX_ENV=dev` to match the CI job and its PLTs.
 
@@ -161,18 +158,19 @@ The comments explain the reasoning. `workflow_run` runs with this repository's s
 
 This workflow keeps the generated `openwiki/` wiki current without a human running the CLI. It is independent of `ci.yml` and `deploy.yml`: it does not trigger on pushes, and it never deploys.
 
-**Triggers and permissions.** It runs on `workflow_dispatch` and on a daily cron (`0 8 * * *`). Unlike the other workflows, the token has `contents: write` and `pull-requests: write`, because it pushes a branch and opens a pull request.
+**Triggers and permissions.** It runs on `workflow_dispatch` and on a daily cron (`0 8 * * *`). Unlike the other workflows, the token has `contents: write` and `pull-requests: write`, because it pushes a branch and opens a pull request, and `id-token: write`, so the job can request a GitHub OIDC token for Workload Identity Federation with the Claude API.
 
 **Steps, in order:**
 
 1. `actions/checkout` with `fetch-depth: 0`. The full history is required so `openwiki code --update` can diff `HEAD` against the commit it last documented. A shallow clone hides that commit and the update would run against an empty change summary.
 2. Node.js 22, then a global `npm install` of pinned `openwiki@0.9.0` plus optional `mermaid` and `jsdom`, which add high-fidelity validation of Mermaid diagrams.
-3. `openwiki code --update --print` (step id `openwiki`, `continue-on-error: true`). It is configured for the Anthropic provider with `ANTHROPIC_API_KEY` from secrets, and `OPENWIKI_LANGSMITH_API_KEY` for the LangSmith connector. Optional LangSmith tracing of the run itself uses `LANGSMITH_API_KEY`.
-4. `rm -f -- openwiki/.run.json` removes transient run state so it never lands in the PR. It runs under `!cancelled()`, so it also runs after a failed generation.
-5. A path-listing step builds the staging list `openwiki,AGENTS.md,.github/workflows/openwiki-update.yml`, appending `CLAUDE.md` only if that file exists, because `git add` on a missing path fails and then stages nothing.
-6. `peter-evans/create-pull-request` stages only those `add-paths` on the fixed branch `openwiki/update`, titled `docs: update OpenWiki`. Reusing one branch means a still-open PR is refreshed rather than duplicated. Nothing else in the working tree is committed.
-7. If a PR URL was produced, a notice annotation links to it.
-8. A final step runs `exit 1` when the `openwiki` step's outcome was `failure`.
+3. A federation proxy (`.github/scripts/anthropic-wif-proxy.mjs`) is started in the background and the step waits up to 30 seconds for its ready file, failing the job if the token exchange fails. OpenWiki only accepts a static `ANTHROPIC_API_KEY`, so the proxy swaps a placeholder key for a federated bearer token and refreshes it during the run. No Anthropic API key is stored as a secret.
+4. `openwiki code --update --print` (step id `openwiki`, `continue-on-error: true`). It is configured for the Anthropic provider with the placeholder key and `ANTHROPIC_BASE_URL` pointing at the local proxy, and `OPENWIKI_LANGSMITH_API_KEY` for the LangSmith connector. Optional LangSmith tracing of the run itself uses `LANGSMITH_API_KEY`.
+5. `rm -f -- openwiki/.run.json` removes transient run state so it never lands in the PR. It runs under `!cancelled()`, so it also runs after a failed generation.
+6. A path-listing step builds the staging list `openwiki,AGENTS.md,.github/workflows/openwiki-update.yml`, appending `CLAUDE.md` only if that file exists, because `git add` on a missing path fails and then stages nothing.
+7. `peter-evans/create-pull-request` stages only those `add-paths` on the fixed branch `openwiki/update`, titled `docs: update OpenWiki`. Reusing one branch means a still-open PR is refreshed rather than duplicated. Nothing else in the working tree is committed.
+8. If a PR URL was produced, a notice annotation links to it.
+9. A final step runs `exit 1` when the `openwiki` step's outcome was `failure`.
 
 **Failure semantics.** Because generation is `continue-on-error`, a failed run still opens a PR that preserves only the pages completed before the failure, and the PR body records the OpenWiki outcome. Merging it makes that progress the baseline for the next scheduled run. The job itself is then marked failed so the problem remains visible. Third-party actions are pinned to commit SHAs.
 

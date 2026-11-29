@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d26fd3e03f07c0f5befeb9b7113d53ea352ea75ef0bf2dc5fc54652ce293f984",
+  "pageVersion": "sha256:eb8a9e034cc91dac28295322a44eca7dc0191cf098cd9584f4019efb8a678a52",
   "claims": [
     {
       "id": "claim_7ae2438c5b204feaa9ba047ca15710aa",
@@ -8,15 +8,15 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:134858254343e316d318650c36d548a16c87be9298a4f3382ff31859bc60ecff"
+          "version": "repo-file-v1:sha256:c099ecd078b673001eddd3b84a1a9a4de373759587505b0687c6e8f2f21e9d13"
         },
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+          "version": "repo-file-v1:sha256:f2d7d72647ef5f7f14b315b6a394e6317256cbb852690cac5adac5a3be3466a5"
         },
         {
           "resource": "repo://mix.exs",
-          "version": "repo-file-v1:sha256:551f085d7263b307ee7c9899f584cee6e2ffd99bd089101327969f06c3b11e4b"
+          "version": "repo-file-v1:sha256:0ae6dea8ff646d3b3c5642d9da6f34301dfa97cb8750210a13f8223f60dbb78b"
         }
       ]
     },
@@ -26,25 +26,25 @@
       "evidence": [
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
         },
         {
           "resource": "repo://mix.exs",
-          "version": "repo-file-v1:sha256:551f085d7263b307ee7c9899f584cee6e2ffd99bd089101327969f06c3b11e4b"
+          "version": "repo-file-v1:sha256:0ae6dea8ff646d3b3c5642d9da6f34301dfa97cb8750210a13f8223f60dbb78b"
         }
       ]
     },
     {
       "id": "claim_2dacf37db71d4969968473510d859e2f",
-      "statement": "Local development requires PostGIS-enabled PostgreSQL 17 (the first migration creates the postgis extension and the app uses geography(Point,4326) with ST_DWithin/ST_Distance); `mix dev.server` starts podman containers (PostGIS + S3Mock), creates/migrates/seeds the DB, fetches ua_inspector data and runs the server with S3Mock storage env.",
+      "statement": "Local development requires PostGIS-enabled PostgreSQL 17 (the first migration creates the postgis extension and the app uses geography(Point,4326) with ST_DWithin/ST_Distance); `mix dev.server` starts podman containers (PostGIS + S3Mock), creates/migrates/seeds the DB and runs the server with S3Mock storage env.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+          "version": "repo-file-v1:sha256:f2d7d72647ef5f7f14b315b6a394e6317256cbb852690cac5adac5a3be3466a5"
         },
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
         }
       ]
     },
@@ -54,11 +54,11 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+          "version": "repo-file-v1:sha256:f2d7d72647ef5f7f14b315b6a394e6317256cbb852690cac5adac5a3be3466a5"
         },
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
         }
       ]
     },
@@ -78,7 +78,7 @@
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm_web/router.ex",
-          "version": "repo-file-v1:sha256:d8888d19f6a0fec1e77e2397686ae83bd57af9f9e60552a8e23cdd03f84e82c6"
+          "version": "repo-file-v1:sha256:6af00be13175314037150f7ac9d147c8bc796cb80740df7f0fff745c367e40fb"
         }
       ]
     },
@@ -88,21 +88,25 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+          "version": "repo-file-v1:sha256:f2d7d72647ef5f7f14b315b6a394e6317256cbb852690cac5adac5a3be3466a5"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/router.ex",
-          "version": "repo-file-v1:sha256:d8888d19f6a0fec1e77e2397686ae83bd57af9f9e60552a8e23cdd03f84e82c6"
+          "version": "repo-file-v1:sha256:6af00be13175314037150f7ac9d147c8bc796cb80740df7f0fff745c367e40fb"
         }
       ]
     },
     {
       "id": "claim_7ce71c18428c45b48d9cea2b70b8304b",
-      "statement": "The sighting route /a/:public_id/s goes through the :record_sighting pipeline, which sets x-robots-tag noindex and runs the RecordSighting plug before the LiveView so the visit is recorded from the disconnected request.",
+      "statement": "The sighting route /a/:public_id/s goes through the :sighting pipeline, which sets x-robots-tag noindex, requires an authenticated user, and then runs the RecordSighting plug before the LiveView so a logged-in visit is recorded from the disconnected request with the account that made it.",
       "evidence": [
         {
+          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex",
+          "version": "repo-file-v1:sha256:ebc49e3e0244b3c2640cd506e767f23a883dc5fe01b8a1b564af6dd7086560c2"
+        },
+        {
           "resource": "repo://lib/mc_emcomm_web/router.ex",
-          "version": "repo-file-v1:sha256:d8888d19f6a0fec1e77e2397686ae83bd57af9f9e60552a8e23cdd03f84e82c6"
+          "version": "repo-file-v1:sha256:6af00be13175314037150f7ac9d147c8bc796cb80740df7f0fff745c367e40fb"
         }
       ]
     },
@@ -112,11 +116,11 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+          "version": "repo-file-v1:sha256:f2d7d72647ef5f7f14b315b6a394e6317256cbb852690cac5adac5a3be3466a5"
         },
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
         }
       ]
     },
@@ -126,11 +130,11 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+          "version": "repo-file-v1:sha256:f2d7d72647ef5f7f14b315b6a394e6317256cbb852690cac5adac5a3be3466a5"
         },
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
         }
       ]
     },
@@ -140,7 +144,7 @@
       "evidence": [
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
         }
       ]
     },
@@ -150,7 +154,7 @@
       "evidence": [
         {
           "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
         },
         {
           "resource": "repo://README.md",
@@ -161,6 +165,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:27:26.390Z"
+    "at": "2026-11-29T21:28:57.497Z"
   }
 }

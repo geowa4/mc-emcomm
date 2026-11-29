@@ -5,7 +5,7 @@ description: How operations (events with a time window, visibility, named geofen
 tags: [operations, rsvp, attendance, geofence, visibility, default-locations, liveview]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex
@@ -49,7 +49,7 @@ sources:
     resource: repo://lib/mc_emcomm/sightings.ex
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Operations, Locations, RSVPs and Attendance
@@ -94,7 +94,7 @@ The moduledocs draw the line explicitly: an RSVP is intent to attend, recorded b
 | Source | Producer |
 | --- | --- |
 | `manual` | The "Mark my attendance" button on the member operation page, and the MCP tool `mark_op_attendance` (idempotent, requires an approved member). |
-| `asset_checkin` | `Sightings.submit/3`, when a scanned asset's point geofence-matches an active operation location and the submitter resolves to an approved member. It carries `sighting_id` and the sighting's `submitted_at`. |
+| `asset_checkin` | `Sightings.submit/3`, when a scanned asset's point geofence-matches an active operation location and the logged-in submitter's own member profile is approved (a typed call sign never selects the member). It carries `sighting_id` and the sighting's `submitted_at`. |
 | `admin` | Declared in the schema's source list. No UI in the reviewed files writes it. |
 
 ```mermaid

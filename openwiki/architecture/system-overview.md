@@ -5,7 +5,7 @@ description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView 
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:17:33.094Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -51,7 +51,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 
@@ -126,7 +126,7 @@ Points worth knowing:
 
 The request path is `McEmcommWeb.Endpoint` → `Router`, which splits traffic into pipelines (details in [Web Layer and Routing](web-layer-and-routing.md)):
 
-- **`:browser`** serves the HTML site. It applies the session, CSRF protection, a per-request Content-Security-Policy nonce and `cache-control: no-store`, then loads the current scope. It feeds six distinct `live_session` groups. `:public` and `:sighting` are open. `:member` and `:admin` use `MemberAuth` `on_mount` hooks. `:require_authenticated_user` and `:current_user` cover account pages. `/oauth/authorize` has its own `:oauth_consent` session. `ActiveNet` is mounted in all of them to keep the header's `@active_net` current.
+- **`:browser`** serves the HTML site. It applies the session, CSRF protection, a per-request Content-Security-Policy nonce and `cache-control: no-store`, then loads the current scope. It feeds six distinct `live_session` groups. `:public` is open. `:sighting` requires a logged-in account (any account, not only members) so each sighting records who made it. `:member` and `:admin` use `MemberAuth` `on_mount` hooks. `:require_authenticated_user` and `:current_user` cover account pages. `/oauth/authorize` has its own `:oauth_consent` session. `ActiveNet` is mounted in all of them to keep the header's `@active_net` current.
 - **`:mcp_api` / `:mcp_auth`** serve `/mcp` and the OAuth endpoints. They use JSON only, with no session and no CSRF. They go through `MCPEnabled`, `MCPCors`, an IP-keyed `MCPRateLimit`, and for `POST /mcp` also bearer `MCPAuth` and a token-keyed limiter. Every route 404s while the connector is disabled, which is the default in prod.
 - **Signature-authenticated and unauthenticated routes:** `/webhooks/resend` is verified by `VerifyResendSignature`, which uses a body cached by `CacheRawBody`. `/healthz/*`, `/robots.txt` and `/sitemap.xml` need no session.
 - **LiveDashboard** at `/dev/dashboard` requires an admin in every environment because it exposes the application environment.

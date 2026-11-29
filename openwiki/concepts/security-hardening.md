@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
@@ -45,7 +45,7 @@ sources:
     resource: repo://test/mc_emcomm_web/cache_control_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Security Hardening and Invariants
@@ -73,7 +73,7 @@ Tests (`test/mc_emcomm_web/plugs/content_security_policy_test.exs`) assert nonce
 
 ### `Cache-Control: no-store`
 
-Every `:browser` response is sent with `cache-control: no-store`. Pages carry a per-request nonce, a CSRF token and the session cookie, so a shared cache would reuse nonces across users and leak tokens; it would also swallow the visit recorded by the sighting route `/a/:public_id/s`. `test/mc_emcomm_web/cache_control_test.exs` checks both a controller page (`/`) and a public LiveView (`/about`) return exactly `["no-store"]`. The sighting pipeline additionally sets `x-robots-tag: noindex, nofollow` so crawlers cannot create phantom sightings.
+Every `:browser` response is sent with `cache-control: no-store`. Pages carry a per-request nonce, a CSRF token and the session cookie, so a shared cache would reuse nonces across users and leak tokens. `test/mc_emcomm_web/cache_control_test.exs` checks both a controller page (`/`) and a public LiveView (`/about`) return exactly `["no-store"]`. The sighting pipeline additionally sets `x-robots-tag: noindex, nofollow` and requires login before anything is recorded, so a crawler can never create a sighting and every sighting names the account that made it.
 
 ### Cookies and transports
 
@@ -97,7 +97,7 @@ The only browser-session part of the OAuth server is the consent screen `/oauth/
 
 ### Mass assignment
 
-Fields set programmatically (for example `user_id`) must **not** be listed in `cast/3`; set them explicitly when building the struct (`AGENTS.md`). The sighting schema is the worked example: only submitter-settable fields are cast, and `verified` is admin-only, written through `Sightings.verify/2` with `Ecto.Changeset.change/2` rather than cast from params (`lib/mc_emcomm/sightings/sighting.ex`, `lib/mc_emcomm/sightings.ex`).
+Fields set programmatically (for example `user_id`) must **not** be listed in `cast/3`; set them explicitly when building the struct (`AGENTS.md`). The sighting schema is the worked example: `user_id` is set on the struct by `Sightings.record_visit/2` and never cast, only submitter-settable fields are cast, and `verified` is admin-only, written through `Sightings.verify/2` with `Ecto.Changeset.change/2` rather than cast from params (`lib/mc_emcomm/sightings/sighting.ex`, `lib/mc_emcomm/sightings.ex`).
 
 ### LiveView event params
 
@@ -149,7 +149,7 @@ Never commit secrets. Production secrets are read from environment variables in 
 
 ## Supply-chain and static analysis in CI
 
-- `mix audit` runs `hex.audit` (retired packages) and `deps.audit` (advisories, via `mix_audit`) with an explicit list of acknowledged advisory ids; the CVE-form entries live in `hex/0` and the GHSA-form ones in `acknowledged_advisory_ids/0` in `mix.exs`, each with rationale (for example hackney via ua_inspector's offline download, and gun/cowlib via the dev-only Sprites SDK).
+- `mix audit` runs `hex.audit` (retired packages) and `deps.audit` (advisories, via `mix_audit`) with an explicit list of acknowledged advisory ids in `acknowledged_advisory_ids/0` in `mix.exs`. Nothing is acknowledged for `hex.audit`, and the only `deps.audit` entry is gun, which comes in through the dev-only Sprites SDK. The hackney advisories left with the `ua_inspector` dependency when user-agent parsing was removed.
 - `mix sobelow --config` uses `.sobelow-conf` with `exit: "low"`, so any unreviewed finding fails the build. Reviewed, accepted findings:
   - `Config.CSP`: the policy is sent by the dedicated plug (needs nonce and runtime origins), and the plug's test asserts more than the check would.
   - `DOS.BinToAtom`: per-record upload atoms in `AppLive.Profile`, bounded by `known_id/2`.

@@ -5,7 +5,7 @@ description: Step-by-step guide to adding a LiveView or controller route in McEm
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -35,7 +35,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-e1f395dcb87108643e23efba
     resource: repo://test/mc_emcomm_web/seo_metadata_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Adding a LiveView or Route
@@ -56,7 +56,7 @@ Every browser-facing LiveView lives in exactly one `live_session` inside a `scop
 | Audience | URL prefix | Scope pipeline | `live_session` and `on_mount` |
 |---|---|---|---|
 | Anyone, anonymous included | `/` | `:browser` | `:public`: `UserAuth :mount_current_scope`, then `ActiveNet` |
-| QR-scan target that records a visit | `/a/:public_id/s` | `:browser`, `:record_sighting` | `:sighting`, same hooks as `:public` |
+| QR-scan target that records a visit by a logged-in account | `/a/:public_id/s` | `:browser`, `:sighting` (noindex header, `require_authenticated_user`, `RecordSighting`) | `:sighting`: `UserAuth :require_authenticated`, then `ActiveNet` |
 | Approved members and admins | `/app` | `:browser`, `:require_authenticated_user` | `:member`: `MemberAuth :require_member`, then `ActiveNet` |
 | Admins only | `/admin` | `:browser`, `:require_authenticated_user` | `:admin`: `MemberAuth :require_admin`, then `ActiveNet` |
 | Any logged-in user (account settings) | `/users/settings...` | `:browser`, `:require_authenticated_user` | `:require_authenticated_user`: `UserAuth :require_authenticated` |
@@ -160,7 +160,7 @@ Decision guide:
 - **A public page meant to be found** sets `page_title` and its own `meta_description` (the public About, Training, Resources, Calendar, Donations and Operations pages all do). It gets a canonical link and no robots tag by default. A public operation detail page uses the operation's own description. Add the path to `SeoController`'s `@public_paths` list so it appears in `/sitemap.xml`. Dynamic public records need their own query in `SeoController.sitemap/2`, as public operations do, and they must filter for publicly visible records only.
 - **A private or transient page** (login, email confirmation and claim, two-factor challenge, OAuth consent, sighting page) assigns `noindex: true`. This keeps it out of indexes even when a crawler reaches it.
 - **Anything under `/app`, `/admin`, `/dev`, `/a/` or `/users/`** is already covered by `robots.txt`. `Allow: /users/register` is the one exception. A new page under those prefixes needs no `robots.txt` change. A new top-level private prefix does: add a `Disallow` line to `SeoController.robots/2` and set `noindex` on its pages. The member and admin tiers also reject crawlers because they require a login.
-- **A route with a side effect on visit** needs an HTTP-level header as well as the tag. The sighting route records a row on the disconnected render, so its pipeline `:record_sighting` adds `x-robots-tag: noindex, nofollow` ahead of `RecordSighting`. The header reaches crawlers that never parse the meta tag, and `robots.txt` disallows the prefix too.
+- **A route with a side effect on visit** needs an HTTP-level header as well as the tag. The sighting route records a row on the disconnected render, so its pipeline `:sighting` adds `x-robots-tag: noindex, nofollow` first, then requires login, then runs `RecordSighting`. Putting the authentication plug ahead of the side effect is what guarantees an anonymous request (a crawler included) records nothing; the header also goes out on the login redirect and reaches crawlers that never parse the meta tag, and `robots.txt` disallows the prefix too.
 - **Caching.** Every `:browser` response is `cache-control: no-store`, because each carries a CSP nonce, a CSRF token and the session cookie. Do not add a CDN-cacheable HTML route inside `:browser`. The `robots.txt` and `sitemap.xml` controllers sit outside it, and they send `public, max-age=3600`.
 
 ## 7. Tests per gate

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:43433edfaeceb7922c28b2484ca298bc46ef051c2c627b669bcdcc1f132d0826",
+  "pageVersion": "sha256:278f5215a7b340025d21d0b1d12953a130e1be31423f4e0c64911b32c15c8289",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
@@ -17,11 +17,11 @@
       "statement": "The dev/ directory is added to elixirc_paths only in :dev and :test (and the sprites SDK is a dev/test-only dependency), so podman, dev.server, sync and sprite tasks are never compiled into releases; their modules are excluded from the 90% coverage threshold.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L165-L165",
+          "resource": "repo://mix.exs#L163-L163",
           "version": "repo-lines-v1:sha256:5678b2ffac60d013bd1d7519f4c7e44be781308a4da2f2e02e17629629a8869d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY3OGIyZmZhYzYwZDAxM2JkMWQ3NTE5ZjRjN2U0NGJlNzgxMzA4YTRkYTJmMmUwMmUxNzYyOTYyOWE4ODY5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY3OGIyZmZhYzYwZDAxM2JkMWQ3NTE5ZjRjN2U0NGJlNzgxMzA4YTRkYTJmMmUwMmUxNzYyOTYyOWE4ODY5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQ4NjdmYTRiMjY1MTMyYWI3Y2MxY2M2NjNhMGY5NjIyYmIwN2EzZTYwOTgzMWQ4NTI1YTgwNjg5YzgxZjkxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODE3NTMzYzM3ZjMxNTRkN2JkYTE1YzZiM2JiZjUwOTIwZjgxNWEwZmM2MGFhMjI0MGE2NjJkYWMyODU4ODBlMCJ9"
         },
         {
-          "resource": "repo://mix.exs#L39-L60",
+          "resource": "repo://mix.exs#L38-L59",
           "version": "repo-lines-v1:sha256:b7af9b9788d4c89b052d0978fbff3523fb044a3dcc4d800b9b5272246c00be38:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZTUwMTg0MmFjNTQ4NDBmYmM0MWJkOWJhMzVjZDk1MmE4YTgxODFlZGI2YTIxYzU0YjlkMzVlM2E5ODExZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4Y2MwYzkwNDY1OTljODgzMjYwNzBmYjkyNGI2ZmU5YTVlMDY1MzZkNGQ5Y2NjZjMwZDFhOGI1ODE4OWNkNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNmFmYzlhN2VjNTc1MWU0MjNjNWJiZjI5NGM3MTUzZGM0MGQ3MTc2ZDUwYzk4ODZjNTk0N2RiODQ5MjAwMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhM2Y5ZGFhNTc0ODZiZDM0OTBkZmE2MzIyOThiMjJkNDc3YTJhMGQzOWQ0ZmU0NzljYzY0MDEzOWE4ZDI2MmMifQ"
         }
       ]
@@ -62,11 +62,11 @@
     },
     {
       "id": "claim_6af3ddbfe1c64e5687633f3d0c4481f8",
-      "statement": "mix dev.server runs podman.up, defaults any unset S3Mock AWS_*/BUCKET_NAME environment variables before runtime config is evaluated, runs ecto.create and ecto.migrate, downloads the ua_inspector databases when no yml files exist (before phx.server so they load into ETS at boot), starts phx.server, and only then evaluates priv/repo/seeds.exs.",
+      "statement": "mix dev.server runs podman.up, defaults any unset S3Mock AWS_*/BUCKET_NAME environment variables before runtime config is evaluated, runs ecto.create and ecto.migrate, starts phx.server, and only then evaluates priv/repo/seeds.exs.",
       "evidence": [
         {
-          "resource": "repo://dev/mix/tasks/dev.server.ex#L1-L77",
-          "version": "repo-lines-v1:sha256:f1f10e224e8e5aca3c1fa820406bfd5125c1ffa0b63c006909193bae3930cd1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYWY4OWI1ZTM5MTQ4ZjE2YWY2YWNmYTA0NzRhZWIyN2VmMDQ2MWRhNTc0YmVhMTNlZTcxNjBhMzgxNDFlMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://dev/mix/tasks/dev.server.ex#L1-L61",
+          "version": "repo-lines-v1:sha256:ff5a3f4b9367ad56c3e87c30f43779b0f7f754b7aaaf5b97e07256d2d14a48d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYWY4OWI1ZTM5MTQ4ZjE2YWY2YWNmYTA0NzRhZWIyN2VmMDQ2MWRhNTc0YmVhMTNlZTcxNjBhMzgxNDFlMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -85,7 +85,7 @@
       "statement": "The mix setup alias runs deps.get, ecto.setup, assets.setup and assets.build, and ecto.setup creates, migrates and runs priv/repo/seeds.exs; ecto.reset drops then runs ecto.setup.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L178-L186",
+          "resource": "repo://mix.exs#L176-L184",
           "version": "repo-lines-v1:sha256:513ec2d6e920dfbfbdb97248f2bcbc3f148d26fe0a36407cd14b4efcafd1b7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ2NjliZWNiY2FlOWQwY2NjMzI1NjJlMTQwMDk5OWFjYzljZDgwZDAwYTg3M2ZlYjU0YzkwNTQwNWQ4NDcwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMxZmUzNDU2ZjJiM2ZkZWE1ZTFjZjBmMWQxN2MwYzcxZmQ0OWI4MjNmODk4MzY4NzA1Yzk2ZGRiNjNhYTA2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE2ZGY2N2NiYTg5YjVmNGNiNDI4OWZiNzM3ZmI3NmRmOTM2MzYzMTI2YjkzM2Y5MWFkYjRiZjhlOTY0YjMxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzUyNjc1MzZjYWMwZWQ3ZTI1NjgzNGYxMzE3NTQ0YTYxM2M5N2U5NTVkMWM4N2RlYTQ0MmZmMzhkMjhkOTU0MiJ9"
         }
       ]
@@ -97,16 +97,6 @@
         {
           "resource": "repo://dev/mix/tasks/sync.ex#L1-L74",
           "version": "repo-lines-v1:sha256:aa64ce01f8c9446fcdb9c730396d7dbe07ccc8c7f3b37a87f8a8ecd9697578be:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZGE0ODc1YjUzYzI2YjBlODcwNGNlZjVkOWRmMmRkMjFkMzQ5ZTRlOWU4YTUwMmE3YTUwNTcxZmI3OGY2NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_a83d2f7f4bde41b1af3393004463c557",
-      "statement": "mix prepush re-execs prepush.ci under a raised open-files limit (10,240) when the shell's soft limit is lower, and prepush.ci downloads ua_inspector databases only when the build cache lacks them.",
-      "evidence": [
-        {
-          "resource": "repo://mix.exs#L206-L282",
-          "version": "repo-lines-v1:sha256:43915bf36ac0e3a49b519a04ed836bee8c0af6d85699605dd73288700533dfce:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZDgzOGQ3Y2U2Y2EyYzI2ODRiM2Y2MTg0YTBmYzQwMjczNmJhY2Q0ZGFjZGY5ZTIwMWIxYjZkOTAyYjIwNGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhYzdiZTNhYzZhYjUyMDliN2ZhNzcyYzE3ODAwMTVmZjc4ZDYxMWEzZjQzMmRlYWU0NTc4MWUxZWNkZjU1ZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1ZGNkOTFjZmQwNDE2Y2UwNGUzYWIxMTQyNDg4YWI3M2E5YjEwM2E4Mzk5Yjg3NTk3ZTcwMWVlNGM0YjE3YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZmI1MzEzZjZiMmM5NWNhNDQ5ODY1ZjJkNjk3NTliMTNjYjllMzgwZDRjMTUwOTkyMGUyOGE5ODNlYWVhMzUifQ"
         }
       ]
     },
@@ -179,6 +169,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:27:26.390Z"
+    "at": "2026-11-29T21:28:57.497Z"
   }
 }

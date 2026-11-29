@@ -1,11 +1,11 @@
 ---
 type: operations guide
 title: Local and Cloud Dev Environment
-description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, ua_inspector data, idempotent seeds, mix sync) or in a Fly.io Sprite cloud VM via the dev/ mix tasks.
+description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync) or in a Fly.io Sprite cloud VM via the dev/ mix tasks.
 tags: [dev-environment, podman, mise, sprites, seeds, mix-tasks, postgis, s3mock]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-91b4cf076019f5e7fc6dbce5
     resource: repo://config/dev.exs
@@ -35,7 +35,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-dd5be40e8a7ee0b8660334b5
     resource: repo://priv/repo/seeds.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Local and Cloud Dev Environment
@@ -86,10 +86,7 @@ S3Mock covers the presigned POST, GET, and DELETE operations the app uses with p
 flowchart TD
     A["mix podman.up"] --> B["default S3Mock env vars"]
     B --> C["ecto.create and ecto.migrate"]
-    C --> D{"ua_inspector yml files present?"}
-    D -- no --> E["ua_inspector.download --force"]
-    D -- yes --> F["mix phx.server"]
-    E --> F
+    C --> F["mix phx.server"]
     F --> G["run priv/repo/seeds.exs"]
 ```
 
@@ -98,7 +95,6 @@ Order of steps in `mix dev.server`; seeding happens after the server is up.
 Key mechanics:
 
 - **S3Mock env defaults** are set before anything evaluates `config/runtime.exs`, which mirrors `AWS_ENDPOINT_URL_S3` into the Content-Security-Policy. Only variables not already exported are defaulted (`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` = `s3mock`, `AWS_REGION` = `us-east-1`, `AWS_ENDPOINT_URL_S3` = `http://localhost:9090`, `BUCKET_NAME` = `mc-emcomm-dev`), so exporting your own values points the server at a real bucket.
-- **ua_inspector databases** are loaded into ETS when the `:ua_inspector` app starts, so they must exist before `phx.server` boots. If no `*.yml` exists in the dependency's `priv`, the task runs `ua_inspector.download --force` (first run only), which avoids a "Failed to load database" log at boot. `mix prepush` has a matching step that downloads them when the build cache lacks them.
 - **Seeding** runs via `Code.eval_file("priv/repo/seeds.exs")` after `phx.server` returns (the server is then serving; `--no-halt` keeps the VM alive).
 
 Every step is idempotent.

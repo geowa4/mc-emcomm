@@ -5,7 +5,7 @@ description: End-to-end checklist for an agent or contributor changing this repo
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
@@ -25,7 +25,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Making a Change: Checklist
@@ -121,7 +121,7 @@ There are three layers, each a superset of the previous. Do not treat a green `p
 |---|---|---|
 | `.githooks/pre-commit` | `git commit`, if hooks enabled | `mix format --check-formatted` and `mix credo --strict` only. No compile and no tests |
 | `mix precommit` | Run by hand when done | format check, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `test` |
-| `mix prepush` (`prepush.ci`) | `.githooks/pre-push`, or by hand | `deps.get`, `audit`, format check, unused-deps check, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, CLAUDE.md/GEMINI.md bridge check, `usage_rules.sync --check`, ua_inspector database download if absent, `test --cover`, dialyzer (in `MIX_ENV=dev`) |
+| `mix prepush` (`prepush.ci`) | `.githooks/pre-push`, or by hand | `deps.get`, `audit`, format check, unused-deps check, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, CLAUDE.md/GEMINI.md bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer (in `MIX_ENV=dev`) |
 | CI `test` job | push to `main` or `trunk`, and every pull request | The same list as `prepush.ci`, up to `test --cover`, on Ubuntu with a `postgis/postgis:17-3.5` service |
 | CI `dialyzer` job | same triggers | `mix dialyzer --format github` in `MIX_ENV=dev` with PLTs cached under `priv/plts` |
 

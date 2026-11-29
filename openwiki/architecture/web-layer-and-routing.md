@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: Web Layer, Router Pipelines and live_sessions
-description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, record_sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
+description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -49,7 +49,9 @@ sources:
     resource: repo://test/mc_emcomm_web/cache_control_test.exs
   - id: openwiki-source-6dd25bcd89a48e01aa906460
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+  - id: openwiki-source-1e58d24aacb4bc9700c42ff0
+    resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -99,18 +101,18 @@ The Prometheus listener is separate: [`MetricsEndpoint`](../../lib/mc_emcomm_web
 | `:mcp_api` | `MCPEnabled`, `MCPCors`, `MCPRateLimit key: :ip` | MCP/OAuth surface: JSON, no session, no CSRF. |
 | `:mcp_auth` | `MCPAuth`, `MCPRateLimit key: :token` | Bearer auth for `POST /mcp`, then a per-token limiter. |
 | `:resend_webhook` | `accepts json`, `VerifyResendSignature` | Signature-authenticated inbound webhooks. |
-| `:record_sighting` | `put_noindex_header`, `RecordSighting` | QR-scan sighting capture (always combined with `:browser`). |
+| `:sighting` | `put_noindex_header`, `require_authenticated_user`, `RecordSighting` | QR-scan sighting capture behind login (always combined with `:browser`). |
 | `:dev_browser` | session, CSRF, secure headers (no CSP) | Dev-only Swoosh mailbox preview; compiled only when `:dev_routes` is set. |
 
 ### Browser pipeline: CSP nonce and no-store
 
 - **CSP nonce.** [`ContentSecurityPolicy`](../../lib/mc_emcomm_web/plugs/content_security_policy.ex) generates 16 random bytes per request, assigns them as `@csp_nonce`, and emits a policy assembled per request. `script-src` is `'self'` plus that nonce only (no `'unsafe-inline'`), so injected markup never executes. `style-src` keeps `'unsafe-inline'` because Leaflet and LiveDashboard write style attributes. `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'` and `base-uri 'self'` are fixed. `img-src` adds the OSM tile origin (`:map_tile_url`) and the object-storage origin (`:storage_url`, Tigris); `connect-src` adds the storage origin for direct browser uploads; `frame-src` allows `https://calendar.google.com` for the calendar page. Unset origins are simply omitted (dev/test). The root layout carries the nonce on its inline theme script, and LiveDashboard is pointed at the same assign via `csp_nonce_assign_key`.
-- **`Cache-Control: no-store`.** `put_no_store_cache_control` is applied to every browser response. Each HTML response embeds a per-request nonce, a CSRF token and a session cookie; a shared cache would replay nonces across users and leak tokens. It would also swallow the sighting recorded on `/a/:public_id/s`. `cache_control_test.exs` asserts this for both `/` and a public LiveView.
+- **`Cache-Control: no-store`.** `put_no_store_cache_control` is applied to every browser response. Each HTML response embeds a per-request nonce, a CSRF token and a session cookie; a shared cache would replay nonces across users and leak tokens. `cache_control_test.exs` asserts this for both `/` and a public LiveView.
 - The dev mailbox preview is intentionally outside this pipeline because third-party HTML carries inline scripts the nonce cannot reach.
 
-### `:record_sighting`
+### `:sighting`
 
-Update point 0 of the sighting-first QR flow. `RecordSighting` runs on the *disconnected* HTTP request, before the LiveView plug, so a `sightings` row exists even if the WebSocket never connects. It stores `sighting_id` and `sighting_session_token` in the session so both the disconnected and connected mounts of `SightingLive.Show` find the same row. No row is written for crawler user-agents, unknown assets or retired (`active: false`) assets, and any earlier sighting is dropped from the session so it cannot be reused for another asset. The pipeline also sets `X-Robots-Tag: noindex, nofollow`, since indexing a QR target would create phantom sightings. The client IP is taken from `fly-client-ip`, then `x-forwarded-for`, then `conn.remote_ip`.
+Update point 0 of the sighting-first QR flow. The page is behind login so every sighting records the account that made it: `require_authenticated_user` sends an anonymous scan to `/users/log-in` with the path stored for the return trip, and nothing is recorded until the visitor comes back logged in. `RecordSighting` then runs on the *disconnected* HTTP request, before the LiveView plug, so a `sightings` row exists even if the WebSocket never connects. It stores `sighting_id` and `sighting_session_token` in the session so both the disconnected and connected mounts of `SightingLive.Show` find the same row. The row carries the logged-in user's id. No row is written for unknown assets or retired (`active: false`) assets, and any earlier sighting is dropped from the session so it cannot be reused for another asset. The pipeline sets `X-Robots-Tag: noindex, nofollow` first, so the header also goes out on the login redirect. There is no user-agent crawler detection: a crawler has no session and never gets past the redirect. The client IP is taken from `fly-client-ip`, then `x-forwarded-for`, then `conn.remote_ip`.
 
 ### MCP pipelines
 
@@ -126,7 +128,7 @@ Update point 0 of the sighting-first QR flow. `RecordSighting` runs on the *disc
 |---|---|---|---|---|
 | `/` (`PageController :home`) | `:browser` | none (controller) | none | Everyone |
 | `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations`, `/operations/:id` | `:browser` | `:public` | `UserAuth :mount_current_scope`, `ActiveNet` | Everyone |
-| `/a/:public_id/s` | `:browser`, `:record_sighting` | `:sighting` | `UserAuth :mount_current_scope`, `ActiveNet` | Anyone who scans an asset QR code |
+| `/a/:public_id/s` | `:browser`, `:sighting` | `:sighting` | `UserAuth :require_authenticated`, `ActiveNet` | Any logged-in account that scans an asset QR code |
 | `/app/*` (dashboard, profile, directory, operations, inventory, net console) | `:browser`, `:require_authenticated_user` | `:member` | `MemberAuth :require_member`, `ActiveNet` | Approved members and admins |
 | `/admin/*` | `:browser`, `:require_authenticated_user` | `:admin` | `MemberAuth :require_admin`, `ActiveNet` | Admins only |
 | `/oauth/authorize` | `:browser`, `:require_authenticated_user` | `:oauth_consent` | `UserAuth :require_authenticated`, `ActiveNet` | Logged-in users consenting to an MCP client |

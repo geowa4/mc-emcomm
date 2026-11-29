@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8f16d281a37e7f23a735d99da4a10b3b704ae1250387bd11477e9c7743bb2715",
+  "pageVersion": "sha256:e23902727cdcec7c46364dcd0a1a381325898d2bb48225c3d958d3c0a04903af",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -29,7 +29,7 @@
       "statement": "Admin catalog CRUD pages (capabilities, courses, certifications, locations, positions, documents) are routed under `/admin` in the `:admin` live session guarded by `MemberAuth :require_admin`.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L125-L145",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L127-L147",
           "version": "repo-lines-v1:sha256:327ad804978a2a7ad0566d2932cc772838bb50659d7913b51dbb006b4373705f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxZGJjMTg2MmRkZjc0NWU5YTYzM2U0MzA3YjY3YTNlZDBjODQzNmJkYjFkYTQ4YTMzZmI4Y2VmYjExZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwM2I1MmE1NzIyMzFhZDdjMjEyOWY1MzgwNjRmNDhiMjEwYzQxY2YwYmQyNmEwZDczNTkzZTkwNGJhNzUwNDAifQ"
         }
       ]
@@ -217,7 +217,7 @@
       "statement": "The About page's weekly net and repeater details (W2ARM 146.610 MHz primary and 444.450 MHz 70 cm, PL 110.9 Hz, N2MPE-to-W2ARM callsign change, Thursday 7:00 PM net, fourth-Thursday meetings except July, August, December) are leadership-confirmed and per the spec must change only via leadership.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L507-L507",
+          "resource": "repo://SPEC.md#L509-L509",
           "version": "repo-lines-v1:sha256:6b6f38636599f0f706e873f00ecc12988934e31340a832a197f76463fe6b72c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI2ZjM4NjM2NTk5ZjBmNzA2ZTg3M2YwMGVjYzEyOTg4OTM0ZTMxMzQwYTgzMmExOTdmNzY0NjNmZTZiNzJjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI2ZjM4NjM2NTk5ZjBmNzA2ZTg3M2YwMGVjYzEyOTg4OTM0ZTMxMzQwYTgzMmExOTdmNzY0NjNmZTZiNzJjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGU5MTQyMzkyZDYwMWJjZDMxNGI0MDIyZGQ0YTM2MTJhODdjZjUxNWE4NTcyYTY0MWVlYTA0ZDYwNTVlOWZhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ0NThkYWM5MzNkNDNjYmFhOTcwMDQ2OGI5ZGQzYWYwNzkyODRiMjBiM2Y5Y2ZmYjJmNjhhN2I0ZjdlYTJkMyJ9"
         },
         {
@@ -274,17 +274,17 @@
     },
     {
       "id": "claim_66ef1191e1c14060af43fb9ac7b15680",
-      "statement": "The sighting route is protected from crawlers with an `x-robots-tag: noindex, nofollow` header in the router in addition to the robots.txt disallow, because a crawler visit would record a phantom sighting.",
+      "statement": "The sighting route sends an `x-robots-tag: noindex, nofollow` header from the router, including on the redirect to the login page, in addition to the robots.txt disallow; because the route requires login a crawler cannot record a sighting.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L62-L67",
-          "version": "repo-lines-v1:sha256:b1bced5fa284c102ab27b8a837599144f30ae80f524e08de637658661d422d14:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWNiOTBlYjY0MzIyMTJiMWM1ZmY5M2ZkYzFmNjYxMmNmNmI5ZGU5YzI5YTY5ZDQ5NGJkNWM1NWE5MjhjNTI3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJkM2M3MmU5OTdkNmQ4NjI5YmFiN2U3YjI0MDViNTk4N2EyODI4YTg0MTY5Mjk4ZDQyNTk2ZTNhNDQ3NmViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQwZDk0ZDcxMDg4OTdiNTZkMDVhNjQ2NDNkYWVkNjdiYmQzYzQyMzI3Zjk3NzJlMDNlYTcyODJmMDYxM2YyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg5MDI2ZjMwMGVhZTVkNzAyYzVlNzU3NTMzNzg4NjhmODU4YTMwNDQ3NTllOGQxNDY1MzdhYTFiMTdiZjRiOCJ9"
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L53-L70",
+          "version": "repo-lines-v1:sha256:56d4193cf272f407823c289eed7d20878dfe18ee7c9ad8a8e7571970e6120feb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNjlkMmIxYmU4MzY5ZGFhZDdjZjMwNTk4MzhmMGY5NTRmZWVlMGY0NGZkOTZjYjM1ZjI2NmNmMDBiM2EzZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYzQyMjE3YTc2Y2UwY2EyYjVhYzljNjExNzZjM2E4N2RkMmI1NGJhNjE2YWY5NWI1YjBhY2VkMjQzMzNjMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNjlkOWMwYjA1MWJjYzMyNjJhOTYxNGE0ZGJjYjI2Yzk0NDY1NzcyZWE3ODQyZGRiYjMzYTA1OWZjMDYxMzkifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:27:26.390Z"
+    "at": "2026-11-29T21:28:57.497Z"
   }
 }

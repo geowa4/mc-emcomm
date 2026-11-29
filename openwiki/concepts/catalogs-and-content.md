@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -53,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -154,7 +154,7 @@ Each public page assigns `meta_description` in `mount/3`, or in the controller f
 - **robots.txt** disallows `/a/` (QR-code sighting pages), `/app`, `/admin`, `/dev/` and `/users/`. It re-allows `/users/register` and ends with a `Sitemap:` line.
 - **sitemap.xml** lists the fixed `@public_paths` list (`/`, `/about`, `/training`, `/resources`, `/operations`, `/calendar`, `/donations`, `/users/register`) with no `lastmod`. It then lists `/operations/:id` for each operation from `Operations.list_operations(visibility: :public)`, with `lastmod` taken from `updated_at`. Members-only operations are never listed.
 - Both responses carry `Cache-Control: public, max-age=3600`. They contain no session, nonce or user data, and an hour bounds how stale the operations list can get.
-- The sighting route is separately protected by an `x-robots-tag: noindex, nofollow` header in the router, because a crawler visit would record a phantom sighting.
+- The sighting route additionally sends an `x-robots-tag: noindex, nofollow` header from the router, including on the redirect to the login page. The route requires login, so a crawler can never record a sighting; the header only keeps the scan target out of indexes.
 
 When adding a public page, add its route and also add its path to `@public_paths`, or the sitemap will omit it. `seo_controller_test.exs` iterates `SeoController.public_paths/0`, so it checks listed paths but not that a new route was added to the list.
 

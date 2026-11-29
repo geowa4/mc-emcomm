@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -13,6 +13,8 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-787fce8939160df205e10e29
+    resource: repo://lib/mc_emcomm_web/plugs/record_sighting.ex
   - id: openwiki-source-c440261b7012131fce595b92
     resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
@@ -21,7 +23,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Quickstart
@@ -39,14 +41,14 @@ Three audiences use it, and the route tree in `lib/mc_emcomm_web/router.ex` is o
 | Admin | `/admin/*` | Membership approval, catalogs, operations, inventory, documents |
 | Claude | `/mcp` plus `/oauth/*` | A hand-rolled MCP connector and OAuth 2.1 server acting as the signed-in member |
 
-Equipment QR codes open a public sighting page (`/a/:public_id/s`) that can turn a member's in-geofence scan into attendance automatically.
+Equipment QR codes open a sighting page (`/a/:public_id/s`) that requires login, records which account scanned it, and can turn a member's in-geofence scan into attendance automatically.
 
 ## Run it
 
 ```bash
 mise install          # Erlang/OTP 28 + Elixir 1.20 (pinned in mise.toml)
 mix dev.server        # one command: podman containers, DB create/migrate/seed,
-                      # ua_inspector data, then mix phx.server with S3Mock env
+                      # then mix phx.server with S3Mock env
 ```
 
 - `mix dev.server` is the everyday entry point. Pieces by hand: `mix podman.up` / `mix podman.down` (PostGIS + S3Mock containers; `down` also deletes the local DB volume), `mix setup`, `mix ecto.setup`, `mix ecto.reset`, `mix phx.server`.
@@ -87,7 +89,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 `McEmcommWeb.Router` defines these pipelines and `live_session`s:
 
 - `:browser` (session, CSRF, per-request CSP nonce, `cache-control: no-store`, current scope) feeds the `:public`, `:sighting`, `:member`, `:admin`, `:oauth_consent`, `:require_authenticated_user` and `:current_user` live_sessions. `/app` and `/admin` are gated by the `MemberAuth` `:require_member` / `:require_admin` on_mount hooks on top of the HTTP-level `require_authenticated_user` plug.
-- `:record_sighting` adds `x-robots-tag: noindex` and the `RecordSighting` plug on `/a/:public_id/s`.
+- `:sighting` adds `x-robots-tag: noindex`, then `require_authenticated_user`, then the `RecordSighting` plug on `/a/:public_id/s`, so an anonymous scan is sent to log in and records nothing.
 - `:mcp_api` (enabled check, CORS, per-IP rate limit; no session, no CSRF) serves `.well-known`, `/oauth/register|token|revoke`; `:mcp_auth` adds bearer auth and a per-token limiter for `POST /mcp`.
 - `:resend_webhook` verifies the signature for `POST /webhooks/resend`.
 - `/healthz/*`, `/robots.txt`, `/sitemap.xml` have no session. `/dev/dashboard` is behind admin auth in every environment.

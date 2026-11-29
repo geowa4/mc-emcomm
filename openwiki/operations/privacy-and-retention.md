@@ -5,7 +5,7 @@ description: How member PII and sighting telemetry are partitioned between publi
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-11-29T21:28:57.497Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -47,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
 ---
 
 # Privacy and Retention
@@ -66,7 +66,7 @@ Related pages: [Geofencing and Sightings](../concepts/geofencing-and-sightings.m
 | Street address, additional email addresses, training records, membership status history | No | Own only | Yes |
 | Emergency contacts | No | Own only | Yes |
 | Sighting submission fields (call sign, note, claimed responsibility, verified, operation link) | No | Yes | Yes |
-| Sighting identity/visit, client-environment and geolocation columns | No | No | Yes |
+| Sighting identity/visit (including the account that made the scan), client-environment and geolocation columns | No | No | Yes |
 
 The rule that member PII never renders on public routes is a hard invariant (SPEC.md §20). Everything above the directory subset stays with the member and administrators.
 
@@ -102,7 +102,7 @@ Caption: one hourly scrub cycle of `McEmcomm.RetentionScrubber`.
 
 **What gets scrubbed.** `scrub_before/1` loads sightings with `visited_at < cutoff` and `scrubbed_at` null, and applies `Sighting.scrub_changeset/1` to each row individually. The changeset nulls `remote_ip`, `user_agent`, `sec_ch_ua`, `sec_ch_ua_platform`, `sec_ch_ua_mobile`, `accept_language`, `referer`, `point`, `accuracy`, `altitude`, `heading`, `speed`, and stamps `scrubbed_at`. It intentionally keeps:
 
-- the parsed aggregates (`browser_*`, `os_*`, `device_type`, `fly_region`),
+- `user_id` (the account that made the scan; the sighting page requires login) and `fly_region`,
 - the client environment (timezone, screen, languages, connection type, touch),
 - `geo_denied` and all timestamps,
 - the whole submission group (call sign, note, claimed responsibility, verified, member/operation links).
