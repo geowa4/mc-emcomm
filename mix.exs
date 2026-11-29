@@ -316,12 +316,11 @@ defmodule McEmcomm.MixProject do
   # each entry once the fix is released and the dependency updated.
   defp hex do
     [
-      # gun/cowlib come in through the dev-only Sprites SDK, which uses them
-      # purely as an HTTP/WebSocket client against api.sprites.dev with fixed
-      # headers. The advisories are header-injection issues that require
-      # attacker-controlled header values (structured headers, Cookie, Link),
-      # which the `mix sprite.*` tasks never send. Affected: gun 2.5.0,
-      # cowlib 2.19.0 (latest as of 2026-08).
+      # gun comes in through the dev-only Sprites SDK, which uses it purely as
+      # an HTTP/WebSocket client against api.sprites.dev with fixed headers.
+      # The advisory is a response-splitting issue that requires
+      # attacker-controlled header values, which the `mix sprite.*` tasks
+      # never send. Affected: gun 2.8.0 (latest as of 2026-11).
       #
       # hackney comes in solely through ua_inspector, which uses it only in
       # the offline `mix ua_inspector.download` task (fetching its parser
@@ -329,25 +328,26 @@ defmodule McEmcomm.MixProject do
       # McEmcomm calls UAInspector.parse/2 when recording a sighting, but
       # parsing reads only the ETS-loaded databases and never touches
       # hackney, so its CRLF-injection/SSRF/TLS-timeout advisories have no
-      # exercised code path here. Affected: hackney 1.25.0 (latest as of
-      # 2026-08).
+      # exercised code path here. The pinned-CA advisory (CVE-2026-115693)
+      # needs custom `cacerts`/`cacertfile` options, which nothing here sets,
+      # and the idna one (CVE-2026-117678, hackney's IDNA dependency) needs
+      # attacker-supplied punycode hostnames, which that task never sees.
+      # ua_inspector pins hackney ~> 1.0, so no fixed release is reachable.
+      # Affected: hackney 1.25.0, idna 6.1.1 (as of 2026-11).
       ignore_advisories: [
-        "CVE-2026-43966",
-        "CVE-2026-43969",
-        "CVE-2026-43971",
         "CVE-2026-47069",
         "CVE-2026-47071",
         "CVE-2026-47075",
-        "CVE-2026-47076"
+        "CVE-2026-47076",
+        "CVE-2026-115693",
+        "CVE-2026-117678"
       ]
     ]
   end
 
   # The GHSA counterparts of the CVEs `hex/0` acknowledges, for `mix deps.audit`
   # (`mix hex.audit` matches advisories by CVE, mix_audit by GHSA id, so the
-  # same reviewed set has to be spelled both ways). The cowlib entries above
-  # have no counterpart here: mix_audit's advisory database does not carry them
-  # today, and one appearing later is worth seeing rather than pre-silencing.
+  # same reviewed set has to be spelled both ways).
   defp acknowledged_advisory_ids do
     ~w(
       GHSA-w4f7-4cxr-rv3c
@@ -355,6 +355,8 @@ defmodule McEmcomm.MixProject do
       GHSA-j9wq-vxxc-94wf
       GHSA-mp55-p8c9-rfw2
       GHSA-pj7v-xfvx-wmjq
+      EEF-CVE-2026-115693
+      EEF-CVE-2026-117678
     )
   end
 
