@@ -230,9 +230,17 @@ defmodule McEmcomm.AccountMergeTest do
           uploaded_by_id: other.id
         })
 
+      {:ok, sighting} =
+        McEmcomm.Sightings.record_visit(other, %{
+          asset_id: asset_fixture().id,
+          session_token: "tok-merge",
+          visited_at: DateTime.utc_now()
+        })
+
       assert {:ok, %{user: merged}} = merge_accounts(survivor, other)
 
       assert merged.is_admin
+      assert Repo.reload!(sighting).user_id == survivor.id
       assert [%MembershipAudit{actor_user_id: actor}] = Members.list_audit_for_member(about.id)
       assert actor == survivor.id
       assert Operations.get_operation!(operation.id).created_by_id == survivor.id

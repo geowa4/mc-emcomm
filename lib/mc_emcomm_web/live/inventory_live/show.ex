@@ -131,12 +131,18 @@ defmodule McEmcommWeb.InventoryLive.Show do
           {Calendar.strftime(s.visited_at, "%Y-%m-%d %H:%M")}
         </:col>
         <:col :let={s} :if={@admin?} label="IP">{s.remote_ip}</:col>
-        <:col :let={s} :if={@admin?} label="Browser">{s.browser_name}</:col>
+        <:col :let={s} :if={@admin?} label="Seen by">{seen_by(s)}</:col>
       </.table>
       <p :if={@sightings == []} class="text-base-content/70">No sightings recorded yet.</p>
     </Layouts.app>
     """
   end
+
+  # Who was logged in for the scan (admin projection only): the member's
+  # name when the account has a profile, otherwise the account's email.
+  defp seen_by(%{member: %{name: name}}) when is_binary(name), do: name
+  defp seen_by(%{user: %{email: email}}), do: email
+  defp seen_by(_sighting), do: nil
 
   defp markers_json(asset_id, filter) do
     opts =

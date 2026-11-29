@@ -382,7 +382,7 @@ defmodule McEmcomm.MCP.Schemas do
         "name" => string("Name."),
         "description" => nullable_string("Description."),
         "active" => boolean("Whether the asset is in service."),
-        "sighting_url" => string("Public page the QR code opens.")
+        "sighting_url" => string("Page the QR code opens; it asks the visitor to log in.")
       },
       ~w(id public_id name description active sighting_url)
     )

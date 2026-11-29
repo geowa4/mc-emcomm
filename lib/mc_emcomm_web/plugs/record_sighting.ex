@@ -1,8 +1,10 @@
 defmodule McEmcommWeb.Plugs.RecordSighting do
   @moduledoc """
   Update point 0 of the sighting-first QR flow (spec §9): runs before the
-  LiveView plug so a `sightings` row is created from request metadata even
-  if the WebSocket never connects. The sighting id and its session token are
+  LiveView plug so a `sightings` row is created from the logged-in user and
+  request metadata even if the WebSocket never connects. It runs after
+  `require_authenticated_user`, so an anonymous scan is sent to log in first
+  and is recorded when it comes back. The sighting id and its session token are
   stashed in the plug session so the LiveView's disconnected AND connected
   mounts (which both receive that session) can find the same row for update
   points 1 and 2.
@@ -10,20 +12,23 @@ defmodule McEmcommWeb.Plugs.RecordSighting do
 
   import Plug.Conn
 
+  alias McEmcomm.Accounts.Scope
+  alias McEmcomm.Accounts.User
   alias McEmcomm.Assets
   alias McEmcomm.Sightings
 
   def init(opts), do: opts
 
-  def call(%Plug.Conn{path_params: %{"public_id" => public_id}} = conn, _opts) do
-    # A crawler or link-preview fetcher is not a sighting. robots.txt and the
-    # noindex header keep well-behaved ones away; this catches the rest so an
-    # indexer can't fill the log with phantom visits.
-    asset = if crawler?(conn), do: nil, else: Assets.get_asset_by_public_id(public_id)
-
-    case asset do
-      # No row is written for a crawler, an unknown asset, or a retired one,
-      # and any sighting left in the session by an earlier scan is dropped so
+  def call(
+        %Plug.Conn{
+          path_params: %{"public_id" => public_id},
+          assigns: %{current_scope: %Scope{user: %User{} = user}}
+        } = conn,
+        _opts
+      ) do
+    case Assets.get_asset_by_public_id(public_id) do
+      # No row is written for an unknown asset or a retired one, and any
+      # sighting left in the session by an earlier scan is dropped so
       # the LiveView cannot fall back to it for a different asset.
       nil ->
         forget_sighting(conn)
@@ -35,7 +40,7 @@ defmodule McEmcommWeb.Plugs.RecordSighting do
         session_token = Base.url_encode64(:crypto.strong_rand_bytes(24))
 
         {:ok, sighting} =
-          Sightings.record_visit(%{
+          Sightings.record_visit(user, %{
             asset_id: asset.id,
             session_token: session_token,
             visited_at: DateTime.utc_now(),
@@ -61,13 +66,6 @@ defmodule McEmcommWeb.Plugs.RecordSighting do
     conn
     |> delete_session(:sighting_id)
     |> delete_session(:sighting_session_token)
-  end
-
-  defp crawler?(conn) do
-    case get_req_header_value(conn, "user-agent") do
-      nil -> false
-      user_agent -> Sightings.crawler_user_agent?(user_agent)
-    end
   end
 
   defp remote_ip(conn) do

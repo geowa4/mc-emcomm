@@ -16,11 +16,6 @@ defmodule McEmcomm.Sightings.Sighting do
     field :sec_ch_ua_mobile, :string
     field :accept_language, :string
     field :referer, :string
-    field :browser_name, :string
-    field :browser_version, :string
-    field :os_name, :string
-    field :os_version, :string
-    field :device_type, :string
 
     # Client environment (update point 1, socket connect)
     field :connected_at, :utc_datetime_usec
@@ -52,6 +47,9 @@ defmodule McEmcomm.Sightings.Sighting do
     field :scrubbed_at, :utc_datetime_usec
 
     belongs_to :asset, McEmcomm.Assets.Asset
+    # The account that scanned the code; nil only for rows that predate the
+    # login requirement or whose account was since deleted.
+    belongs_to :user, McEmcomm.Accounts.User
     belongs_to :member, McEmcomm.Members.Member
     belongs_to :operation, McEmcomm.Operations.Operation
     belongs_to :operation_location, McEmcomm.Operations.OperationLocation
@@ -60,15 +58,18 @@ defmodule McEmcomm.Sightings.Sighting do
   end
 
   @visit_fields ~w(asset_id session_token visited_at remote_ip fly_region user_agent
-                    sec_ch_ua sec_ch_ua_platform sec_ch_ua_mobile accept_language referer
-                    browser_name browser_version os_name os_version device_type)a
+                    sec_ch_ua sec_ch_ua_platform sec_ch_ua_mobile accept_language referer)a
 
-  @doc "Update point 0 — HTTP mount, before the socket connects."
+  @doc """
+  Update point 0 — HTTP mount, before the socket connects. `user_id` is not
+  cast: `McEmcomm.Sightings.record_visit/2` sets it from the logged-in user.
+  """
   def visit_changeset(sighting, attrs) do
     sighting
     |> cast(attrs, @visit_fields)
     |> validate_required([:asset_id, :session_token, :visited_at])
     |> foreign_key_constraint(:asset_id)
+    |> foreign_key_constraint(:user_id)
   end
 
   @client_env_fields ~w(connected_at timezone screen_w screen_h device_pixel_ratio

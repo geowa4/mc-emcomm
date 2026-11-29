@@ -9,9 +9,8 @@ live in AGENTS.md; this file holds the detail those rules point to.
 - Install and set up everything: `mix setup` (deps, database create/migrate/seed,
   assets). Requires the containers below to be running.
 - Run everything for local dev in one command: `mix dev.server` — containers
-  (`mix podman.up`), create/migrate/seed, `ua_inspector` databases, then
-  `mix phx.server` with the S3Mock storage environment defaulted (already
-  exported variables win). The rest of this section describes what that runs
+  (`mix podman.up`), create/migrate/seed, then `mix phx.server` with the
+  S3Mock storage environment defaulted (already exported variables win). The rest of this section describes what that runs
   and how to do each piece by hand.
 - Database: PostGIS-enabled PostgreSQL 17 with `postgres`/`postgres` on
   `localhost:5432` (config's default). Plain Postgres will not run this app:

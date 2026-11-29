@@ -1,8 +1,9 @@
 defmodule McEmcommWeb.SightingLive.Show do
   @moduledoc """
-  The public sighting page (`/a/:public_id/s`). Renders ONLY the asset image,
-  name, and the sighting form (spec §9) — no recent-sightings log, map, or
-  metadata; those live at `/app/inventory/:public_id` for members/admins.
+  The sighting page a QR code opens (`/a/:public_id/s`), for any logged-in
+  account. Renders ONLY the asset image, name, and the sighting form
+  (spec §9) — no recent-sightings log, map, or metadata; those live at
+  `/app/inventory/:public_id` for members/admins.
 
   Update point 0 (HTTP mount) already ran in `McEmcommWeb.Plugs.RecordSighting`
   before this LiveView's disconnected render; this module only handles
@@ -20,14 +21,16 @@ defmodule McEmcommWeb.SightingLive.Show do
   def mount(%{"public_id" => public_id}, session, socket) do
     asset = Assets.get_asset_by_public_id(public_id)
 
-    # The sighting must be the one this session's scan of *this* asset
-    # created; a session left over from another asset does not carry over.
+    # The sighting must be the one this session's scan of *this* asset by
+    # *this* account created; a session left over from another asset does
+    # not carry over.
     sighting =
       asset &&
         Sightings.get_for_session(
           session["sighting_id"],
           session["sighting_session_token"],
-          asset.id
+          asset.id,
+          socket.assigns.current_scope.user
         )
 
     cond do
@@ -50,8 +53,7 @@ defmodule McEmcommWeb.SightingLive.Show do
         {:ok,
          assign(socket,
            page_title: asset.name,
-           # A scan target, not a page for search engines: every crawl would
-           # otherwise record a sighting.
+           # A scan target, not a page for search engines.
            noindex: true,
            asset: asset,
            image_url: asset.image_key && Storage.presign_download_url(asset.image_key),
@@ -145,7 +147,7 @@ defmodule McEmcommWeb.SightingLive.Show do
   end
 
   def handle_event("submit", %{"sighting" => params}, socket) do
-    opts = [current_member: socket.assigns.current_scope && socket.assigns.current_scope.member]
+    opts = [current_member: socket.assigns.current_scope.member]
 
     case Sightings.submit(socket.assigns.sighting, params, opts) do
       {:ok, sighting} ->

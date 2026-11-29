@@ -3,6 +3,7 @@ defmodule McEmcomm.MembersDeleteTest do
 
   import Mox
 
+  alias McEmcomm.AccountsFixtures
   alias McEmcomm.Certifications
   alias McEmcomm.Courses
   alias McEmcomm.McEmcommFixtures
@@ -40,13 +41,15 @@ defmodule McEmcomm.MembersDeleteTest do
       asset = McEmcommFixtures.asset_fixture()
 
       {:ok, sighting} =
-        Sightings.record_visit(%{
+        Sightings.record_visit(AccountsFixtures.user_fixture(), %{
           asset_id: asset.id,
           session_token: "tok",
           visited_at: DateTime.utc_now()
         })
 
-      {:ok, sighting} = Sightings.submit(sighting, %{"call_sign" => "W2DEL"})
+      {:ok, sighting} =
+        Sightings.submit(sighting, %{"call_sign" => "W2DEL"}, current_member: member)
+
       assert sighting.member_id == member.id
 
       other_member = McEmcommFixtures.member_fixture()

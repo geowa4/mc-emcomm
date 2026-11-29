@@ -353,6 +353,7 @@ defmodule McEmcomm.AccountMerge do
           {MembershipAudit, :actor_user_id},
           {Operation, :created_by_id},
           {OperationAttachment, :uploaded_by_id},
+          {Sighting, :user_id},
           {UserEmail, :user_id}
         ] do
       Repo.update_all(

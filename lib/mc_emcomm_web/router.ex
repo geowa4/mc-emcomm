@@ -18,8 +18,7 @@ defmodule McEmcommWeb.Router do
 
   # Every HTML response carries a per-request CSP nonce, a CSRF token, and the
   # session cookie, so no shared cache (CDN or otherwise) may ever store one.
-  # Serving a cached page would reuse nonces across users and leak tokens; it
-  # would also drop the sighting recorded on /a/:public_id/s.
+  # Serving a cached page would reuse nonces across users and leak tokens.
   defp put_no_store_cache_control(conn, _opts) do
     put_resp_header(conn, "cache-control", "no-store")
   end
@@ -51,18 +50,21 @@ defmodule McEmcommWeb.Router do
     plug McEmcommWeb.Plugs.VerifyResendSignature
   end
 
-  # Update point 0 (spec §9): records the sighting row before the LiveView
-  # plug, from the disconnected conn, so the visit is captured even if the
-  # socket never connects.
-  pipeline :record_sighting do
+  # The asset sighting page. It is behind login so every sighting names the
+  # account that made it: an anonymous scan is sent to log in and comes back
+  # here. Update point 0 (spec §9) then records the sighting row before the
+  # LiveView plug, from the disconnected conn, so the visit is captured even
+  # if the socket never connects.
+  pipeline :sighting do
     plug :put_noindex_header
+    plug :require_authenticated_user
     plug McEmcommWeb.Plugs.RecordSighting
   end
 
-  # The sighting page is a QR-code scan target, not a search result: a
-  # crawler indexing it would record a phantom sighting on every visit. The
-  # header reaches crawlers that never parse the page's robots meta tag;
-  # robots.txt disallows the prefix as well.
+  # The sighting page is a QR-code scan target, not a search result. The
+  # header reaches crawlers that never parse a page's robots meta tag, and
+  # goes out on the redirect to the login page as well; robots.txt disallows
+  # the prefix too.
   defp put_noindex_header(conn, _opts) do
     put_resp_header(conn, "x-robots-tag", "noindex, nofollow")
   end
@@ -91,10 +93,10 @@ defmodule McEmcommWeb.Router do
   end
 
   scope "/", McEmcommWeb do
-    pipe_through [:browser, :record_sighting]
+    pipe_through [:browser, :sighting]
 
     live_session :sighting,
-      on_mount: [{McEmcommWeb.UserAuth, :mount_current_scope}, McEmcommWeb.ActiveNet] do
+      on_mount: [{McEmcommWeb.UserAuth, :require_authenticated}, McEmcommWeb.ActiveNet] do
       live "/a/:public_id/s", SightingLive.Show, :show
     end
   end

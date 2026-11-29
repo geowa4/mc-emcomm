@@ -3,21 +3,34 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
 
   import Phoenix.LiveViewTest
 
+  alias McEmcomm.AccountsFixtures
   alias McEmcomm.McEmcommFixtures
   alias McEmcomm.Operations
   alias McEmcomm.Sightings
 
+  test "an anonymous visitor is sent to log in", %{conn: conn} do
+    asset = McEmcommFixtures.asset_fixture()
+
+    assert {:error, {:redirect, %{to: "/users/log-in"}}} =
+             live(conn, ~p"/a/#{asset.public_id}/s")
+
+    assert Sightings.list_for_asset_admin_view(asset.id) == []
+  end
+
   test "renders only the asset image, name, and form", %{conn: conn} do
     asset = McEmcommFixtures.asset_fixture(%{name: "Field Go-Kit"})
 
-    {:ok, _lv, html} = live(conn, ~p"/a/#{asset.public_id}/s")
+    {:ok, lv, html} =
+      conn
+      |> log_in_user(AccountsFixtures.user_fixture())
+      |> live(~p"/a/#{asset.public_id}/s")
 
     assert html =~ "Field Go-Kit"
-    assert html =~ "Submit sighting"
-    refute html =~ "Sighting log"
+    assert has_element?(lv, "#sighting-form")
+    refute has_element?(lv, "#sightings")
   end
 
-  test "prefills the call sign for a logged-in member", %{conn: conn} do
+  test "prefills the call sign for a member", %{conn: conn} do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2PRE"})
     asset = McEmcommFixtures.asset_fixture()
 
@@ -29,10 +42,13 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     assert has_element?(lv, "#sighting-form input[name='sighting[call_sign]'][value='W2PRE']")
   end
 
-  test "leaves the call sign empty for an anonymous visitor", %{conn: conn} do
+  test "leaves the call sign empty for an account without a member profile", %{conn: conn} do
     asset = McEmcommFixtures.asset_fixture()
 
-    {:ok, lv, _html} = live(conn, ~p"/a/#{asset.public_id}/s")
+    {:ok, lv, _html} =
+      conn
+      |> log_in_user(AccountsFixtures.user_fixture())
+      |> live(~p"/a/#{asset.public_id}/s")
 
     refute has_element?(
              lv,
@@ -41,7 +57,10 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
   end
 
   test "redirects for an unknown public_id", %{conn: conn} do
-    assert {:error, {:live_redirect, %{to: "/"}}} = live(conn, ~p"/a/ZZZZZZ/s")
+    assert {:error, {:live_redirect, %{to: "/"}}} =
+             conn
+             |> log_in_user(AccountsFixtures.user_fixture())
+             |> live(~p"/a/ZZZZZZ/s")
   end
 
   test "the full three-update-point flow: connect, geolocation, and submit", %{conn: conn} do
@@ -49,7 +68,10 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2SIT"})
     asset = McEmcommFixtures.asset_fixture()
 
-    {:ok, lv, _html} = live(conn, ~p"/a/#{asset.public_id}/s")
+    {:ok, lv, _html} =
+      conn
+      |> log_in_user(member.user)
+      |> live(~p"/a/#{asset.public_id}/s")
 
     render_hook(lv, "client_env", %{
       "timezone" => "America/New_York",
@@ -60,17 +82,17 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
 
     render_hook(lv, "geolocation", %{"lat" => 43.1568, "lng" => -77.6090, "accuracy" => 5.0})
 
-    html =
-      lv
-      |> form("#sighting-form", sighting: %{call_sign: "w2sit", note: "all clear"})
-      |> render_submit()
+    lv
+    |> form("#sighting-form", sighting: %{call_sign: "w2sit", note: "all clear"})
+    |> render_submit()
 
-    assert html =~ "Thanks"
+    assert has_element?(lv, "#sighting-submitted")
 
     [sighting] = Sightings.list_for_asset_admin_view(asset.id)
     assert sighting.timezone == "America/New_York"
     assert sighting.touch == true
     assert %Geo.Point{} = sighting.point
+    assert sighting.user_id == member.user_id
     assert sighting.member_id == member.id
     assert sighting.operation_id == operation.id
 
@@ -79,9 +101,33 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     assert attendance.source == :asset_checkin
   end
 
+  test "typing another member's call sign does not credit that member", %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture()
+    other = McEmcommFixtures.member_fixture(%{call_sign: "W2OTH"})
+    user = AccountsFixtures.user_fixture()
+    asset = McEmcommFixtures.asset_fixture()
+
+    {:ok, lv, _html} = conn |> log_in_user(user) |> live(~p"/a/#{asset.public_id}/s")
+
+    render_hook(lv, "geolocation", %{"lat" => 43.1568, "lng" => -77.6090, "accuracy" => 5.0})
+
+    lv
+    |> form("#sighting-form", sighting: %{call_sign: other.call_sign})
+    |> render_submit()
+
+    [sighting] = Sightings.list_for_asset_admin_view(asset.id)
+    assert sighting.user_id == user.id
+    assert is_nil(sighting.member_id)
+    assert Operations.list_attendance(operation.id) == []
+  end
+
   test "geolocation denial is recorded", %{conn: conn} do
     asset = McEmcommFixtures.asset_fixture()
-    {:ok, lv, _html} = live(conn, ~p"/a/#{asset.public_id}/s")
+
+    {:ok, lv, _html} =
+      conn
+      |> log_in_user(AccountsFixtures.user_fixture())
+      |> live(~p"/a/#{asset.public_id}/s")
 
     render_hook(lv, "geolocation_denied", %{})
 

@@ -3,14 +3,17 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
 
   import Phoenix.LiveViewTest
 
+  alias McEmcomm.AccountsFixtures
   alias McEmcomm.McEmcommFixtures
   alias McEmcomm.Sightings
 
   setup do
     asset = McEmcommFixtures.asset_fixture(%{name: "Field Go-Kit"})
 
+    visitor = AccountsFixtures.user_fixture()
+
     {:ok, sighting} =
-      Sightings.record_visit(%{
+      Sightings.record_visit(visitor, %{
         asset_id: asset.id,
         session_token: "tok",
         visited_at: DateTime.utc_now(),
@@ -20,12 +23,13 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
 
     {:ok, _sighting} = Sightings.submit(sighting, %{"call_sign" => "W2SEE", "note" => "spotted"})
 
-    %{asset: asset}
+    %{asset: asset, visitor: visitor}
   end
 
   test "a member sees the submission log but no map and no admin-only columns", %{
     conn: conn,
-    asset: asset
+    asset: asset,
+    visitor: visitor
   } do
     member = McEmcommFixtures.member_fixture()
 
@@ -37,11 +41,13 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
     refute html =~ "Sighting map"
     refute html =~ "203.0.113.5"
     refute html =~ "SecretAgent"
+    refute html =~ visitor.email
   end
 
   test "an admin sees the full sighting log, map, and admin-only columns", %{
     conn: conn,
-    asset: asset
+    asset: asset,
+    visitor: visitor
   } do
     scope = McEmcommFixtures.admin_scope_fixture()
 
@@ -52,6 +58,8 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
     assert html =~ "Sighting map"
     assert html =~ "W2SEE"
     assert html =~ "203.0.113.5"
+    # Who was logged in for the scan.
+    assert html =~ visitor.email
   end
 
   test "the map filter defaults to the last seen date and supports last-N modes", %{
@@ -61,7 +69,7 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
     last_seen = DateTime.add(DateTime.utc_now(), -5, :day)
 
     {:ok, located} =
-      Sightings.record_visit(%{
+      Sightings.record_visit(AccountsFixtures.user_fixture(), %{
         asset_id: asset.id,
         session_token: "tok-geo",
         visited_at: last_seen

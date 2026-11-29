@@ -608,7 +608,7 @@ defmodule McEmcomm.MCP.ToolsTest do
       retired = McEmcommFixtures.asset_fixture(%{name: "Old Radio", active: false})
 
       {:ok, sighting} =
-        McEmcomm.Sightings.record_visit(%{
+        McEmcomm.Sightings.record_visit(McEmcomm.AccountsFixtures.user_fixture(), %{
           asset_id: asset.id,
           session_token: "tok",
           visited_at: DateTime.utc_now(),

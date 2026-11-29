@@ -123,7 +123,10 @@ defmodule McEmcommWeb.SeoMetadataTest do
   test "the sighting page is kept out of the index by header and tag", %{conn: conn} do
     asset = McEmcommFixtures.asset_fixture()
 
-    conn = get(conn, ~p"/a/#{asset.public_id}/s")
+    conn =
+      conn
+      |> log_in_user(McEmcomm.AccountsFixtures.user_fixture())
+      |> get(~p"/a/#{asset.public_id}/s")
 
     assert get_resp_header(conn, "x-robots-tag") == ["noindex, nofollow"]
 

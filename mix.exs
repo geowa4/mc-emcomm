@@ -15,8 +15,7 @@ defmodule McEmcomm.MixProject do
       listeners: [Phoenix.CodeReloader],
       releases: releases(),
       dialyzer: dialyzer(),
-      usage_rules: usage_rules(),
-      hex: hex()
+      usage_rules: usage_rules()
     ]
   end
 
@@ -107,7 +106,6 @@ defmodule McEmcomm.MixProject do
 
       # Assets, sightings, uploads
       {:eqrcode, "~> 0.2.1"},
-      {:ua_inspector, "~> 3.12"},
       {:req_s3, "~> 0.2"},
       {:ecto_network, "~> 1.6"},
 
@@ -188,10 +186,8 @@ defmodule McEmcomm.MixProject do
         "esbuild mc_emcomm --minify",
         "phx.digest"
       ],
-      # Both dependency audits in one step. They cover different ground —
-      # hex.audit reports retired packages, deps.audit reports advisories —
-      # and each identifies an acknowledged advisory its own way; see
-      # acknowledged_advisory_ids/0.
+      # Both dependency audits in one step. Nothing is acknowledged for
+      # hex.audit; deps.audit skips the ids in acknowledged_advisory_ids/0.
       audit: [
         "hex.audit",
         "deps.audit --ignore-advisory-ids #{Enum.join(acknowledged_advisory_ids(), ",")}"
@@ -222,7 +218,6 @@ defmodule McEmcomm.MixProject do
         "sobelow --config",
         &check_agents_md_bridges/1,
         "usage_rules.sync --check",
-        &ensure_ua_inspector_databases/1,
         "test --cover",
         &dialyzer_dev/1
       ]
@@ -267,16 +262,6 @@ defmodule McEmcomm.MixProject do
     end
   end
 
-  # CI downloads the ua_inspector parser databases only when the build cache
-  # lacks them; do the same here before the test run needs them.
-  defp ensure_ua_inspector_databases(_args) do
-    pattern = Path.join(Mix.Project.build_path(), "lib/ua_inspector/priv/*.yml")
-
-    if Path.wildcard(pattern) == [] do
-      Mix.Task.run("ua_inspector.download", ["--force", "--quiet"])
-    end
-  end
-
   # The dialyzer CI job runs in :dev (PLTs under priv/plts); a sub-shell keeps
   # that env while the rest of `prepush.ci` runs in :test.
   defp dialyzer_dev(_args) do
@@ -312,52 +297,16 @@ defmodule McEmcomm.MixProject do
     ]
   end
 
-  # Advisories acknowledged after review (`mix hex.audit` runs in CI). Remove
-  # each entry once the fix is released and the dependency updated.
-  defp hex do
-    [
-      # gun comes in through the dev-only Sprites SDK, which uses it purely as
-      # an HTTP/WebSocket client against api.sprites.dev with fixed headers.
-      # The advisory is a response-splitting issue that requires
-      # attacker-controlled header values, which the `mix sprite.*` tasks
-      # never send. Affected: gun 2.8.0 (latest as of 2026-11).
-      #
-      # hackney comes in solely through ua_inspector, which uses it only in
-      # the offline `mix ua_inspector.download` task (fetching its parser
-      # database from a fixed GitHub URL, not part of request handling).
-      # McEmcomm calls UAInspector.parse/2 when recording a sighting, but
-      # parsing reads only the ETS-loaded databases and never touches
-      # hackney, so its CRLF-injection/SSRF/TLS-timeout advisories have no
-      # exercised code path here. The pinned-CA advisory (CVE-2026-115693)
-      # needs custom `cacerts`/`cacertfile` options, which nothing here sets,
-      # and the idna one (CVE-2026-117678, hackney's IDNA dependency) needs
-      # attacker-supplied punycode hostnames, which that task never sees.
-      # ua_inspector pins hackney ~> 1.0, so no fixed release is reachable.
-      # Affected: hackney 1.25.0, idna 6.1.1 (as of 2026-11).
-      ignore_advisories: [
-        "CVE-2026-47069",
-        "CVE-2026-47071",
-        "CVE-2026-47075",
-        "CVE-2026-47076",
-        "CVE-2026-115693",
-        "CVE-2026-117678"
-      ]
-    ]
-  end
-
-  # The GHSA counterparts of the CVEs `hex/0` acknowledges, for `mix deps.audit`
-  # (`mix hex.audit` matches advisories by CVE, mix_audit by GHSA id, so the
-  # same reviewed set has to be spelled both ways).
+  # Advisories acknowledged after review, for `mix deps.audit` (GHSA ids).
+  # Remove each entry once the fix is released and the dependency updated.
+  #
+  # gun comes in through the dev-only Sprites SDK, which uses it purely as
+  # an HTTP/WebSocket client against api.sprites.dev with fixed headers.
+  # The advisory is a response-splitting issue that requires
+  # attacker-controlled header values, which the `mix sprite.*` tasks
+  # never send. Affected: gun 2.8.0 (latest as of 2026-11).
   defp acknowledged_advisory_ids do
-    ~w(
-      GHSA-w4f7-4cxr-rv3c
-      GHSA-gp9c-pm5m-5cxr
-      GHSA-j9wq-vxxc-94wf
-      GHSA-mp55-p8c9-rfw2
-      GHSA-pj7v-xfvx-wmjq
-      EEF-CVE-2026-115693
-      EEF-CVE-2026-117678
-    )
+    ~w(GHSA-w4f7-4cxr-rv3c)
   end
 
   # usage_rules keeps the dependency usage rules in AGENTS.md's managed section
