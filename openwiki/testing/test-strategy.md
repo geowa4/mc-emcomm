@@ -1,0 +1,238 @@
+---
+type: testing
+title: Test Strategy and Support
+description: How the mc_emcomm test suite is organized and run, including the Ecto SQL sandbox, Mox storage mock, Swoosh test adapter, disabled config-gated processes, LiveView and PhoenixTest conventions, and the precommit and prepush quality gates.
+tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T20:17:33.094Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
+    resource: repo://config/test.exs
+  - id: openwiki-source-33d5629953d63ec6ef5e131d
+    resource: repo://lib/mc_emcomm/storage.ex
+  - id: openwiki-source-b6d5454407dd485db72748bc
+    resource: repo://lib/mc_emcomm/storage/client.ex
+  - id: openwiki-source-19fbc20699a8fb92055ed928
+    resource: repo://mix.exs
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
+  - id: openwiki-source-92963c5f6983e09757957fff
+    resource: repo://test/deploy_workflow_test.exs
+  - id: openwiki-source-3395d62cf343e8e40f1b3b9b
+    resource: repo://test/mc_emcomm_web/components/core_components_test.exs
+  - id: openwiki-source-24b426754d68e35d7d2863da
+    resource: repo://test/mc_emcomm_web/components/layouts_test.exs
+  - id: openwiki-source-6dd25bcd89a48e01aa906460
+    resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
+  - id: openwiki-source-fd5d37a12ba03703477dfab1
+    resource: repo://test/mc_emcomm_web/live/admin_live/document_index_test.exs
+  - id: openwiki-source-506c69849b3d615820f7379c
+    resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
+  - id: openwiki-source-d87f782a2c3c0261e77cd6ac
+    resource: repo://test/mc_emcomm_web/live/user_live/mail_failure_test.exs
+  - id: openwiki-source-503a0140fe7203654cacb316
+    resource: repo://test/mc_emcomm_web/plugs/cache_raw_body_test.exs
+  - id: openwiki-source-d968407bafd60b03233b2feb
+    resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
+  - id: openwiki-source-cf3f7b9a0dce0fb7f7fc5839
+    resource: repo://test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs
+  - id: openwiki-source-31fbaa3e8a724cc3176174ad
+    resource: repo://test/mc_emcomm/aprs/client_test.exs
+  - id: openwiki-source-699582266e9f83aafdca8cf2
+    resource: repo://test/mc_emcomm/health/probe_failure_test.exs
+  - id: openwiki-source-019303a841fe857f894818d8
+    resource: repo://test/mc_emcomm/health/probe_test.exs
+  - id: openwiki-source-4bfe8defae8b996894b5322f
+    resource: repo://test/mc_emcomm/mcp/tools_test.exs
+  - id: openwiki-source-649af6541797c2b829b8149e
+    resource: repo://test/mix/tasks/sync_test.exs
+  - id: openwiki-source-85642051dae70b0536e8ed98
+    resource: repo://test/support/conn_case.ex
+  - id: openwiki-source-acc999e7a139de3b1d32e34e
+    resource: repo://test/support/data_case.ex
+  - id: openwiki-source-7b432a03d4b37df1ae758591
+    resource: repo://test/support/failing_body_adapter.ex
+  - id: openwiki-source-52713c8da180f7a7bbff71a5
+    resource: repo://test/support/failing_mail_adapter.ex
+  - id: openwiki-source-2c92136a43926b20b1fa59ce
+    resource: repo://test/support/fixtures/accounts_fixtures.ex
+  - id: openwiki-source-24370ec5b84f9bd9b7499cb3
+    resource: repo://test/support/fixtures/mc_emcomm_fixtures.ex
+  - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
+    resource: repo://test/support/mocks.ex
+  - id: openwiki-source-cabfd575f099cb008fa280b1
+    resource: repo://test/test_helper.exs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+
+# Test Strategy and Support
+
+The suite is plain ExUnit on Phoenix 1.8 and LiveView, run against a real PostGIS-enabled PostgreSQL. Every test case template, fixture module and mock lives in `test/support`, which is compiled only in `:test`. The spec for the whole approach is `SPEC.md` §18. Contributor commands are in `CONTRIBUTING.md` § Testing. MCP-specific testing is covered in [MCP Testing](mcp-testing.md). How CI runs the suite is covered in [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md). The pre-merge routine is in [Change Checklist](../workflows/change-checklist.md).
+
+## Stack and entrypoints
+
+| Piece | Role |
+| --- | --- |
+| ExUnit, `Ecto.Adapters.SQL.Sandbox` | Test runner and per-test database isolation |
+| `Phoenix.LiveViewTest`, `PhoenixTest`, `LazyHTML` | LiveView driving, endpoint-level flows, and parsed-HTML queries (`lazy_html` and `phoenix_test` are `:test`-only deps) |
+| Mox | Storage behaviour mock only |
+| Swoosh `Test` adapter | Captures mail instead of sending it |
+| `stream_data` | Declared as a dev/test dependency; no test currently uses it |
+
+`mix test` is aliased to run `ecto.create --quiet` and `ecto.migrate --quiet` first, so the test database (`mc_emcomm_test` plus the optional `MIX_TEST_PARTITION` suffix) is created and migrated automatically. `test/test_helper.exs` does two things: `ExUnit.start()` and putting the Repo sandbox in `:manual` mode, so no test touches the database unless a case template checked out a connection.
+
+Useful commands (from `CONTRIBUTING.md`): `mix test path/to/test.exs:42` for one test, `mix test --failed`, `mix test --cover`, and `mix precommit` as the pre-commit gate. `precommit` and `prepush` run with `MIX_ENV=test` (`cli/0` in `mix.exs`).
+
+## Test environment configuration
+
+`config/test.exs` makes the application inert and deterministic:
+
+- **Database.** Postgres on `localhost` with `postgres`/`postgres` credentials, port from `PGPORT`, pool `Ecto.Adapters.SQL.Sandbox`, pool size `System.schedulers_online() * 2`. Argon2 cost is dropped to `t_cost: 1, m_cost: 8` so password hashing is fast.
+- **Endpoint.** `server: false`; `PhoenixTest` is pointed at `McEmcommWeb.Endpoint` and drives it directly.
+- **Mailer.** `Swoosh.Adapters.Test`, with the Swoosh API client disabled.
+- **Storage.** `:storage_client` is `McEmcomm.StorageMock` and `s3_bucket` is `"mc-emcomm-test"`, so no code reaches Tigris.
+- **Background processes switched off.** `:start_retention_scrubber`, `:start_health_probe` and `:start_aprs_client` are all `false`. The comments in the config give the reasons. The health probe's boot-time query races the sandbox mode flip. The APRS-IS client would open a real socket and query outside the sandbox. The retention scrubber is exercised directly through `McEmcomm.Sightings.scrub_before/1`. Tests for the probe and APRS client start their own supervised instance.
+- **Metrics port** is `0`, so the OS picks a free port.
+- **MCP** is enabled with a very large `rate_limit` (100,000) so the suite never trips the limiter. `McEmcommWeb.Plugs.MCPRateLimitTest` lowers it itself.
+- **Resend webhook secret** is fixed, so `McEmcomm.ResendHelpers.sign_webhook/3` can produce valid Svix-style signatures.
+- LiveView's expensive runtime checks are on, the plug init mode is `:runtime`, and the logger level is `:warning`.
+
+## Case templates and the sandbox
+
+`McEmcomm.DataCase` and `McEmcommWeb.ConnCase` both call `McEmcomm.DataCase.setup_sandbox/1`. It starts a sandbox owner with `shared: not tags[:async]` and stops it in `on_exit`. This yields the central concurrency rule:
+
+- `async: true` tests get a private connection. Only the test process, and processes it spawns with `$callers` or allowances, can reach the repo.
+- `async: false` tests run the sandbox in shared mode, so any process, such as a started GenServer, can query on the test's connection without an explicit allowance.
+
+`DataCase` imports `Ecto`, `Ecto.Changeset` and `Ecto.Query`, aliases `Repo`, and provides `errors_on/1`, which turns changeset errors into a map of messages for assertions.
+
+`ConnCase` sets `@endpoint`, imports `Plug.Conn`, `Phoenix.ConnTest`, `PhoenixTest`, verified routes (`~p`), and supplies `conn: build_conn()` in the context. Its helpers:
+
+- `register_and_log_in_user/1` (a `setup` callback): creates a user, builds a `Scope`, and logs in. It honours a `:token_authenticated_at` tag, which tests use for sudo-mode freshness.
+- `log_in_user/3`: generates a real session token and puts it in the test session.
+- `put_pending_two_factor/3`: parks a half-finished 2FA login in the session via `UserAuth.build_pending_two_factor/3`, with `:at` and `:attempts` overrides to simulate expiry and lockout.
+- `assert_logged_in_menu/2`: fetches `/` and proves the signed-in navigation shows, so a login is verified by a subsequent request and not just a redirect.
+
+## Fixtures
+
+Fixtures call the real context functions, never raw inserts, so they exercise production validations and state transitions.
+
+- `McEmcomm.AccountsFixtures` (`test/support/fixtures/accounts_fixtures.ex`): `user_fixture/1` registers a user and confirms them through a real magic-link flow. `extract_user_token/1` reads the token out of the captured email body. It also has TOTP helpers (`enable_totp_fixture/1` rewinds `totp_last_used_at` so a code from the current window can be used immediately), `user_with_totp_fixture/1`, and `override_token_authenticated_at/2`.
+- `McEmcomm.McEmcommFixtures` (`test/support/fixtures/mc_emcomm_fixtures.ex`): domain fixtures for members, operations, assets, documents, positions, capabilities, courses, certifications, default locations, nets and APRS positions. `member_fixture/1` reaches `:approved` by creating an admin user and calling `Members.transition_status/3`, rather than writing the status directly. `pending_member_fixture/1` stops before approval. `admin_scope_fixture/0` and `member_scope_fixture/1` return `Scope` structs. `operation_fixture/2` creates an operation that is active now, with one 500 m geofence at Rochester, NY (`geo_point/2` builds `%Geo.Point{srid: 4326}`; note `{lng, lat}` order).
+- `net_session_fixture/2` gives each net a unique `aprs_keyword` (`unique_aprs_keyword/0`). The comment explains why: the partial unique index on active nets would otherwise make one async sandbox block on another's uncommitted row.
+- Names and keys use `System.unique_integer/0`, so concurrent tests don't collide.
+- `McEmcomm.OAuthFixtures`, `McEmcommWeb.MCPHelpers` and `McEmcomm.ResendHelpers` cover the OAuth, MCP request-building and webhook-signing needs. See [MCP Testing](mcp-testing.md) for the first two.
+
+## Mox for storage, and only storage
+
+`test/support/mocks.ex` defines `McEmcomm.StorageMock` with `Mox.defmock(..., for: McEmcomm.Storage.Client)`. The behaviour has four callbacks: `presign_upload/2`, `presign_download_url/1`, `delete_object/1` and `copy_object/2`. `McEmcomm.Storage` resolves its client with `Application.get_env(:mc_emcomm, :storage_client, McEmcomm.Storage.S3)`, so the test config swaps in the mock. The mock is defined in `test/support`, not `test_helper.exs`, so it exists at compile time for `compile --warnings-as-errors`.
+
+Tests that touch storage use `import Mox`, `setup :verify_on_exit!`, and `expect/3` or `stub/3`. They sit in the document, operation-attachment, member-delete, account-merge and resources tests. A missing expected call fails the test, and an unexpected call raises. `McEmcomm.Storage.S3` (the real ReqS3 client) is never exercised and is excluded from coverage. Mox is not used anywhere else. Other external boundaries are replaced differently, as described next.
+
+## Failing adapters and fake servers
+
+Error branches are covered with purpose-built stand-ins, not mocks:
+
+- `McEmcomm.FailingMailAdapter` is a Swoosh adapter whose `deliver/2` returns `{:error, {400, %{"message" => "API key is invalid", ...}}}`, the shape the Resend adapter produces. Tests swap it into `McEmcomm.Mailer` config with `Application.put_env` and restore it in `on_exit`. `UserLive.MailFailureTest` does this and asserts that registration keeps the account, that magic-link login keeps its neutral flash, and that an email change reports failure. It also uses `capture_log` to check the logged cause. The user fixture sends mail, so it must be created *before* the swap.
+- `McEmcommWeb.FailingBodyAdapter` implements only `read_req_body/2` and returns `{:error, :timeout}`. Swap it into a `Plug.Test` conn's `adapter` to hit the body-read error branch of readers such as the raw-body cache.
+- `McEmcomm.Aprs.ClientTest` opens a real `:gen_tcp` listener on an ephemeral port, starts the client under `start_supervised!` pointed at it, and plays the APRS-IS server by hand (login line, `# logresp`, garbage, packets). It asserts the exact filter strings the client sends and the `{:checkin_added, ...}` PubSub message.
+- `Health.ProbeFailureTest` deliberately runs in async (private sandbox) mode and uses `spawn/1`, not `Task`, so the sandbox allowance is not inherited. It proves `Probe.check/0` returns `false` rather than crashing when the repo is unreachable.
+
+## Async versus synchronous tests
+
+A test may be `async: true` only if it shares no mutable global state. `SPEC.md` §18 names the global state that forces synchronous tests, and each maps to concrete test files:
+
+| Global state | Synchronous tests |
+| --- | --- |
+| APRS-IS client process and its socket | `test/mc_emcomm/aprs/client_test.exs` |
+| Readiness flag (`:persistent_term` key `{Probe, :ready?}`) and the shared probe process | `test/mc_emcomm/health/probe_test.exs`, `controllers/health_controller_test.exs` |
+| Mailer adapter swap (global app env) | `live/user_live/mail_failure_test.exs`, `login_local_mail_test.exs` |
+| Storage URL env (`:storage_url`) | `plugs/content_security_policy_test.exs` |
+| Working directory, Mix shell, git env | `test/mix/tasks/sync_test.exs` |
+| MCP config toggles (`:mcp` env) | `controllers/mcp_disabled_test.exs`, `plugs/mcp_rate_limit_test.exs` |
+
+Rules of thumb that follow from the code:
+
+- Any test that does `Application.put_env` must be `async: false` and restore the original value in `on_exit`. The CSP test restores via `fetch_env`, deleting the key if it was previously unset.
+- Any test that starts a process needing the database must either be `async: false` (shared sandbox) or explicitly allow it.
+- `Mix.Tasks.Sync` tests use `@moduletag :tmp_dir`, build bare-origin plus clone git repos, isolate git config via `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_NOSYSTEM`, and swap in `Mix.Shell.Process`. They `cd` into the repo, which is why they cannot run concurrently.
+- Everything else, including most LiveView, context and plug tests, is `async: true`. Uniqueness helpers (`System.unique_integer`, `unique_aprs_keyword/0`) exist so that it can be.
+
+## Assertion style: element IDs and semantic selectors
+
+The project rule (`AGENTS.md`, `SPEC.md` §18) is that tests assert against element IDs and semantic selectors that templates deliberately expose, not against raw HTML strings. In practice:
+
+- LiveView tests drive the UI with `live/2`, then `form(lv, "#registration_form", ...)`, `element(lv, "#document-form")` and `has_element?(lv, "#nav-home")`. Authors add stable DOM IDs in templates for exactly this purpose.
+- Component tests render with `rendered_to_string/1`, parse with `LazyHTML.from_fragment/1`, and query with `LazyHTML.query/2` and `LazyHTML.attribute/2` (see `core_components_test.exs`). They never regex the markup.
+- Substring checks on rendered text, like `assert html =~ "About"` in `live_session_auth_test.exs`, appear for user-visible copy. They are not the way to verify structure or wiring.
+
+### Authorization tests
+
+`test/mc_emcomm_web/live_session_auth_test.exs` is the model for gate tests: one test per `live_session` rule (SPEC §18 lists the required permissions coverage).
+
+- `:public` (`/about`) is reachable anonymously.
+- `:member` (`/app`, via `MemberAuth :require_member`): an anonymous visitor is redirected to `/users/log-in`. A logged-in user with no member profile, or a *pending* member, is redirected to `/`. An approved member and an admin without a member profile are allowed in.
+- `:admin` (`/admin`, via `:require_admin`): anonymous goes to `/users/log-in`, a non-admin member goes to `/`, and an admin gets in.
+
+These assert on `{:error, {:redirect, %{to: ...}}}` from `live/2`, so they test the mount-time gate and not just the rendered page.
+
+### Accessibility assertions
+
+Accessibility requirements (SPEC §23) are tests, and SPEC §18 says they MUST be kept. They use the same selector approach:
+
+- `layouts_test.exs`: skip link `a#skip-to-content[href='#main-content']` landing on `main#main-content[tabindex='-1']`, a `nav[aria-label='Main']` landmark, native `details`/`summary` menus with `aria-label`, and a `#theme-toggle[role='group']` whose buttons have labels.
+- `core_components_test.exs`: input errors are wired through `aria-invalid` and `aria-describedby` pointing at `email-error-0 email-error-1`, modals carry `aria-labelledby`, and decorative icons are `aria-hidden`.
+- Maps are `role='application'` (or `region` for the directory) with an `aria-label`, in the profile, default-location and directory tests.
+- The profile page checks labelled sections and `aria-describedby` on capability switches. The position admin checks named move buttons such as `aria-label='Move President down'`. The login test checks the password-toggle `aria-controls` and `aria-pressed`.
+
+When you add UI, add an ID and an ARIA assertion in the same change.
+
+## Real PostGIS requirement
+
+Geography columns (member QTH points, operation locations, sighting points, net check-in locations) and the `ST_DWithin`-style geofence matching only work on PostGIS, so the suite never fakes the database. Fixtures build real `%Geo.Point{srid: 4326}` values and insert them. CI runs against a `postgis/postgis:17-3.5` service container, and local dev uses a nearby PostGIS minor (the difference is deliberately tolerated). Running `mix test` without a PostGIS-enabled Postgres on the configured host and port will fail at migration time. See [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md) for the CI service definition.
+
+## Coverage gate
+
+`mix test --cover` enforces a 90% summary threshold, set in `test_coverage/0` of `mix.exs`. CI runs it, as does `mix prepush`; `mix precommit` runs plain `mix test`. The percentage is meant to reflect product code, so `ignore_modules` excludes:
+
+- Developer tooling that needs a real Sprite or podman (`Mix.Sprite`, `Mix.Tasks.Sprite.*`, `Mix.Podman`, `Mix.Tasks.Podman.*`, `Mix.Tasks.Dev.Server`).
+- The release-time migrator `McEmcomm.Release`, which runs outside the sandbox.
+- Test scaffolding compiled from `test/support`: the case templates, fixtures, `ResendHelpers`, `FailingBodyAdapter`, `MCPHelpers` and `StorageMock`.
+- The real S3 client `McEmcomm.Storage.S3` and the generated `McEmcomm.PostgrexTypes`.
+
+Note that `FailingMailAdapter` is not in this list. If you add a new support module, check whether it needs excluding. `mix prepush` is the full local mirror of CI (audits, formatting, `compile --warnings-as-errors`, `credo --strict`, sobelow, drift guards, `test --cover`, dialyzer in dev).
+
+## Where tests live
+
+`test/` mirrors `lib/`: `test/mc_emcomm/` for contexts and OTP processes, `test/mc_emcomm_web/` for the web layer, and `test/mix/` for tasks.
+
+| Domain | Tests |
+| --- | --- |
+| Accounts, scope, notifier, 2FA, account merge | `test/mc_emcomm/accounts*`, `account_merge_test.exs`, `test/mc_emcomm_web/user_auth_test.exs`, `live/user_live/*`, `controllers/user_session_controller_test.exs` |
+| Members, positions, directory, deletion | `test/mc_emcomm/members*`, `live/app_live/*`, `live/admin_live/member_index_test.exs`, `position_index_test.exs` |
+| Operations and RSVPs | `operations_test.exs`, `live/operation_live/*`, `live/admin_live/operation_index_test.exs` |
+| Sightings and inventory | `sightings_test.exs`, `sightings_crawler_test.exs`, `retention_scrubber_test.exs`, `live/sighting_live/*`, `live/inventory_live/*`, `plugs/record_sighting_test.exs` |
+| Net logger and APRS | `net_test.exs`, `net_aprs_test.exs`, `aprs/*`, `live/net_live/*`, `active_net_test.exs` |
+| Locations, content, catalogs (capabilities, courses, certifications) | `locations_test.exs`, `live/admin_live/*_index_test.exs`, `live/public_live/*` |
+| MCP and OAuth | `test/mc_emcomm/mcp/*`, `oauth/*`, `test/mc_emcomm_web/mcp/*`, `controllers/oauth_controller_test.exs`, `live/oauth_live/consent_test.exs`, `plugs/mcp_rate_limit_test.exs` (see [MCP Testing](mcp-testing.md)) |
+| Inbound webhooks | `inbound_test.exs`, `controllers/webhook_controller_test.exs`, `plugs/cache_raw_body_test.exs` |
+| Health, metrics, telemetry, release | `health/*`, `controllers/health_controller_test.exs`, `metrics_endpoint_test.exs`, `telemetry_test.exs`, `prom_ex_mcp_plugin_test.exs`, `release_test.exs` |
+| Security headers, SEO, caching | `plugs/content_security_policy_test.exs`, `cache_control_test.exs`, `seo_controller_test.exs`, `seo_metadata_test.exs`, `plugs/trace_context_test.exs` |
+| Components and layouts (accessibility) | `components/core_components_test.exs`, `components/layouts_test.exs` |
+| Dev tooling and repo lint | `test/mix/tasks/sync_test.exs`, `test/mix/sprite_test.exs`, `test/deploy_workflow_test.exs` |
+
+`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. It reads `.github/workflows/deploy.yml` and fails if any rename placeholder (`McEmcommWeb`, `McEmcomm`, `mc_emcomm`, `mc-emcomm`) is hard-coded, because `mix mc_emcomm.rename` would silently leave it behind.
+
+## Adding a test: checklist
+
+1. Choose `DataCase` for contexts and `ConnCase` for anything touching the endpoint or LiveView. Use bare `ExUnit.Case, async: true` for pure functions and component rendering.
+2. Default to `async: true`. Switch to `async: false` only for global state (app env, `:persistent_term`, a named process, the working directory), and restore it in `on_exit`.
+3. Build data with the fixtures. Reach `approved` through a transition and give APRS keywords unique values.
+4. For storage, `import Mox`, `setup :verify_on_exit!`, and expect `McEmcomm.StorageMock` calls. Never call real S3.
+5. Add an element ID in the template and assert with `has_element?/2` or `element/2`. Keep or add the matching ARIA assertion.
+6. Exercise error paths with a failing adapter or fake server rather than skipping them, since the 90% gate counts them.
+7. Run the single test, then `mix precommit`. For changes that touch CI-only steps, run `mix prepush`.

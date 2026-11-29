@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d26fd3e03f07c0f5befeb9b7113d53ea352ea75ef0bf2dc5fc54652ce293f984",
+  "claims": [
+    {
+      "id": "claim_7ae2438c5b204feaa9ba047ca15710aa",
+      "statement": "`mix precommit` runs format --check-formatted, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, then test; Dialyzer is not part of it and runs as a separate CI job, while `mix prepush` mirrors all of CI (audits, sobelow, drift guards, coverage, dialyzer).",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml",
+          "version": "repo-file-v1:sha256:134858254343e316d318650c36d548a16c87be9298a4f3382ff31859bc60ecff"
+        },
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+        },
+        {
+          "resource": "repo://mix.exs",
+          "version": "repo-file-v1:sha256:551f085d7263b307ee7c9899f584cee6e2ffd99bd089101327969f06c3b11e4b"
+        }
+      ]
+    },
+    {
+      "id": "claim_f323db80b2b94b16917f41dfdb23ee25",
+      "statement": "Test coverage is enforced at a 90% threshold via `mix test --cover`, ignoring dev tooling, release migrator, test support and S3 client modules.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+        },
+        {
+          "resource": "repo://mix.exs",
+          "version": "repo-file-v1:sha256:551f085d7263b307ee7c9899f584cee6e2ffd99bd089101327969f06c3b11e4b"
+        }
+      ]
+    },
+    {
+      "id": "claim_2dacf37db71d4969968473510d859e2f",
+      "statement": "Local development requires PostGIS-enabled PostgreSQL 17 (the first migration creates the postgis extension and the app uses geography(Point,4326) with ST_DWithin/ST_Distance); `mix dev.server` starts podman containers (PostGIS + S3Mock), creates/migrates/seeds the DB, fetches ua_inspector data and runs the server with S3Mock storage env.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+        },
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0d4d7d5ae0940c1b25dfb229a83d9a0",
+      "statement": "Blue-green deployment runs old and new code against one database, so schema changes must follow expand-contract (additive migration, code rollout, later contracting migration), with concurrent indexes outside a transaction, NOT VALID check constraints, and production migrations only via McEmcomm.Release.migrate/0.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+        },
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+        }
+      ]
+    },
+    {
+      "id": "claim_e49c19f5096c49d4a9586124f1c9decf",
+      "statement": "McEmcomm.Application starts a one_for_one supervisor with PromEx, telemetry, Repo, DNSCluster, PubSub, TaskSupervisor, the MCP RateLimiter, then Health.Probe, RetentionScrubber and Aprs.Client gated by config flags (start_health_probe, start_retention_scrubber, start_aprs_client, disabled in test), followed by the Endpoint and a private Bandit Prometheus metrics listener.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex",
+          "version": "repo-file-v1:sha256:1dad618b9522b9ffdd0ae81a9e6c0dca7f15263c7ceafa1b6e03401ea98cf48e"
+        }
+      ]
+    },
+    {
+      "id": "claim_5746d0d2ed1f4db798be9679ca3a29da",
+      "statement": "The :browser pipeline applies session, CSRF, a per-request CSP nonce and cache-control no-store, and feeds the public, sighting, member, admin, oauth_consent and auth live_sessions; /app and /admin combine the require_authenticated_user plug with MemberAuth :require_member / :require_admin on_mount hooks.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex",
+          "version": "repo-file-v1:sha256:d8888d19f6a0fec1e77e2397686ae83bd57af9f9e60552a8e23cdd03f84e82c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_4939ee7ed6f444b19d9e34513c4e48a5",
+      "statement": "The MCP and OAuth endpoints run in the :mcp_api pipeline (enabled check, CORS, per-IP rate limit, no browser session or CSRF); POST /mcp additionally passes :mcp_auth (bearer auth and per-token rate limit), and only /oauth/authorize (consent LiveView) uses the browser pipeline.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex",
+          "version": "repo-file-v1:sha256:d8888d19f6a0fec1e77e2397686ae83bd57af9f9e60552a8e23cdd03f84e82c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ce71c18428c45b48d9cea2b70b8304b",
+      "statement": "The sighting route /a/:public_id/s goes through the :record_sighting pipeline, which sets x-robots-tag noindex and runs the RecordSighting plug before the LiveView so the visit is recorded from the disconnected request.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex",
+          "version": "repo-file-v1:sha256:d8888d19f6a0fec1e77e2397686ae83bd57af9f9e60552a8e23cdd03f84e82c6"
+        }
+      ]
+    },
+    {
+      "id": "claim_3c7da45d7d63477ba725699f20e7ef8a",
+      "statement": "The MCP server is hand-rolled (no MCP/OAuth framework dependencies), speaks only MCP revision 2026-07-28 (stateless, no initialize/sessions/SSE), and its tools reuse existing context functions and re-check McEmcomm.Accounts.Scope on every call; tokens and secrets are stored SHA-256-hashed and never logged.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+        },
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+        }
+      ]
+    },
+    {
+      "id": "claim_e55d8a2525be4bea8fc6a3002736711c",
+      "statement": "Auth invariants: TOTP codes are verified only in UserSessionController.verify_two_factor/2, users are looked up via Accounts.get_user_by_email/1 because users may hold several emails, account merge never absorbs a 2FA-enabled account, and inbound Resend webhook signatures are verified manually without a svix dependency.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md",
+          "version": "repo-file-v1:sha256:87a085f49cbd31a74c98942bb2c93b4e22445e84059ca29af95b07c54eea3dbf"
+        },
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+        }
+      ]
+    },
+    {
+      "id": "claim_b3d2bad9e84042e7b0e2df178cdd9a3e",
+      "statement": "Fly deployment requires min_machines_running = 1 so background GenServers are not stopped, and every successful CI run on the default branch deploys through deploy.yml.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+        }
+      ]
+    },
+    {
+      "id": "claim_96dfce4eeb544b89957f65980850af83",
+      "statement": "Member PII never renders on public routes; raw sighting telemetry is admin-only, gated at query and template layers, and nulled by the supervised RetentionScrubber after MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS (default 90).",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md",
+          "version": "repo-file-v1:sha256:24d9294590f99824d40a0e4cac72ebf104177def305011695e6b929998b55373"
+        },
+        {
+          "resource": "repo://README.md",
+          "version": "repo-file-v1:sha256:663a7c5c361d5d90150390f1a92f8a27125684acc57daf8e8eeb6bf873686e8b"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:702aa9d97bb225444d67374f50e40b7ac9ebac6d502d57a2350f0f57750ef8d8",
+  "claims": [
+    {
+      "id": "claim_c70f34345bb347eda6eadc2f28d66755",
+      "statement": "GET /healthz/live always returns 200 with no dependencies, GET /healthz/ready returns 200 or 503 based solely on the cached Health.Probe value, and GET /healthz/version returns the GIT_SHA build identity; all responses carry cache-control no-store so proxies cannot replay a stale ready response.",
+      "evidence": [
+        {
+          "resource": "repo://config/runtime.exs#L10-L17",
+          "version": "repo-lines-v1:sha256:fc48bcb5d8a2063df34d8eda1ff095b0fe394670bafc37f6bc8e2ffb05668b49:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI2Mzc5YzY3N2E5NmRiZGJkNGYxN2Y0ZTAxNDIyOWI4MTE0MmM0N2ZkZGZlODFmNzBmZWRkZjA3MTIxNjg5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmODQ2ODY0NmFkOTIyODBjYzgxMjZlOWU1MmM2YTRlZDYyNjZhZjMwMWUyYWVhYjYyMmM3OGNhOTdlMDQ4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdkYTMzYjU0ZWE2NzAwY2Q5Mjc5OGE0YmJlMGFkZDUwOWZkOWMxZTk5N2ZiMzNlZTMyNDQ1YTk1YmY1ODBlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTE2NGVkNmNhNjFiM2FiMmM0YWZmZTg5ODI2YzQyM2EwZWNjMjZmOWUyZGYxM2E1OWY3ZDQ5YWQ4NmRiZGQ1OSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/health_controller.ex",
+          "version": "repo-file-v1:sha256:95f28b4fcb137763cc151d8ff1bef5de09be2a0f8f3621d5badfcbe856b5a3b9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L158-L162",
+          "version": "repo-lines-v1:sha256:9b66a087a59f0cce06266b3c611739a733182fb52c62fad2ac293913ed330bc9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMyNzRmMTJjNzMxMDc2MWM3MTI0ZTk4YjYwMzc0YzA1ZTY2NzE1MmZjZTM2OTZiZGI3NDFjNzI0OThlODZmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNkOWViNzQ0NmFmZWZlOTNiODM0MzY2NDY2MjUxZmNkNWUyODUxMzEyNjg1OTg1YjY4MThhOWVmMjU0ZGUwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzJkMGE2Mjk4MDY4Y2JkY2Q2MDFkMDNmNzdkNDgxOTJhODM0NjRmYWVhZWRhNjk1YzA1OGE3NzE2MjY4YzJiMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bbb99591b4bc40bdb5350228a9b129e6",
+      "statement": "McEmcomm.Health.Probe runs SELECT 1 against the Repo at boot and every 10 seconds, caching the boolean in :persistent_term (default false until the first success, failures/exceptions/exits count as false), so readiness never touches the connection pool but can lag real DB state by up to one interval.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/health/probe.ex",
+          "version": "repo-file-v1:sha256:870da085a56ba891e8aeb71725134904861be25722f2999ed176d42645e924d9"
+        }
+      ]
+    },
+    {
+      "id": "claim_8884341246954badae4e3060e0ee768a",
+      "statement": "The Health.Probe child is started by McEmcomm.Application only when :start_health_probe is enabled (disabled in test to avoid colliding with the SQL sandbox).",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex#L40-L60",
+          "version": "repo-lines-v1:sha256:b8bb68e680e17786dcee782b508f1a1128018f65c559102939a47e713dbf384c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZWMwYWY4NzU1NGFkZDUyNTZkMzdjZjBhZWIyY2MwMjBmMzZhNzIwZTkyMTE1ZmIyYzZjZTgxZmViNmEyOWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkNDc1OWQyZDIxM2U4OTBlOGRhMjE3ZWFiNTA0NTVjYmFmNWViZDg4ZGJjNDg3MTk4NWI0ZDgwOWVlNThkYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0MTU3MjcyNTUwZjUyZGM5YjBlMTBlMDMwOTQ3NjMzOTlhMzA2ZTk2MjU5Zjg0YWViMWIxOWNhNTUyMmFjOWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3a172be6afb845cb9d016a33f3253a5a",
+      "statement": "In production, force_ssl excludes /healthz/live and /healthz/ready because Fly health checks arrive over plain HTTP; fly.toml uses /healthz/ready as the routing-gating http_service check and /healthz/live as an independent liveness check, and requires min_machines_running = 1 so the probe and PromEx keep running.",
+      "evidence": [
+        {
+          "resource": "repo://config/prod.exs#L11-L21",
+          "version": "repo-lines-v1:sha256:f61d5c2d11562f284bc8cc557e3afc04d05b192573af436848c5b2d8cd1d52bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDM1OGNkOWUyNzUwZDNkMjg5MzA4NDVlZDg2MmQyZjM2MzczZGYyNWZjYmNkODYyY2U0NDQ0MmQ4Y2JhZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwNjQ4Zjc3ZmQ1YTljNjNiM2NkZDBhZjQ5ZGFhMTI5OTIyMGI3NTQxZTg4Y2ExN2VmZTFhNmExMTRiOWZmMmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjZDZjODNhN2VmNWY1YTU1NTc2ZTAzN2MwZjgyZGI5ZmNlYzUwMTNmYTYwZWU1NWE4ZjdmY2MzZWZmZjZlMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2MGNiM2MwZjBiNWNkMDk0YzdjNDEwN2VkN2E3OTcxNmJlODU0MmYwNzI5MWQ0NmVkZmZjZjQ4MjIzYjY1NjcifQ"
+        },
+        {
+          "resource": "repo://fly.toml#L20-L48",
+          "version": "repo-lines-v1:sha256:8341372753d747b9d4943f10f423ddb75a86d1fda25d4af7078a45e959a888f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2N2JmN2YyZjFiZjUzZmNiNGY0ZWUwODFkZjA0NWI0NTc5NThkNTlhNGVhNWJjOWVlZjFhZDMwOWRlMDc0MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3YmVlYjBiMmRlYmU4MjFjNmEyYTExOWQxMmE4MmJhZWViODM2MGU0OGViZGU2NDgyNTFjMDM5YTEyOTJmMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjMGZiN2I4NTUxZjA2MmY2OTQxZjA4MjBjZmE0MWE4MWMwYzk3Y2ZlMDk3NzViOTQ5NjdlYmMxYWI1NzE5Y2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_74a53a8000454da8bc99a5aaf7a3b248",
+      "statement": "Prometheus metrics are served by a dedicated Bandit listener on a private port (default 9091, METRICS_PORT in prod) running McEmcommWeb.MetricsEndpoint, where PromEx.Plug serves GET /metrics and all else returns 404; PromEx's own Cowboy metrics server and Grafana integration are disabled, and Fly scrapes the port over the private network.",
+      "evidence": [
+        {
+          "resource": "repo://config/config.exs#L69-L78",
+          "version": "repo-lines-v1:sha256:60460eed82ca0f4b85948fb0e820ad680df45d6d03173d9190a2a2f135d77201:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZDIyZWI0ZjYxMDhiNjk3MjFhMWM2NmU0ODJmNmUyNWFjNDc5OWNmM2QxNjBkZGI1ZmVlMzk1ZWY5ZDViYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMzlhMDMyOGRlNDQ0ZDBjZTlhOWE0MDM5MDVhMWUxODhiZmMwNGIxNjFhYThjY2ZiYTRkNTY3YWY2ZjFlY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwMjRlOTQwYjYxYTVjMTVjNTM4NmM3YTE5NGNlZDhlYzk5OTA4YTA0MTljNWY3MmYwODE0ZTA2MTc5YzRmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwZTkwOTQyNDI3NTQzYzNiYjA1ZWVjOGVmNTllN2QxNzQ2ODc3MmI5ZGYxMWY0ZTU0ZmQ2ZmI3OWQ4MmZmZGEifQ"
+        },
+        {
+          "resource": "repo://config/runtime.exs#L215-L218",
+          "version": "repo-lines-v1:sha256:af5ba945b8a78fb822ea7768640c496ed5cef1f1d5731bedd327c36671c310ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWJiZjQzMjk1OTg4NWZmMTc1N2QwMTg5OThmNDM0YmI0Y2Q5ZGZiYzdhZWUzZjEyNjRjOGEyMGFjOTgyOWIzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmIxYmQyNWI2MmYxMjQxZjM4Y2FmNzQ5OGZjMzRiMDEzZDE0MjhiYmQxYmE3MjA2MzhlM2RhNjljODc1MDA1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDA0OWIzOGU5YzAzYzQwNzMxMGFkZmQyN2EwMjc4MWJjMjY3MmIyYTkyNjAwY2MzMjM5YjJlY2JmZGVjMjcyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDdlNDZjMTAxYjU5MTI2OWQ5NDNjNTI0NzA5NThiMTE0ZjllMDA0MGYyYjgyOTVhN2UzNDI5YjY2ZDE2NDI3MyJ9"
+        },
+        {
+          "resource": "repo://fly.toml#L49-L52",
+          "version": "repo-lines-v1:sha256:5ad18d96e53793a01c9f5dc92a62eecc5dafb39b71e39c4d231562e1ae3ada12:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQxYzczNTQyMDE4Mzg5NDllN2E1ZDI2NTg3N2FmM2ViN2RmYjZkZWYyNmI1MDMwMjUwMjZkNDE2MWQ5YTIzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWI4NGZkNDI5MTMyZTBlNTM0MzIwZDc2Y2VjNTA4YjBjMjlkZmZjODY4MjI3MzdiMTViNjc3ZDI3ZDE4MjM2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGNiYjJmOGVkYzVlYTVhYWY4Nzc3NTk0Y2VjZmZkYjIxNmNkZTYzZTVjMTMwNjAxMTc4ZTYxYTAzNmM5ZDIxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFlNjdiZmY2Yzg0ZDA5ZjhhZmI0NmJhZWNkOGVjODM1YjdhMmM5NGE5MjY2NjMzZDJiNzA3M2IwYTQ2MGY4YiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex#L14-L36",
+          "version": "repo-lines-v1:sha256:a2d3a4b08f75c5e97d685552a94dbacc4abf519166e97ac910a918b7b01779b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZmJhNDI2NGEwOGZkYTczZTE5M2Y0ZDUzZGNhMTliZjhlOGY1ZWJjZTg4MGYyNDAzNDQ3ZDhlMzQ0ZDRmYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliOTcxNmFmMTM1YTQxMjMxY2Q1Mzk5Yzg1MmZiN2ZjOTJmMGQ1NjRmZTg0ZTdmN2FkNzM3YTI4M2YwNDAxOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZjlkMTIzYWQ5NTM3NTU2ODM2NTQ0YWMxNGExNmNhY2Y1ZWY2YzkyMWM5Yzc0OGVkNzJlOTg3MDBlMTFjYzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNDc1OWQyZDIxM2U4OTBlOGRhMjE3ZWFiNTA0NTVjYmFmNWViZDg4ZGJjNDg3MTk4NWI0ZDgwOWVlNThkYjIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/metrics_endpoint.ex",
+          "version": "repo-file-v1:sha256:0ba8129da8223e7657f4363d0af3ced85e5adcf0af443c2f45dc9859f022beb6"
+        }
+      ]
+    },
+    {
+      "id": "claim_373786ec1e8643cfbc0cc2a8a440e227",
+      "statement": "McEmcomm.PromEx composes the Application, Beam, Phoenix (router/endpoint), and Ecto plugins plus the custom MCPPlugin, with no bundled dashboards.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/prom_ex.ex",
+          "version": "repo-file-v1:sha256:16a691526f0b0a3fcf9579bd13f1c1ffabcb8ed76693279bd64fb934b9be62d0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fe7a5a6f49ea4c42a38f64d8766edc8a",
+      "statement": "McEmcomm.PromEx.MCPPlugin converts the [:mc_emcomm,:mcp,:request,:stop], [:mc_emcomm,:mcp,:tool,:stop], and [:mc_emcomm,:mcp,:oauth] telemetry events into request/tool/OAuth counters and millisecond duration histograms tagged by method, tool, operation and outcome (not user_id).",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex",
+          "version": "repo-file-v1:sha256:5866a7fb84828c3e1f51ae0aaa0e7cdbd9d06bf6b2364f8359ccfdc8092abf38"
+        }
+      ]
+    },
+    {
+      "id": "claim_a08e554d1292418d8f733cf733a7de44",
+      "statement": "MCP telemetry events are emitted by three sources: the MCP transport (request stop, with method/tool/outcome/user_id and no token data), the tool Registry via :telemetry.span around tool execution, and OAuthController/consent LiveView for OAuth operations.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L134-L142",
+          "version": "repo-lines-v1:sha256:ad2ac0efaedb631467af3954acdc2b8068d0558f70c34d68cd8c512ebb0c76b6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJiMGFmNDliNWU5OTc1N2IyMmVmMDUwMmE0ZjBkNzI2MDg5NzE2YmNlOGEzZTA5MTNmODAzYjlkMmJhOTI0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODNiOTAzMzlhMzg3Y2QyMTk0MGQ2NjE5NDk0NGE3YjkyMGFlOTdjMTY0NjNkNTY1NWY4MDAwMTRlODE3NWQ2MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2Q0NGZiMjkxMWY5ZWY2NjZlZmIyNjU0OTM0YTJkNDI2ZTJhODEyY2Q0MzNkMGU3OWM3ZjQyZWQzZmE2MGY2YiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L210-L215",
+          "version": "repo-lines-v1:sha256:28b676b0bb72470ed02c5db7eea9e1cba5cc9e14ed973940c66be6d25df5c656:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjgzYTEzZDk0YWMzYzY1ZTI5ZDhkZjdkNTZkMGMwNmJlYWMwODcwZjI5ZjEzZmFmZjcxODY0OWM0NjM5OWEyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkwNjMyZmZjMzBiNTQ3YjE1MmFmYzcyODAzNGRhZjY4YWQ3ZTFlNmNmMDg2YWVhMmRlNDVhOGMzYjhlYjUyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L190-L190",
+          "version": "repo-lines-v1:sha256:241002731cedc980becc41124d69d888f69ffcbedeb1db622017e268a059f6d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQxMDAyNzMxY2VkYzk4MGJlY2M0MTEyNGQ2OWQ4ODhmNjlmZmNiZWRlYjFkYjYyMjAxN2UyNjhhMDU5ZjZkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjQxMDAyNzMxY2VkYzk4MGJlY2M0MTEyNGQ2OWQ4ODhmNjlmZmNiZWRlYjFkYjYyMjAxN2UyNjhhMDU5ZjZkNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU4OWEwZTc1ZGVkOWUzYTZkZTU1MTc2ZjU4YzMxZWMzNjAxNzdmNjNhMjRhOTUxMTFmZjZlNDg1MGNkOThiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzQ5YThiNTY1ZDUzMzM3NGRiNGFmZjgzOTFmZmY2OTAwMDI0NTEyMzg5ZjliYjBlYjY2MTI5YzQzYzFhYWVmZSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/mcp/transport.ex#L226-L236",
+          "version": "repo-lines-v1:sha256:714526dc2e17ed55eb31fd9065c2937725b104f91a02813d18c15628b8b4c41d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNjlmZWZmYmQ3NGM2ZDM5MWZiNjNhN2E1MjFmYWVlZjA3ZWFkNzhjMTJjNTk1NGJmMzU0NjkxZjI5YTJhNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5YWQ2YzQwMTM1MGM0MGZhMzEyNmMyZGNkYWJmZWU0Y2U5N2EwNDliYTE4YWRiODc1NTQxZjA5YmE3ODE2ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c2413d3620a47d3af81ca758a165f6b",
+      "statement": "McEmcommWeb.Telemetry supervises a telemetry_poller and defines Telemetry.Metrics for Phoenix, Repo, MCP and VM that LiveDashboard consumes; no reporter is attached, so it is separate from the Prometheus output produced by PromEx.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L219-L236",
+          "version": "repo-lines-v1:sha256:b5b65fcef404069a64316d14d5dbb85b1f95ed8bd08152f8e1a0c6ada9038823:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZDhhZjdjZGRiNWY3NzM3YTIwYzRmNDBhZGJjMWIwMzRkOWMwZmNlN2MyMzNjNTljOTJiMjlhOWM2YzFlMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYzg0NzA3MGQwYWY1ZTcwMGIwZjVlNTM3MTE3NTgxYmQ1YTE1Y2UxZjU4M2U3ZTMzNTEwMDkzZjE5MzE1YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NmEwOWE3ODg2NmY1YjIwOTg0OWViYTlhNDAyMjg1YTE5ZTQwMmJmOTU0ZWQ2MTJjYjIzOWMxN2RjMjZjNmEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/telemetry.ex",
+          "version": "repo-file-v1:sha256:c2b25590864cc500d164487894a0c09ce2c9bad29eb4dfd2fb503e4987391bc7"
+        }
+      ]
+    },
+    {
+      "id": "claim_63c9deafb13b4cfb843033b043ec3cc8",
+      "statement": "OpenTelemetry handlers for Phoenix (with LiveView, Bandit adapter), Bandit and Ecto are attached in Application.start before the supervision tree starts; the exporter defaults to :none and prod switches to :otlp only when OTEL_EXPORTER_OTLP_ENDPOINT is set, with service name mc_emcomm and version GIT_SHA.",
+      "evidence": [
+        {
+          "resource": "repo://config/config.exs#L80-L84",
+          "version": "repo-lines-v1:sha256:a481de9e6ee563967b00f65f92aefa1bf6d84338340df3339b7169497dcdb910:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2QwNTI3NWQyZDRiZDE1NmZkNzZkNmNiMjg0NTkxMTc1NTExZGFmMTFhNWQ1MTcxOWEyOTJhZTMyOGI5NTk2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGU1NjE4MTQyYzE4OTIxYWEyNGFjZDFkMGMxMTAwYTc5MmE0OGVjYmU2MGI3NGYwMTViNTM5NTMyYTY1NjEzMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGEzNmQwMzBlOWQ2NDcyNWRkMzIwMTliYjQ2ZDE3ZmJkOWFlMDFkMjUyOWE0ZWI5MTNlNzk4MTlmNjQ1YWQ2MiJ9"
+        },
+        {
+          "resource": "repo://config/runtime.exs#L15-L17",
+          "version": "repo-lines-v1:sha256:58511d09ffa029af5fc48f5ffa78a48ae82cfa9fc89cc82d297487b0c0b0606b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUwYzgwOTFhZTM5Njg0MGJlYjg2MTM1ZTI5MmQyODdhMTE2N2QzMmY2Yzg5MDVjNWFhMTE3MTg4YjI1NjUwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmODQ2ODY0NmFkOTIyODBjYzgxMjZlOWU1MmM2YTRlZDYyNjZhZjMwMWUyYWVhYjYyMmM3OGNhOTdlMDQ4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE1MGQwYTI4MGIyZTFmMTNhMTFkZTg1ZDRhYWFmNTYxMGZkMzdiYmRkOWQwMjVlYWVjMGM3MzE1ZTAzOGFlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTE2NGVkNmNhNjFiM2FiMmM0YWZmZTg5ODI2YzQyM2EwZWNjMjZmOWUyZGYxM2E1OWY3ZDQ5YWQ4NmRiZGQ1OSJ9"
+        },
+        {
+          "resource": "repo://config/runtime.exs#L225-L234",
+          "version": "repo-lines-v1:sha256:0365c022e26574568e44564c665472a5a95c8c15b12eeb0ae40cdd6f72520e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMDY3Mzc0NDYzMTk5YWY3NjdkMTc1NzhjN2Y4MDMyMmJjNmQ0ZTU1OTZiZTkxNzZmYWUxZTEyYmYyODc4MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMmU5MmY4MDI2ZjBkZGU3MGJmYWZlZGVmMjE2MWMwYmZiMzM3ZmU3ZTcwMDNhM2MyMjI2MWE0Nzc1NDUxZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5Yzg0NTc0MGY2MGU5NWRiNWQzZGU0ODg0NTg3NWFiNWEzMmYyZGM1MjJkMWM2ZjZhZGZmYjQ1M2U3YzZhNGIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex#L8-L12",
+          "version": "repo-lines-v1:sha256:5f4c45f4eb6b639c7f1b2c3fb9f51fcdced758df3593478b79eb366648a6bc66:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFkMWQwZDUxNjAwZWYyNGIxY2Y1YjYwNTUyZjNmOWU3MzgzZTU5YWUyN2U1MmVlZWQ0YzkwY2M1ZDA0YjBkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTUzYmEyZTQ3YzMwMWMyNzM5ZGQ1NTQ3NzhmMWYzNTIxMzYxY2FjNmU5MzZhYjcwYTA2ODBhZGJlMTIxNDU2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmQwZmE4MGVlOWJjN2NmMmZmM2FlODlmOTg1YTZiY2JiNmNkNmFlODI0YmQ0Mzg3ZGEzMTNmOGJjNDQ1NTIxYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTVlMmFmMjc2Yjc5Y2RjZDFlODYzY2RmMDQ0ZjdhNjQ4NGEwOGM0MTc4Y2QzOWZhODliYTc0OTFkZjcwOTVkNiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex#L81-L88",
+          "version": "repo-lines-v1:sha256:74f1b0a1207e8e8f17d0860d3cf0b3ec873a61b92af0ec641a0efc036c6abdd8:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDA1MTQ0YjQ1OTg5M2ZiODYwZWQyOTc3N2NjMDY0NjVhZDI2ZTg1ZTllMjU4ZDBhMzZjOWI3NjgzMDIwODYwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE0NjFjZTRjMjBmYWE0Y2VmN2Y0ZTk2MmQyYjc3MWU5OTEzMmRiM2I2NjYzMjU5YTAyNDBiNjBhMGFhOTNlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0247e434f48d4c7295c46ea046f64f2d",
+      "statement": "In releases, opentelemetry_exporter is :permanent and opentelemetry is :temporary so the exporter outlives the SDK and can flush on shutdown.",
+      "evidence": [
+        {
+          "resource": "repo://mix.exs#L290-L301",
+          "version": "repo-lines-v1:sha256:8631efd5c1008eea80e4c3522671dca9a8dc9c6e0d333296497bda9601e9dc09:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwOTI1YjA0MDA2OTU3NTE5NTM1NzEwNTQ1ZmVmMzRhNDliZjQ1ODBhODIwODIwYjI0YzBlZmViZjdmZGE4NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ZWM3MTUwNjJkNThkNGQ3ZDU3YTFkMjE5YjFlYzQ1ZjA0ZGZmMjU4MThiZTNlMTcwNWZmM2JjMWM1MTFkYjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0e0853b8d43443b3ba912e65470df3a4",
+      "statement": "MCP.Transport wraps each request in an mcp.<method> OpenTelemetry span whose parent is extracted from the request _meta traceparent/tracestate/baggage (falling back to the Bandit request span), with MCP method, protocol, client, tool and enduser.id attributes.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/mcp/transport.ex#L196-L224",
+          "version": "repo-lines-v1:sha256:0fce8956225db4bb056d5617766b3854e97f1aac0bbd9f7bbabf02895a729845:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZjFjZGY4ZDkzY2ViM2Q5Njk1YzY4MDg5YzU1MjkyYzMyNmI3ZWQ1OGZiNmMxMzg3MTMzYzhhYzA5MWZhMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMjM1ZjYzOGQxYWI4OTQ3MTFmYzNmNGNhMWJjYjU3NWMwMWFlYjkzMTA0ZmRjNGQ5YTFmZjg4NTE4ZGNjM2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMDdmODQwY2QxZGZjYTk4N2NjYTVkNmY2MjE5NThiOTE3ZDIwNWExYjIxNjhmYzg1ZTkxNGVlYzEzMmE4ZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_51022977c22f4383ad2a5c7e4fc88068",
+      "statement": "McEmcommWeb.Plugs.TraceContext, placed in the endpoint after Plug.RequestId and Plug.Telemetry, copies the current OpenTelemetry trace_id and span_id into Logger metadata (no-op when no span is active), and prod logs use LoggerJSON.Formatters.Basic with request_id, trace_id and span_id metadata for correlation.",
+      "evidence": [
+        {
+          "resource": "repo://config/config.exs#L100-L103",
+          "version": "repo-lines-v1:sha256:a1cc4f5226b2e475b057ada85f1a227595ded72d6a83bd5efeb212dd9aa45e16:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg0MGQzNGU5ODUwYzYzNmY3NmRjNTJiMmFmODRlOWEwYjhmODU2NGE5MGEzYThkZjVkYzVhM2UxNDNhNzY3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAyYzQxNGI1NGNmODZkZmI0ZjkwZGZlN2Q3YmRiZmE2NjZiN2RkZGQzMmYxMjg2ZjIzMGE1YjUzMjQxODE4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNkMjAyMGNiMDI2NTdiMjE2OWRmY2MyN2M4NzE5ODZhMzNjNDY3ZGZiM2JiMjdjMjI1ZjE0MTMzMzg2ZGFhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5ZGM1YjBkM2FjM2Q4NGQ5YWYxZmQwODkyOGQ5OGFhMDFlZmNkNTEyMThkZGY0MTQyYjVlYjdiZGY3NzlkNSJ9"
+        },
+        {
+          "resource": "repo://config/runtime.exs#L236-L240",
+          "version": "repo-lines-v1:sha256:a5f9eacb45b0e1ef69985ae1f2442327ba35fc6e7a3751283043a6b949476e03:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IyZGFmNTQ1YTFjMDFjNDZiNzQ2NzFkZGVhZjljNTQ5ZDI1MjE1Njc2NGFlNjUyODY2NjJiZjgwMGMzYzdkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjNjlkMWQzYTAxMGMyMjZmNzdhODY2M2RkMjRlN2Q0NWFmNGJhOGM3NTE0ZWVmMDI1NWI3MDBjOWU1YzYwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdkZTk4MjBjNzc3YjI4ZTMxYTJiZjgxYWJkMzE0Zjk3M2NjOGM4MDZkMmRkOGI3ZmFiMDA4MmZjZjM1N2FkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRjODZjMjViNjc2NDU1Y2I3OTQ2YjdhOWZlMjQ4ZmM5YmIxNDkzNDhjMTAzZDc4MWM4NjQ1YTUzNzA4ZDQyZCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/endpoint.ex#L55-L58",
+          "version": "repo-lines-v1:sha256:2565fa2996fa2a3a7d0e7e8d24f782728639cc3ad2234be247dffa0af17feadf:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODQ0NmY4MWUzNTMyOTVhNDY0ZDg2MjYzYmM2NDJiMWUwM2Q4NjU1N2Y0NGY1OTQ5NWRjZmI5ZGM1ODhkNTkzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWI1N2M3NDc0ODZhNzM0NTgyMzIzZGY2YjM1NmU1ZjY2NjBmODk4MmM4MmE3NmUxYTA5Yjg0ZmM4YTU2N2JlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGEzN2ZiZmRlNjYzMzAwNTBlYzc3MDBiODU4Mzc5NWY3YzY0NjRjNjM4NjAzM2VkYzA4NjlkMmUxYjc0Zjk2NSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/trace_context.ex",
+          "version": "repo-file-v1:sha256:2ec2657e6be62dac17884196a5914fbb20122d3360d06625ce5c64d73c1b6359"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2720bcb3ab44c9ebf13cb30faa1184d",
+      "statement": "LiveDashboard is mounted at /dev/dashboard in every environment but only behind authenticated-user and admin pipelines, because it exposes process state, ETS and application environment secrets.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L219-L236",
+          "version": "repo-lines-v1:sha256:b5b65fcef404069a64316d14d5dbb85b1f95ed8bd08152f8e1a0c6ada9038823:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZDhhZjdjZGRiNWY3NzM3YTIwYzRmNDBhZGJjMWIwMzRkOWMwZmNlN2MyMzNjNTljOTJiMjlhOWM2YzFlMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYzg0NzA3MGQwYWY1ZTcwMGIwZjVlNTM3MTE3NTgxYmQ1YTE1Y2UxZjU4M2U3ZTMzNTEwMDkzZjE5MzE1YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NmEwOWE3ODg2NmY1YjIwOTg0OWViYTlhNDAyMjg1YTE5ZTQwMmJmOTU0ZWQ2MTJjYjIzOWMxN2RjMjZjNmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b5eb8598b9842c9abee80d4f40fbcd3",
+      "statement": "The Tidewave dev-only MCP server (/tidewave/mcp, local connections only) is plugged into the endpoint only when Mix.env() is :dev, and the dependency is dev-only.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/endpoint.ex#L37-L41",
+          "version": "repo-lines-v1:sha256:a49c4ff41275e4810d1442e1c13c23b823742c21d959dd4f3e4cf4b717be4be4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZmYzI1ZDA2ZTYxODU4MjkyMGU0ZWNmMmI0MjEyM2VlZmRlOTc1Yzk0YjQ5NGY0NjhkMzI1ZDA2MWYyM2FjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGY0Mjk0ZjcwYTkzM2M1OTA1NDU0OTRmMjdiYmEwZjI4OWQwNDRiMjQ4MmUzNTY1ZDdmOTg3MjNjYWNlZTY0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjg3NWM0OTQzNzE5NDJmOGRiZDU1MWNlNDQ0Yzg4MWExYjI3NTk2NTg2ZGYxN2JkNTZlOWVmNTYwMGRmMjRkYyJ9"
+        },
+        {
+          "resource": "repo://mix.exs#L164-L164",
+          "version": "repo-lines-v1:sha256:0e16f11e474ecf1901dbf6733b9120044e7d78979345f160a6ce657730606f77:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUxNmYxMWU0NzRlY2YxOTAxZGJmNjczM2I5MTIwMDQ0ZTdkNzg5NzkzNDVmMTYwYTZjZTY1NzczMDYwNmY3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUxNmYxMWU0NzRlY2YxOTAxZGJmNjczM2I5MTIwMDQ0ZTdkNzg5NzkzNDVmMTYwYTZjZTY1NzczMDYwNmY3NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQzMTA2YjIwOTdhMjU2NzZkNWE5OWQyZWE5ODQ5YzYxNWMxNGQ3ODEwNWNiMTIyMWNiYzM1OTEyY2U2OTg3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjY0MDdkZmIyY2FiMDA3Yzg4ZWQ4YmZhMWIyMDBhNDgwMzZjODZiZjRkNzdiODBkMzllNzNhNTliNzk0NTExNCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

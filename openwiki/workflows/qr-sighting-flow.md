@@ -1,0 +1,155 @@
+---
+type: workflow
+title: "Workflow: QR Scan to Attendance"
+description: End-to-end trace of a QR scan on /a/:public_id/s through the RecordSighting plug, the SightingLive.Show mount, the SightingClient JS hook, form submit, geofence matching and automatic operation attendance.
+tags: [sightings, qr, geofencing, attendance, liveview, workflow]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T19:27:26.390Z
+sources:
+  - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
+    resource: repo://assets/js/hooks/sighting_client.js
+  - id: openwiki-source-53790c3b52da7483031fb550
+    resource: repo://lib/mc_emcomm_web/live/sighting_live/show.ex
+  - id: openwiki-source-787fce8939160df205e10e29
+    resource: repo://lib/mc_emcomm_web/plugs/record_sighting.ex
+  - id: openwiki-source-c440261b7012131fce595b92
+    resource: repo://lib/mc_emcomm_web/router.ex
+  - id: openwiki-source-44a1ee6ac714bb94da35c5b8
+    resource: repo://lib/mc_emcomm/operations.ex
+  - id: openwiki-source-ed000add9b11fc12a00da059
+    resource: repo://lib/mc_emcomm/sightings.ex
+  - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
+    resource: repo://lib/mc_emcomm/sightings/sighting.ex
+  - id: openwiki-source-1e58d24aacb4bc9700c42ff0
+    resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
+  - id: openwiki-source-7bbc4f28fcea57caa3163138
+    resource: repo://test/mc_emcomm/sightings_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+# Workflow: QR Scan to Attendance
+
+A QR code on an asset points at `/a/:public_id/s`. Scanning it writes one `sightings` row. Three **update points** fill that row in as the visit proceeds. The last of them can also turn the sighting into `operation_attendance` for an approved member. For the concepts behind this, see [Geofencing and Sightings](../concepts/geofencing-and-sightings.md) and [Operations and RSVPs](../concepts/operations-and-rsvps.md). For what is stored and when it is scrubbed, see [Privacy and Retention](../operations/privacy-and-retention.md).
+
+## The three update points
+
+| Point | Trigger | Owner | What is written |
+|---|---|---|---|
+| 0 | HTTP request, before the LiveView | `McEmcommWeb.Plugs.RecordSighting` → `Sightings.record_visit/1` | Row created from request metadata |
+| 1 | Socket connect, `SightingClient` hook `mounted()` | `SightingLive.Show` `client_env`, `geolocation` and `geolocation_denied` events | Client environment, then geolocation or a denial flag |
+| 2 | Form submit | `SightingLive.Show` `submit` event → `Sightings.submit/3` | Submitter fields, member link, geofence match, attendance |
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant P as RecordSighting plug
+    participant L as SightingLive.Show
+    participant S as Sightings context
+    participant O as Operations context
+
+    B->>P: GET /a/public_id/s
+    P->>S: record_visit (update point 0)
+    S-->>P: sighting row
+    P-->>L: session holds sighting_id and token
+    L->>S: get_for_session on disconnected mount
+    L-->>B: HTML with form and hook element
+    B->>L: WebSocket connect, mount again
+    B->>L: client_env (update point 1a)
+    L->>S: record_client_env
+    B->>L: geolocation or geolocation_denied (update point 1b)
+    L->>S: record_geolocation
+    B->>L: submit form (update point 2)
+    L->>S: submit
+    S->>O: match_location
+    O-->>S: nearest location and operation, or nil
+    S->>O: record_attendance, only for an approved member
+    S-->>L: submitted sighting
+    L-->>B: thanks message
+```
+
+The diagram shows the three update points in order, from the initial HTTP scan to the attendance write.
+
+## Update point 0: the plug
+
+The route `live "/a/:public_id/s", SightingLive.Show` sits in its own scope. That scope pipes through `[:browser, :record_sighting]` and belongs to the `:sighting` live session (`lib/mc_emcomm_web/router.ex`). The `:record_sighting` pipeline first sets `x-robots-tag: noindex, nofollow`, then runs `RecordSighting`. The plug runs on the plain HTTP conn, before the LiveView's disconnected render. A visit is therefore captured even if the WebSocket never connects.
+
+`RecordSighting.call/2` does the following:
+
+1. It acts only when the path has a `public_id` param. Any other conn passes through untouched.
+2. It skips the asset lookup for crawlers. `Sightings.crawler_user_agent?/1` combines a regex (`bot|crawl|spider|slurp|fetch|preview|scan|facebookexternalhit`) with `UAInspector.bot?/1`.
+3. If the asset is missing, retired (`active: false`) or the visitor is a crawler, it writes no row. It also deletes `sighting_id` and `sighting_session_token` from the session. This stops the LiveView falling back to a sighting left over from a previous scan.
+4. Otherwise it generates a 24-byte random `session_token` and calls `Sightings.record_visit/1`. The row stores:
+   - `remote_ip`, taken from `fly-client-ip`, then the first `x-forwarded-for` entry, then `conn.remote_ip`;
+   - `fly-region`;
+   - `user-agent`, the `sec-ch-ua*` client hints, `accept-language` and `referer`.
+5. `record_visit/1` merges in browser, OS and device columns parsed by UAInspector. If the UA databases were never downloaded, those columns stay `nil` instead of failing.
+6. It stores `sighting_id` and `sighting_session_token` in the plug session. Both the disconnected and the connected LiveView mounts receive that session.
+
+A crawler or unknown asset still reaches the LiveView, which then flashes an error and redirects to `/`. The plug test asserts this redirect and that no sighting row exists for a Googlebot visit.
+
+## Mounting the LiveView
+
+`SightingLive.Show.mount/3` loads the asset by `public_id`. It then calls `Sightings.get_for_session(session["sighting_id"], session["sighting_session_token"], asset.id)`. That function returns the row only if all of these hold:
+
+- the id is an integer and the token is a binary;
+- the row's `asset_id` equals the asset being viewed;
+- the token matches under `Plug.Crypto.secure_compare/2`.
+
+The `asset_id` check stops a session from an earlier scan of a different asset attaching a submission to this one. The outcomes are:
+
+- **Unknown or inactive asset:** flash "That asset couldn't be found." and `push_navigate` to `/`.
+- **No matching sighting:** flash asking the visitor to rescan the QR code, then redirect to `/`.
+- **Success:** assign the asset, a presigned image URL, the sighting and `submitted`. `submitted` is true when `submitted_at` is already set. The form is prefilled with the member's call sign if `current_scope.member` has one. The page also sets `noindex: true`.
+
+The page renders only the asset image, name, description and the form, plus a hidden `#sighting-client` element carrying `phx-hook="SightingClient"`. It does not render a sighting log, a map or metadata. Those live in the member and admin inventory views. Once `submitted` is true the form is replaced by a "sighting has been recorded" notice.
+
+## Update point 1: the SightingClient hook
+
+`assets/js/hooks/sighting_client.js` runs in `mounted()`, so only when the socket connects. It does two things:
+
+1. **Client environment.** It pushes `client_env` with the timezone, screen width and height, device pixel ratio, languages, `navigator.connection.effectiveType` and a touch flag. The LiveView passes these to `Sightings.record_client_env/2` and adds `connected_at` using the server clock.
+2. **Geolocation.** It calls `navigator.geolocation.getCurrentPosition` with `enableHighAccuracy: true` and a 10 second timeout.
+   - On success it pushes `geolocation` with `lat`, `lng`, `accuracy`, `altitude`, `heading` and `speed`. The handler builds a `Geo.Point` through `MapHelpers.point/2` and stores it with `located_at`.
+   - If the API is missing, the user denies the prompt or the call times out, it pushes `geolocation_denied`. The server then records only `geo_denied: true`.
+
+A geolocation handler updates the socket's `sighting` assign with the returned row. This is important because the submit step reads the point from that assign. The `client_env` handler does not reassign it.
+
+## Update point 2: submit, geofence match, attendance
+
+The form has `call_sign`, an optional `note` and a `claimed_responsibility` checkbox. The `submit` event calls `Sightings.submit/3`, passing the logged-in member as `current_member` when there is one.
+
+`submit/3` proceeds as follows:
+
+1. **Member link.** It trims and upcases the call sign. The matched member is `current_member`, or else the `approved` member with that call sign. A logged-in submitter's identity wins over whatever call sign they type. An unrecognised call sign links no member but is still stored on the sighting.
+2. **Geofence match.** `geofence_match/2` runs only if the sighting has a `Geo.Point`. It calls `Operations.match_location(point, now)`. That query joins `OperationLocation` to `Operation` and keeps operations whose `starts_at..ends_at` window contains the submit time. It requires `ST_DWithin(location.point, point, geofence_radius_m)`, orders by `ST_Distance` and takes one row. The result is the nearest location of a currently running operation, or `nil`. If the visitor denied location, no operation is matched.
+3. **Attribute whitelist.** The form payload comes over the socket and a client can shape it freely. `submit/3` keeps only `call_sign`, `note` and `claimed_responsibility`. It then adds server-resolved `submitted_at`, `member_id`, `operation_id` and `operation_location_id`. `verified` is never writable here. An admin sets it through `Sightings.verify/2`.
+4. **Persist.** `Sighting.submit_changeset/2` casts those fields and the repo updates the row.
+5. **Attendance.** `maybe_record_attendance/3` fires only if the update succeeded, the matched member has `status: :approved` and an `operation_id` was found. It calls `Operations.record_attendance(operation_id, member.id, :asset_checkin, sighting_id: ..., recorded_at: submitted_at)`. That insert uses `on_conflict: :nothing` on `[:operation_id, :member_id]`. Repeated check-ins, or an earlier manual record, never duplicate or overwrite attendance.
+
+On success the LiveView sets `submitted: true`. On a changeset error it re-renders the form with the errors.
+
+Attendance is therefore gated by three conditions: an approved member (via login or call sign), a captured location, and an operation running at that place and time. Missing any one of them still leaves a recorded sighting, just without attendance.
+
+## Failure and edge behaviour
+
+- **WebSocket never connects:** the visit row from point 0 still exists, with no client environment or location.
+- **Geolocation denied or unsupported:** `geo_denied` is set, no point is stored, and submit produces no operation link or attendance.
+- **Invalid session:** any mismatch of id, token or asset sends the visitor home with a rescan message.
+- **Re-visit after submit:** a fresh scan creates a new sighting and a new token. A LiveView reconnect with the same session reuses the existing row and shows the submitted state.
+- **Retention:** `Sightings.scrub_before/1` nulls raw telemetry (IP, UA, client hints, point, accuracy and so on) and sets `scrubbed_at`. It keeps submission fields, so attendance links survive. See [Privacy and Retention](../operations/privacy-and-retention.md).
+- **Visibility:** `list_for_asset_member_view/1` selects only the submission fields. Identity, client-environment and geolocation columns are admin-only, enforced at the query layer.
+
+## Changing this flow
+
+- A new field captured at point 0 or 1 needs three changes: a column and cast list in `Sighting`, the matching changeset, and the plug or hook that supplies it. Consider whether the retention scrub must null it too.
+- A new submitter-editable field must be added to `@submitter_fields` in `Sightings` and to the `submit_changeset/2` cast list. Fields not in that whitelist are dropped.
+- Matching rules (time window, radius, tie-breaking) live only in `Operations.match_location/2`.
+- Keep the plug in the router pipeline ahead of the live route. The session handoff and the crawler filter both depend on it.
+
+## Tests worth running
+
+- `test/mc_emcomm_web/plugs/record_sighting_test.exs`: a phone scan records a row, and a crawler records nothing and is redirected.
+- `test/mc_emcomm_web/live/sighting_live/show_test.exs`: renders only image, name and form, prefills the call sign, redirects for an unknown asset, runs the full three-point flow and records a geolocation denial.
+- `test/mc_emcomm/sightings_test.exs`: UA parsing, member linking, geofence attendance with `source: :asset_checkin`, no attendance without a match, the submitter-field whitelist, the member-view projection, `get_for_session/3` and the retention scrub.
+- `test/mc_emcomm/sightings_crawler_test.exs`: crawler detection.

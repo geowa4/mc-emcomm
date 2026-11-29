@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5a1b23676170d358d03c5e522c4b1215ff84d15ea62bceb7cd58ddf08aa2669c",
+  "claims": [
+    {
+      "id": "claim_27091fb85349476e900e0a9fcdaf230e",
+      "statement": "Leaflet 1.9.4 is vendored under assets/vendor/leaflet (no npm) and bundled by esbuild; leaflet.js pins L.Icon.Default.imagePath to /images/leaflet/ because digested marker-icon filenames from mix phx.digest would break Leaflet's CSS-based path guessing and render broken marker images.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L477-L477",
+          "version": "repo-lines-v1:sha256:6ce16b0ff142d106d61fb4de3c1b1a4a6b1400b421bdc4dc60b87492116e4c6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNlMTZiMGZmMTQyZDEwNmQ2MWZiNGRlM2MxYjFhNGE2YjE0MDBiNDIxYmRjNGRjNjBiODc0OTIxMTZlNGM2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmNlMTZiMGZmMTQyZDEwNmQ2MWZiNGRlM2MxYjFhNGE2YjE0MDBiNDIxYmRjNGRjNjBiODc0OTIxMTZlNGM2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI3ZDkzOGNmODFkNzAxMWY5MDBlODRjMTRmMDJmMzZkMjVhM2YyYjAxN2M4ODYwN2M3ZmRkMDU2MWVmNmQ4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk3NTA3NGQ4NTI5Zjg0NWNjNDFiMjYzZTI5NjFiOWE3ODhlY2IwNDNlMWM3NzBhOGZhYWYxNGRiMGIzMjA0MSJ9"
+        },
+        {
+          "resource": "repo://assets/css/app.css#L6-L9",
+          "version": "repo-lines-v1:sha256:a580c5a4f8ae01debddecb7e53e3e59f2475bd3646a77caef651f5d86c1d3dc1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2M3ZDllNTVhYjY1YmM2NGRmMGQyMTM3NWEwNmQwOWJmMGM2ZWMzOTE5ODYzNzc5NDM5NDJiNTMxZWYyMjUxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBkZTlmNWJmZDZmYmE5NGE3NTkwNjEzNGI0NDgzMjc3N2RlZDAyNzM1ODZiYzVjMWRjZGQ2OTY1YjQ2ODE5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWU0NjVjMTZhMTgwZjNiZDA0NjVhMGQxNGM3MzAwZDA5NzE0ZjU0M2IzOGU3NTExNjM4YTJmN2Q5MWFmY2M1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGYyNzIzMzY1ZDRjNGVmNTUxNjllNGY2MDZkZDAwMzU4MjEwZjI4OWQ4ODBkMjBlMzI4YjVkZjZmMTJmMTUyNCJ9"
+        },
+        {
+          "resource": "repo://assets/js/hooks/leaflet.js#L1-L10",
+          "version": "repo-lines-v1:sha256:1e85830b7fa855ce57118ee8edec668d6e5c66270751985d60adaf5deb8d2b9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmYmU4MmY0N2ZlNWQxODQyNzA4ZWRmNzk1OTBhZTg1YTc4Y2FmNjA1N2JjYTdhZTFkNTVhYWEzNzA0YWVjNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkZTlmMmEwMjc0ZjNlMzc5OTg3YzUwMjZhNzgxMzlhZDJjNDA3NWY4M2Q0MjQ2ZDk2YmJmMmEzNmYwZjFmOTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6b2fcd4b82e947c3ba771f5b08e14e4f",
+      "statement": "app.js builds the LiveSocket with hooks merged from phoenix-colocated hooks and the global Hooks registry (LeafletPicker, LeafletMap, Modal, SightingClient, ThemeToggle), sends csrf and tz_offset_minutes params, intentionally omits longPollFallbackMs because long polling is disabled, and preserves the open attribute on dialogs opened by the Modal hook during DOM patches.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/app.js#L19-L50",
+          "version": "repo-lines-v1:sha256:1ab70e1af5e86b45c6e96732731153898c7cfe0fb40b3ff6c7aed9d978ef1d0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NjQ4MTg5NjU4ZTNkMjFhZWQxZTY1ZGQ3NGRmMjA4MDg5ZmVmOWJlOTNmNzdkOGZlMjVlYjUxNDNhODZiZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NDQ1OTRlNzI0YWRlMzZlZGFmMjY5NWVmM2UxZmExNDk2YmYxZTIzNzU2YzVkMjcxY2UzMWEyMmZhZmQ3NDQifQ"
+        },
+        {
+          "resource": "repo://assets/js/hooks/index.js#L1-L7",
+          "version": "repo-lines-v1:sha256:c043cc283720dfcf7ae8ca305d6f4d39143249fd88666764bc3b79a0f1125846:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE0YjM1ZmM3MjY0YjUzYzliNmE0ZjNkMjZlNjA1ZDEwMzhjMjUxYjAxMGQ3MTA1ZGVhOGM2OGY5ZWE1NjVlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ1ZGM2NTE1YjQzN2MwNjM1NDk3NTBmNDY3OWVjODg5YmIzN2Y1NzJjZjZkMGEzNTlhOGRiMzM4NGUyODA0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_688f83ee3cc24f5bbe64623b9362fe0b",
+      "statement": "static_map renders a phx-update=\"ignore\" region with a required aria-label and a data-markers JSON payload; the LeafletMap hook redraws a layer group on mounted and updated, drawing a titled marker per item, an optional geofence radius circle, fitting bounds (zoom 15 for one marker) and falling back to a default Rochester-area view when there are no markers.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/hooks/leaflet_map.js#L1-L62",
+          "version": "repo-lines-v1:sha256:c768be87997528fe1227577619d925e1ff043286dd0e0af5c322153b64db2057:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZDIxMGYwMTY3YmY3YWI3ZmVmZTQwMGE0OTJmZGM2Y2NmOWI1NGQzNjgyMGU2YzlkMmQyMzAzNWQzMjlhMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwYjVmYjA0ZDlkMDc3YjViZjZmOGQ3Y2ExMTM3YWQ5ZmIyOTFmMmY5M2ZiMjEwMjU1NDI2YWM3NDY3MjdiNDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/map_components.ex#L14-L38",
+          "version": "repo-lines-v1:sha256:62672893ae0dccdf1422f83d8bcda665c682a04f13c0fe5bd58c53fe2ccdb33b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNTYzMDRiMGVlYWJkODhhZDRjYmRkNjBiZGY0NjY1MWFkODU3YWQxZTAxMDRlNDJhYmZmNmIwNDNhZThlYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMTJkMDZjNjliZDBjNzM1NGM0Njg2NTVhYjI5N2U2MTJjMmFlMTNmMjMzYTYzMjYzZDk0ZmI0OTE4MTA5MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ZmE1YjkxODU2MDU5ZTZlYjY5MGNlYjlmYjJiY2Q4NTZkNDk0ZWQ1ZGRhYTEyYzY0NmVkZGUxNGEzNWZlN2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aa39d8573efd4ffc98c0062433bef258",
+      "statement": "MapHelpers.markers_json/1 filters out items whose point is not a %Geo.Point{} and encodes lat, lng, title, radius_m for the LeafletMap hook; static_map is used by operation detail, inventory sighting maps, the net console roster map and the member directory.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/directory.ex#L108-L119",
+          "version": "repo-lines-v1:sha256:573fed2d9c9f78a1c5fd7c9033f1db121781cff9c57a8c6870a3b03a4ac68ab7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYTU5M2ViODNjNzlmZTljNmQyNjhkMWMxYjg3ODdhMDkyODEwODYyYjIxZmU4YTFkMTYyZjRmMWQxZjMxMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YTExYjk0MzA4YjdkMzI1NTI5YTVjNTQ5ZjM5ZTU3ZjNkOGRkNmRjNjU0Zjg1NWRhOWY5ZjlkZjkzM2EwYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlOTY1NjZiMjgxYTM5YWQ1NGZjNzgzNzNmMWVmNGM4YmEyMzMxOGY2MzFmOTBmNGU1MzlkNTY1MzJmMzZmMmYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/map_helpers.ex#L56-L69",
+          "version": "repo-lines-v1:sha256:244cf26eb98e3bb58a0b04c57957d66b1ce3ad49cc4a9480d0e6753fe7629595:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5NDI2NzBjNGI3NDczMThmZDU4MjA2MGRmMjYyMjcwYTUyMDBiODQ2Y2QwZTI3MzFiOWEyNDVhMDg2MTYyN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NGY2MGVkMjE2ODkzNThiOTc1YmJiYWRiZjg2NmMzMjJhNjY4Y2ExZmU1MGU3NmEyMWZlZDBjOTZiMWI2OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex#L612-L630",
+          "version": "repo-lines-v1:sha256:6769a5c20bf0a6ecb8a68b089300d0546e8d89f98b276e08886ce5e8ae4333d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkYzUzMDk5NjBmZmNkM2E3YWM4Nzc3OTIyOTE4ZTI2MzE5NjY1Yjk0NjZjNjViMTYzOWIwMGYyODE4MDI1MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5NWY4NDA3MDMyYTcxZTZkZTQyNWIwZjNmZjQ5MTI0YTc0NTg1NGVhMTg5N2EzNjg0NDhkOTU2YzU2NDRiYjUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L240-L244",
+          "version": "repo-lines-v1:sha256:9feabc24b65cfea3ca69880b7ed72763edae3de369a07fee8946cc74e42314b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDZhNzJmMTI5ZDU1YjQ5YWIyZDQxMjZlNjg1ZjEyNGZlNjFlZDNiMDJhOTAyYjk5Njc1ZjBjODcwMTA3MzhlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTEzMTQyMmEyNjgwNGJmNzA1YmY5NDg3MjY2NmY5NTgzNDE4NmM2YzUyYTBiZjU5OGY2MjhkYjA2MjllNDAwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d93d20181fca4586af22e91d01b00f45",
+      "statement": "map_picker pairs a role=\"application\" map (labelled and described by an instructions paragraph) with a latitude/longitude number form (ranges -90..90 and -180..180, required, own aria-label) that serves as the keyboard and screen-reader equivalent of clicking the map.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/map_components.ex#L40-L108",
+          "version": "repo-lines-v1:sha256:5149eb3ebe2d11a8bcb23be21f9d12309053afc17ab7620fc8e3d5ec0979f439:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwY2QzMjY1MzI5OWNjMTA3MjkwZTQ0MzViM2M5NGVhYTZhMDBmNWI0YjE3ZDg2OWY1MTcwNDM0ZjViNzZmOWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/app_live/profile_test.exs#L82-L94",
+          "version": "repo-lines-v1:sha256:900c195f9d9bfc803d93ecdc76960e82ff1864c77197171c6eb75773f6122759:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNjIxMzgwMjEyZjI4ZjY0Y2UzZDdiYzRlYTFlYjI4MThkNGY5MGYzZTMzNTAxNzY0MTJjYmM1NDIzNmI4MWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMzQ5NjNiN2Y0ZTgzMDJkMzQ2MGJmZjBlZmNhZWIwYzlmMTM0NjJmMTQyYzlhN2QyZTA4YjA1NDJhNzU5ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MDkzNjVlOTk3NGQ0MWY0NTc4ZTU5Njg2ZjRiM2NhOWRmNjFjOGUyMTMxMThhZGI0Yjc2Zjk4MmVjNDFkZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViZTUzMzk2M2RlMGY1YzcyMWY2YTI5ZjJhNzk2NjkzODBkMjAwY2I1MTc5ZDE0MTc2Y2U0NmRhNjhkNzE3OWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_32a47a3ca5cf4620abe12f02009e9cd7",
+      "statement": "Picker coordinate flow: the LeafletPicker hook pushes point_selected with float lat/lng on click or drag, the form submits string lat/lng to a per-page event, MapHelpers.parse_coordinates/1 accepts only fully parsed floats within range (else :error and a flash message), and the LiveView calls MapHelpers.push_point to send picker:set_point so the hook moves the pin, ignoring events whose id does not match its element.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/hooks/leaflet_picker.js#L1-L57",
+          "version": "repo-lines-v1:sha256:77ef2234cd7108dd254234fad551fce62034443471c393bf9d77f9af87757ca2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZDIxMGYwMTY3YmY3YWI3ZmVmZTQwMGE0OTJmZGM2Y2NmOWI1NGQzNjgyMGU2YzlkMmQyMzAzNWQzMjlhMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkYzBkMDVlOGQxZmVhMjYwNzc1MjNlMTRhZGVlYmExMTk0YWJkZjIxOGY0OGMwODM2MDdjZThhZjVjNGM3OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L295-L309",
+          "version": "repo-lines-v1:sha256:a5f40c9b1a34917dc9d7700f8ed66c0c720b4ceaa8f17bc53879330544a1fe07:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYjE0MDMxYTQ1MWI0OWI2MjhkYTQxNDZlZTUyZjVmYjg1NjQ2YjE0MGIwMTk4ZmFhMTE4M2RlZGRjNjFjYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGUyMzViMjMzYjZjNWNlNjMxNTlmYjZmYjgxYWFiNjM4NGE1NDk4YjQxZGZlODMwZTU1YWFmMGNmZjk4MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZWYyYTc2ZTAzMDlhMzllNjZiZjYzOTk3MzI1ZTBkYjc0ZWYwODY5ZWNhMmFjOWFlZDIxNGU1MjBhYjA3ZTAifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L422-L432",
+          "version": "repo-lines-v1:sha256:3cb6d1dae5c560130e1640bf7e8f1b3cf7cc4d37b13829591f77b179d233b4ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMDgwZWEwMTQ0MTVlZmZjYTM5N2I4NTU1M2JmMWNlYzYxN2U3NmIwODg1MDgwNTUzYjY0OWE4OGNkYjM4YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0NmZhMGU0ZjUwYjAwNGNhNDdkNDZhM2Y1YTNmOGE0ODUxYTQyMmQ5ZDVjNDYyZGNmY2IzM2M5NjdmNmIxN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMGVhYmY1OGQ5ODU2ZTI5ODg5MWM2MThhZjdlMmUxNmNmNjYwNGNlNjI3ZjhiZDRjYmE3NTMxNmFmNGQ1MTMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/map_helpers.ex#L1-L52",
+          "version": "repo-lines-v1:sha256:a40195d52f8a7ac99017a6ee246f465b7f0db99124b17c79f9a81559cbc1f4c7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMzkzNzI5YTYyNGQ5ZDhkNTgxNmZjYzFjNjc4NjdiODhkODA1YTRiMjU1ODRkZjQ3YmM0ZmIzMTkyMmFiYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwMjgxN2Q4NjIxYjFhM2U4Y2FhYWNhNTY5Y2Y1M2YxZGIzYjEyOGEwNmI4NTRkN2ZhNDVjYTAzNjJkMDhkNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1NGY2MGVkMjE2ODkzNThiOTc1YmJiYWRiZjg2NmMzMjJhNjY4Y2ExZmU1MGU3NmEyMWZlZDBjOTZiMWI2OTYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_57d1f16828c94048a9c40e5593543347",
+      "statement": "Pickers are used for member QTH (saved immediately on point_selected via set_qth_point and save_qth_point), operation locations and default locations (both hold a pending_point until the add/save form is submitted).",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/default_location_index.ex#L134-L149",
+          "version": "repo-lines-v1:sha256:4a56ae02f79474df25757aebc5a72e86882f3481f75cab4529ba263f172d3f41:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMDgwZWEwMTQ0MTVlZmZjYTM5N2I4NTU1M2JmMWNlYzYxN2U3NmIwODg1MDgwNTUzYjY0OWE4OGNkYjM4YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMzNkZDk3MjY0YmExYzFhYWRkYjQ4MjljNjFhYjA1MDVmNWZhMDkyNjkwMWJmMDU2NGIyZTNmYmY3ZDFjYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZDAyNTRjYTU3OTUwZjkwODQ5N2QxMzA0NTIyZmQwOTJiZDA1ZjhiZGQyYzYxOTM4YjYwOTFmZWFiMDk1NzYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L295-L309",
+          "version": "repo-lines-v1:sha256:a5f40c9b1a34917dc9d7700f8ed66c0c720b4ceaa8f17bc53879330544a1fe07:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYjE0MDMxYTQ1MWI0OWI2MjhkYTQxNDZlZTUyZjVmYjg1NjQ2YjE0MGIwMTk4ZmFhMTE4M2RlZGRjNjFjYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0OGUyMzViMjMzYjZjNWNlNjMxNTlmYjZmYjgxYWFiNjM4NGE1NDk4YjQxZGZlODMwZTU1YWFmMGNmZjk4MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjZWYyYTc2ZTAzMDlhMzllNjZiZjYzOTk3MzI1ZTBkYjc0ZWYwODY5ZWNhMmFjOWFlZDIxNGU1MjBhYjA3ZTAifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L422-L432",
+          "version": "repo-lines-v1:sha256:3cb6d1dae5c560130e1640bf7e8f1b3cf7cc4d37b13829591f77b179d233b4ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyMDgwZWEwMTQ0MTVlZmZjYTM5N2I4NTU1M2JmMWNlYzYxN2U3NmIwODg1MDgwNTUzYjY0OWE4OGNkYjM4YWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0NmZhMGU0ZjUwYjAwNGNhNDdkNDZhM2Y1YTNmOGE0ODUxYTQyMmQ5ZDVjNDYyZGNmY2IzM2M5NjdmNmIxN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyMGVhYmY1OGQ5ODU2ZTI5ODg5MWM2MThhZjdlMmUxNmNmNjYwNGNlNjI3ZjhiZDRjYmE3NTMxNmFmNGQ1MTMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L636-L650",
+          "version": "repo-lines-v1:sha256:cb9b784a8f9cafa6031d66f222ec71d1cf7d36eb7bd0b8aa171bf471daadd8f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1ZjljNTc2NDE2YWNmZTQ3NWYyNTY1MmNhZWZjNGYyYzE4NTc0YjM1NWJhYmJkNDk0ZDFmZDcwMDNiZmU1MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxMTRmYzMwNzEzMjgzNGQ4ZWY3YTJiMDg0ODMzNTUwMTM3Yjg2N2Q1Yjc2MTkxNzJlMjcyMmE1N2JmZjFmMDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4NjQyZDA1ODI2YTE4NWZlMzUzYjEwYWQ5NDg5ODYzZjE5YmM2OWI2NThhZGExNjk1MzZjMjhjYzFlNjI2MmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_759de09eafb74425b4f56a6b44e87316",
+      "statement": "The tile URL comes from MC_EMCOMM_MAP_TILE_URL (default tile.openstreetmap.org) via MapHelpers.tile_url/0 and data-tile-url, both hooks default to the same OSM URL with maxZoom 19 and an OpenStreetMap attribution, and the ContentSecurityPolicy plug adds the tile origin (not the URL template) to img-src per request.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/hooks/leaflet_map.js#L9-L15",
+          "version": "repo-lines-v1:sha256:13181c2f471d8f824c300589c94ab1c7f2eb2180304b2a5d68dd23e59af4b83d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDA0M2FlYWY5YzUwOGVjNThmMDRjY2YyZGZkMzhkNDBhNzJkNDUzNDJhMmVkZDhiYTIwZTUxZTA4NTViMGQ3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UwMGY0YzRmYTFiNmViMTE5ZGY3ODM1NjRhZjBmNWVmZmE0YzQ4MDlhMTBhODVlZTk3MzIzYTI2ZjYxZGZhYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjhmMmRmMjIzZmEzMmE0M2NhMjY3ZDljM2YxYWI4OTg5NzZlNTM5ZTUzNzRiODY3ODRiOWJiZDQzYjBlYWIwYSJ9"
+        },
+        {
+          "resource": "repo://config/runtime.exs#L24-L33",
+          "version": "repo-lines-v1:sha256:ebe6442f2760dcc84a2c57493e621416c607c7f9261b1be045e10bb6d02d89a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZjJiMTJhZTg2MDQ4ZDNiMjkyNDkwZDQwMDRmNTI1MjBlOWIyNzNkODM5OWI2YWYyYWI0MWZhMjA3N2M1ZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4YWMzODcyZmViNDYzMTgzMWY1YzZlMjEzYjY4MDIyODYxODUzZDgzZmEwNzliNmY3MmRhNmM5NTY0MDNhYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2ZDQwMDhmMDNlNDVmMjI2NDI3NGUwNGVlYTc0MTc4ZGI3OTQwMGI1MmQ0ZTcxN2U3ZGRjM2QwZThmMGM3OTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzYTdjYzExNjZjNWJkZmYyZmQ5YzYyZTVhMmRiYTMyNTBmOWI5ZjJjOTMxZDY4Njc5ZGEwNDY3ZDdiYWE5MzIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/map_helpers.ex#L3-L5",
+          "version": "repo-lines-v1:sha256:f7dc26cab12948d8c256a3bec8a3f1028df048d6f193775d85a6c57cd9bb5f19:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ3ZDE5OGVjYWY3NmUwNDg2MWQ5ZmQwNmI3MmVkYTdmM2M3YmU1ZGYzYzE2YjljZTkyMGNkOGRjNDZjM2YzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTkxOWJlZjc1MDIyNzY4YmU0ZjQ4NDNiZWJkM2I5NTlkY2Q0ZTA1MWY3YjYxMWRiYTUzNzE1ZDg2NTczZDQ3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWIyYTBlZjk5Nzk4Y2UxZDkyMWQ2ZDU0ZTYxYWJkODEwMDUwZTUyYTY3YWVhZjA4NGI2ZmNlOTdhZDViOTc5MCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/content_security_policy.ex#L44-L84",
+          "version": "repo-lines-v1:sha256:86dc0cf5c076d7f28aa9928ed78ba9c9c5e54d27ca9f8b357b69a34fc68bee7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1Mjk5OGZlMDk2N2RkOWViZjI3MzFlZmUxM2I0YjA4N2QwYWQ1NWIyNWJiNTAwMTMzMDI3MmZhMWExMzBhMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs#L50-L58",
+          "version": "repo-lines-v1:sha256:0109685ab090fceb0645807756231aa740f2f9fd29445bb008c74ed908bb536b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI4ZmIzNmE0NjU1ZWQ2ZGY2ZjhlOWJlMzBiOWIzNWFlMTU0ZjhjMzNhMzgzZGJlNzJmYmU4MzQ5M2MxNmJmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjYyNTIwNWI5NDVhYmE4YmRkMjc3YmM2YjUxZjYxMzY0MzU0NGFlYmNlZmQxYmNhOGM2MzE4ODc1MjA1ZTVkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTdhY2VmZTkxNmMxNWExMzhjNTY1ZTgzYjdhOWRhOGJjZTBlMzRmZTM5MDQzNzVmYjk0OGVmNWNhMDhkYzQ2NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a019f65450264c088c8660a1725065df",
+      "statement": "SPEC §12 requires OSM Tile Usage Policy compliance (identifying User-Agent, attribution, no bulk download or offline tile caching) and Nominatim geocoding is currently unused, with map click and typed coordinates as the primary input.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L477-L489",
+          "version": "repo-lines-v1:sha256:71385270b246c5bb7dbc73baf04f9b6488180fca6a9b0f573baa8dcbe0543cf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjZTE2YjBmZjE0MmQxMDZkNjFmYjRkZTNjMWIxYTRhNmIxNDAwYjQyMWJkYzRkYzYwYjg3NDkyMTE2ZTRjNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNWQyYTViMWYxYjhmYmI0Njk5OGE4NjllYWZjZjk2YjExZWQxMTU2YjVjMjhkMTI1ZmJlY2NlNmQxYmZkNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiN2Q5MzhjZjgxZDcwMTFmOTAwZTg0YzE0ZjAyZjM2ZDI1YTNmMmIwMTdjODg2MDdjN2ZkZDA1NjFlZjZkOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NzBiODA1MGQxZDZjYjc5N2I2NjQzZDhjZDRjYzBlNWJkYjk3Njc4OGY1YjU5MDY4MDUyOGUyYzAwOTFkMTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9ca7fd0be314ab1ba2627bea991a58e",
+      "statement": "The SightingClient hook runs once on mount on the sighting page, pushing client_env (timezone, screen, language, connection, touch) and then either geolocation (high accuracy, 10 s timeout) or geolocation_denied; SightingLive.Show records these via Sightings.record_client_env and record_geolocation, building the point with MapHelpers.point and storing geo_denied on refusal.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/hooks/sighting_client.js#L1-L38",
+          "version": "repo-lines-v1:sha256:d06b97eb32fae146fcc1186dbd4c7aad463ec521be908ebf8d11375c11eb4106:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1ZmFiNDg0ZTYwYmMzNjg5ZTllYzhlYzNjMjcxNzJkNTM3MDk3NTcxZWQ0YWJiMzUyZjJkZTNjOTUyNmVlZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzUxMGVlNTNiNGUzNjMxZDMwODViZjczNGJiYTliNzNlYTNlM2FlNjE2YTUwOTQyMGYwYjFkMWJlMjc2NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/sighting_live/show.ex#L105-L135",
+          "version": "repo-lines-v1:sha256:bd0c1173b19f120942587c8ba2f9d39805960c1c874e3ab44ec647c4e080995a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyZjNjZmQxMWRhNjE1MDE5N2FjZWVkMDg0MDZhYzY0YjA1MDM0MGRlN2JjMDQxMjRhNGNiN2VmYTY3MTM0MGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MzU1MmFiNTcxNDk0YjM5OWIxODE5OTYyMmRiZTNiMzgyNmViNjFmY2QxZjc0Y2ZiMTJhYmNmODhlNGY3MjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMjkwMWY0OWU3M2Y1OGIzMmI2NDc0YjQ1MWMzNzc3Yjc4YTcwYzMwMjdhZTdmOGE2MDgyOWE1YjY5YzUwMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwMDEwMDcyZTA3YWM0ZjYxZWJmMTgyNTA2YWY4MWFmNzE5Y2E5ZmZmZWVhMGNhMmRjNTU3NmE0NmExNGZiMTEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/sighting_live/show.ex#L82-L82",
+          "version": "repo-lines-v1:sha256:148dc87c4ea0d2a95040adfb21a54b39ccfab15a226a3a715b058e476b3a0ddc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ4ZGM4N2M0ZWEwZDJhOTUwNDBhZGZiMjFhNTRiMzljY2ZhYjE1YTIyNmEzYTcxNWIwNThlNDc2YjNhMGRkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ4ZGM4N2M0ZWEwZDJhOTUwNDBhZGZiMjFhNTRiMzljY2ZhYjE1YTIyNmEzYTcxNWIwNThlNDc2YjNhMGRkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTc4Y2FlOTkwZTZkZWZhMjczODIwNWRlMzUyMjBkMmNjNjc1NTM3Mjg0MTJhZjA4MjFjN2ZmNzllNGE2MTc1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDg5NjdiNjU0ZjAwYmY4Yzg1ZWQ3YzFhZDIzMjE3YmQxMDVlNjg4ZmZmNWVjMjg2NGM1MDZiZDk2YjQ3MGIzOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_d52c6dca65bf49898ff81424118097b9",
+      "statement": "Colocated hooks are declared inline in LiveView templates with Phoenix.LiveView.ColocatedHook (.ResetOnSave in the net check-in form, .SortableRows, .CopyIcs); .ResetOnSave resets the check-in form on the checkin_saved server event and returns focus to the call-sign field, temporarily redirecting focus for 300 ms.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/app.js#L24-L24",
+          "version": "repo-lines-v1:sha256:927b250a82a1929091b82b57be8e19da48323ae3431f6abf81c20f85ff4055a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI3YjI1MGE4MmExOTI5MDkxYjgyYjU3YmU4ZTE5ZGE0ODMyM2FlMzQzMWY2YWJmODFjMjBmODVmZjQwNTVhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTI3YjI1MGE4MmExOTI5MDkxYjgyYjU3YmU4ZTE5ZGE0ODMyM2FlMzQzMWY2YWJmODFjMjBmODVmZjQwNTVhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjRiYTM1NjU3ZGU2NTg0MzhiMzEwYmFiY2NlNWE5NGVjMDIzN2IyZGVlMTJjOWQ3M2Y0ZmZhODJkMzc2ZGVmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFhODRmYTIwMWRmMzVjMTcwZjY0MjVhN2U0OWY2MWM4MWY4NTQ4NzFmODc5NzQ3ZjNmZGFmNDM5MWI5Njg2YyJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/position_index.ex#L216-L216",
+          "version": "repo-lines-v1:sha256:a2b48bca83c151eda2b26128b07dc90a691da90a091c8ece1eff6ce118ca45a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJiNDhiY2E4M2MxNTFlZGEyYjI2MTI4YjA3ZGM5MGE2OTFkYTkwYTA5MWM4ZWNlMWVmZjZjZTExOGNhNDVhOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJiNDhiY2E4M2MxNTFlZGEyYjI2MTI4YjA3ZGM5MGE2OTFkYTkwYTA5MWM4ZWNlMWVmZjZjZTExOGNhNDVhOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhiNjU3ODc1NDY5OGY5ZjY2ZWE0ZDJkZGI5MjI3NDRhNTlkMjJlOTQzZmRlZTJjNjQ3MmJhZTc4N2EwYzkyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNkMDEyM2RhNzM0NzQxMGIxMjA3ZmQ2ZDJiMGRlNWMxODU2NzZlNjgyNDJmODZmMjk2NDdjNjMxMWE1ODFmOSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex#L241-L278",
+          "version": "repo-lines-v1:sha256:cd5b4fa42f0fc1380100f41c05f25e307d8e6ac54aac8af0d887961ebbedcb8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MzgxZmYwYjYxZTAxYzBkYTdkOTU5N2E0YzQwNjQ2NjIwMmZjOWViZjkxYTY1OGE5NWRhZTlhZTJlZDZjNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZGNmNDIwYzc3ZDc1Y2NkOTBiYWIxYmYzOWM5OWUyNWNjOWQ2ZDU3OTZmNDkxMjM5MWE0MDgxZGQyYzdhZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YjY1Nzg3NTQ2OThmOWY2NmVhNGQyZGRiOTIyNzQ0YTU5ZDIyZTk0M2ZkZWUyYzY0NzJiYWU3ODdhMGM5MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4YWYzMDQ5OTMzM2YyYjZiY2VmNWEwM2NhOTY4ZjU0ZWFhN2M4YThhYTRhYWJmNzQzYjE0ZDIzYzU4ZDM1YzEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/calendar.ex#L53-L53",
+          "version": "repo-lines-v1:sha256:9edbc924c1de3528e1f2516bc5be1f106a15b475b0c2c4525ed6415009017b8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVkYmM5MjRjMWRlMzUyOGUxZjI1MTZiYzViZTFmMTA2YTE1YjQ3NWIwYzJjNDUyNWVkNjQxNTAwOTAxN2I4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVkYmM5MjRjMWRlMzUyOGUxZjI1MTZiYzViZTFmMTA2YTE1YjQ3NWIwYzJjNDUyNWVkNjQxNTAwOTAxN2I4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTgyMTM2OGIxZTUzNTQwMjNiYjlkNTM3NmJmYTE3ODJkOGYzZGI4Zjg2ZTM2NDgwMDQ5NWU5NzViMWVkYTUxOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTViNDY2NWJkMzYxZjQ1NGIwNGZhNjUxZmE2ZTg2OWM3N2QyZTVhYTliMjQ0OGI1ZGI1YjIyNmU4OTU4MzliOSJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

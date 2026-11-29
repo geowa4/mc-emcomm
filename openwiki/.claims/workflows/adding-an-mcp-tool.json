@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1c5b0c9e4ecf1171e956f187b6d57e48d35ea70135b665cf2cf83ec101046d35",
+  "claims": [
+    {
+      "id": "claim_c66edf9969464468ab036bc05db3ef44",
+      "statement": "An MCP tool is a thin adapter implementing the McEmcomm.MCP.Tool behaviour (name, title, description, input/output schema, annotations, required_scope, required_role of :member or :admin, run/2); it calls existing context functions as the authenticated user and does not duplicate business logic or authorization. Tool names are snake_case, at most 30 characters, and reads and writes are separate tools.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tool.ex#L1-L35",
+          "version": "repo-lines-v1:sha256:a0fc2b8b31f46a94525f68c3f9b741f176fd5718cc5e2ae7a95cc7a2864b358d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyOWFiNTRhOGE4ZDhkYTk4ODRhNzhjNzQ3NjE2YWU4YmRjZjdlZDQ2MzljNGFhNWVmOTI3NWQwNzQwYmVmZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1MjEwNjM5ZDcxMmI4Y2U1NjY1YjNjNzQxYzA3ZDkyMWI4NTQ4YTE1MmJmYzNmNTYxYzJmZWNlMDQwZGJlNDUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/create_op.ex",
+          "version": "repo-file-v1:sha256:74f9c3a0cadf47dabf449ac27cde7807ae99b5c9e208a23c2d132d8dc1d5163b"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/list_ops.ex",
+          "version": "repo-file-v1:sha256:7ed88cfe15a99b8ae13486413e2464f779e812a474759bea02bf64111110376d"
+        }
+      ]
+    },
+    {
+      "id": "claim_8ff90b9e90b54e3e92e7c9424968e936",
+      "statement": "`use McEmcomm.MCP.Tool` declares the behaviour, imports McEmcomm.MCP.Tools.Support, and aliases Context and Schemas; run/2 returns {:ok, map} for structuredContent or {:error, string | changeset | atom}.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tool.ex#L22-L40",
+          "version": "repo-lines-v1:sha256:47562f5bfe3c3423982583ef99c9820b3378424afa1538dfdd5fb9bffb1f9597:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExOTdmYmUwNmM5YTQxYzNmOGE5MDAzYzYwMjVjMDY3NzNkZWM1MmI3NDE1NzdkZDA1ODQ0NDg2NzVhY2NlMzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjNzhjODE2MTcyNjI0OTFlNmZhYjIwYThkZWJiMTQ3YTMyYmViYmI1YTVkZmMzMDViZDhjNDBmYTA3OTNjMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0Njc1ZWY5YzE3Y2QwZjQ4MTQ4YzIzMjU4NmRmOTEwMTQzOTdiNjVmNmNhMTI1YmQyNTkyZGFkODU4MTQyY2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9a70e0e69a144ce0bc3de509635940ba",
+      "statement": "Tool.read_only/0 yields readOnlyHint true, destructiveHint false, idempotentHint true; Tool.write/1 yields readOnlyHint false with destructive and idempotent defaulting to false and overridable by options; openWorldHint is always false, and Tool.definition/1 adds the tool title to annotations.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tool.ex#L42-L75",
+          "version": "repo-lines-v1:sha256:f4770f110774e1a6e2e74ced24f0c7ad1bcf061a7007fb6a3f1050738f492a1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NjNlOWU2ZDAxY2JkNzI2ZmQ4OTA4ZDc2MGUzMjA3MTUyMmFjMDEwNjRjNWZlZjYzODBkMmQzZGNiYmIwYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/delete_op.ex",
+          "version": "repo-file-v1:sha256:eca7a7d427801af83a25eac58a8ef4ba3ff7a63934a95cdea93f0bf845bb81ec"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/update_op.ex",
+          "version": "repo-file-v1:sha256:64556433a1bb058a3942d53cb49e5f0061b76869e4d99ece2559d76a581143a0"
+        }
+      ]
+    },
+    {
+      "id": "claim_bb965f9afd27478b9f01f5f5897a3eea",
+      "statement": "The order of the @tools list in McEmcomm.MCP.Tools.Registry is the stable order returned by tools/list (cached with ttlMs 300000 and public cacheScope), and a tool is made available (lookup, listing, call pipeline) solely by being in that list; tools/list is itself paginated through Cursor.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L1-L100",
+          "version": "repo-lines-v1:sha256:406508d241e5111f15c54f53f1aef86592898212aad698a8bb5bc3ce5a790158:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNGE3ZmZmOTAzY2RmOTFhZGZhNThjZjk4YzdmYzEzM2U2ODFiMWRkOTZkM2IzMDdmN2NiNGM1ZmEzZjA4YjY1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNTkzYWJkNjkwMjk0OGE0MzY5YTYwZmEyOWI3M2UzYTA1MjBmN2ViMDcwOTQ5NzFjMTBhY2Y0NTVhZTE3MGI4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NmFhZTI4MWZmZDViY2JmYmI0MGI5M2Y0OTM5YWY2NDAwZWFiZjBhYzYzYzFjYjg0OWU5NjQyMTY5OWRmODIyIn0"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L276-L292",
+          "version": "repo-lines-v1:sha256:751332ff82e652ee70cf5e342b516a8d5a17951d9e820bbaa3d7200002f45da7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZjEyZDQ2OWZhN2Y1NmU0NzhkY2NkODFiN2MwY2ViYjU5ZWYzZmNjOWUxNzFjMjVmNmQ4NGFiYzA2NjlkYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MTNjZmMwZjE3MDhkM2RhOTA1NzZjMTExNTRmY2E0NmRjMjIxZWNmNTNiYjU3ZGNlZGZmZmE2MWFiOTg5OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZGJhNTI0NjJkNWVlYjE4ZTg1YjBlNzQ4OTViNDM0OWZkYWEzNWExZGY3OWFlZWVhZGU5Y2EwZGE0Mzg2OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmZWUyMzE5YWU2ZmJkY2U2NmM4YTY2Mjk2OWE3ZGM3Y2EyYjI3NjMxNDFlMzQ2MzRmNDM2MzMxODg1NDYwODYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5a3525eeb8e64e8bba7f6aa24ee35e9f",
+      "statement": "The tools/call pipeline in Registry checks scope first (a missing scope the role could hold yields an insufficient_scope step-up error; a scope the role can never hold falls through to a tool error), then the live role (:admin requires Scope.admin?, :member requires an approved member or admin), then validates arguments against inputSchema, then runs the tool, then validates structuredContent against outputSchema; failures become isError results with an actionable message.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L88-L200",
+          "version": "repo-lines-v1:sha256:feb5a4290d1636abeefd9b7891716963b5f825e02769d8434141c4dd9016c2d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5OTZkOGFiYTFkYTJkMmU0MmU0YmMzZjk2MTU2ZDM3MjY3MWYwZmVjNTVhZTM3ODhjMTI5NWEzZjZhMzYwNzA0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJhODI4YmU0ZTViOTI0MGQwMjQ0ZWRhMmFmZTA2ODc1ZDQ4NTZjYjRkNjdjOTc0NTM5NWU4NjU2ZjIyNTgwM2I1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlZjNhYjFjOWEwOGE1NmEyM2IyOTVhNjIwNjBhNzFkYTk4Y2I3MzBiOWFmNzY5NWY4MGNiOTBjOWFkMzc3OTg1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5YjFkYzg5YzJlYTY0NjNjOTE1YWQ1ZDI1YmE4Y2NhY2UwYzU1Y2Q0NGM3ZTRlNWM2NGM4ZWY2NDMwN2JiNGY3In0"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L695-L735",
+          "version": "repo-lines-v1:sha256:3836b9677729c57eddfb266690a7b0eb2f300cdf613b7daf4fe70f4c890ee5ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkODEyNTI2ZTBkMjA0YmIxNTEyNGE5NzUzMDEwNzUyZTVjYmIzZGY5ZTk2ZDVhY2M4MWNkYmJkYzdjMzU3YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOWIwYzQzM2NmMDE3MTE0ODhhZWI4OTA5YzEyMDkwYjc3MjZlNzEzYWM0YjYzNzE4MmE4YjJjM2ZjMjAzNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4Mzk2MTAxMTEwYTI1NjYzZWNlNTBjMzYwMDY0YjkyNDFkYjJkYTk3MWYzZjc5NTNhOGZiNjFiNTg1OTMzNjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_73093dd1a7d54dd294e3f8cf7ff22099",
+      "statement": "Exceptions raised in a tool are rescued by the registry, logged with a stack trace, and returned as a generic 'failed unexpectedly' tool error; an output that fails the tool's own outputSchema becomes an isError result flagged as a server bug; each call is wrapped in a [:mc_emcomm, :mcp, :tool] telemetry span with tool, user_id, and outcome.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L120-L200",
+          "version": "repo-lines-v1:sha256:eb79fb88255678d7c46fbd624e9f947b8389a4b6864b6eeef9bca5e5af24c5c3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3NDc0YjhmMTVjM2JiZjEwNTZhN2M4MmQ5ZmZiYjM3NTdjNWRhYmFkMDNjNDVmZGE5MDZhMjk0ZjBiYTAxNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjhiZTRlNWI5MjQwZDAyNDRlZGEyYWZlMDY4NzVkNDg1NmNiNGQ2N2M5NzQ1Mzk1ZTg2NTZmMjI1ODAzYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmMTMzODg4MmJmMTkxMDJiZjgzYmI2OWJiNWM2OWI0MTgyMDM3ZGUyNTlhOWU5NTdiNWE4NmIwOTE3ZDc4NzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliMWRjODljMmVhNjQ2M2M5MTVhZDVkMjViYThjY2FjZTBjNTVjZDQ0YzdlNGU1YzY0YzhlZjY0MzA3YmI0ZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bfb973e5f88a41c194941a8fe9f68898",
+      "statement": "Scopes are emcomm:member, emcomm:operations, and emcomm:membership; approved members may hold member and operations, admins all three, and others none. A tool declares its scope through Scopes.* helpers.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/create_op.ex#L55-L62",
+          "version": "repo-lines-v1:sha256:7202b831d7a11c27b63b1979f6c6da44aae2e676ec389f5046e3071a16295c68:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFkMWQwZDUxNjAwZWYyNGIxY2Y1YjYwNTUyZjNmOWU3MzgzZTU5YWUyN2U1MmVlZWQ0YzkwY2M1ZDA0YjBkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTUxZDY0OTA3YmUyZDdiNTA0MmZlNDRmZWU4OGEzYzQ5ZWRhOWY1OTQ3MTkxMjM4MmQyOWY0M2QzMTU5ZjU2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI1YzUxNjYyNTQyNTg3M2VlMTliOTkwYmY4ZDc3ZTJlZGU5MDRmMDNiMzg1NjQyMTBkOWUyYWUxZDdhNWFiMiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/scopes.ex#L12-L75",
+          "version": "repo-lines-v1:sha256:7ea7fcd43c57df392cf351420f55ccdd9aaf30013aed477b7b28435cc62e8abb:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNTI3ZTZhNWFlMTdkZTNhNjAyNDJiZGFmMWE5MjgzY2RhYzlmZTE4MWE4N2I5NjYzYThkNjE0NmY5MWVmMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyNTg2ODVlNGJiZTgwNzViYjExMDNhZDhkMDI2NzZmY2IyYTllNGIzNWUzNmI2YmRhMDE0OWRjMDUxM2ExMDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d9ea1327e6fb401fa25a0daa1edbba9c",
+      "statement": "Tools needing the caller's own member record call Support.approved_member/1, which returns an actionable error for accounts without an approved profile (such as an admin with no member record); search_members additionally gates non-approved status listing inside run/2 on admin role and the membership scope in the context.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/rsvp_op.ex#L46-L55",
+          "version": "repo-lines-v1:sha256:6816c79bb0917f8c3c1fd647031db3822f4276edb3369e42e7eeccee9e95c045:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ODI2OTg5YmFhM2I2NDM3YWE2MGYwZGY1OTI2M2Q3Nzk1Y2Y0ZmNjYzYzNjU4MGY0MWYwNzdiMTVkNDRkZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzMDhhYTNmYmM0NWEwNDY0NDFhNWRiMjQ0YmQxZGM3MzBiODdmODE0ODM5OTBiNGJiZWYyYzJjMTU2ZWZiNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/search_members.ex#L60-L88",
+          "version": "repo-lines-v1:sha256:a561abf5dffedf44c001ee716226d87ca179c8c6020eb79d62dc47d6c5c8e2c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1OWU4Y2FmZmRhYWU3Y2JhMjMwOWEwMTdjMWQzNjNlNjRiZmRlMGU2NDc4ODA4NTk0ODU0ZTIzYWZiM2Q1NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmODNlNzNhOGQzMDk5OGVkYTJiNjk4NjIzOTM3NjEyNGEwMjM4MWU4MDU0MTkyNzY4YzY3MmExNGRlMTQzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4ODNlMThmODFkZDQ4Mzk4ZDVhYzcxNGRjMWE3MGJmNDlhOGRjZmI3MDIyNmFmZGFhZTg1YzJkZmU4ODYxYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNTkyMDBiMzQ3ZDIwYjJlZjI1ZmRkMGIwMTliOWQ3YTU1MzZlOTdiNjY0NzJiNWY5OTkwM2I1MjlhZGEwMTEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L14-L28",
+          "version": "repo-lines-v1:sha256:cbf1ed58418f971af66e314f2abb837a169044e37b18650a75755643256d487e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzMzI2MjJlMzE1ZmVmYmE3ZDE0YmM1NjY4MjAzZGI3NTQ0MWFmMjk2MTM1NDc0YjY3ODQ0MTYxNTZlNmU4ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZWE5YjlhNTI3YTc3ZGUwNTljZDE3YzI0YTE5MGU2OGNiNWU2OTVjMTlmOWMyNWQ3ZmI3ZWI2MmM5ZDU4MDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0MTgwMWYyYmEyZDkyM2ZlMmM0MDM5MTRmNzYzYzJmZDkzODRhMGFjOGVjZmUxMGMzNDNjMThiZDdmZWU2ODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjYzE5MGZkNmNmZWMyNDQzYzhmMGUyM2Y0YjVkMzNhZGY1MzNlMzU3ZDU1N2YwM2JmZWM3ZjU3YjQxNDAyODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_714358a3c99e4473a432456cc206bcf1",
+      "statement": "Schemas builds JSON Schema fragments shared by input and output schemas (object/2 always sets additionalProperties false); nullable values are expressed with anyOf single-type branches rather than type arrays containing null because several MCP clients mis-read the array form.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md#L175-L177",
+          "version": "repo-lines-v1:sha256:30aa45d8f2259f650a4d6eb987264d9f29acab811f70b60e924a1cff874be5f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3MzdhZGI5ZGQzZDM1NDNhMjk3NTU2YzYyMDQ1MDY4YzAwMTAwYTlkYmFiODlkYzJiZTY0MmZhNDQ0NjE3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJkZmQ5ZjU2OWRjZGRmZWU1NTFkNTU4MmVmYzM1MDgxN2JmMjVlZTVkZDQ0MDUwNzllOTFkYTZhYWU1MTFmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY4ODM5MTVjY2ZlYmU0OTZlZmFmYWM1YWNmYzc3ZGYwZDRmNDE2MmQwZGEzYTg3YzBkOGQ2MTRhNDE0N2Y0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk0ZmM2OThmZGU5MGE3MzcxMmJkNzExNTdmYjA1NmE5MmJjMzQ4ZDIyMjgwYjUzNTIxZjFiNTIzNDExYTYyMCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/schemas.ex#L1-L110",
+          "version": "repo-lines-v1:sha256:aedaa43a2c30c12ab0f8b89deae8f6e87b1219b11fd8c54c5064ff4bc151b0ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYWRiNmI1ZjMyZDFhODBhNzBiOTE5Y2JlZWQ3OTRmOGUwY2YxYmRiYmNmNGE5YjRlYjU5Y2I2YmRhOTlhMmFhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1Y2ZmZTNmMDM0YTU1Njg0OWMzMDZmMzMyNDY0YmI5MzgxYmI4YzA2MmVlNjIzMmI2YTA0YzhhMjk2OGYwMzEwIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e9e17c4f65f4fb08e9c9f96eee0e009",
+      "statement": "Schema validation uses a hand-rolled subset (type, anyOf, enum, const, required, properties, additionalProperties false, items, min/max, minLength/maxLength, minItems/maxItems); keywords such as format and description are not enforced, so tools must parse dates and points themselves via Support helpers.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/schema.ex#L1-L30",
+          "version": "repo-lines-v1:sha256:3c9c8d66be5037fafdd0dc8ee32d4932ac40569f6dbdacee538acacf71f5dfbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYmZmMTlhNzZhMWVkZmI0YzIxYTA4YmQ4NDIzMjdjZGE4ODBkNmYyNjBkZDhiNGYxOTc5YWJlYWU5Y2RmYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNjcyOWRlNDFkNmM0NTlhODRiYTcxNzBlNDBiNDZkZDZmYjdkYzM1OWJlYzVkZTFiNjYxZDEwMWE2OGZiMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L85-L125",
+          "version": "repo-lines-v1:sha256:7c053ca06af18ed54eb7be51fc8c686bc21dc4b95d47c838a3158eefb13e7e2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1OTExOWIwODE0OGEzNDc1YWViZjFiZTIxM2FjODE3ZWRjYjg2OWZiODM3N2QyNTYwOTRmZjRkMTMyODY1OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_744a0869f68a419fb34d9fbf5b1378f8",
+      "statement": "Support.format_error/1 converts strings, changesets, and known error atoms into one actionable sentence, falling back to a generic message for unknown atoms; Support.fetch/3 gives a uniform not-found or integer-id error; take_attrs copies only present argument keys for partial updates.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L30-L100",
+          "version": "repo-lines-v1:sha256:55a9382e48e24bc5d6257f0a4b0174a8785880a9d12bf3978d6230b81b0570db:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZDI3OWUwY2FmMWNiZThhZTI1NDk3MGVhYzliMTY3ZmNmN2Q0ZGRkMzNkOGI1NWYwYTk2NTA2NjNjNmFjMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZGQ3YWNlNzFmMjUzMjExNjg2ZjNjNTg3NGE5MTgxM2ZlNjYzYzlmMmU4OWYxYjM3Mzg3YzhkZjA2ZGQwOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYTViNzk1NjkwYzM4YmMzODcxZWZhNmVhYzY0ZDc4ZmUwMWIwYmNiZDljNjFhYjI2MmJkNDVlMTA1ODY3MmUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/update_op.ex#L44-L55",
+          "version": "repo-lines-v1:sha256:f9f9a90e3433e265e9479a42578e4fa14ec0e7bcf7c172656bba3835a28ed4f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlYjc0NjBhMTg2NzdhYWU3Yjk2ODg1N2I5NDdiM2Y2MmMxMTIyMGRkMjVlZjEwZWIyNjU1YjkxODliMTQ4NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMmIxZGM4ZGY3YTVhOTg4YzI2YjlkMmMyZTVhMTBkZTFiY2YwOTYzYTJmMjJlNjk0ZjE3MTdjMDIxMzMxZDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7e3b8e37c2d54dad8776babfd34bfa67",
+      "statement": "List tools paginate via Support.page/4 and McEmcomm.MCP.Cursor: cursors are opaque URL-safe base64 offsets, pages hold 50 items, results are {key => items, next_cursor}, and an invalid cursor is a tool error (or a -32602 protocol error on tools/list); search_members decodes the cursor itself to page in SQL and adds total_count.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/cursor.ex",
+          "version": "repo-file-v1:sha256:563adf6ea8e9bb01a6de5a8a0cc173cf72034a517c1c0ed37ee574da1051543f"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/schemas.ex#L90-L100",
+          "version": "repo-lines-v1:sha256:92dbb9d99947addae99a1471bdd6661a026650f960361b0cd77b809e315c3f38:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlMDNmYTM1YWVjZDI3M2Y2OTEyODhiNDM5ZWM2YWRjYWU1ZDQ5ZGY2ZjBkODU1ZDE1OTEzNjJlZDZlYmIzOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5Yzk3ZGQ1N2ZmNzcxNWEyYjJmMDgyMzcxOTc2YmQ4Y2IzYWM2YmI4NjMwZDg0NDMxNjg5YmM1NDFhODdjNjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzYWU1ZGM5MmZlMWQ1ZjA1OGUxYjdiNDJmYmJhMWQwMDIyYWYyYTRhYjliMTk5NWQ3OTI0MjBjNmIyMjIxNGIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/search_members.ex#L56-L114",
+          "version": "repo-lines-v1:sha256:53b5fb3959a7aa9663d6b64d7713679284844328a11672529906c79bf951d597:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZDBlM2UyYjQ3NjdiN2Y4NDk1MzdhYWE5NjUyZjAwZDVjYzljYzY3M2I4YTg2MWJjMDBiOWUzNzVhZGUxNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L40-L52",
+          "version": "repo-lines-v1:sha256:5041103169a53dedb60f306a2997e5f19a09632eff17ff863e0cb4e32be761ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYzJmM2QwYjQwOGJiYzg1NjkyY2ZhMGRkOGNmNDQ4Y2JkMzZjMzI5NjM1ZWViNmQxYjU5YjczOGY0MjI5YzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMzIzNzVhZGY5YWJhMWM0ODFjMDI2Mzk4NjI2ZmQ1YTgyNTkwZmQ5OGUxM2Q2ZmMxZGE5NDdjMWFkMWM4NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1Yzg4YTg5MjI3OTQ2OWJhODIwZWE2Yjk5OTQ4OGI5MDE3NGM2NjlkYTM4ODlkYTliNDZhZTVkZWU0Mjk1ZWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c6e63bff2a754d1796468c77e5a057fa",
+      "statement": "Tool results are serialized through McEmcomm.MCP.Tools.Present, which keeps member-tier views free of addresses, coordinates, and emergency contacts, and its maps must match the corresponding Schemas fragments.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/schemas.ex#L1-L6",
+          "version": "repo-lines-v1:sha256:68534ffba9dd473eabecf455fea9eb6213be40faed5ebd953f651a5675c033a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFkYjZiNWYzMmQxYTgwYTcwYjkxOWNiZWVkNzk0ZjhlMGNmMWJkYmJjZjRhOWI0ZWI1OWNiNmJkYTk5YTJhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzU5M2FiZDY5MDI5NDhhNDM2OWE2MGZhMjliNzNlM2EwNTIwZjdlYjA3MDk0OTcxYzEwYWNmNDU1YWUxNzBiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTEzZTVkZWUwZTAyOWI3MzMyYjdmYWQ3MTRjYzI3YWI1MWQ2MDI0MGVhMDYxYmIyZjFiYmFhMjFiZGY4MDAxNCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/present.ex#L1-L12",
+          "version": "repo-lines-v1:sha256:53aa3f45c77f353d67f0ed343ed7a2e7ee62ad615197520b1414e8ceb39b1679:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYmMwM2Q2ZjRmNmY0YjI3M2ExYjIyODQ0OGMxMjkzNzBmOWMzMzhhZTYyNjczM2VmZWQxMzRlNTliOGYzZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwNDE0MGUyZWQwYjZjZTdkZjYxNTI1MDU2OTc4ZTYwMjIyY2Q5YmM4YzY0YmUzM2FmNGFiZDkxYWMzZGQ3NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllZDkwNmQ4M2ZmMzVkYWFiZTJkYWZmMTk4MDFiZDE5MzA2MWQzOTYzYWRhZjVkMzA2MGRkZDhlOTMzMDViMmMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_68eefd7eacee4db697dd6cb1d50b5f37",
+      "statement": "Tool tests drive Registry.call/3 with a Context built from real users and scopes, so scope, live role, input validation, and output-schema conformance are exercised; catalog-wide tests assert every tool denies pending members, every admin tool denies an approved member with all scopes, declared scopes are issued, names are at most 30 characters, and names are unique.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1-L45",
+          "version": "repo-lines-v1:sha256:f9eaf4b1182ae453dcdf4c95076b7134db192c63ae52f32f46b9d2a1fe617ced:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZTgzMzYyMGY2YTNiYjk0NDMzZjBkM2RlMmM1ZjIzYzc5MzVhZjFlMmZjNjFjZDNiMjdmMDgzMzNlNTA4NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYjJmZWE0ZTk1OTBjZDdhODVhMTAwZjJhMGUzNzFmZTY5YjdkOThiMDQwMzY1YWRjMjAzMTkyNWRiMjFmNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNGM3NWNmNTYyODMzYmZlMTlmN2QwZWI0YzUxNjk1OTI4NTRiMDk0YjhlMmEwNWMzOGJhNjVmZGUzNDEwYzMifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L695-L735",
+          "version": "repo-lines-v1:sha256:3836b9677729c57eddfb266690a7b0eb2f300cdf613b7daf4fe70f4c890ee5ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkODEyNTI2ZTBkMjA0YmIxNTEyNGE5NzUzMDEwNzUyZTVjYmIzZGY5ZTk2ZDVhY2M4MWNkYmJkYzdjMzU3YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOWIwYzQzM2NmMDE3MTE0ODhhZWI4OTA5YzEyMDkwYjc3MjZlNzEzYWM0YjYzNzE4MmE4YjJjM2ZjMjAzNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4Mzk2MTAxMTEwYTI1NjYzZWNlNTBjMzYwMDY0YjkyNDFkYjJkYTk3MWYzZjc5NTNhOGZiNjFiNTg1OTMzNjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7d0c1f7a34b94581a60c9c97b43e1c5b",
+      "statement": "McEmcommWeb.MCPHelpers builds MCP 2026-07-28 HTTP requests for tests (protocol-version, Mcp-Method, Mcp-Name headers, _meta block, bearer token) and exposes call_tool, list_tools, structured, and tool_error helpers; transport tests assert tools/list matches Registry.all() order and each tool has a title, object schemas, and boolean hints.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L276-L318",
+          "version": "repo-lines-v1:sha256:74c4d32373bcd597b9954a52665cd3faed5b518d4ae42bcbce57fd4bd6bd43cd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZjEyZDQ2OWZhN2Y1NmU0NzhkY2NkODFiN2MwY2ViYjU5ZWYzZmNjOWUxNzFjMjVmNmQ4NGFiYzA2NjlkYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjZGJhNTI0NjJkNWVlYjE4ZTg1YjBlNzQ4OTViNDM0OWZkYWEzNWExZGY3OWFlZWVhZGU5Y2EwZGE0Mzg2OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNDdjMzQyNGYxNTViZjE5MzY0NDkyM2Y2OGE5OTVkMTQ2MjYzMzgxYTQyNTg5MjUxNDYxMTcyZDc1NWM2NzEifQ"
+        },
+        {
+          "resource": "repo://test/support/mcp_helpers.ex",
+          "version": "repo-file-v1:sha256:3c3cd44d302f59e105f6f05f1498b71e1709294cc246e8af439ceddbe8e42353"
+        }
+      ]
+    },
+    {
+      "id": "claim_a04b5284be29471fb867442920741031",
+      "statement": "SPEC.md section 28 holds the tool catalog table mapping each tool to scope, role, and backing context call, and states the tool conventions (annotations, 50-per-page cursors, enum constraints), so tool changes must update it.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L702-L781",
+          "version": "repo-lines-v1:sha256:a69d505bb047abd92b19e91e7c4912d00b75faefef32bc330107bce3f146efbb:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMDA2ZTJkZDBkMDk4MWQzYjU3ZTQ0ZTM5YWExMTA3NTkxMDM4MGI1OWFhZWNhMjNhZjJmMDU2NGEyMDVjNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NDVmNzQyYTY3M2Q4YmY1YTFiOTA2ODhiZTZhM2FmNTEzZTE4NzRmZmJlNzMzZWJmODBiY2NkY2U3ZDMyODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyMWU4YWY3ZjY3YTk3MzBkODdjNDVhNDU2MzM4Y2NmY2YyOWY2OTM4MTM1OGU1ZjkwNWY2ODlhMDM3YjI0MGYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

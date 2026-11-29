@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6866ea68a5ed309306956f1588fe04a43c81398407eb1835ab9600c660437a5e",
+  "claims": [
+    {
+      "id": "claim_51a88862fda94535b3fa065b989d0c98",
+      "statement": "MCP and OAuth tests are layered by concern: pure ExUnit suites for Protocol, Schema, Cursor, PKCE and RateLimiter; DataCase suites for Tools/Registry, Tokens and AuthorizationCodes; ConnCase suites for the transport and OAuth controller; and a LiveView suite for the consent screen. Only the transport and controller suites go through HTTP.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/protocol_test.exs",
+          "version": "repo-file-v1:sha256:27cd2b3ca0b2fd84f7670bf36c0795b3edb4c93074bb0335c6816d288abde881"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1-L40",
+          "version": "repo-lines-v1:sha256:b8da74e4fa547a025cd8e67497b01b1d727a09677943c042c2d1fcc749e50ca0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZTgzMzYyMGY2YTNiYjk0NDMzZjBkM2RlMmM1ZjIzYzc5MzVhZjFlMmZjNjFjZDNiMjdmMDgzMzNlNTA4NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3M2Y0YTEzYjcwYTdjM2Q4YzZhZGU1ZjRhNmFhNTAxOGMzMzBiOWUyOTQ3NTM3OGU0ZjVmMGVmMTYwMjM5MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYWFmNDA2YmUxYWEwZTkxZGU1MDlkYzViNTk5M2E2MmQ1YjZmYTUyNjQ2YzM3NzJjNTVkNDZlMmE0ZjliOTkifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/oauth/tokens_test.exs#L1-L20",
+          "version": "repo-lines-v1:sha256:5d21ab1ea9a4f33198ecccfe40bcdfc7fa26f908711f68ac4eef68904a8b96a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMTQ1MTEzZTJmYjQwMDMzMmQwYTRmMDNjYTA3ZTg1YTZjM2JmMWIzNDgyOTVhNTdjMmI0ZjY4MDdiMjljZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmYmNmYWRjMTMzNDAxYWQwNjliYjE4ZGYwNmUzNGI1ZGQxYzRlMTMxNmI5MWJhMmI5MDFmYWVmOGQ5NWVjNzkifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/oauth_live/consent_test.exs#L1-L15",
+          "version": "repo-lines-v1:sha256:0383c640898699e1539349d38b3464101c4ce458b1bd53dfbe0d74f84e5769b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MTE0YjFjOGZiMWFiZmIxNDgyNTllMmNlNmIzNmE0N2U0OGVkYzJjZDA3ZTc3ZjJkNGVjNDEzZDFmOGU4N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyYTEyZTM5NjFiZGQ3YWVlYWIyMzM3MTBhMGQ4NzY4Mzg0YmQ1ODI1ODkwYmRmY2MyNjUzYWZlMjY2MzM5N2UifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L1-L15",
+          "version": "repo-lines-v1:sha256:0089a2f9a1613abc4439040db710c7861a53581bdac8ee6643ef960fd231840e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczOTFhNTg0YTgyYmZhNWM3ZGU5ODMwNzg5N2U5MzE0ODFhNTNhNTk4NDFkMzlkMGYzMTM4ZGUyYjZjMTdiOGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwYzAyZGZkOGVlMjg0ODRmZjAzYzI3NTYzOWZjOTkzYTdlYjY4MGUxNWU1NDE2NDA5NWQ4NmZlYTczZTExYjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e5c13d93237d4447872a8d3e013154f4",
+      "statement": "McEmcommWeb.MCPHelpers builds MCP requests for POST /mcp: mcp_post/3 sets default content-type, accept, mcp-protocol-version, mcp-method and mcp-name headers (method and name derived from the body), a nil header override drops the default, :raw sends the body unencoded, and :token adds the bearer header. request/3 injects the required _meta block.",
+      "evidence": [
+        {
+          "resource": "repo://test/support/mcp_helpers.ex#L13-L72",
+          "version": "repo-lines-v1:sha256:a84003843c430cf91b38232834943208678b45e723428869ee7126ff01bb502e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzMzE5YzA5NDU5OGU2ZjdkOGE3Yzg2YWFhMGEwNDFlYTQ1MWY4YTUxZDczZTMzODgwMDQ1NDcyNTlmOTc4ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxOGIyZDcyNjYxMmM1N2RiNDBlMWYwM2JhYmQzYmFlN2UxMDUzNGUxZDQxZGFiOTI5MTkyMTQyYzRiMTNkZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2OGQzMjE3NWM4OTk5MzlmNjM0YzgyMTQ4Y2M1M2MxZDI1YWNlYWJkNGI3NDU4YmE3ODM4Y2I3ODFkYjRmOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MjgyNmFlZjhkMTA3MmE4NDY3ODBkYTUxZjYyNWE0NGFjYmQ3ZDBjNjYyNjU5YzI2ZGM3YjUxYzdlZTQ1NDgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6e2b167385b45f08939d33a67c4be1a",
+      "statement": "McEmcomm.OAuthFixtures creates OAuth state without the browser flow: public and confidential client registration via Clients.register, S256 PKCE verifier/challenge pairs, authorization codes bound to a grant map that includes the code_verifier, and access/refresh token pairs issued by Tokens.issue with defaults of the user's full permitted scopes and the resource URL audience, overridable to build narrow or wrong-audience tokens.",
+      "evidence": [
+        {
+          "resource": "repo://test/support/fixtures/oauth_fixtures.ex#L14-L89",
+          "version": "repo-lines-v1:sha256:058f1fc8d6b945f7cd7433b123e4f657eafd97c1269906a9e4649cfd7407eda0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMxZTY5ZjRhOWJiZjdhYmQzOTU0OWY3ZjMyYTk4NjNkYTczZjc0NzcyMGUxY2QzMDQ3ZWFjNDdiNTM0YTgzZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ebea2ad111e437998b5fbe449e39ec4",
+      "statement": "Test configuration enables the connector with resource_url http://localhost:4002/mcp, 900s access token TTL, 60s auth code TTL, a static client, and a rate_limit of 100000 so normal suites never hit the limiter; suites that change :mcp config or touch the shared ETS limiter are async: false and restore config in on_exit.",
+      "evidence": [
+        {
+          "resource": "repo://config/test.exs#L77-L93",
+          "version": "repo-lines-v1:sha256:34bd9c3b60af842b189981ae5e1fdbc74f3eadb46767e6bbd7219e745cd44086:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNzFmZGVkZWE1MzliYmZlMTJhNzlhZWRhMDFhMTUwNGZkN2ZmNmY3MmQ4NWExMzM0YjNjYTcwZjU4NDZhZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNWI1NGRjNzlmYWY1ZTc2OGEzMjZjMGUxMGQ1YTZjNjc3ZmM4NTg4NmNiMDk4NDY2NDU1MjhmZGY1OTk1NjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNzIzYmE3OTJjZWFkNGU3MTVmOTdmMzVhNzdjZmM3YjcwZWNlZTA0ZDViMDEyMzdhMTgxZTkwMzBhZTE2YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/mcp_disabled_test.exs#L1-L21",
+          "version": "repo-lines-v1:sha256:1eba267f5b9e41c564d2104f695e7441ec066d20a8f4b1a9cbb11de0c2aa4b09:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MzcwYmY4MjdiMGQ4NTYxOGY5ZGRkY2QzMDYzNjJjYTE2YzI5Mzc3NzA0YTVlN2IxZWYwN2Y1Y2I2YWU1ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs#L1-L20",
+          "version": "repo-lines-v1:sha256:cdb1d3f8486d73fe5c415d664d9fe9a550d96571bfee4d819f1f171be6fc93d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NjUzNjcxODdjZjY4MTFiNWY2MTRlMjgwZmU5YTliNmExOWVjYTc1ZDM0ODczOTNmNzcwYWVkYmRmMWUxODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ZmY5OGNkNDdmMjg4NDdiOGZkZGMyZTUyZGJlOGM4OWJmZDQ1MjkxMTM1ZjRiMzk5ZWMxYjQ1Y2FhMzY0NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNmQ5N2E4MjE1MzFhYjZiZDEwODVkZGMzYzgzNDU3YzM5MmJmZGJmODEzNDAyMDhlNTk2NWZjYmFiNzY1N2QifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd752b198b2746018490cc1a03d07b77",
+      "statement": "The transport suite specifies the stateless protocol: missing token is 401 unauthorized with a WWW-Authenticate resource_metadata challenge; unknown, wrong-audience and refresh tokens are 401 invalid_token; header violations map to -32022 (version missing or legacy), -32020 (Mcp-Method/Mcp-Name or _meta version mismatch) and -32602 (_meta version absent); notifications are 202; unknown methods 404 -32601; malformed JSON -32700; batches and non-JSON content types -32600; GET and DELETE are 405; and Mcp-Session-Id is ignored.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/protocol_test.exs#L40-L125",
+          "version": "repo-lines-v1:sha256:63a4f02e62b73338de898f11908516a40fde2f93f3d7766ba3a28228f7dce8cf:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxZjRjNzRmOWJlNzAyODNhNTIyM2RiZTQyMmUwYWE2NjIwMWFlMmEyYWY5ZGNjODZmYzMyMzgyYzY1YjQ3NjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmNWI0NGEyNTA5ZGI2NGQ2MGM4NjQwY2I2MWEwN2RjODdkMzZhN2Q2ODI5ZDBmYzA4ZWE5ZTk1MWFhMDE2YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4YTU0NTZjODYxYTA1MDY1YTFjOTRjNzY1YzFjNWRiYjJkZDRlZDhkNWFjYzRjYmY4N2RhZmZjZDQ1ZDQ2OWIifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L16-L260",
+          "version": "repo-lines-v1:sha256:fcb0f25094d24e11428de855ec24439f80322284f241dcaff0d3f41320760309:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1OTA5YTUzYTYxOGQwMjhlMWQzMDAwYzBhN2FiY2VlY2JlNWZiMzdmNGU1MTFlZmU0NjY0M2ZhZDZlNjY4NzJmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNjZjMTQyODBmMDgwNzc0MDc5MDBiNzM2MzdkNjc2ZDliM2ViNDUwNWJkYzM1ODgxZjU4NGIwMWUxMWI3MTVkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMzg1ZTBkMjNiYzRhZDEyMTE2Y2YxZWZmZTQyYzE1ZTUwMzhhMGFkZWU1NDJkOWIyODIzNWFmMWVjNDQzZWQ3In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_8388573f738443f48b0e9cf2058451d3",
+      "statement": "The transport tests assert CORS and origin behaviour: an unknown Origin on /mcp is 403 with no CORS header, while claude.ai and loopback origins are served with an echoed Access-Control-Allow-Origin and OPTIONS preflight returns 204.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L40-L65",
+          "version": "repo-lines-v1:sha256:a39394461a6e29399b2b92c89aeedd8182394bbbb89bd7279aa088dd763e65ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNDAxZWRjNzI0ODkxNTZhZTg1MTdiMzhkNDlkNzU4MDA0NTA2ZjY1NzdjNzc1YjAxNWY3YjM3NWFjOTlkMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ODA3ODE4MmIzNjU0NWIwZDEzODJmMzYwZWI4M2JiYWZiZmViNmJjZmY4ZjQwYTkzZGZhNmMxYzQ0OTdhZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZDA5ODEwN2FhMjk4YmVmY2ViYjM2MGM0ZjY0MzI3NmIyNjk4Y2E5NDI1N2YwMDgzNTY1MGMzYzQzM2Q4NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNjI2NWIzNDI2MmY5MWVlODI3OTdhNzVjMzA1YTczY2MyOTAwNjI5OWZiNTRkOTZlYmQ1ZWVjZGQxMjZjOWQifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L212-L238",
+          "version": "repo-lines-v1:sha256:e7b1dc5ac025a8dc3470bf928ecad73ecd610b2d6c4c5ea90875540d4069e30b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NjVmMTQ2MWZkMGI1OTg3ZDRmNmQ5ZWViMmU5ZTE5NDZmMjFkNjI0ZTA3OTczZjI0OTY4M2JjODlkNDUzZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3Y2E1OTM4YWViMmIxNTIxZDUzYzdkMmJhMTE3YzgyODQxYTUxNTJhN2Q5MGI4Y2MyZGVjNjZkN2E0ZWNkMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ZGMyOTU0ZTYzYTQ0ZTczYTk1MzE0MzMyNTQ5ODJkZDk5NDRkNTVmYmNjZTg2MDg3ODQzMzdiNTAwMmNmNjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1NjFjNjA4ZGM5YjM0YTBjN2FkMmUzMmZiOTI3N2UxMTUwZWMwZTQzZDA5MzkzNmFkMjA0OTdiOGY1MjhiMmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_accee02da0924179b314c922823a7b7f",
+      "statement": "tools/list tests assert a deterministic registry order, ttlMs 300000 with public cache scope, and a sweep requiring every tool to have a title, description, object input and output schemas, boolean annotation hints, and a lowercase snake_case name of at most 30 characters.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L240-L285",
+          "version": "repo-lines-v1:sha256:80cd29f65163c9133427b074cb967c0ffd7428e979ccfb7fae752c6a7d906d85:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwNWUzODQxZTg2ZGI3MWRmOGJmZTBmNmM1MGU3ZmI4YzIzYzkzNTlhNzkyNDdmZWE3OTA3Y2MyMjBkYTdjYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZTg5MGU2MTU0NGM1MTM0NjYxOGUwN2IzZjc4Y2VlYWU5YWY3MzFlMjBjZGNjY2RmNTc4NmVlMGVlMjRmMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4MGI0NTVhNzRkZWZhNjg2ODUzMzIyZGUxZjNiMWNlMzcwYjhjY2Q0MzYyNDJjZjM2ZTE3YmEwNDVkZjZkOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyZDUzZTBiNGY5Yjc4MzZkMThlMjFjOTBjZTE0NjkyZjJhOGIwMWRmYjU1ODMyNzVhNjY5N2E0NWIxOWI1MTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_889e2c718f7944b9ae4f65ace66d6bd0",
+      "statement": "PKCE and authorization code tests enforce S256-only, single-use codes stored hashed with 60s expiry, and invalid_grant for wrong verifier, inexact redirect URI, other client, mismatched resource, expired or unknown codes, while an omitted resource is allowed. The token endpoint tests repeat these through HTTP and also cover invalid_client for unknown clients, confidential client secrets via post or Basic, and no-store cache headers.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/oauth/authorization_codes_test.exs",
+          "version": "repo-file-v1:sha256:b3cd18868640b5fcab05223f08fb7f82bed24acf27d595292279aab981ca6935"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/oauth/pkce_test.exs",
+          "version": "repo-file-v1:sha256:cc1928a9c7388f864bbd51539d2675292108b56f34f3136697ce0e2172376ef3"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L108-L225",
+          "version": "repo-lines-v1:sha256:edd5f2c848762a92821731e51c7e04cac1143fa854cd06596ca28927b77c9838:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZDExOTU4YjRkZWYzYzZkMzczZDFmM2ZjZTk4NWQ2YTJlYzI1OGM5ZWIxZWQwN2RlODcwYTUyOTg4MWYwOWUwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5Y2MxNzhiZDg0ZWMxOTQ1MWFhMzQ0NjBiZDdhOTUyYzJlZjY5ZTg4OTM1MDE3YzQzZjNiYjRmMjE1OTA0MmY2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZGFiYTdjYzBlNGI3ZDJhNGJlYjVkYzEyOWNmNDdkYTdmZjJiYmFlYmY1OGY5NzNhNGRhZTQxZTRlNzIwMDVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2M2RkMjkzZTkzMGVkZjFmM2E1Mjk3MjJhNTFlNDMyMmNjODBiY2JmNjAyNDQ1YzFhNGJiZGZkZjg5NmQ5MzkwIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_fa55e13915bb4f0a87dce8a87e3a1aeb",
+      "statement": "Token tests verify that tokens are opaque and stored hashed in a shared family; verify_access accepts only live access tokens for the exact audience; refresh rotates within the family; reuse of a rotated refresh token revokes the whole family including the newest tokens; refresh re-intersects scopes with the live role so an inactivated member cannot refresh; and revoking a refresh token takes its family while other clients' or unknown tokens are ignored.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/oauth/tokens_test.exs#L20-L137",
+          "version": "repo-lines-v1:sha256:e4c9f27140942d5bd4af853c6328cd81257e76716f80cb3744a9663079cab508:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZWQ3NDhmMDljNDJmZGU5MmE1YzE1YWMwOWMyZDlkM2FjNDA4ODc4ZTUwYzJhYWI4NzdkZjU4ZjNjZTA1NzhlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L227-L325",
+          "version": "repo-lines-v1:sha256:cfd3688d593de162f9ccafb125652e27bce0c6791c01fab1f125e48d192da849:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NWZlNmI4Mzg5Y2ZjMDQ4MjQ4Mzk0YzMyMWM2OGIxNmI4MGY5ZDk1ODJiYzIyM2JhNjZlYmExMjk0MTkxYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMjNiOGJiNzRiNWRlN2JjYjVhMDI2MDE3M2M1YjQ4MmMzMDAzNTdmN2YxNzJjNGY4ZjkyYzBkODhmYmM2ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb83f55b2ed14550b9f92ed1eeb6fbf5",
+      "statement": "Consent screen tests assert that approving redirects with state and iss and mints a code bound to the original PKCE verifier and only the granted scopes, denial stores no code, pending members cannot approve, unknown clients or unregistered redirect URIs are dead-end error pages rather than redirects, and plain PKCE, foreign resource, wrong response_type and unknown scopes are redirected back as invalid_request, invalid_target, unsupported_response_type and invalid_scope.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/live/oauth_live/consent_test.exs#L38-L154",
+          "version": "repo-lines-v1:sha256:76c015de7df3a69088961fe2894d2d7fb080abfb8e3462560656634e8f9c633f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NzVjZjcxM2VkYjI5NDE4NTNmMDkzOTRkMjY5Y2RmZjZiOTAwYzQxMTk0M2M4N2FmYmY3Yjg4NmRhNDIzMTM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNzM2ZGI3ZTJlNTM1MWNkZGY3ZmU5OTcxMGNlOGY0NzQ0ZmRhNzJhNjMyNTM2ODIyNTk5OTFiMWQ3OGFmYzFiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_5e0a5d9b50a7431aaedffcbf71b50242",
+      "statement": "tools_test drives Registry.call/3 with a hand-built MCP.Context. Scope enforcement tests show that a token missing a scope the role could hold returns {:error, {:insufficient_scope, scope}} (HTTP 403 step-up at the transport, with a challenge naming the scope), while a tool the role can never use is a normal isError tool error, matching the Registry's scope-before-role-before-arguments ordering.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L95-L170",
+          "version": "repo-lines-v1:sha256:3976ca547152e1e679619f40e0d732c2d03d0ed03c367e212cfdb7164be7e547:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZGJjNzU5NDU2MWNlODYyYjI2ODI3NjdiZWI0ZWQyZDY3ZDk4Njg2ZjFlZjYwYWFiOWFkNjUxZDY0ZGMwMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxYjk4MGFjMTIyN2Q3MzY0N2M0ZDcwNjg0M2E1NmFhYzk0OGQ3OGQ2N2MzZTRjNTA4YzAxNzRiZmM2NGQ0YmYifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1-L45",
+          "version": "repo-lines-v1:sha256:f9eaf4b1182ae453dcdf4c95076b7134db192c63ae52f32f46b9d2a1fe617ced:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZTgzMzYyMGY2YTNiYjk0NDMzZjBkM2RlMmM1ZjIzYzc5MzVhZjFlMmZjNjFjZDNiMjdmMDgzMzNlNTA4NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkYjJmZWE0ZTk1OTBjZDdhODVhMTAwZjJhMGUzNzFmZTY5YjdkOThiMDQwMzY1YWRjMjAzMTkyNWRiMjFmNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNGM3NWNmNTYyODMzYmZlMTlmN2QwZWI0YzUxNjk1OTI4NTRiMDk0YjhlMmEwNWMzOGJhNjVmZGUzNDEwYzMifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L648-L700",
+          "version": "repo-lines-v1:sha256:85f5792f50d574ffab4d48aa4dd4c051ffefc85dca8abae81022b526780905ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1OGEwZDZmYWU4YWI0YTdiMWQzMTQ5ZTU2ZjNmNGYyZDRkMzQwOTYwMGYwOTFjNzBjOWY3MzgyNjA5MWJlZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkZTdmODRmNTFlNzZjNzgwZmRlNjZmMGRlNWNiY2ZkNzEyMGM2YWZkZGUyZGFkN2Y0Mjc1NjIyMWM4OTkzYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRkOTlkNWE5Y2MyZjljYmFkN2VmYzljMTA3YWNmNmU2ZDNmMDhlYmEzMWNiNzAxZGUxY2UxMTI5MjE4YTBlMjIifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L296-L333",
+          "version": "repo-lines-v1:sha256:e2739ac8c2d4ee31d94ac9621acd77ed06d5e7f2ac33bced1eab07eba5e8e3dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3Yzg1NTM5OGI0Y2Q4M2E5ZDE4YmI4N2MwODAxNzNhNmY1OWZiNTIxMWI2N2Q3Y2FiMjgxYjljN2E3YzA4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmZWUyMzE5YWU2ZmJkY2U2NmM4YTY2Mjk2OWE3ZGM3Y2EyYjI3NjMxNDFlMzQ2MzRmNDM2MzMxODg1NDYwODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmNjU5YzA0M2FhMDhiMTllOWViZjJlYzcwYmZjNDc3NGFmM2YyYWM5YjNlYjIwNTA3ZjU5MWM5ZDM0NTc1NDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_441bcea70a914441bb389f3dc56509fb",
+      "statement": "Registry-wide sweep tests guard every tool: all tools deny a pending member even with all scopes, every admin-role tool denies an approved member with all scopes, every declared required_scope is one the server issues, and names are unique and within 30 characters; new tools are picked up automatically.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L690-L735",
+          "version": "repo-lines-v1:sha256:46d3b770fa59e38b98c407e605d069289c788be0dd86f741455d12127372c023:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2N2I3OGU0MGYyYjYxNTU1NGEzZmRlODFlODMwOWU5Y2JkY2EzYjk5NTRmMTk4ZjcyNzQzZjhkYzcyMDRhMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkODEyNTI2ZTBkMjA0YmIxNTEyNGE5NzUzMDEwNzUyZTVjYmIzZGY5ZTk2ZDVhY2M4MWNkYmJkYzdjMzU3YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZmZhNWU5ZTAyY2E3YzI1OGQwOGU0ZDdkZTdmNjM1MTIxZjI0N2UxNmI3OThlNGIwMWIzYzVkYWZjZWQ1NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4Mzk2MTAxMTEwYTI1NjYzZWNlNTBjMzYwMDY0YjkyNDFkYjJkYTk3MWYzZjc5NTNhOGZiNjFiNTg1OTMzNjMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_ece6fac1fa654f68a932c90a384fdc5c",
+      "statement": "Tool tests also cover pagination via opaque cursors (pages of 50, invalid or wrong-offset cursors rejected), argument validation as tool errors naming the field, search_members restricting non-approved statuses to admins holding the membership scope, and privacy projections that omit remote_ip and user_agent from sightings.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/cursor.ex",
+          "version": "repo-file-v1:sha256:563adf6ea8e9bb01a6de5a8a0cc173cf72034a517c1c0ed37ee574da1051543f"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L180-L200",
+          "version": "repo-lines-v1:sha256:cb5d890dfaa9f3645c3cae46dca92160fa15a7465a5bc9b0d403dd31cdc5f387:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZTYzMjFjY2E1MTg3ZWNlM2NkNmQ5NWM4OGU5YjNkYmIyNDI1MGQzZTRlMmIyY2RiOGU4NWI3NTk2M2JmZDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZjNiMzdlNWQ1MjNjZWY4Nzg3NjQwZWFjMmExYjJiOWU2NWVlNzhhZTk3NTMyMWNkYjUwM2I3YjEzNTc2YzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyOTAyZmEzMGNkMGRmMzk1NDI4YTkyNWJiOGUwNTFlYzczNDU5OWFhZDA4MzA1YTkzNGI5OGExMDYxNTU2YWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjOWJkNmVmYWE2ZmJkNWEzNjcxZGYyMTE5OGVhMjRmNjk4NTczZDMxOTg5YTE0MTUwZjJiODZjYzU5ZGQ4YmYifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L330-L420",
+          "version": "repo-lines-v1:sha256:58c9cebcf78adb6a9aa480f5a621925558b4df55179768d68973a8037ca9f41a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkMzU5YjJjY2IyNTU4MzZmODYyMGMxZjg3OTkzZjVjNWZiMWU5YzNlMTA2MDU4ZDQzNGU5ODQyMDI1YjgyNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVkZTM3ZTI0OTlmOWVmNDQwMzRmNTk1Y2M1MDg3NmU2OGQ0MGQ4OTU2MTE1N2I4YTk0MzFiZGY2MThkYjNlNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5Mzg4ZDgzOGI1M2Y2YzkwYWQ4OTFkYmMwMmU4NzU2MmY2YWRjYWFhZDZiMzI3ZDg2YjgxYTViNjFlNzZmMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZjY5MWIzYjRlOWJiNWQwOTRiOTYzODg3ZTRmNTgzYzIyYzk4NzhjZDBjYjg2MWQ2MjRmMDBjOGMyNDg4ZWEifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L590-L640",
+          "version": "repo-lines-v1:sha256:449bcdb8ba954e182365f2bff8f548e9f6a703edf5c645bdf6547465f693de3c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4YTEwZTkxMTM2ZDdiNjM4OTk4OWNiODY1OTFlNjk4YjAzY2ViYzQ2NDYwZjY4YTNhZjk3NjlhMmRiZmY3OTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5ZmY4YTUzZGVhYzYxYTBlOTZiZDNkNjBkY2U4YmY5NjQyMzQwMzc4ODI5NWYwNGI5MWUxZjA0NTc2Y2RmN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjNzU1NWNiZWM2OWM0ZjEzZGFjYzFlMDYzNDI4MjRlNmFiY2E5ODhmNzkwZDJkMGM4ODc2Mzk5MzgzM2RhNmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_55812ce5fb67469986ac0dc61ae04177",
+      "statement": "Rate limiter tests: RateLimiter.check takes an explicit now_ms to verify fixed 60-second windows, retry-after in whole seconds and independent keys; the plug test lowers the config limit to 2 and verifies 429 rate_limited with Retry-After on the IP-keyed OAuth endpoints and a separate budget per fly-client-ip. The token-keyed /mcp path has no dedicated test.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex#L28-L40",
+          "version": "repo-lines-v1:sha256:1f61ec5e6152e818c682f8c7adb9fec382ce6b26903c16edb27dc297080b8e2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5OWZlNTRiYTdkODBkMmE0NmQ4MTc1NjI2ZjMyMGNlYzY0OGYzNGZiOGRkNWRlYzQzMmZhNjJjODU3MjE1YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjNzlmNTAwYjkxMGU3M2E1ODk5NWQ4OGU2NDUxYjllMzRiY2RjMjM5N2RkMmQyYjk2M2E5YzI4NWU1NmE0ZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2YjY1M2RiMGU4ODRjNzA3YTI5NzIzZmZiYmIzOTgyODFiMWU5ZDEyYzE1MzVmMThkMWZmMTM2NjI2NjI1N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxN2I4MWU4MTg0NzU4MGFkNmE1NmJjOTY0YTA1MzA2YjBhM2I2MmQ2ZTU2Nzk1OThiNmU2MTZkNDEzNWY2M2UifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex#L16-L51",
+          "version": "repo-lines-v1:sha256:c71bb5ca27c2e982c27f417f3df9297d10ad11a83037e5ccf86065868c37a076:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NTg3MjMyZDM3N2YyYzA3NDY2ZTgwODZhMmRlYzY5ZTEzODJkODY4MWJjYTNjOTFjMWU5NWJiMWM5OWZlNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1MTFhODQ3OTUzZjFiMGFiZjFhN2MxNjNkNWI1ZDAxOTJlZDczMmJlZjA1Yzc2ZmI2ZTY5MGI2YWMxNTBhODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/rate_limiter_test.exs",
+          "version": "repo-file-v1:sha256:24bbb269b2b1d4783cff81ffe84b7dd9823758be3fd31a1e30089139e53da1f4"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs",
+          "version": "repo-file-v1:sha256:d8854ef60014f8f8a1aeba1bfc494483897366085680a557c28182a8fbfc9e14"
+        }
+      ]
+    },
+    {
+      "id": "claim_a7e0d71e2ef54545b53d4babd9af123d",
+      "statement": "Telemetry tests are structural: the PromEx MCP plugin test checks five event metrics on [:mc_emcomm, :mcp, ...] events with list tags and plugin registration, and the web telemetry test checks metric struct validity and the repo prefix; neither fires events or checks label values.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex#L16-L52",
+          "version": "repo-lines-v1:sha256:5d8892f9bfb32ffc2ed2f997d7a6a7141928ef803b332257b49321a2b1eca45c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyZWU0ODdjZTYxOWQ5NGY0NzEyMWQ5ZjA3YjMxMjQ0OWExMTE1ZjY3ZjFhYTQ1NGEyNzkyNDg5NWNjMzVkNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/prom_ex_mcp_plugin_test.exs",
+          "version": "repo-file-v1:sha256:8a4e66145d9f3b09ee77139318d86ce0f6b380e144f8e2ce5401d71ce3fb85d4"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/telemetry_test.exs",
+          "version": "repo-file-v1:sha256:5da6f76c6c31bb14341f6446e0c96984adb8e4a800cb4c84c907bb4359f5e9e9"
+        }
+      ]
+    },
+    {
+      "id": "claim_09688193518945f6b30c8914b9db4d67",
+      "statement": "When MC_EMCOMM_MCP_ENABLED is off, the discovery, registration, token and /mcp routes all return 404, which the mcp_disabled test verifies by flipping the shared :mcp config.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/mcp_disabled_test.exs",
+          "version": "repo-file-v1:sha256:1eba267f5b9e41c564d2104f695e7441ec066d20a8f4b1a9cbb11de0c2aa4b09"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:a7577bf9792f10e8206191b49b797b5e9d651a2e965af39d12b8976ecbefba55",
+  "claims": [
+    {
+      "id": "claim_772c47797b7b4ac88f2bb070be3dab14",
+      "statement": "Net.start_session/2 requires an approved member, defaults the name to the start date, makes the starter net control, checks them in as the first roster row if they have a call sign, and broadcasts :nets_changed (:session_started).",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/console.ex",
+          "version": "repo-file-v1:sha256:8ca1c4abff12848fc5afc599120a8b9a33244aadec085ace10e4fad372ad9a5f"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8cc2431205248b79fd14aca61ebf3fd",
+      "statement": "A net's APRS keyword must be 2-32 characters with no whitespace and unique among active nets (partial unique index), and a net can only be assigned to an operation that is currently in progress.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_session.ex",
+          "version": "repo-file-v1:sha256:9a8af84f0efe0a7fb6127aed553b36ab42af031c8884436020cc8af178250817"
+        }
+      ]
+    },
+    {
+      "id": "claim_5cc2b6f1e1fc4fd5887984e0debbf139",
+      "statement": "Net.check_in/2 is the shared path for web and MCP check-ins: it auto-links a member by call sign, resolves a location snapshot server-side from a location_ref (qth, none, default:ID, op:ID), inserts a new row per stint, and broadcasts :checkin_added on the net_session topic.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex",
+          "version": "repo-file-v1:sha256:1872e94309aa5ab82c39f7846c067a1d6ae10b8e8216713087e74ab099080d99"
+        }
+      ]
+    },
+    {
+      "id": "claim_c9ebad6973a949bfa19649fd45912dfe",
+      "statement": "The MCP add_checkin tool requires an approved member and a net still on the air, maps a location name to a default or operation location reference, and passes an idempotency_key so a retry on the same net returns the original check-in without broadcasting.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/add_checkin.ex",
+          "version": "repo-file-v1:sha256:917e296fa2f6e4fdd07c350145b5d1a52aeb1d4d69f66ea34e041e0885e2044a"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_checkin.ex",
+          "version": "repo-file-v1:sha256:33b7217830fb0e1e8c6846c8eb32d4a37da54e805a9f15b5e66d843ce96efbec"
+        }
+      ]
+    },
+    {
+      "id": "claim_98989905a6404198b6fefbd00b6e33fa",
+      "statement": "Net.record_aprs_position/1 evaluates each active net in its own transaction under a FOR UPDATE lock on the session: the already-tracked exact station moves its pin without the keyword, the keyword hands tracking to the sending station or inserts a new APRS check-in, other SSIDs without the keyword are ignored, and an ended net is never revived.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_checkin.ex",
+          "version": "repo-file-v1:sha256:33b7217830fb0e1e8c6846c8eb32d4a37da54e805a9f15b5e66d843ce96efbec"
+        }
+      ]
+    },
+    {
+      "id": "claim_2288c03ede284b66ab00aeaf8a4c334f",
+      "statement": "Aprs.Packet.position_report/1 accepts only position-bearing APRS packet types (plain, compressed, timestamped, Mic-E) with in-range coordinates and returns the full station id with SSID, base call sign, point and comment; all other lines are rejected.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/packet.ex",
+          "version": "repo-file-v1:sha256:c33db36ae72d0099ef58872789abc305319fb586bf6fffa3bb783a3e4277fcf6"
+        }
+      ]
+    },
+    {
+      "id": "claim_5d79b9d05fe24a8a874c7016e5386ce2",
+      "statement": "Net control is assigned only to approved members, is set to the starter initially, can be taken, changed, or vacated in NetLive.Show, and is automatically vacated when the net control operator's check-in is closed while the net is active; changes broadcast :session_updated.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex",
+          "version": "repo-file-v1:sha256:1872e94309aa5ab82c39f7846c067a1d6ae10b8e8216713087e74ab099080d99"
+        }
+      ]
+    },
+    {
+      "id": "claim_ade87c6f0ea14b46b212a81ed02246c0",
+      "statement": "Leaving a net (check_out) ends the open check-in while keeping its start time, and returning creates a new check-in row so the log retains every join and leave with its duration; check-outs and edits broadcast :checkin_updated and :nets_changed (:checkin).",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_checkin.ex",
+          "version": "repo-file-v1:sha256:33b7217830fb0e1e8c6846c8eb32d4a37da54e805a9f15b5e66d843ce96efbec"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex",
+          "version": "repo-file-v1:sha256:1872e94309aa5ab82c39f7846c067a1d6ae10b8e8216713087e74ab099080d99"
+        }
+      ]
+    },
+    {
+      "id": "claim_fdcee41349184892a2f80da5a5a24dcc",
+      "statement": "Net.end_session/1 ends the session and all still-open check-ins at the same instant in one transaction, then broadcasts :session_ended on the net topic and :nets_changed (:session_ended); the MCP end_net tool treats an already-ended net as a no-op.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/end_net.ex",
+          "version": "repo-file-v1:sha256:a11be4fd65f716d2e9c724b9187e1d437b4d19d2aee1021b80a132751d184e16"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        }
+      ]
+    },
+    {
+      "id": "claim_f80e9f32975e4f40bdd41d1fd0e1e640",
+      "statement": "Net changes fan out over two PubSub topics: net_session:<id> for per-net viewer messages consumed by connected NetLive.Show LiveViews (which update the roster and map markers), and a global nets topic carrying {:nets_changed, reason} consumed by the APRS client.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex",
+          "version": "repo-file-v1:sha256:dc0db3c4a11d6b9e5316dd76381de6eac486c719c5656f831db977a1b6e0cdd4"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex",
+          "version": "repo-file-v1:sha256:1872e94309aa5ab82c39f7846c067a1d6ae10b8e8216713087e74ab099080d99"
+        }
+      ]
+    },
+    {
+      "id": "claim_e8212c9e93174335aa15ceba15101c92",
+      "statement": "The APRS filter is built from default locations, active nets' operation locations and exact tracked station ids (empty when no net is active) into r/lat/lon/km and b/CALL-SSID terms.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/filter.ex",
+          "version": "repo-file-v1:sha256:913ec4e2a25b860b0d2a8ced26150c4888158c272396a164e8905c6be9afa846"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex",
+          "version": "repo-file-v1:sha256:516e799105a2b420bfb07a73c30be6ed86f6e838416263e4d35cb9dcf0a0794c"
+        }
+      ]
+    },
+    {
+      "id": "claim_0ae5ad7dfe4748318df9efed19c651ec",
+      "statement": "Aprs.Client is a single GenServer that refreshes the filter on debounced (500 ms) :nets_changed messages, every 60 s, and at startup; it pushes a changed filter to an open connection as an in-band #filter line, goes idle and disconnects when the filter is empty, and connects when a non-empty filter appears.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex",
+          "version": "repo-file-v1:sha256:dc0db3c4a11d6b9e5316dd76381de6eac486c719c5656f831db977a1b6e0cdd4"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/filter.ex",
+          "version": "repo-file-v1:sha256:913ec4e2a25b860b0d2a8ced26150c4888158c272396a164e8905c6be9afa846"
+        }
+      ]
+    },
+    {
+      "id": "claim_90d64bc00f9d4f04841f394dd55a3ae9",
+      "statement": "Aprs.Client swallows database errors during filter rebuilds and per-packet handling failures, and reconnects after socket loss, send failure, or 120 s of silence with exponential backoff from 1 s to 60 s; the client is not started in test by default.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex",
+          "version": "repo-file-v1:sha256:1dad618b9522b9ffdd0ae81a9e6c0dca7f15263c7ceafa1b6e03401ea98cf48e"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex",
+          "version": "repo-file-v1:sha256:dc0db3c4a11d6b9e5316dd76381de6eac486c719c5656f831db977a1b6e0cdd4"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T20:17:33.094Z"
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:71f07c54292ad46e4c8a4490460dfd663ce3c26e48787590e5809a6c5a80a543",
+  "claims": [
+    {
+      "id": "claim_ef869f04ee9d41a1aa7958617bbb1c62",
+      "statement": "The OAuth server is a hand-rolled minimal OAuth 2.1 implementation for the MCP connector, supporting authorization code with S256 PKCE, resource indicators, dynamic client registration, revocation, and RFC 8414/9728 metadata; its JSON endpoints sit behind the MCPEnabled, MCPCors and IP-keyed rate limit pipeline (404 when the connector is disabled), while the consent screen is a CSRF-protected browser-session LiveView.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth.ex#L1-L16",
+          "version": "repo-lines-v1:sha256:6f36c5939791763753169e223457de42ad933662850c78cf35c6a4a60323ecbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyNzU4MjExMmM3NmRiZWViYTM3ZTNkZjZlMmNiZGJkYjQyYzA5ZTIxNmU1YzVjOGNiMzdmOThjZWM4ZWM1YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MTlhNTc0NDYxYmM0YWFjMTYzMTAwMDNiYzkxNzIxYzQyNWQ5NzNlNjEzODY2ZGVhMGJiMjRhNmMyMjkzYWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM3OGZjMzU4MGY0MWQyZDJkNTBjZjdiMDc5NjI0NGJlOWZiZTMzZWFlZTQ1ODA4MWMyN2E2NmM3Y2FiZWQ0MjMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L171-L218",
+          "version": "repo-lines-v1:sha256:213791ee05df415edaebea16b15c0f89a3d58d7b189528e5b2c763bc4eaff9d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NWI4ZmQ0NzY2YTQ0ZWJlMTFkN2ZiY2IzY2UwOGZlZTdjODJmMTZiYmMxYjIxOTFhMWI4MjFhY2Q1ZjhkMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMTRlNGM4OGQ3YjNlNjU2ZjRlYWMyMGQzNTJlNDMzNzg2NWRlZTM3NWJjYWYyNjVjZmM5ZDkwNDNhOWJhNDgifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L31-L40",
+          "version": "repo-lines-v1:sha256:fd94dd444ff1fa9df4d7b5b14bf626aacc263bb37ce91f42964b17287cecd21d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMzM3MmI3MTVmZGU1YjBjMmM0NmNmYjM1MTk5MmQxZjRiYjdhNDFkYzZlZTVmNTQ2NmNkZTQ5NjQ4ZmQ4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNGUwMmIxYTNkNDRiNDUzMGY0ZTMxYjEyMGFjMzE5MjA2Y2FmNjk1YmE5OTNiNmY2NDMyYmVkMmVkNDBhYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiZmQ0MDZjY2JmNjc4MWY5MzE0ZjMxMmI2ZWU4NDIxNjJmNGRmNTAyM2NlOGY2OGE2NjlkOTQ1NDRhNjJmZDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bff7104b975e449fb7037b853ffca183",
+      "statement": "Discovery metadata advertises only response type code, query response mode, authorization_code and refresh_token grants, S256 code challenge method, auth methods none/client_secret_post/client_secret_basic, and the iss response parameter; both documents are served with a 300-second public cache.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth.ex#L50-L88",
+          "version": "repo-lines-v1:sha256:5131278d32be92ccd09e50b4d62cbb455ab62c45f956a706ec756fee59f93602:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyZGJkYTdhNDg5ZTkzNWU2ZWRlNjIwMGUwMjMzYTMxM2Y1NTU5N2IzNzdlOTU0OGRiZGM4NWMyOTAxZTEwMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMWY4NDEyMjUwNGZjNzRjZmRkOWVhYzU5N2U0N2Y3M2E5MjQyNmE0YmE5YjExN2ZmOTczOTE2NjNhNDljNmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYmIwYjA5YmNmMjdiYmJkOGMxZTdmMGZlYTFhMGQ2MDE5YjVhNmJiNzUzZmE3M2ZkOTI0YzEyNGUwM2M4ZTkifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L22-L36",
+          "version": "repo-lines-v1:sha256:ec7800f05b9a6a0b67f8bd243dbf858ff082a9fbe82e1272da04d781e6bc02e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OTU5NGVhOWVjNzliYjU3OWNmMjc2MmRiZmU4MzI0NDI0YjI5YWExNWFiN2VlOTliM2Y0NTYwOWVlZmU3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NjBjZjVhM2E1OTdmZjQxNTQ4YmRlMWUwMDQzN2FjM2UzNjJkMWY4OGM2OWE0MGY3YzBlNjBmMTZjODVmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhOWI5MWI0ODg4MWUzMDIyODUxM2VhYzdkMTcxMTZjN2Q0NDFiODUzYWM5YTFlMzE5YjBjNjVkYzVkMGY1NGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2be7aff6b1ad4884bd29ce2173d3e8e2",
+      "statement": "Dynamic client registration ignores client-supplied client_id/client_secret, requires 1-10 allowed redirect URIs, generates a random client_id, and for confidential clients returns a random secret exactly once while storing only its SHA-256 digest; public clients (auth method none) get no secret.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/client.ex#L34-L68",
+          "version": "repo-lines-v1:sha256:6410c634aef0f1a9826335341b3900efd73e6f47528bdc22285b7037eaf82d22:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4M2I3NjNiYWFlNDBiNzZlODNlMDgxMjJiYzc0ZDdhNDJlYjc2YzljNTdlZjUyMDJiYzk3NjdmMzQyNTBlNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1Yjg0MjI0ZWVjOGVlNjk2MzFjZTVmNzliOTg5YWY2ZTQ0OWJiZmVjODVkYzZmOTQ0MTI3ODc1MDQwZDQwYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViZmE3ZDU4ZDU4OGFhMmNlNTczYTBlMTc4ZjgzYWYzMWEyYTJlNjEzMDVhNDBjNzkxYWNjYjczYjY3NTljOTcifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L20-L60",
+          "version": "repo-lines-v1:sha256:e61d80c4b9b3d5d02629aa99391139a5a1eb82c8751a2b48c217727ff1cf17b0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMjMwNDQyZmZhYTg0MzRhNGEzMTIzODE3Y2Q2Y2RkNzVhYmE1ZTkyY2NmOTAyN2M1YjVlMTk2YjM0MTQwYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllMmFhMzhmYzBkNmZmNGMwOGE4N2NmZDk1YjNjMmQ5NWQ5ZWJiYzhiMmFhMDdlMjY0YTgwYzQ5NjllYzkzY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2ZGZkOGY2OWVhMzkzNjg0MDkwYWE5ZDEzNDJkZTY2NTU0ZjQ0MTk2YjczYjE4OWM2ZjUwYTZkNzBjMTg4MDQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L38-L72",
+          "version": "repo-lines-v1:sha256:9eb6e19c71ff1a56618882ad8950ef1bc449f6020aa8976e59f05c888887317b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YjY4ZGI0MGU1ZDViOTExZjIzNmFhNmRkMGEwZjQ4MTE1OTJmNDNkNzg2NWQzZTE3Njg3NjEzYmE1ZmM1MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1NmYwMGNjODMxNmZmZTE0YTUzMTNjYjg3Mzk4NzY2YjhiZmEyMzU5NzA1MjFkMDBjZTNkMWMxOTM1NGQxMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMmU1NzAwYWQ0YThjY2FiNTcxMGVmOTI1OGVkZjdmYmVkNjFhY2I0ZGVkOTBkYTFmNDQ5ZDdhMTIzN2Y0ZDUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_bee3289c611a4f3cb8797d396517d817",
+      "statement": "An optional static client configured from environment variables has no database row, is looked up before the table, uses client_secret_post when a secret is set (otherwise none), and may redirect to anything the registration allowlist accepts.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L62-L130",
+          "version": "repo-lines-v1:sha256:7c76d5d347e181bf798c6a61129f5e014536d3955522da7f3f10b3ee03b0235c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjMDhlYTc5ZTM5ZjY0ZGE0ZGRjMTZlOTM3OGY1NGE5Y2E0MTE2MzZhNzU1OWZiYWFiOTA0MTMzN2UzMjlmNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5M2U5MzljNGJkNzBjYzkyYWZiZWYxMWU1OTk5NTI3OTAzZGEwYzU0Y2Y3ZjA1NDNmNTU2MDA3NzI3YWU3YjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_425ecb69e3b7455784c0a8151b695e6c",
+      "statement": "Client authentication accepts HTTP Basic or form credentials, compares secret digests in constant time, requires public clients to present no secret, and any failure is always a 401 invalid_client so clients with vanished dynamic registrations re-register.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L78-L98",
+          "version": "repo-lines-v1:sha256:d6ba17afc369d7b4fa812f410d477710e89782247b3c6a81cf9a61e727bc3c26:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMjIwNGRkMjBkMjE1NTJiNWMwY2Y4ZWMyYWY1ZDFjZmI2NGU4YWU2MDkxODMyZWNlOTRiNjcyNDBlOTVlMDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3OWIzY2FkMzI0OTVhMGVkZWVhYTYzYTg1ZjM4NmI1MWZhNTcyMmM3NTRmOWU4Y2ZjMDJhNDQwMGIwODU2OGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0NjhjZmYzM2UyODg1OWZlYzc1NmZiMjhiZjZlZjkzOTZiN2QzZmI3NmNhZTZmZDU5M2IwNjY4OGNhYjEzZWMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L1-L16",
+          "version": "repo-lines-v1:sha256:f9d7201a398c9416e9d45b85840dee3d1fd041c49af77687a4e9fbba0a0ca543:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViOGMxODExMGJiMmI4NWZiYTJlYjVhZTBhMjE5MGExNDMzYWE3ZjhiNWQ4ZTAzZjFhYTQ1YjEyYzBkYTg0MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMWI1MDJiZjFlYTc2ZmI2Mzk1M2Q4ZTE0Mjk2ZjM5ZjNkM2UyZmFkOGJmOWI0Y2Y2NGYzODEwMGFhYjU3NjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkNzM4N2U0YWI1MjRjOWYzNjkzYmNjMGU2OWNkMjA0NDQ5NTUwMjFiZDZmNzE0ZmM5NzIxYzNkNTk5OTczYjQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L141-L176",
+          "version": "repo-lines-v1:sha256:c4bf1159536f4b076dc1b31608006366351710e8f0795a5da079e46c54fdecbe:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0Zjc2MzVlN2VlYjk3M2Q2NWRhOWQ3MzcyN2Y1Njg0Y2RlN2Q0OWI4Zjk5NzYxZGJjNTFjMjI5OTczNDUxMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhNTlhYjJkZjVkNTljNzlmM2UzZDJjYTAyYzEyMDg3YjQyMzI2MWM3Yjg2YmQwZWQ5ZGIxODcyZDk2MjQzNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b2f566d67c8d4836810aea4f5b1ad800",
+      "statement": "Redirect URI policy: registrable URIs are configured exact-match URIs or http loopback URIs on any port/path with no fragment; at authorize time matching is exact string equality except a registered loopback URI matches a loopback URI on a different port with the same host, path, and query.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth.ex#L90-L135",
+          "version": "repo-lines-v1:sha256:ca98463ef439c8a306d8220612636f27788cbbeee487a3afc14fd3c9383eae85:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMTZjNDVkYjk4ZDkwZWRlMmNkODAyODFkOWUwMmE1MWIzNjY1NjI4OTU3YWVkMjYyNDVjYzVmZTllZTVjMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwMWMzZDEwZjUxYTA1YWFhZTcxY2QxYzI4ZTUzODNmN2VmZTc3MDUwMWE3ZWEyNDUzM2RhZWIzNTUyYjc4ZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlZjc1MzE3ZDM0NzcxNzg4OThiOTdlNDNmZDUwOTFjMjkxOTA3MjIwMmE1MGViMmI1OTUxODM3NGU5NzZhMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlMjUzMTcxMTU3Y2ZkZWQ2MDg2OTg0ZGZiNTc3MWEwZThlZDI0YjhjN2I0OGFlNThiZDQyZTM3MmMyOTM3NDkifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L100-L115",
+          "version": "repo-lines-v1:sha256:a674ff6b5f20db555acb31c0ad60761599a8063d04adc632ed4188e626f28fde:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NTE3YTM3OWIzNjdiZjBkNGNhMGEwNDFiOTA1MjdhYzQ3Yzg1NjdmOTI0ZTBkZDk0ZWU4NTYxMjAwNTkxNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0MTQyZTQzZmVkMzJhMTIzMGI4ZDJiY2U3YzhjN2RiNTdjNzM5NGZmOGQ5OTM0OThjODNiNmU1NWNlOTBjOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4YzMwMWUzZTU5YTM2NGQ1NjFmNjQ1MzRjZDQ2ZTc3ZjBhNmRkMWNlMjg5MDQ1YWVjNzhhNjc5Y2FkZmU2MzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_df556a82073845c995d22c7cb1c69a11",
+      "statement": "Browser origins are allowed only if they are the app's own, issuer, resource, configured allowed origins, or a pathless loopback origin.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth.ex#L137-L170",
+          "version": "repo-lines-v1:sha256:86b5d299d27c6c8adf53257d43a811992927bd30505442ac4164a7057040a48e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYzFjZTNkNjc4M2M4MGMwOGZmYzU1NjNlM2Q0MTc2YTQ1MjFiNjU0MjE4MWRlZjQ1YWRjMzBiZmU1Y2MwZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MWNiNGZlMDAyMDkxMzkwM2E1MjI4NWI2NjU3MmVmOTY4MzEzMzE4NGZiMWQwZGNiZTQyYzNkMWQxZWVkZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NTVkZDA1MDkwMjAzMTAxZjdhYzI2YTBhYzgyNTQ2YmIxZGQyOWQyZjE4MjE1ZjU3YmE1YjVlMTM1ZDQ1NTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_026895176d28492dbceef91b22c44a1d",
+      "statement": "AuthorizationRequest validation separates fatal errors (unknown client or unregistered redirect URI, shown as an error page with no redirect) from redirectable OAuth errors sent to the verified redirect URI with state and iss; it requires response_type=code, S256 PKCE with a well-formed challenge, a resource exactly equal to the configured resource URL, and known scopes.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/authorization_request.ex#L1-L110",
+          "version": "repo-lines-v1:sha256:6be6cf0363badd75bbcab4d1a939f70271ecf54c19bd34e4a3e10a47659176cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYjZlNDlmMzk1NDI5NjQxYzYxZDllYmJmMzg0ZTZkNzk1NGRmNGY3MDdhZGYyN2Y3YzYyMTZmYzlkNzJhNDFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNGQzODk3YTBmOWQ2OWM5ZGI4MWJjOTc3NDE1ZTQwYjcyMmE1ZDQ0ZGRlNWJkOGY3MjY0NTFiYWVkMjQ4YTQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyMGY1NTExMzZlZGU4ZTFkNmUwMmY5NGJiZTk0NjE3MTA5MmRiNDUyMjNhYWUzNzM0ODdhYjQzODA5YTRlZGI3In0"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L24-L56",
+          "version": "repo-lines-v1:sha256:e978cecc7d64b9288079e384d46d60b030ba87dcff9085432d8cc9fe88573cee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYzY3OGUwOTg2OTUxNmUyMzcwYzc1MjI5YWY5MWI3ZjBhOWFiM2Y3YTM3NGY0YmE3ZWQyYTU0ZDFlZjI0ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ODc3YWNkNTFhN2YyNWMxMzEwMmNiOWNhNThkOTYwZDUyZWJlMWEyMTkzNTFkZjhmZWU4NjVjYzdlNDI3MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzYWE2ZTdmYTU2NGY0MmFmMjc5ZTQ5ZWZmNjkwYzU0OTRjZTM1NTgxMzgzMzU1N2RkMDgwNWM1ZTU5ODA2OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YjFlMDVkZjBiMDBkMjRjMWEwNzcwOWE4OWEwMGZiMjVhOWQ3MWNkNDc0ODhlOWRhYmVkZTIyZTlhYjQzZjkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d1aa2b7407e448209ddc93b9fceaf874",
+      "statement": "PKCE accepts only the S256 method, requires verifiers of 43-128 unreserved characters, and compares the computed challenge in constant time; plain is rejected.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/pkce.ex",
+          "version": "repo-file-v1:sha256:a4e502ebbc59b36aca795be6b5d0f7a7d0724e933b213b82e4351c31060d2d4f"
+        }
+      ]
+    },
+    {
+      "id": "claim_b9a6411ed0154ab49e7788595c79de03",
+      "statement": "The consent LiveView shows granted scopes (requested intersected with live role permissions) and withheld ones, offers only Deny when nothing is grantable, and on approval issues a code whose fields come from the validated request and session rather than client event params, redirecting with code, state, and iss; Deny redirects with access_denied.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L24-L195",
+          "version": "repo-lines-v1:sha256:73ee3d6ea80f8ac83ef2e77c5599ac856b163e093ce10b525627a6d5af99e9fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhY2M2NzhlMDk4Njk1MTZlMjM3MGM3NTIyOWFmOTFiN2YwYTlhYjNmN2EzNzRmNGJhN2VkMmE1NGQxZWYyNGQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0M2FhNmU3ZmE1NjRmNDJhZjI3OWU0OWVmZjY5MGM1NDk0Y2UzNTU4MTM4MzM1NTdkZDA4MDVjNWU1OTgwNjllIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_8091e59a5b1447bc98883535e5d1cce0",
+      "statement": "There are three scopes (emcomm:member, emcomm:operations, emcomm:membership); permitted_for gives admins all, approved members member and operations, and everyone else none; effective/2 intersects requested scopes with the live role (empty request means all permitted) at consent and on every refresh.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/scopes.ex",
+          "version": "repo-file-v1:sha256:d6b687b15de4f46f1618221ba36a84ca45714d65ea95e23564da65bb01b60aaa"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L108-L135",
+          "version": "repo-lines-v1:sha256:44a04a137f2bc9ac5b7fd983dbe112a53911b39609058058aeeed01757e1d646:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjN2JhZjRhMGJkY2RhZDc4Yjg0ZjZjOGI5YzNmNmJiZDk3ZmIwZDMxMTRiNTc3NmY3Y2ZlODMxMmFiNmQ1MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMTUwZTY1MjMwZjMwMjljZWEyNWNlNDJkYWZhNGMzM2E3YzRlMzQ4ZmZmZjFkMzdlMDAxYzNhZDE1ZWFlY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1N2E4MmQ4ZTQwYzFhZmRmYmJhN2Y2MTRkNzc5Zjg2NzM5NTIwYjUyZGQ5NjE2ZDM4ZTNiYTQ3N2U3NTFjMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZmJiODYxMmNlM2M0ZDJmYTc4YzA1MTljOGM4Zjg0MjlhNjUzNWFlYmEwMWI2Y2Y5ZmJmYzk3NjQxZTBmOWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f338f7c9cb5a4557a73dbf1bf8a15d7b",
+      "statement": "Authorization codes are random 32-byte secrets stored only as SHA-256 digests with a configurable TTL (default 60 s); redemption runs in a single FOR UPDATE transaction and requires unused, unexpired, same client, exact redirect_uri, valid PKCE verifier, and matching resource, with every failure collapsing to a generic invalid_grant.",
+      "evidence": [
+        {
+          "resource": "repo://config/runtime.exs#L74-L85",
+          "version": "repo-lines-v1:sha256:bb25668d8266cd38bf7780c3bcaf119cef65772bbdcb7340a58467162551173e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjNDZjZWNiYjYzMGZiMGZlMmY1NjlhNGY0MDdmMjk1YzRlOGJmZTRkYWE0ZjhmYjQzZWFhMDdlNTEwYTQ2MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImExZjJlNGNhNTVmYzg2OTlkMTNjOTY3ZWM2NmIyMDEwNDFjNmQ3MGU5YTQ5Yzk4OWQ5NGVhMGExYTA3ZjhiNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOTEwMWY2NmUzOGY1NWIwOGIzYjg5N2IzZTMzZGZkMmU4MzdlZTY2YTM0ZjQ2YTIyMmM0MjcyMjRlYmIzMTkifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/authorization_codes.ex#L1-L90",
+          "version": "repo-lines-v1:sha256:dcb4063a2bf0562adad41c7d11ce0de44b9bc1e2b9c19ca7e7c0c41c8641f5e4:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYzAyNzZkYjc5Mzg1MzE4YjMwZTM3YWRkMmUwMDlkM2YzODY5ODI5ODE2OTZlNjJkN2NjY2VlODljNTM3NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzODM4MmQ0OTg1Nzc5MWY3ZGY3NDdiYTljNjBlMjM5ZmQwMjdmNTk4MWI4MGNlMjY4MGEwYWI1MTI2Yzg5OTgifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L82-L104",
+          "version": "repo-lines-v1:sha256:718bfa5bc3405fa752810f92d39bb04791860e0edee93e3b18848414ddb0f39b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjNGNlMWFiZDM2MjdlODcyOTQ0YWQ2NmQzNTFmNDBlY2E4MDA5NGM5ZTU0YWE1OTYzODgyYjBmODYxYWNhODgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2OTFmYTNhNjM4YjdhNWQ2ODY4ODNlMjEyYmY0NjExM2RkMzllZTEyOTgzM2I4OWE5YzA5NjllNDQ5NWVlYWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzZGUxY2I2MTA3MTE3ODE4ZjZiYmIzMTJmNGI1YjgzMzc5OTk2NDViOWFhOTg5NzQ1MjI5Yzc1NDlhMDQ0ZTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e48787849f014bc2ba25103cb67c9dae",
+      "statement": "Access and refresh tokens are opaque, issued as a pair in one transaction sharing a family_id, stored only as SHA-256 digests, with TTLs defaulting to 15 minutes and 30 days; the token endpoint returns them with no-store caching.",
+      "evidence": [
+        {
+          "resource": "repo://config/runtime.exs#L77-L85",
+          "version": "repo-lines-v1:sha256:19790c1fe42879d2e4358ae9ab47bf2c3fd8b806a8aaf9550023fa98224270ea:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWZmMTg5OTE5YTEyNWMwZjhjNDAwMGJjY2RmNzY2NTlmZWUyNDI2NjA2ODM1ZTU1NmY2ZmQ2MDEyZjJmOTk5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODJkY2QzY2I1NDJmZTQ3Zjc2YzcxNmFjMTZjYjA1Y2M2ZDZkMWVmZjllOThjYjA1OTM3YmIzODk5ZTZkZDI2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWE5MTAxZjY2ZTM4ZjU1YjA4YjNiODk3YjNlMzNkZmQyZTgzN2VlNjZhMzRmNDZhMjIyYzQyNzIyNGViYjMxOSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/token.ex",
+          "version": "repo-file-v1:sha256:a967816538560c62d76ebe0d99e2831ad4ad44bdb7a6a14f50621b82639b8c91"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L1-L70",
+          "version": "repo-lines-v1:sha256:f90b97597e4375007cb338cf876c5ae8c4e9510c88b5fdbe98083ce65dc6e90e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNGM2MmQ3MTYyYzYxNDVhZDgzNWEzOWFiYTc5OGJkYzQxMzRhYmYyNGJjNTAzZTJkZjBlYTg3ZWYxMjdmMTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxNTYzMDA2ZThjNDc5Yzc1NzY0NDQ1ODMwNTFmZGY1YzVlNDNlZTI1MzgxMzlkZGVhODEyYTY3MjA2NmUxNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlMzRkODc5MmFkMGI0ZmU5MmM5NmNiYzc3ZGE0MjExOWZjYTZiMGZjNWQ0NWIwM2VlNjA2NGQ5Y2I4M2QwZDUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L178-L190",
+          "version": "repo-lines-v1:sha256:43ad897ea076c186d8b90e268020766ce074bfa23f9de54683be4365f1f8538a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1YzY4MWQzNTAxOWYzOTZhZWRiYzMyMmFmMDVhYTk1ODA2Y2VmMjdiZWFlZWZiNjE2MWYxZWVlMGY2YjBhMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNTU4OGFiZWJhOWMxZDY2YzZiMGQxYTRkZjA1MjM3MDQ3NTg0OWRiMzMwYjMxMjRjMTI3MDRmMjNkYjAwMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkMWM4ZTY0MmQwZTIzZjFjM2YyMjExMDU3MDc1NzQwOThjYmVkMzMyYjIyMmFjOTJmZWJiMGI3NDdlNWZiNzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_96aaf9845673440892a6451dfb680b64",
+      "statement": "Access token verification requires kind access, unrevoked, unexpired, and an audience byte-for-byte equal to the configured resource URL; MCPAuth uses this for /mcp.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L72-L92",
+          "version": "repo-lines-v1:sha256:d4710ae0d992ec81abaa2f997ceb01e51cf9f4ffdf787cd400e59742d9545f5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNTdhN2RmZmFlZWNhOTJmYzlkY2E4YjEwMGNiYjY4YTIwMzBlYmQxOTg4OGIzYTQ3MGE4NjQzYWNhOWRkNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMjA2YTU5ODRmNDI3YzYzMDQ2MjM1NDdkNGMzM2I3NGNjNzk2MzYyMDAwMTRiZDRmODY0NjI5NjM5MWY3ZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwYzc4Y2JhODJhNTkxNzYwYjU3Y2Y4YmJlNjI4MjU2MmRkZWY5OWQ0MmFiZjc0ZDk4NmJkZjE5ODA5ZGM4MDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5NDkyMDM2ZGY2YjhmODc3OWI0ZTYyODRmZGZmOTNmY2Q4ZTk5ZDQ1MWIyNTdlZWU4ZjdmZGRkM2Y2YTUzMTcifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_auth.ex#L20-L35",
+          "version": "repo-lines-v1:sha256:d2bf015112c396259b133f02334c66bb8329918caeecdbde3c7b9bc5f9d7fcf0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMWI1MDJiZjFlYTc2ZmI2Mzk1M2Q4ZTE0Mjk2ZjM5ZjNkM2UyZmFkOGJmOWI0Y2Y2NGYzODEwMGFhYjU3NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwZWI5NGYwN2EyMWM0NDkwMTAyMzA4ZGMzMzk1NzVkMTYwZGU1NTdjZTI1MGJjZmY5M2FjYTFlNTlkYWYzZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3ODU2NWE5OWQ5NmRkZTJjYmI1ZTU4YmY0ZDU2Njg4NGIwOTdjNGY4YmQ5ZDA3MmQzMjA4MzcxYzU1Njg1NWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ea9638b15b84d66a9861cfbde01bdcf",
+      "statement": "Refresh tokens are rotated on each use (old revoked, new pair in the same family with scopes re-intersected against the live role); presenting an already-revoked/rotated refresh token revokes the whole family, and rotation that leaves no permitted scopes also revokes the family.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L94-L165",
+          "version": "repo-lines-v1:sha256:56c2d80344a953181388bc39e3055c3218ef8aa351b258153163a4f1f5605dde:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2OTE5MTIzOWM2NDAxNzMzYzljNzJlZjc3NjhjNTNjN2M2MTU4ZmQyOTNmNzU3NTIzNTM1NjI0ZTYyNzlmZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNGM4ZTA0YzYxMDFhYzIxYWU0YmE2ZjUxZWRjYTU5YWRhNjlmYzIwNzk2YzYyOTRiYWNkZjljMDJlNzRjNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3NWNkYzRkYjg3YWU5MjRjZWIxNDcyZDRiY2Y3NDMxZmY4NjM2MDgwMzAyNDc4NzAzNWMyMmFmYzQwZTBlOGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_734e655a9a3647fab64862d5d604fa11",
+      "statement": "Revocation per RFC 7009 requires client authentication; revoking a refresh token revokes its family, an access token is revoked alone, unknown or other-client tokens are ignored, and the endpoint always returns 200.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L137-L175",
+          "version": "repo-lines-v1:sha256:ef0c490e9fd74d34f9446123442e00c17b74404267e06b5b5c34172fec083b2e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YmI5YmFlYWE0NjdhYjRmM2QxYzdjMzAyYzgwYTE4YjRlOWJhMDA1OWY3MzYwMzNhMTFlOTcxOGI1ZThlYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlM2VkNDMyMzk0YWUzMGNiYmMyMmU3OTI1OWVhNTUwYjRhMDEzZDJlZWVlZjI4Njc0M2I4MTJmODFiMGE2MzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4M2Y1NGY5MGI4YmQ5Y2Y4ZTcxMDNhZjc5MzkzNzc0OTgzMzMyYTEwMWFjMDZjNzYxMTc2ZmI5ZDM3Mzk0NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YTkxOTFmZThkMWMwM2RmNjJjZmRjYzAzZjgwMjFmY2MwNWM0ZTU1OGNiYjM4NjFiMzc2NTJlNWM1MmUwNzQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L125-L140",
+          "version": "repo-lines-v1:sha256:1d545aab1a9aadd0fc56ac1869d45bfdf0bc958e41c6241aed9c216acb6bdce8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ZWNlN2EwMDNkMzAwNTBlMWI2MjQ3YjJiMWIzYjE1MTFjZmFlYTdlYjQ3YWE4YzFlODdkZTFiMTBkNTNjMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5Y2Q5OWY3MmE2NWI1NTVmYjhmZDEyNTY0ODExMjA4ODkwMmVmZmExYTNlYWEwMjBkYjkzYzJlMWVkNjljOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyZjZhODhhYTE4N2U2ZjNlOWNiZDY4ZGE5M2Y3OWFmNGY2MjEyZDMyN2M2NzVmYjg5YWZjYzEwMzBiNDhhNWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_37261944c8b6420faf1a22c9281fee76",
+      "statement": "The expired-code and expired-token purge functions (purge_expired/0, deleting rows expired over a day ago) exist but nothing in the codebase calls them; the RetentionScrubber does not reference OAuth, so expired rows accumulate until purged manually.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/authorization_codes.ex#L92-L105",
+          "version": "repo-lines-v1:sha256:96bfccb83e0a48f49cb720b86ea0632a51184cfb181832a073885deb05e1c9c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NTJlODNlMGY3MmMwNGIxYWM3Mzc3ZDFmZjVlYjZjMDZmZDY2ODRmZThkMjM1MjI3OWFjMTQ0YzRmN2M1Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L187-L195",
+          "version": "repo-lines-v1:sha256:78a8633b484136283de61f352529ae4c8f428f97d8339339401c1f2763fd625a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE4MGJiNDQ2YjM5MzM5NWNiZTI1YjE0NjEzYmFhNGNlMGZlNzRkY2I3MThmZDU1MzIwZTFmNGViNzNjNDFhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex",
+          "version": "repo-file-v1:sha256:6d9c48a6219384f0fa0c3f073d6db3bfc56e0e6a6a1c117d8c481a2eed78c507"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cb11fa2e86e4d80b7f796fe852644f6",
+      "statement": "OAuth operations emit telemetry on [:mc_emcomm, :mcp, :oauth] with operation and outcome metadata from both the controller and the consent LiveView.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L205-L215",
+          "version": "repo-lines-v1:sha256:58b11067f277e35fdc9674269257b2ffda3ed49ac0f1e8032151c62d37ea36fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyNDY2Njg5NGFlNmMyODY3ZWRjNmU0ZWIyMDgzOTJlZmY2NjYxMDVhMDQ5NzMzODlkYjVmZmY4ZWFmNzAyY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkZTM1MDgwOTRmZDBiZGQzY2YxNGZjOGJhNGQ2YTRmNmIwYzMyOWEyZDJmMjM2NDQyZmZlMjgyNjA3M2NjN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L184-L194",
+          "version": "repo-lines-v1:sha256:96051c1341385c4a2a4ae75a5a786c900d4655b917ee81e39051070524dcb19c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OTI3ZDY4ZDFhZTgxYjcwNTU2YTk0MWZjZTU0ZmFlMmZmYjRjMmNmOGQ4NzNlZmMwZmFiZWU4ZDcwZDUxZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YTY5ZTkwNDRhNTMzZjI5MTA5ODJiOGUzZWQyMzNjNzY2NTVhMmNmNjZjZjQyNGFlMzRhOTY2NTU2MDk4NTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

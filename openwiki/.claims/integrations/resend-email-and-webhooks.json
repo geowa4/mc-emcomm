@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5acc458794a5f6473a30a506dfa572aa619c8b31c5ca34832e4b78d4ab35a1ed",
+  "claims": [
+    {
+      "id": "claim_613eca36dfdf4c12b6713dce953bccd5",
+      "statement": "McEmcomm.Mailer is a plain Swoosh mailer; production uses Swoosh.Adapters.Resend with the Req API client, dev uses Swoosh.Adapters.Local and test uses Swoosh.Adapters.Test; RESEND_API_KEY and RESEND_WEBHOOK_SECRET are required via fetch_env! in production runtime config, and MAIL_FROM sets the sender.",
+      "evidence": [
+        {
+          "resource": "repo://config/config.exs#L52-L67",
+          "version": "repo-lines-v1:sha256:4784943ac3502ebac0898213d6531c8e66a43ebe344e3c7ae6005381497fff40:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExZjFhYjJjNDllYWEwNDhkZjdkOGVkMGRhMGQ1YWRiMWM5OGJlMGYyZDgxZGZkMGRjNWE5ZDAyYzJlNDgyY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwY2Y4NGMwYWFmN2NmZGE0YmUwMjczOGM0ZTM0MGY3YzFkZjE5OWZiOTA3MGRkMTkyMTM4NjQwNmIzNjEwOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmOTYxZDZlMDFiZDQ4MDkxMmVlNzU4NzBkOTVjZjMzMjYwMTE3OTQ0OWRiMjIxYjU3NWUxMzFiZDYxMzBiN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwYzhmMjU0ZTQwNTQyZTQ5YTExMGFkMWE4OTZmN2M3Y2FjNDQ0MGM0MDQ3ZmYwMzJkZmIwYjFjNDBlNDg2NTEifQ"
+        },
+        {
+          "resource": "repo://config/dev.exs#L82-L84",
+          "version": "repo-lines-v1:sha256:27b8f2e1c373187a37d6885eb9218cd315cfd8f5acea01c31bccfe89a2e227e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjAwYjI2ZTM2Mjg5NDc2ZDFkMjA4NmJhZTMxNzQ2MTk0Zjc5ODcxMmY0MWIzYmRiYTFkNWZmMzEzNDJkOTg3YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU5Njg0YTY5ZWEyYTZjYzQ0NmQ5YWU5OGNmMWY5ZGFjOWI4ZjY4M2Q3ODlhMjExZGNlNGU2OGNiZDBkNjUyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzE2NzdhN2YxNjIyOWExNjlmZjEzYmFmZjk4MzM4ZmQxNzUzYTI3NTc1YTQyMDJhNDI4ZWJlNTcxMzJiYzI3ZCJ9"
+        },
+        {
+          "resource": "repo://config/runtime.exs#L206-L248",
+          "version": "repo-lines-v1:sha256:b6d606ea93c95e81768cd946ebf627fc3b08690f80200231729de55293d092c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNDIxYjJjZDY5N2VmYjE4MTI3ZTJkNDMyZjM2ZDYyMzNkZmNlZjUyZTI2NTRkNGNlY2MyMmZjZDczNWEzNGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2Nzk4YmVmZTU3NjFiYjFhNjcyMjAwNDIxNjQxNDdmZTcxNGI3NDA4YWFkZmJiN2Y5YTlmNzMyYWY3YjcyY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1YTljZjk0OGIyZDM3MmI2YTlmMzY5MDQyYzMwMTVkYzlkMTdkZmJkNzYyZDFiNDkwMTNlN2NiNjI4ZDRhYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://config/test.exs#L30-L31",
+          "version": "repo-lines-v1:sha256:7f0c178010931fa3395f2757f7a9958f79309e98bf52391b23a3c6d2a0939c4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDExZmRmN2VmM2FjOWRiMDhiMzQ3YzNjODhkYTA1YzM1OTMwZWUyY2VmMTk2MmYyMmYwNDJhZTkxMjJjMGRjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM1ZTFlODkxMGMyNzRkNTc1NGI2ZWZkODVjYWMwYmFlNjY2MGIxZGVlZjg3N2FiNWUxNTc4YzRkNjRiODZhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA2M2NjNDRlNzZlZWRiMjJiZmE2NDg5MjM1N2U1MDI2MTc1ZGMyYTg3NGY0YTIyZTM0MmMzZjZmNjJkMzdjOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjRkOTkwNmIzYmQ3YjhhM2NkZmNjZGM0ZTVkNDc4ZTJiMTQxMGRhODhlMmRjMWFiYWY4ZTYyOTBiYWY0MjBmOSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mailer.ex",
+          "version": "repo-file-v1:sha256:0b9dab1fa76676fb2b081401fc347656b4a0c345d64498d03fa22e7a452f922d"
+        }
+      ]
+    },
+    {
+      "id": "claim_62245f3f6fdb4c688b60d510753c55cf",
+      "statement": "UserNotifier and MemberNotifier each build plain-text Swoosh emails from the configured :mail_from sender and return {:ok, email} or the mailer's error; UserNotifier.deliver_login_instructions sends confirmation instructions to unconfirmed users and a magic link otherwise, while additional-address and merge emails go to the claimed address.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L220-L230",
+          "version": "repo-lines-v1:sha256:c65b4098606c2662e0215746ed465d0441543b5eaded2e2417f3e5c085a9528c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNGJmYWIwYjIyNWQ5MTQzNjU2MTIwMTNkNmYzZmYxOWJhMzIyNzhhYTRiY2M1MzExYjgwMGMzM2Q5NGM3ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5Y2ZhNTYzMzU4NzgxMDgxZThmNGJkYjcxODFjMjMzYjVmMTE5NTYyOWE4ODgxYzE2NWU0ZTM3Njc4MWQzNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3ZTY3ZWQ2MDVjZDViMTNhMWQxOWFhMTIxMWY3MTkyZTI2NmM4MjM0MmUwNGViYmUzNjU5MTZlNzE4NDBlODkifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/accounts/user_notifier.ex",
+          "version": "repo-file-v1:sha256:37dcbf9ee895429d0be4f145ad2bd2827ef460c342ad75f40d1f4d65b4d03788"
+        }
+      ]
+    },
+    {
+      "id": "claim_5bcccf407cf34d6f858ec3e1d3c00ab1",
+      "statement": "MemberNotifier sends one message per recipient for new-member notices (so addresses are not exposed to each other), stops at the first delivery failure, and resolves links itself via verified routes because it is called inside contexts; invitation emails carry no login token.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/members/member_notifier.ex",
+          "version": "repo-file-v1:sha256:805c3ac7676156a9b4c05fa95be9342ce5fab19289f64a3326aee76cbf6baae3"
+        }
+      ]
+    },
+    {
+      "id": "claim_270cb81737c349ed94ba354952075291",
+      "statement": "Membership emails (new-member notice, invitation, approval) are delivered asynchronously under McEmcomm.TaskSupervisor after the triggering transaction commits, so a mail outage cannot fail registration, invitation or status transitions; failures crash only the supervised task and are not retried.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex#L19-L19",
+          "version": "repo-lines-v1:sha256:d640438ec224885a38a48017fbc42c5679db0380afe208ac2ba6b402e46e5ca7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY0MDQzOGVjMjI0ODg1YTM4YTQ4MDE3ZmJjNDJjNTY3OWRiMDM4MGFmZTIwOGFjMmJhNmI0MDJlNDZlNWNhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY0MDQzOGVjMjI0ODg1YTM4YTQ4MDE3ZmJjNDJjNTY3OWRiMDM4MGFmZTIwOGFjMmJhNmI0MDJlNDZlNWNhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU3OTdhYzU5MGQxYTg4NzM0ZjVkMjIwMGNhOTJlZjVlZjM1ZTQ5YzI2ZDg1NjVkYWQ0MGIzNGMyMTljYWY3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcyODVhNGZkNDNiNGI0YThiZWIyZTZjYTViZjQzYTNkNDE1M2JlN2U5ZjMzMzcwZWM3NWRjZmJiMjdlYzEyYSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/members.ex#L216-L226",
+          "version": "repo-lines-v1:sha256:dcd0f89648325448e179d498f6ae13f2cbc9b69bdcddbcab1811d56deb81e2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNzA1ODUwMGI1Mzc0Y2YxMTE3ZWMzMzViYzU2ZjUyZjAyOWU2NjQ3NjgwZjhjNjMyMThiNjgxYTYzN2FmMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMWJkMmYxYWU1OTUxOTc1NmY2ZWIwODNiMDZlZmVjYWJjZmUyYjM0NmU2OGVjOWQzZDc4MDkyNmUxZGYwMzMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/members.ex#L606-L621",
+          "version": "repo-lines-v1:sha256:665ce483637c863a9667de3ca639b6dbf7e2d430cb64c20ac93f165b6e096c5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZjVhM2UzM2FjZGIyMDc3Njk4YzY2MWQ2MmEyMDM1NDI4OThlZmFmYjRlODg2MWZmYzIzNGNjZDQwNTUxYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1YTk3OTM1ZDU2N2NhOWJiZjg2NTRlZTM0MDljMmZlMGIxMmExMzIxZGQ2ZGUyMTUxNWMzZjBkODU2ZjExNzQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/members.ex#L91-L112",
+          "version": "repo-lines-v1:sha256:7f0c90a2b860809014ce6c705043e0c2d44f3a31a7f65b1ba9bef91e3e5b922a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMzVmOGY3MzlkYmU2YmU1OGQ1ZjQ3ZWQyMTVkMWQ5MDMxNjc1ZDhhOGM2MjZmZWE4OTIxMjEzZWVhYzBjNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjODAyNjkyNDlkZjBiYzBmYTdhOWY3YmM2MDQzYWVlMGU0ODkyYzRkY2FkNGZhNTMyYjFjMTcwMDVlNTgzNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5905c92763d64a5a84cb9cd739c2e0bd",
+      "statement": "Account emails are delivered synchronously and return results to the caller; the login LiveView shows a neutral flash and only logs delivery errors so failure cannot reveal whether an address is registered.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L488-L496",
+          "version": "repo-lines-v1:sha256:d84cc41980a035a6467aaf5e9dfccc0f065dd28e2273b45a8bc7bd2d3aa59746:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjZDkwODQ2MmU2MzE0ZDc3ZTVhNDI3ZTUyNmRhMDI5ZDU2MTk1OGM4NGNkYTMzYmE5MGQzZDhhNjkyNmM4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY3OGI5MDZjNjBmMjUzOWE1OThhMjUwNWJjNTc3YzdlZTFiNjM4YjIzNTcxZDBmNmJiZTIwMmFlZDZlYzg1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTc4YWRiNGVkMGE0YzQxYzc4OTk3ZDQ1ZDY2ZTQ2YzViM2ZjNWQ5NDVlNzdmZDJiZjEzNmU4ZTU0ZTA2ZmJiOSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/user_live/login.ex#L116-L142",
+          "version": "repo-lines-v1:sha256:324d778260622c71254b9c58970e754dabe98015fb69ee70bc17bcf10c3abc81:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5MTJhMzI3ZDQ1ZmRlYjcwMmZlZDUwNTM5OTM2ZTNiOTgwMmMwOTE1ZjViMjc5M2Y4NjlmMzQ4YjIwZGIwN2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZGFlNmM2YjBhOTAyODhjNTExZDRjNmE4MTdhMjI1ZmU0NmYyZTQzYWRlMTRmYmE4YTNiNDdlYzUyZDBiYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmODI3NmMwNDNmODk3MDMwZTdiOGM3YmZkZDQzNGMwNzU5MjAzZTAxZjFmNDQ1YmVmMDljOWExYzk3ODk1MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3456ad5de59b412ca9e952f22e1dd7e5",
+      "statement": "CacheRawBody is the Plug.Parsers body_reader in the endpoint; it captures the raw body only for requests whose first path segment is webhooks, accumulating chunks (including {:more, ...} reads) in reverse order in conn.assigns.raw_body.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/endpoint.ex#L60-L69",
+          "version": "repo-lines-v1:sha256:72beb062c1a422e4a08ecc51d640f62237c3c68f617f5c6efbef055f8df3012f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YjcxYmQ5Y2M5M2M1MzJmMGUxNzM1YmQyODhmYWI1YjEyODhmNzdlZDAxY2FhODgzYTFlNGI0OWJiM2ZhYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0NzE2YzU5MzUxNzA4MTQ3M2YzMWFhNzkwY2QzMzc1MzM2NTgyYWZiMTU3NDllZmIzODY3ODc5ZGY3NDA2NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhNTllMjhiYTA2ODczYTc4ZWVjZTJhYzYyNmRhNWVlYzM2MTE3NzBjNTllYTJhYWM2Mzc4MmEwZTQ1YjAwMDgifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/cache_raw_body.ex",
+          "version": "repo-file-v1:sha256:df2d83b7cd874ad12491aa3cf217156afb3a909a87d51b1d44ac1b92a57a0a7b"
+        }
+      ]
+    },
+    {
+      "id": "claim_900943f96922451a8d2994b490d1d30c",
+      "statement": "VerifyResendSignature manually implements Svix verification (no svix dependency, by design): requires svix-id, svix-timestamp and svix-signature headers, timestamp within 300 seconds either direction, HMAC-SHA256 over id.timestamp.body using the base64-decoded whsec_-stripped secret, constant-time comparison against any v1-tagged space-separated signature, and any failure yields 401 invalid signature and halts.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md#L108-L124",
+          "version": "repo-lines-v1:sha256:9bf05e7afb72658f7ed35faa2503832ce5af2555a9fdaa69a0cc2c4a2be77eda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NzI0Nzc2MWU2OTU0ZmE5NDhjNWM0YTY4NjQwYWExOGU0OGM5ZWY5ZDhhOWFmODA1NDRmZTA2OGM4OTQyNDYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/verify_resend_signature.ex",
+          "version": "repo-file-v1:sha256:0998b1b1bb7ffb11a20a08fedd52b902bfbf75d5d2d24334f04490e41e43b852"
+        }
+      ]
+    },
+    {
+      "id": "claim_d093dde37bc4401ab05e1371c5f61793",
+      "statement": "POST /webhooks/resend is routed through a :resend_webhook pipeline (accepts json plus VerifyResendSignature) rather than session/browser pipelines, because webhooks are authenticated by signature.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L164-L170",
+          "version": "repo-lines-v1:sha256:4c6b0c73ea3d63c5251e3302bb84e453f4070c12a69437767c362d4f8e8ae6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc4YWJmOGJhNGM5YmE3ZGQ4ZWU1YjJkYTU0ODEwYjgwNjk1NGU1NjU3YjFlZWJhZDczNmY2YTc0YzcyNzcyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQxOTA0OGE2MWM1ZGQ2NWQ1ZjkyZThmOGZjZjhlMDI1MTc1OTdiN2NmYWYyZmRjOWNhYjRiNDM5ODQ3ZDlmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQxMDdhMmNiMzRlYTFkNGM1Y2JkOTQxMjY5NmI5Y2U2ZGRmNWZkNzNmZmY4MmY2M2VhNjgwZGUxMTJlZDE5OSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L48-L52",
+          "version": "repo-lines-v1:sha256:e67478a42c97c280635c56a16e3ce29cdcbfa7ee568c85b7acbfd32bcd386b7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIzMGUyN2U1ZWZmYWE4NmM5MzdjNmIyMmMxODQ5ZDA4MmYxMzIwOTYyYjcwZjlhOGRjMzRhZjI2YzY5MDNmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhkNWUyODg1ZTk3MGVmMDAzZmRmZGQ5MjBlM2JiNmE4YjJmNjIxNGYxODZjYWM3ZWI2M2I5ZGVmYjM3NzYyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRkOWI5NjAyMzhlN2M1MDJiZjc3OGFlZmFiMTQyNTMzZDI5M2JiMzhmMmRhYTc5OWYxZWYwMDAxM2U5MzRiNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_164edbc718f84d9e825648902f7e6637",
+      "statement": "WebhookController dedupes on svix-id through Inbound.record_event (unique-indexed webhook_events table; any insert error maps to {:error, :duplicate}); new events are dispatched to Inbound.handle_event under McEmcomm.TaskSupervisor and acknowledged with an empty 200, and duplicates also get an empty 200 without reprocessing.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/inbound.ex",
+          "version": "repo-file-v1:sha256:119f069aaddb5bc217be8fb21ef6fd040b87008533c35e409a646d0c827e0389"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/inbound/webhook_event.ex",
+          "version": "repo-file-v1:sha256:7684e7d4773b85afd950bb2063e341a5c919a576c4588a002853e0b9abea6176"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/webhook_controller.ex",
+          "version": "repo-file-v1:sha256:2d1433194255d4e23b91d38beb591560d12142910bc56628f70535374aa0cf2f"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20260831000000_create_initial_schema.exs#L44-L50",
+          "version": "repo-lines-v1:sha256:f36b4af09728e0d6bf403e5222b847969b46f104979ae5081c990be08fbd8ecf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNlMzU3M2ZjYWY4MTkzMmMxNjk0Y2RkZjkxZThmNWVkOGUzODY3MTA5MTQzZGQ3YjRlOGI5NzFlYzZkMTkzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGI3ODljZDYyODYzYmM4ZTI0NzQ1ZTZhNjI3OTZjNmM4NGNmZjJlN2JiODJiMWE0NmNiMTdlMDUxN2E0MjM2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTM5ZTcxZmNhOTVhODUxNjkzNjA4NDI4OTczYjBlOWE3ZWZjMjVlMjU4ZjY5NWNmOWI0YzQxYjM2ZDI1ZTM4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDY5N2MwMDE3MWI2NGQ5YmIzMDVmMmEwNGUzOWNkYzRiMTcyNWZlN2YzMjViMTFjOWQ4ZGQ2NWFhY2ZhMmI3NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_c247e1d33ba64f5d8182eac3bce029cd",
+      "statement": "Only svix_id and event_type (plus inserted timestamp) are persisted for inbound webhooks; email metadata is never stored, and Inbound.handle_event/1 is currently a no-op extension point for future processing such as Receiving API fetches.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md#L108-L124",
+          "version": "repo-lines-v1:sha256:9bf05e7afb72658f7ed35faa2503832ce5af2555a9fdaa69a0cc2c4a2be77eda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NzI0Nzc2MWU2OTU0ZmE5NDhjNWM0YTY4NjQwYWExOGU0OGM5ZWY5ZDhhOWFmODA1NDRmZTA2OGM4OTQyNDYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/inbound.ex",
+          "version": "repo-file-v1:sha256:119f069aaddb5bc217be8fb21ef6fd040b87008533c35e409a646d0c827e0389"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/inbound/webhook_event.ex",
+          "version": "repo-file-v1:sha256:7684e7d4773b85afd950bb2063e341a5c919a576c4588a002853e0b9abea6176"
+        }
+      ]
+    },
+    {
+      "id": "claim_94f42802ca554f38a4ac6b453d8f19e8",
+      "statement": "Webhook tests use ResendHelpers to sign payloads with the fixed test secret and cover valid, duplicate, multi-signature, wrong-scheme, bad-secret, tampered-body, stale-timestamp and missing-header cases.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/webhook_controller_test.exs",
+          "version": "repo-file-v1:sha256:68eeeda28217277480351e60c2e9c21570a6e7a31b2b2474e4a944538763570e"
+        },
+        {
+          "resource": "repo://test/support/resend_helpers.ex",
+          "version": "repo-file-v1:sha256:6c0fafbbcc5bf9764dfd26a9554d78361cb0792afc50ae26542de7d09cf9d6ad"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

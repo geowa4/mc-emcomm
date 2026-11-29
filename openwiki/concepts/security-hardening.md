@@ -1,0 +1,173 @@
+---
+type: concept
+title: Security Hardening and Invariants
+description: Cross-cutting security rules of the Phoenix app - per-request nonce CSP, no-store caching, Secure/SameSite cookies, mass-assignment and event-param narrowing, auth and 2FA invariants, manual Svix webhook verification, secrets handling, and CI supply-chain audits (Sobelow, mix audit).
+tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T19:27:26.390Z
+sources:
+  - id: openwiki-source-595f351b5cb319ba176d5a86
+    resource: repo://.sobelow-conf
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-0bab16f7cc3ad7df249549d6
+    resource: repo://config/config.exs
+  - id: openwiki-source-c13bf2ea2bdf4091e10f3e07
+    resource: repo://config/prod.exs
+  - id: openwiki-source-f317ee207e1653d2033c81a4
+    resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-dd8f2a5b6db98b770fc0a0b9
+    resource: repo://lib/mc_emcomm_web/controllers/webhook_controller.ex
+  - id: openwiki-source-35e7648cdfb7262dbe3eb892
+    resource: repo://lib/mc_emcomm_web/endpoint.ex
+  - id: openwiki-source-c9827791916554caceac2b93
+    resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
+  - id: openwiki-source-a2f2d896f3d61c0e2c8413e4
+    resource: repo://lib/mc_emcomm_web/live/param_helpers.ex
+  - id: openwiki-source-be986e8f8e2a129d00d57f1d
+    resource: repo://lib/mc_emcomm_web/plugs/cache_raw_body.ex
+  - id: openwiki-source-abcd2dbcc077255d582ffb87
+    resource: repo://lib/mc_emcomm_web/plugs/content_security_policy.ex
+  - id: openwiki-source-e1522e7f5c0f152963846091
+    resource: repo://lib/mc_emcomm_web/plugs/verify_resend_signature.ex
+  - id: openwiki-source-c440261b7012131fce595b92
+    resource: repo://lib/mc_emcomm_web/router.ex
+  - id: openwiki-source-c29de7890a9b5fbf025b0ac4
+    resource: repo://lib/mc_emcomm_web/user_auth.ex
+  - id: openwiki-source-ed000add9b11fc12a00da059
+    resource: repo://lib/mc_emcomm/sightings.ex
+  - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
+    resource: repo://lib/mc_emcomm/sightings/sighting.ex
+  - id: openwiki-source-19fbc20699a8fb92055ed928
+    resource: repo://mix.exs
+  - id: openwiki-source-fdcd98b7bf333b61a42c0e65
+    resource: repo://test/mc_emcomm_web/cache_control_test.exs
+  - id: openwiki-source-d968407bafd60b03233b2feb
+    resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+# Security Hardening and Invariants
+
+This page collects the security rules that cut across the web layer, accounts, webhooks, the MCP connector and CI. Most are enforced in a few small modules; the rest are conventions recorded in `AGENTS.md`, `CONTRIBUTING.md` and `SPEC.md` that reviewers and agents must not erode. See also [Membership and Accounts](membership-and-accounts.md), [Permissions and Tiers](permissions-and-tiers.md), [MCP Connector](../integrations/mcp-connector.md) and [Resend Email and Webhooks](../integrations/resend-email-and-webhooks.md).
+
+## Browser pipeline: CSP, headers, caching
+
+All HTML routes go through the router's `:browser` pipeline, in this order: `protect_from_forgery`, `put_secure_browser_headers`, `McEmcommWeb.Plugs.ContentSecurityPolicy`, `put_no_store_cache_control`, then `fetch_current_scope_for_user` (`lib/mc_emcomm_web/router.ex`).
+
+### Content-Security-Policy with a per-request nonce
+
+`McEmcommWeb.Plugs.ContentSecurityPolicy` generates 16 random bytes per request, base64-encodes them, assigns them as `@csp_nonce` (used by the root layout's inline scripts and by LiveDashboard) and emits the `content-security-policy` header.
+
+- `script-src` is `'self' 'nonce-…'` only, with no `'unsafe-inline'`: injected markup carries no nonce and cannot execute.
+- `style-src` deliberately keeps `'unsafe-inline'` because Leaflet and LiveDashboard write style attributes; the plug documents this as a conscious trade-off (CSS injection is a weaker vector, and tightening it would break maps).
+- Locked-down directives: `default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'`, `font-src 'self' data:`.
+- `frame-src` allows `'self'` (dev LiveReloader) and `https://calendar.google.com` (the Calendar page).
+- The policy is built **per request**, not at compile time, because two origins come from runtime config: the OSM tile endpoint (`:map_tile_url`, `img-src`) and the Tigris/S3 endpoint (`:storage_url`, which goes in `img-src` for presigned images and `connect-src` for browser XHR uploads). Only scheme, host and non-default port are emitted (the `{z}/{x}/{y}` template is stripped). An unset or non-absolute URL is omitted, so dev/test have `connect-src 'self'` only.
+- LiveDashboard is pointed at the same nonce via `csp_nonce_assign_key` in the router.
+
+The dev-only `:dev_browser` pipeline (Swoosh mailbox preview) intentionally has no CSP because third-party inline scripts cannot carry the nonce; it is compiled only when `:dev_routes` is set.
+
+Tests (`test/mc_emcomm_web/plugs/content_security_policy_test.exs`) assert nonce-only scripts, a fresh nonce per request, the locked-down directives, that the tile origin is a bare origin, and that the storage origin appears in `img-src`/`connect-src` only when configured. That test file is synchronous because it rewrites `:storage_url`.
+
+### `Cache-Control: no-store`
+
+Every `:browser` response is sent with `cache-control: no-store`. Pages carry a per-request nonce, a CSRF token and the session cookie, so a shared cache would reuse nonces across users and leak tokens; it would also swallow the visit recorded by the sighting route `/a/:public_id/s`. `test/mc_emcomm_web/cache_control_test.exs` checks both a controller page (`/`) and a public LiveView (`/about`) return exactly `["no-store"]`. The sighting pipeline additionally sets `x-robots-tag: noindex, nofollow` so crawlers cannot create phantom sightings.
+
+### Cookies and transports
+
+- The session cookie (`_mc_emcomm_key`, signed, `SameSite=Lax`) and the signed remember-me cookie (14 days, `SameSite=Lax`) are marked `Secure` through the compile-time `:secure_cookies` flag: `false` in `config/config.exs`, `true` in `config/prod.exs`. Dev and test run on plain HTTP, where browsers would drop Secure cookies (`lib/mc_emcomm_web/endpoint.ex`, `lib/mc_emcomm_web/user_auth.ex`).
+- LiveView long polling is disabled (`longpoll: false`) as defense in depth against CVE-2026-32689; WebSockets are the only LiveView transport.
+
+## Route classes and CSRF
+
+Only routes in `:browser` carry CSRF protection. Deliberately sessionless routes are authenticated differently:
+
+| Route | Authentication |
+| --- | --- |
+| `POST /webhooks/resend` | Svix HMAC signature (`VerifyResendSignature`) |
+| `POST /mcp` | Bearer token (`MCPAuth`) plus per-token rate limiter |
+| `/oauth/register`, `/oauth/token`, `/oauth/revoke`, `.well-known` documents | Client credentials / public metadata, in `:mcp_api` (disabled-flag 404, CORS, per-IP rate limit) |
+| `/healthz/*`, `/robots.txt`, `/sitemap.xml` | Public, no session |
+
+The only browser-session part of the OAuth server is the consent screen `/oauth/authorize`, which uses `:browser` and requires login. LiveDashboard (`/dev/dashboard`) sits behind `:require_authenticated_user` **and** `:require_admin_user` in every environment, because it exposes process state, ETS and the application environment (Resend key, webhook secret, database URL) and registration is open to the public.
+
+## Input narrowing
+
+### Mass assignment
+
+Fields set programmatically (for example `user_id`) must **not** be listed in `cast/3`; set them explicitly when building the struct (`AGENTS.md`). The sighting schema is the worked example: only submitter-settable fields are cast, and `verified` is admin-only, written through `Sightings.verify/2` with `Ecto.Changeset.change/2` rather than cast from params (`lib/mc_emcomm/sightings/sighting.ex`, `lib/mc_emcomm/sightings.ex`).
+
+### LiveView event params
+
+`McEmcommWeb.ParamHelpers` treats client-shaped event payloads as untrusted:
+
+- `id/1` returns an integer, or `nil` when the param is not wholly an integer (`Integer.parse` with an empty remainder). This avoids `String.to_integer/1` raising and crashing the LiveView process.
+- `known_id/2` additionally requires that the id be present in a list of records the socket rendered, so the handler can decline ids the page never offered.
+
+Admin member/operation/position pages, the directory pagination, the operation page and user settings use `id/1`; `AppLive.Profile` uses `known_id/2` for capabilities, courses and certifications. That narrowing is what bounds the per-record upload names (`:"course_evidence_#{id}"`) to the catalog rather than to attacker-controlled atom creation, which is the reason Sobelow's `DOS.BinToAtom` finding is acknowledged. New event handlers that take ids should go through these helpers; a new interpolated atom without such narrowing is a regression.
+
+## Authentication invariants
+
+`AGENTS.md` states these as rules not to weaken:
+
+- Magic-link and password login are both first-class; **login is required at confirmation** as a pre-stuffing defense.
+- Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use. Codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; LiveViews never verify codes. The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Operator reset is `McEmcomm.Release.disable_totp/1`.
+- Multiple emails: look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: …)`. When claiming an address another account holds, that account is merged (`McEmcomm.AccountMerge`). Do not weaken: the emailed link works only from the session of the requesting account; the add-email form answers identically whether or not the address is taken; and an account with 2FA enabled is never absorbed.
+- Authorization: members-only resources are hidden from anonymous visitors, and MCP tools re-check `McEmcomm.Accounts.Scope` on every call (see [Permissions and Tiers](permissions-and-tiers.md)).
+
+## MCP and OAuth secrets
+
+The MCP server and OAuth 2.1 server are hand-rolled; do not add an MCP/OAuth framework, and new dependencies must be MIT, Apache-2.0 or BSD. Never log or return a token, authorization code, client secret or PKCE verifier; these are stored SHA-256-hashed only. The server speaks only MCP revision 2026-07-28 (stateless; no legacy fallback). See [MCP Connector](../integrations/mcp-connector.md).
+
+## Manual webhook signature verification
+
+`McEmcommWeb.Plugs.VerifyResendSignature` implements the Svix scheme without a `svix` dependency (a deliberate decision: do not add one).
+
+```mermaid
+flowchart LR
+  A[POST /webhooks/resend] --> B[CacheRawBody keeps raw chunks]
+  B --> C{svix-id, timestamp, signature present?}
+  C -- no --> X[401 invalid signature, halt]
+  C -- yes --> D{timestamp within 300s?}
+  D -- no --> X
+  D -- yes --> E{HMAC-SHA256 id.ts.body matches a v1 signature?}
+  E -- no --> X
+  E -- yes --> F[WebhookController: dedupe on svix-id, 200, async handle_event]
+```
+
+- `CacheRawBody` (a `Plug.Parsers` `body_reader`) stores raw chunks only for paths under `/webhooks`, accumulating across `{:more, …}` reads.
+- The key is `RESEND_WEBHOOK_SECRET` (`:resend_webhook_secret`) with the `whsec_` prefix stripped and base64-decoded; the signed string is `"#{id}.#{timestamp}.#{raw body}"`.
+- The signature header can hold several space-separated values; only `v1,`-tagged ones count, and any constant-time (`Plug.Crypto.secure_compare/2`) match passes. Other schemes are ignored, not treated as bare v1.
+- Missing or duplicate headers, non-integer timestamps, stale/future timestamps (±300 s) and mismatches all yield a uniform `401` and halt.
+- After verification, `WebhookController` records the `svix-id` for dedupe (duplicates still get 200), then handles the event in a supervised task. Only the id and type are persisted; email metadata is not stored.
+
+## Secrets and configuration
+
+Never commit secrets. Production secrets are read from environment variables in `config/runtime.exs`; `CONTRIBUTING.md § Deployment` lists them and `DEPLOY.md` has operator procedures. Only `config/dev.exs` and `config/test.exs` hold the generated `secret_key_base`, and Sobelow ignores exactly those two files.
+
+## Supply-chain and static analysis in CI
+
+- `mix audit` runs `hex.audit` (retired packages) and `deps.audit` (advisories, via `mix_audit`) with an explicit list of acknowledged advisory ids; the CVE-form entries live in `hex/0` and the GHSA-form ones in `acknowledged_advisory_ids/0` in `mix.exs`, each with rationale (for example hackney via ua_inspector's offline download, and gun/cowlib via the dev-only Sprites SDK).
+- `mix sobelow --config` uses `.sobelow-conf` with `exit: "low"`, so any unreviewed finding fails the build. Reviewed, accepted findings:
+  - `Config.CSP`: the policy is sent by the dedicated plug (needs nonce and runtime origins), and the plug's test asserts more than the check would.
+  - `DOS.BinToAtom`: per-record upload atoms in `AppLive.Profile`, bounded by `known_id/2`.
+  - `Config.CSRFRoute`: the Resend webhook and the MCP/OAuth POST routes, authenticated by signature, bearer token or client credentials.
+  - `XSS.Raw`: `raw/1` is used only for QR SVGs that EQRCode builds from server-side strings (`AdminLive.InventoryIndex.qr_svg/1`, `UserLive.TwoFactor.qr_svg/1`).
+- The ignore list is kept in `.sobelow-conf` rather than `@sobelow_skip` attributes because unused module attributes are compiler warnings and CI compiles with `--warnings-as-errors`. Revisit the entries when the app gains a new `raw/1`, a route outside `:protect_from_forgery`, a secret in configuration, or another interpolated atom.
+- Both audits and Sobelow run in CI and in `mix prepush`, not in the `mix precommit` subset.
+
+## Do-not-weaken checklist (from `AGENTS.md`)
+
+1. Never commit secrets; configuration comes from env vars via `config/runtime.exs`.
+2. Keep login required at magic-link confirmation (pre-stuffing defense).
+3. Keep webhook signature verification manual; do not add `svix`.
+4. Never put programmatically set fields (e.g. `user_id`) in `cast/3`.
+5. Verify TOTP codes and mint 2FA sessions only in `UserSessionController.verify_two_factor/2`; keep recovery codes hashed and single-use; keep `:pending_two_factor` free of secrets.
+6. Look users up via `Accounts.get_user_by_email/1`; keep the email-claim link session-bound, the add-email response enumeration-safe, and never absorb a 2FA-enabled account.
+7. Do not add an MCP/OAuth framework or a legacy MCP fallback; never log or return tokens, codes, client secrets or PKCE verifiers (stored SHA-256-hashed only); tools re-check `Accounts.Scope` and do not duplicate authorization.
+8. Keep `/mcp`, `/oauth/{token,register,revoke}` and `.well-known` in `:mcp_api` (sessionless); only the consent screen uses `:browser`.
+9. Dependencies must be MIT, Apache-2.0 or BSD.
+
+Beyond `AGENTS.md`, the code and tests also fix these invariants: no `'unsafe-inline'` in `script-src`, `no-store` on every browser response, and LiveDashboard behind admin authentication.

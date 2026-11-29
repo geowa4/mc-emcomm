@@ -1,0 +1,6 @@
+# Files
+
+- [APRS-IS Integration](aprs-is.md) - How McEmcomm keeps one receive-only APRS-IS TCP connection, including env-var configuration, idle versus connected behavior, debounced filter updates, reconnect backoff, and how to test it against a fake server.
+- [MCP Connector and Tool Catalog](mcp-connector.md) - How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp works - plug pipeline, protocol/header rules, JSON-RPC error codes, the Registry tools/call pipeline, schema subset, OAuth scopes, rate limiting, telemetry, and how to add or change a tool.
+- [OAuth 2.1 Authorization Server](oauth-authorization-server.md) - The hand-rolled OAuth 2.1 authorization server built into the app for the MCP connector. It covers discovery documents, dynamic client registration, redirect URI rules, S256-only PKCE, the consent LiveView, code and token lifecycle, refresh rotation with reuse detection, scope and role intersection, and hashed storage.
+- [Resend Email and Inbound Webhooks](resend-email-and-webhooks.md) - How McEmcomm sends mail through Swoosh and Resend (account and membership notifiers, async delivery under TaskSupervisor, failure handling) and how it receives Resend webhooks (manual Svix-style HMAC verification, raw body caching, svix-id dedupe, Inbound.handle_event).

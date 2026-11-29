@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8f193c554d44f441f4768d0524740dcc0ff20dbc06be8428205eceb4cbf01d49",
+  "claims": [
+    {
+      "id": "claim_49a68e766e504e7facdaf6bd52d2c220",
+      "statement": "The :browser pipeline fetches session and live flash, sets the root layout, applies CSRF protection and secure headers, then runs ContentSecurityPolicy, a no-store Cache-Control plug, and fetch_current_scope_for_user, which assigns current_scope.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L1-L28",
+          "version": "repo-lines-v1:sha256:c49f196c88aeb49bc28755701d6296f70e0950ff8ce38cbaa6d83f84fddf5c56:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZjIzM2IzMjE2ZDYyZDk1ODc0ZGVmZDI5NDhjNDZhYTAyMjdhMmY0MjIzNWEyYjgxZWUwNzliODRhMGVhZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZGMyZmNjYWQ4ZTFmODAzYmRkOGRhNzNhNzNkMTI2ZjMwNzE5YTFiOGY0NzQ5Y2E5ODExYzAyYzc4ZTRlN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5NjMyMWE2NGE1YzFiMDY4OTFlMWU3OTg0NmQwODhmYzlmZmQ5MjY4ODI5NjQ0MWFiOWExZDdjOGVkZjc4ZDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_24827035556a470780bd094fc4d667b4",
+      "statement": "Every browser response carries Cache-Control: no-store because each HTML response embeds a per-request CSP nonce, CSRF token and session cookie, and a cached page would reuse nonces, leak tokens and drop the recorded sighting.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L10-L28",
+          "version": "repo-lines-v1:sha256:341b02dd6668b9243dbc0e8e978bff40615b09e65ad77d6c33c39c47f6baea71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YjgzYmNkMTc3MjU5ZDlmMDM2N2M3YjU4NWNjYjcwZTA1NGZkNjJjOTRiZDY1ZWQ3Yjc3NzE0YTI0NGFmNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZGMyZmNjYWQ4ZTFmODAzYmRkOGRhNzNhNzNkMTI2ZjMwNzE5YTFiOGY0NzQ5Y2E5ODExYzAyYzc4ZTRlN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NjhhMmY5NzAzNzBlYjAzOGNhZWVjMGYyY2RiYmRmNDEyMDAxZmYzMzA5ODJlZjM1ZGJiZmRhYzJiZjIyZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5NjMyMWE2NGE1YzFiMDY4OTFlMWU3OTg0NmQwODhmYzlmZmQ5MjY4ODI5NjQ0MWFiOWExZDdjOGVkZjc4ZDEifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/cache_control_test.exs",
+          "version": "repo-file-v1:sha256:564de862f9565cbea45baa73269557cdf64a6567f5bf40460dd7620b55380529"
+        }
+      ]
+    },
+    {
+      "id": "claim_4185e02b2fc342efa15a551dc4181d85",
+      "statement": "ContentSecurityPolicy generates a fresh random nonce per request, assigns it as csp_nonce, and builds the policy per request: script-src is 'self' plus the nonce only (no unsafe-inline), style-src keeps unsafe-inline for Leaflet and LiveDashboard, and img-src/connect-src/frame-src add the tile origin, storage origin and Google Calendar from runtime config, omitting unset origins.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/content_security_policy.ex",
+          "version": "repo-file-v1:sha256:5b13741633ca08ab06dacd6536867e240adfc9f8b71f5745b748d083f762834c"
+        }
+      ]
+    },
+    {
+      "id": "claim_dd88946e988d48e4805f92cd31dfb713",
+      "statement": "The root layout's inline theme script carries the CSP nonce, and LiveDashboard is configured with csp_nonce_assign_key so its inline script and style use the same nonce.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/layouts/root.html.heex#L40-L68",
+          "version": "repo-lines-v1:sha256:fef394ad2b6b4f846bcda9839987c55ed55737a2068744a5374c17c33b4864c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxMDg0YThmYzk1MjE3NWU5NTE2NWI1NmMzM2I2OWQ2ZjhhZWY2OTllNmVlMmMyMmIzYzM1N2U3NTJkNzgxZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3ZGEwNGQ3NDk4YTMwN2ExYTNlZGRlNGUwZGVhNTUzMjQ2ZDdkODgzYmNhMjk4N2NhNGRlYmU0MmUwMjgzZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmYjFiMzUzM2RjMjcyNjBjMmRhZTMzMzg4MjlhYThiNWQ1ODM0NmYxODY4YWJjMzYxOThkMmUxM2YxMzAwNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiNGI4OTJlNmM0MjIwZjk3MDJiMzgyM2JlYjlkNjJjNjVhMjUyMTljYzlmOGE4NDU1OWJmZDk3ZTBhN2Q3OWIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L190-L205",
+          "version": "repo-lines-v1:sha256:17fd2690d3535dd20d7046da29938a8e348db7ea48c633443f26433fa77400de:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZmM0NGQxNjkzY2U0MTA2ZjFiYTE1ODVjMDQ4MDgzNmUxOTM5OGJlYTg3Y2ZkZmVmYzlhNDNlZjFjZjhkY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjZWM1M2JlZmJjOGRkZTZlMjE2YWQ5MzgxZGRkOTA4YWU2MjVkNmI4OGU2Nzg1NjhhZmIwMjIwY2MxNTEwMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MGQ2ODljYjY4NTNjYTNjNjE3NWY2OTFlYTg2MjdiNjJmODFkOGE2ODg4ZjcyNzc0YjZiYzMwNWRiOTcxZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5caeed2af68f47eab173238d0a63b131",
+      "statement": "The Endpoint disables the LiveView long-poll transport (longpoll: false, defence in depth for CVE-2026-32689) so WebSockets are the only transport, and the client LiveSocket deliberately sets no longPollFallbackMs to avoid switching to a transport that 404s.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/app.js#L28-L36",
+          "version": "repo-lines-v1:sha256:845196b52409ddd5676c07ad77cf5a2874a73261350813e4148f648fc175de0d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ4NThlYzViYWNlMjU4MzAyMjk0M2MzOTY5Y2RiZTM3N2QzMTZjN2NlMjI0OWE1YjE3ZmRkNzQ1N2JiZGUwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFhOTQ4Y2RjM2JmNmVhNmFiODZmMTRhYTA5YTNlYTkzYTE4ZGFjMTVjOTYyYjY1MDdjYzdiYzAxNDkxZDMyNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmFhODRmYTIwMWRmMzVjMTcwZjY0MjVhN2U0OWY2MWM4MWY4NTQ4NzFmODc5NzQ3ZjNmZGFmNDM5MWI5Njg2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjI3NGExNTE1NWU2MmQ1MTU2YjA4ZjgxNzhjYTlmYjgwMzhiMjM3NWYyZGNiOGQ1MjlmNWQ5NzM0YzhmMjViZiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/endpoint.ex#L19-L24",
+          "version": "repo-lines-v1:sha256:fd6999883dbb0310e827a52b5742e0322432bbc7ac6b197b0f32bc6dec7a264d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGU2M2U3ZmQxM2E5OWM0M2Y0Yzg4YjVjYzM5MWE5ZmU1MDI3Y2QxMzhjYmRmMWEzNzk1NWY0MzU0YmM2OWYzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZThjMjZiZTBkMmU2MjRiMDZjNTFlM2ZjYjI2MzQ3MWNiOTkzYTk1MzAzMjkyYWEyZWIwYzM5Y2M2OTFjOGRhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2NiMjFiNzhlYmFjN2YzNmYwZGNlMmMwNjRlNWY1M2YxNGFmYmY5ZjllNmZiMTRmMTUyY2EzMGE0MTEzNjZlZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_690bb38f8e244d46bbb9225c6c08b20c",
+      "statement": "Plug.Parsers in the Endpoint uses CacheRawBody as body_reader to keep the raw body for webhook signature verification, and MCPBodyParser takes application/json on /mcp only so malformed JSON-RPC yields a JSON-RPC parse error.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/endpoint.ex#L55-L66",
+          "version": "repo-lines-v1:sha256:28cefcca63bd16063e42a6c1ba6a0bc5aa75bee2614be957982d63866bd9a23e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmYWQwOThmY2U5ZWExOGIwYjRlMDE5MmU3ZGMyODY1NTg5YmI3OWNmMDkxZjYxNWYzZmQwZWY2NDdiYTg0MmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNTdjNzQ3NDg2YTczNDU4MjMyM2RmNmIzNTZlNWY2NjYwZjg5ODJjODJhNzZlMWEwOWI4NGZjOGE1NjdiZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MTI0Y2U1M2Y0NDU3ZTg2Y2Q0MTAxMjdkZGI3ZDg4ZWZkZWNmMmU4NWFhOTI5NWY2NTAxNmJjNmViYjljZWIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/verify_resend_signature.ex#L1-L45",
+          "version": "repo-lines-v1:sha256:b35acd5855e2c151fd894116789c9a85cd077716f3ca50791ac3a8730714b9e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmYzQ3NjI2OGU2ZjA2NTIxZWQ4ZDdhMDk1MjBhMTFkNWRkMzljMjRlOTFlZTFiNjUxZDQ3ZmFhYmQ1MjIwNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzY2YxZTQ5ODdjMTBlZjRkNWMyZmI3MzU3MjRjOTE1NjU0ODQ1MDA4MzE0NWI0MDcyOWVmMGMxZWJhODI5MDYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4df7082e2de54028bef48e1902d3470d",
+      "statement": "The :record_sighting pipeline runs RecordSighting on the disconnected HTTP request before the LiveView mounts, creating a sightings row and storing sighting_id and a session token in the session; no row is written for crawlers, unknown or inactive assets, and stale session sightings are cleared. The pipeline also sets X-Robots-Tag noindex, nofollow.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex",
+          "version": "repo-file-v1:sha256:d356a191608d97cb5e3f0b3b2ada80c76a76edbb923309f883f8481d124a7d5c"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L48-L64",
+          "version": "repo-lines-v1:sha256:d140ec62a9b57e75bf62dc8ca7028365a1ae1d14a2d660441c57c5eed87290a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyMzBlMjdlNWVmZmFhODZjOTM3YzZiMjJjMTg0OWQwODJmMTMyMDk2MmI3MGY5YThkYzM0YWYyNmM2OTAzZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmOWE0NzZiOTk4YTQxMTRiODg1ZjdhMzI0MjNjMzQ1MmMwMzg1ZjkyZDlkYzI5MTRiY2VlZjNhNDk0OWNlOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4ZDVlMjg4NWU5NzBlZjAwM2ZkZmRkOTIwZTNiYjZhOGIyZjYyMTRmMTg2Y2FjN2ViNjNiOWRlZmIzNzc2MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyYzZhYzgyOTFlMDQ4NzVjMTY2ODQzZDBkMTg2YmM3YTU0MjlkYmM1ZWI3MDY2MWRlNzY2OTE0ZmJlMzcxYTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_581c12e41fea49caa6c2ab210d98a0c3",
+      "statement": "The :mcp_api pipeline returns 404 on all MCP/OAuth routes unless MCP is enabled, then applies CORS and an IP-keyed rate limiter; only POST /mcp additionally goes through :mcp_auth (bearer token verification with exact audience match, then a per-token rate limiter). Failures give 401/403 with WWW-Authenticate pointing at protected-resource metadata, or 429 with Retry-After.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_auth.ex",
+          "version": "repo-file-v1:sha256:662a714c1694f82f6a7ef09667e16ab1b4e45ee23e13ddfc00deefc3f25e04e8"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_enabled.ex",
+          "version": "repo-file-v1:sha256:a20a475112699560d803920827431fedc73a0b01a4ef639c1dcfd95922e7b4d8"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex",
+          "version": "repo-file-v1:sha256:6f97839df4db222cb693c53ecd515bcde64622fde0bacd970d0bb2981240cc9f"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L146-L172",
+          "version": "repo-lines-v1:sha256:0d4f8505ec3171f274ea8a076697091f40c1665df2d50fa38e741da7c375093c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZmVjMzZkNjdmNzUwMGFmNmM2NGEzNzAwNDJmZjY4MzdkZGE1YjQ4NGFjNDIyZTM5M2Q5ZWM3MDJmYzU0OTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjZDU0ZTQyYTNkMGM0M2QwMWJiZTRmOTA4M2JlOGYwMzZjNzJlZTg2YjdlNGIwOGM5OGNmOTBjZjU4NTE0ODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmZTA2ZjE1MTc3NzE5N2QxYWVkNzYyYTQ0ZjI5NmQzZGQ0OWZhODVkYTg4OTc1YjJkYjBlZWM5OWI0OTZhZTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L30-L45",
+          "version": "repo-lines-v1:sha256:ccddc530d6c0e96fc085922fbe6b0ff5f4e49569e29740ab9231c7c3deb89337:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OTkyODc5NjMwYjRhYWU2NzA4YjA2YTVjMTFlMmZjNGM2MDQxODgwNDZiNmUxZjlhYjc4M2EyMDJmNWNhOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViNGU3MzFjNjFmODY4YjNhYmM5NjM4YWFmYzM1Mzk4M2YxOGM3M2YwYmEyNDRiZDk3ZTA2NTUyYzYyYWUzYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmOGZjOTZhMThlMWVkNTMzNmJmOTY0NjU2YmE5MzlkYzE2YzI2MjAxZjJmODU4MDYzODNhYzVjMDVhMTc2ODAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_aad3d114aa094f0b8f3b1b5567d20104",
+      "statement": "The :resend_webhook pipeline authenticates POST /webhooks/resend by Svix-style HMAC-SHA256 signature over id.timestamp.rawbody with a 300-second tolerance, v1 signatures only, constant-time compare, returning 401 on failure instead of using session auth.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/verify_resend_signature.ex",
+          "version": "repo-file-v1:sha256:0998b1b1bb7ffb11a20a08fedd52b902bfbf75d5d2d24334f04490e41e43b852"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L36-L40",
+          "version": "repo-lines-v1:sha256:34316664fe61c007d808137154e1aa1ef206004dde35dc8a04d45e1953e528ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTc5MzRhOWQ1OGFhNmM0YWUzZDliYjczOWE0NzEzNzNmMmEzOTUzYTVlMGFiNWQ3MjJkZTIwNTdhYjRmMzc4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2U2MDUwMzQ1YWJlZjNlYTE4NDM0ZTRlZmIyM2FkNzM4YWMxN2JhNDc2ZTk2NTQ1MTBjZDMxYjY5MTFkYjI3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmJmZDQwNmNjYmY2NzgxZjkzMTRmMzEyYjZlZTg0MjE2MmY0ZGY1MDIzY2U4ZjY4YTY2OWQ5NDU0NGE2MmZkMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_338e6b8ba3ed4da298d42ec1020e57a2",
+      "statement": "LiveViews are grouped into live_sessions by audience: :public and :sighting (anonymous, mount_current_scope), :member (MemberAuth :require_member under /app), :admin (MemberAuth :require_admin under /admin), :oauth_consent and :require_authenticated_user (UserAuth :require_authenticated), and :current_user for login/registration; every live_session also mounts ActiveNet.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L174-L186",
+          "version": "repo-lines-v1:sha256:890dfee0cad2b4f571dfef459ecc637688ef3def8399bb9913a0acbb4962122e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZDI4ODIxYjg3NzZiMmE0MjQwM2NlN2Q4MjE0ODNiZGQzNmMxNGE1ZmVmMWY4YmQzOGFhNGE3MmQxZmVkMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkMTA3YTJjYjM0ZWExZDRjNWNiZDk0MTI2OTZiOWNlNmRkZjVmZDczZmZmODJmNjNlYTY4MGRlMTEyZWQxOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjZWM1M2JlZmJjOGRkZTZlMjE2YWQ5MzgxZGRkOTA4YWU2MjVkNmI4OGU2Nzg1NjhhZmIwMjIwY2MxNTEwMDIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L225-L255",
+          "version": "repo-lines-v1:sha256:c8175d8dd135b89818abc828ab4c8f800935be75201fbc594ad88ef853166f5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ZTE5YjVmNDBhODEwN2MwN2ZhZmM4ODcwOGI4YTZhNmZiNzk5ZjYxMTE3MTlhMTAxMjIyZjY0N2U2NzVjMDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NWM4MzZhMTlkMjk2MDU0OTZjNTE4NmI1MjliMzU1ODgwNTY5YzJjYWEyMWYyNmMwYWZiYmYyZDA4YmM5YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1MGM0YmI1NGU2YjY1YmZkYWI2ZGIwMzJiNGFjYTRlMjIyYjY0Y2Q2Nzk2OTA3NDc5OGMyNzM4Mjc2YWVlYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L66-L145",
+          "version": "repo-lines-v1:sha256:282f3b64d09df2d35f58900805c8c00651a58e57e10d37e2e49b9e2e51af3778:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYzg0ODQ4ZGE1MGVjYzE0YTM0N2Y2OWU4MzFhZjRmZWQ5MDJmNzVjNTM5ZWFiZWUxYWE0YTE0OWIwZjNmYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0MGZiYzk3NWM1OGM3NGVhZTcxZmNkNTNmMWE2OTBmMjRkYWNkNjhmMzA4OGRjOGI0YmE2ZGJlZmQzMjZhZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwM2I1MmE1NzIyMzFhZDdjMjEyOWY1MzgwNjRmNDhiMjEwYzQxY2YwYmQyNmEwZDczNTkzZTkwNGJhNzUwNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3ee472ad0040496ab90245d01327d92f",
+      "statement": "Authorization for /app and /admin is enforced twice: the require_authenticated_user plug rejects anonymous HTTP requests and stores the GET return path, and the on_mount hooks repeat the check for socket navigation and add the tier test, so the pages are unreachable rather than merely unlinked.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex",
+          "version": "repo-file-v1:sha256:7686f87e30edd76d3991d49b7f3e327e18e780a541777bf5070a5389eaa0eb2b"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L88-L125",
+          "version": "repo-lines-v1:sha256:6668eda61bb225a8823e115b44a8953e67a75aaa3e40aa3a1ef98a2f585f988f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YWJmOWQ1MWViOGE2ZWE1ZTFlMmVmYWEyMzgzZmUyZmM0ZjE0NjFjOTNhMzljYWI3YjU5OTJiOTNkYzRjOGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxZGJjMTg2MmRkZjc0NWU5YTYzM2U0MzA3YjY3YTNlZDBjODQzNmJkYjFkYTQ4YTMzZmI4Y2VmYjExZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmYzI2NzRlMmNiZTdlMzFmZWNhMzAzOWNmNDFkYmU4MTU1M2JhMDVlZjkwOGYzZTQ4ZTkzMGEzNTY4NDBhMGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYWExOGFiMTcyYTY4ZDI1MzJkYWMzYThhOTUyMWIwMWQ0NjIzMGEzMTVlOThjMWM3NDliYjA1OWU5MDVlNjAifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/user_auth.ex#L395-L417",
+          "version": "repo-lines-v1:sha256:45674d17fdfe270ead5d472f26e5af0f57fccebe56e3016e188861971eea2b3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3NjBlOTFhZjE2ZjkxMWYyOWU1NDI4ZTIyZDg0ODg3YzI5NzQ1M2NkZGYxODcyN2ZlZmZmMGUwMDcwNjdhYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c8a6f7b1208d4dea9223e9735bec9b47",
+      "statement": "MemberAuth.on_mount :require_member first runs UserAuth :require_authenticated and admits approved members or admins; :require_admin admits only admins; tier failures flash an error and redirect to /, while anonymous visitors are redirected to /users/log-in.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L40-L78",
+          "version": "repo-lines-v1:sha256:16f218833e2ddd42e1fa94b6ddec3c98fa141da62c930405b8ca77b3fb2a1ffb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZGRjYjAyNmRkNWRhMGIxZDA4MGZmMjk1MjU5MTUwNTlkNzIzOTZjMWVhOTFiZWQwNDMxOTk1ZDQzMTM4NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/user_auth.ex#L290-L305",
+          "version": "repo-lines-v1:sha256:426463ceaf19d5a5f9f4b22499a43725d0071aea3a038061955821247e49ab50:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiMWMwMzNkY2I3MDBhMmNlM2E3ODVkNWVhMDgzY2M3YzM3ZDdhMjU0YmRlY2U0ZDUxMjAwNjY5MWI0ZTRmNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ZmQyZTY2MGU0ZWQ5ZTdiNWNhOGNkZGIxMzljMTg1OGVjNTVjNWM1OThmM2U2OTc3ZTlhNzQ5ZTM0OWRlMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MjBjYTkxMjJlMDE2N2QwMGI4N2FlNmEyMDhmN2VjODRkZWQ5MTBmNDk3ZjNiMGJkMjNmYjQ5MjAzM2E2OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNDU3N2VlYmM0NTZlNjcwNzBmYmEzNTQ4M2MyYTAwZmY3ZWRlNmQ2MThlNWYyYmVhYTk5MGZjZTk3ZGM2ZTYifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live_session_auth_test.exs",
+          "version": "repo-file-v1:sha256:ae20d70ac58fc821bf1eb965cc1b880788ca2cca7986e6f50e73ac7038044a38"
+        }
+      ]
+    },
+    {
+      "id": "claim_8bea7f7277474cbdba103ca1384011bc",
+      "statement": "LiveDashboard is mounted at /dev/dashboard behind :browser, require_authenticated_user and require_admin_user in every environment, because it exposes process state, ETS and application env secrets and public registration makes authentication alone insufficient.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L19-L37",
+          "version": "repo-lines-v1:sha256:73bf0654de9b601f3599e013e849ebf70404eb1e19898ffc4dac2169e6535a82:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNmQzMTA4MmRmODRmMmQ0ODI1M2I4ZDlhOGFlNjE1ZjU4YjZlNzkyNTdkMmRiYTBjZTA4OWIzNGRjM2RiMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmZTM0M2VmOTg3ODI0NzlhMzJiNmNlY2ExNTMyOWRhMjcwOTk1Mzc4YjA5ZjcxZmE0OTliNzMwZDY4YTFhOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxMDhlZTA4N2ZmYTg0MDg1NjM0Y2JkMWM5OGQ5YmMwNzZjZmVkNDk4YzViYzhiNDc4MTk5MTFiMTk4MDU2ZjEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L174-L205",
+          "version": "repo-lines-v1:sha256:d48a485ee929c229d6d4af82ae80460f3378a7ea5d218e72cf031924324e31fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZDI4ODIxYjg3NzZiMmE0MjQwM2NlN2Q4MjE0ODNiZGQzNmMxNGE1ZmVmMWY4YmQzOGFhNGE3MmQxZmVkMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkMTA3YTJjYjM0ZWExZDRjNWNiZDk0MTI2OTZiOWNlNmRkZjVmZDczZmZmODJmNjNlYTY4MGRlMTEyZWQxOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MGQ2ODljYjY4NTNjYTNjNjE3NWY2OTFlYTg2MjdiNjJmODFkOGE2ODg4ZjcyNzc0YjZiYzMwNWRiOTcxZDcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a0042d0ec36a4f3c969054e0ca178d04",
+      "statement": "ActiveNet is an on_mount hook that assigns active_net from Net.latest_active_session(), subscribes to net changes when connected, re-queries only on :session_started and :session_ended, and halts on every {:nets_changed, _} message, so LiveViews needing those messages must attach their own hook earlier.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/active_net.ex",
+          "version": "repo-file-v1:sha256:2f93d52496cc09a61ffb1425af3a95af62006a66a4c3b9ffcf1829b73a366bdd"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/active_net_test.exs",
+          "version": "repo-file-v1:sha256:55f6f285c1652c47197e173c431a36766f71e2f17f04a9c447b1084a861ffa25"
+        }
+      ]
+    },
+    {
+      "id": "claim_543ad142456947b6ba84fc350c86b187",
+      "statement": "Layouts.app uses active_net to mark the header emblem as active and to point the brand link at /app/net/:id instead of /, and renders a tier-aware user menu (Member Portal, Admin for admins, Profile for approved members).",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/layouts.ex#L228-L232",
+          "version": "repo-lines-v1:sha256:c4c2560b394ef3f0fc87a16f72f98a220c236badf8873079dca918f34c94a032:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWVjOTUxMDdkMmFjNjAyZjNlNDc2MTY4NDRjYTMyNTExMjg0OTJkODVjNjU0ZTAyMjZhMjY4ZmU3YmM4MWQyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTUyMGEwYWVjNWNlMDg5MWY3MWZhOTNhZGQ5ZThkNzg1ZGU2ODc3ZmM0ZjUyYTZiNTBkMDJhMWM0ZjkxMTdlMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODM1MjFmNzI5ODAzNmVhZGMwZDgxMTYwMTM4MjRjYTZkYWZhZmMwZjA0MzJhZjQ3YmQ0YjIzZmNhODk1YmI1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUxMTAwOTdmMzdmMmZlZjY4OWVjODE5NDU1YTY1OGEwOWU5ODBlN2MzNWRhN2FhNTViNzkyOWQ3MjA3NmY1NSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/layouts.ex#L95-L170",
+          "version": "repo-lines-v1:sha256:e6201ee4639b5c13a376c7cc53f99bae040660e04b34a5162be1ba99464cd8ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OWRmMjZkYzgxZWY1YWU3NWQyYzlkNzYwZjQ5YTA2N2ZmMjkwYTU0MWQ3OTkzZDk5MTA0YzVhMmRlODY2NDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNTQwYTJkMGVlYjNlNmEwNThiNjM5Mzc1NzQ2OTMxYTQwNGMxNzEzMjc4Njc2ZTlkYTk2Zjg3MTg4NGEyMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiN2Q0ZmM5NWJjZjQyZTU4ZmM0N2VhNGM3ZjUzOWI2ZjNjMjU4Njk2NWVhYmNhZGJhMThjMDI0MWZmNjMwZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwMTg4OGVmOGZjYmQ2YzcyNDcwMDhlYTliNmVlZmI5MmQ5YjUxOGI3YzhlZjgyYTBjYWY4M2RmZDJmZGJhMDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8297eeae96b74cdd8f8b4600aab5ac6e",
+      "statement": "UserAuth manages sessions: a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, socket disconnect broadcasts on logout, and a pending two-factor login parked in the session with a 10-minute window and 5-attempt limit.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/user_auth.ex#L1-L200",
+          "version": "repo-lines-v1:sha256:005178700f40f5911439b6e7502d55c78ef3dbbd6b52e6069bc9d4dc7b1bf34f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5MGM4MWU0ZmEyODI1NWNhOGE4M2E5ZDQ3ZGMzNThmYjdiMzcyZjVhOTk4MGYxMDM1MjlkMTVjNWNlZjRjYjMxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNDBjOWUxZDIwY2ExZjYyN2VjN2FhZWI3YWNlYWM3YmIyMWQ3YzY5OTlkOTA5ODMyODgxZWIxZDkwMDIyNmM5IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4NWE1OGY5Njk5M2Q0ZTM0NTJiNzk2MTZkYzExMmMyMDgwMWY5ODNhNDI3YTJiOWMwYTI1ZGU1N2M5ZDE0ODRjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_2196d6eac5064c048cd849a532e12bd0",
+      "statement": "app.js creates one LiveSocket merging colocated hooks with the named hooks from hooks/index.js (LeafletPicker, LeafletMap, Modal, SightingClient, ThemeToggle), registers Uploaders, and preserves the open attribute on dialog elements across DOM patches so the Modal hook's dialogs stay open.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/app.js#L20-L50",
+          "version": "repo-lines-v1:sha256:04901da84575ec770684c75e876527cf028e41accf0459bf2fd6415e7ec76f03:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YzI2YzU2Y2ZkZGNkYWJlMDM2MzE0NGFmYzg3NjI0ODI1ZGQ4ZDBkYzMwMDhmODZkNzlmY2QwMzM4NWMyNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjNmM5MjU2M2U5Y2RmNWNhNGI3Y2FkMThjYmI5N2I1MzNmOWY4MDZjOTBhMDY1NDI3NTg2ODQ3MzgyMDFiOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NDQ1OTRlNzI0YWRlMzZlZGFmMjY5NWVmM2UxZmExNDk2YmYxZTIzNzU2YzVkMjcxY2UzMWEyMmZhZmQ3NDQifQ"
+        },
+        {
+          "resource": "repo://assets/js/hooks/index.js",
+          "version": "repo-file-v1:sha256:c043cc283720dfcf7ae8ca305d6f4d39143249fd88666764bc3b79a0f1125846"
+        },
+        {
+          "resource": "repo://assets/js/hooks/modal.js",
+          "version": "repo-file-v1:sha256:4d13f3078a5f0244f80820b775edd14f023739184898ca5911fd46394c5255ae"
+        }
+      ]
+    },
+    {
+      "id": "claim_3557b26622e0439bb7914ea19b054fd2",
+      "statement": "The SightingClient hook, mounted on the sighting LiveView, pushes client_env and then geolocation or geolocation_denied events as update point 1 of the sighting flow.",
+      "evidence": [
+        {
+          "resource": "repo://assets/js/hooks/sighting_client.js",
+          "version": "repo-file-v1:sha256:d06b97eb32fae146fcc1186dbd4c7aad463ec521be908ebf8d11375c11eb4106"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/sighting_live/show.ex#L82-L82",
+          "version": "repo-lines-v1:sha256:148dc87c4ea0d2a95040adfb21a54b39ccfab15a226a3a715b058e476b3a0ddc:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ4ZGM4N2M0ZWEwZDJhOTUwNDBhZGZiMjFhNTRiMzljY2ZhYjE1YTIyNmEzYTcxNWIwNThlNDc2YjNhMGRkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQ4ZGM4N2M0ZWEwZDJhOTUwNDBhZGZiMjFhNTRiMzljY2ZhYjE1YTIyNmEzYTcxNWIwNThlNDc2YjNhMGRkYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTc4Y2FlOTkwZTZkZWZhMjczODIwNWRlMzUyMjBkMmNjNjc1NTM3Mjg0MTJhZjA4MjFjN2ZmNzllNGE2MTc1YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDg5NjdiNjU0ZjAwYmY4Yzg1ZWQ3YzFhZDIzMjE3YmQxMDVlNjg4ZmZmNWVjMjg2NGM1MDZiZDk2YjQ3MGIzOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_223bb3a728184f739af76d8093617ce7",
+      "statement": "The root layout provides SEO metadata (description, canonical URL or noindex robots meta, Open Graph, Twitter, JSON-LD with escaped angle brackets) driven by page assigns such as meta_description and noindex via Layouts helper functions.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/layouts.ex#L22-L85",
+          "version": "repo-lines-v1:sha256:002f352fa13a06347b33f827d5969cc38c7fcb3d55dc6a3b3c463172d13b006a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZjMyZmNlNWE1N2ZhNzhmYTRkNWY0YzhkZjc3YmIxNWI1MTNjNjc5ZDk2ZWUxNWI5MWFiMjgwNTQ5ZmFmMGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3ODQxYWJkMzZmMTM5ZWU3NmRmZmRlMjg3MGU2NmIwOTZjMjE2OTJjM2UzZTFlZTc1Nzg1MGUwYmQ2MzU2ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMTQ1MmJiYzE2ZTg4ODQzMzg5NDk0MDcyMjdiYjA2MWJiN2U2NWQ3OThmMWEyOGM5ZjZjYzIwZjViNWM0MWUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/layouts/root.html.heex#L1-L35",
+          "version": "repo-lines-v1:sha256:6a2a1b03159f0ab5c288f75fe546bd435ab9656ed2d8c0debddb458304346fff:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkMGI2ZjVlMzA5ZGY4ZmNlODgxNWY5MDhkZDY4MjFiMDQ5NmNmNDNjZDlmYjRmZjdlYTljMGNlNzQ3NzA4MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMDc3MTFkZmI1NTUwZDkyZmQ3YjYyOTEwZjhhYzJmYzY0MTk1NTg4MmMwMTc0ZmYyNTdiOGVjMDdlOGJkYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZjM1YWNlMDljMTZmMTQyZTdmYzFlMjcwOGZiZTM1NGRiZDU3NTliYWEwOGFkNzc5NTczZjU3NjczNDQ1NDgifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

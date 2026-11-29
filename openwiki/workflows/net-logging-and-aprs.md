@@ -1,0 +1,188 @@
+---
+type: workflow
+title: "Workflow: Running a Net"
+description: Step-by-step flow of running a net in the app, from starting a session through the net console and live show view, manual and APRS-driven check-ins, net control hand-offs, to ending the net.
+tags: [workflow, net-logger, aprs, liveview, check-ins]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T20:17:33.094Z
+sources:
+  - id: openwiki-source-115ebdcb14c413bd2ee3071c
+    resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
+  - id: openwiki-source-112ae89c7ab640ca9e77d8c0
+    resource: repo://lib/mc_emcomm_web/live/net_live/show.ex
+  - id: openwiki-source-8db048b7a0a03f19039a1932
+    resource: repo://lib/mc_emcomm/application.ex
+  - id: openwiki-source-dcb2d23172e2ad04ac2afd2e
+    resource: repo://lib/mc_emcomm/aprs/client.ex
+  - id: openwiki-source-8b5485240fcf9534889ea5cd
+    resource: repo://lib/mc_emcomm/aprs/filter.ex
+  - id: openwiki-source-2233ac1a8d3f46938774380f
+    resource: repo://lib/mc_emcomm/aprs/packet.ex
+  - id: openwiki-source-b29fe746b14b8341f38f3b62
+    resource: repo://lib/mc_emcomm/mcp/tools/add_checkin.ex
+  - id: openwiki-source-cfe7f6d06dfc9af5a0f266e5
+    resource: repo://lib/mc_emcomm/mcp/tools/end_net.ex
+  - id: openwiki-source-f876933f57c8d63be4dc43b4
+    resource: repo://lib/mc_emcomm/net.ex
+  - id: openwiki-source-052ff78c3ce089c0be2e0a9b
+    resource: repo://lib/mc_emcomm/net/net_checkin.ex
+  - id: openwiki-source-f7e03958e519528a282273a2
+    resource: repo://lib/mc_emcomm/net/net_session.ex
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+
+# Workflow: Running a Net
+
+A "net" is a live on-air session (`McEmcomm.Net.NetSession`) with a roster of check-ins (`McEmcomm.Net.NetCheckin`). All state changes go through the `McEmcomm.Net` context, which writes to the database and then broadcasts over Phoenix PubSub. Three kinds of clients drive it, and two kinds of subscribers react to it. For the data model and concepts see [Net Logger](../concepts/net-logger.md); for the APRS-IS connection itself see [APRS-IS](../integrations/aprs-is.md); for the tool surface see [MCP Connector](../integrations/mcp-connector.md).
+
+## Actors and entrypoints
+
+| Actor | Entrypoint | Calls |
+| --- | --- | --- |
+| Member in a browser | `McEmcommWeb.NetLive.Console` at `/app/net` (start, list) and `McEmcommWeb.NetLive.Show` at `/app/net/:id` (run the net) | `Net.start_session/2`, `check_in/2`, `check_out/1`, `end_session/1`, ... |
+| MCP client (e.g. an AI assistant) | `start_net`, `add_checkin`, `end_net` tools (`McEmcomm.MCP.Tools.*`) | the same `Net` functions |
+| APRS station | position beacon read by `McEmcomm.Aprs.Client` | `Net.record_aprs_position/1` |
+
+Subscribers: every connected `NetLive.Show` process (per-net topic) and the single `Aprs.Client` GenServer (global `nets` topic).
+
+```mermaid
+sequenceDiagram
+    participant Web as NetLive Console/Show
+    participant MCP as MCP tools
+    participant Net as McEmcomm.Net
+    participant DB as Postgres
+    participant PS as PubSub
+    participant Viewers as NetLive.Show viewers
+    participant Aprs as Aprs.Client
+    participant IS as APRS-IS server
+
+    Web->>Net: start_session / check_in / check_out / end_session
+    MCP->>Net: start_session / check_in / end_session
+    Net->>DB: write session or check-in
+    Net->>PS: net_session topic message
+    PS-->>Viewers: checkin_added, checkin_updated, session_updated, session_ended
+    Net->>PS: nets topic nets_changed
+    PS-->>Aprs: nets_changed (debounced 500 ms)
+    Aprs->>Net: aprs_filter_inputs()
+    Aprs->>IS: #filter line (or connect / go idle)
+    IS-->>Aprs: position packets
+    Aprs->>Net: record_aprs_position()
+    Net->>DB: locked transaction per active net
+    Net->>PS: checkin_added / checkin_updated
+```
+
+The diagram shows writers feeding `McEmcomm.Net`, the two PubSub topics, and the loop that keeps the APRS-IS filter in line with the nets on the air.
+
+## 1. Starting a net
+
+- **Who:** only an approved member (`%Member{status: :approved}`) can start a net. The console shows a flash error otherwise; the MCP tool uses `approved_member/1` and requires the member scope and role.
+- **Inputs:** a name (defaults to today's date; the console computes it from the browser's `tz_offset_minutes` connect param so it is the operator's local date, while `Net.put_default_name` falls back to the UTC date), a mandatory **APRS keyword**, and an optional operation.
+- **Keyword rules** (`NetSession.aprs_keyword_changeset`): trimmed, 2–32 characters, no whitespace, and unique among *active* nets via the partial unique index `net_sessions_active_aprs_keyword_index`. The keyword is matched later as a case-insensitive substring of an APRS comment, which is why it must be a single word.
+- **Operation:** only an operation whose window contains "now" may be assigned (`Operations.active_id?/1`, surfaced as "must be in progress"). The console lists only operations active at the present time.
+- **Side effects of `Net.start_session/2`:** inserts the session with `started_by_member_id` and `started_at`; sets `net_control_member_id` to the starter; if the member has a call sign, checks them in as the first roster row (a member without a call sign can still run a net but is absent from the roster); broadcasts `{:nets_changed, :session_started}`.
+- The console then navigates to `/app/net/:id`.
+
+## 2. Checking stations in
+
+All paths converge on `Net.check_in/2` (manual and MCP) or `Net.record_aprs_position/1` (APRS).
+
+### Web and MCP: `Net.check_in/2`
+
+1. The call sign is trimmed and upper-cased by the changeset; `match_member/1` looks up a `Member` by call sign and links `member_id` if found.
+2. A **location snapshot** is stored on the row (`location_name`, `location_point`), resolved server-side from a `location_ref`: `"qth"` (default, the matched member's home point), `"none"`, `"default:ID"` (a catalog default location) or `"op:ID"` (a location of the net's own operation). Unknown ids, or operation locations belonging to a different operation, produce an empty location rather than an error.
+3. The row is inserted and `{:checkin_added, checkin}` is broadcast on `net_session:<id>`.
+4. Note that `check_in/2` itself does **not** broadcast `:nets_changed` (only start, end, update, check-out, keyword, operation and APRS changes do).
+
+The MCP `add_checkin` tool adds several guards around this: the net must exist (`Net.get_session/1` returns `nil`, so the tool answers "not found" instead of crashing), it must still be on the air (an ended net returns an error telling the caller to start a new one), and its human-friendly `location` argument is mapped to a `location_ref` by case-insensitive name match against catalog locations and then the net's operation locations, with an error listing the valid names when nothing matches. Its `idempotency_key` is passed through: a retry with the same key on the same net trips the unique index `net_checkins_idempotency_key_index`, and `Net.check_in/2` then returns the originally created row with **no** broadcast. The tool is annotated idempotent for this reason.
+
+### APRS: position beacons
+
+A station checks in by beaconing the net's keyword in the comment of an APRS position packet.
+
+1. `Aprs.Client` receives a line and passes it to `Aprs.Packet.position_report/1`, which accepts only position data types (plain, compressed, timestamped, Mic-E), validates coordinates, and returns the full station id with SSID (`K4GWA-4`), the base call sign (`K4GWA`), the point and the comment. Status, message, object, weather, etc. are dropped.
+2. `Net.record_aprs_position/1` lower-cases the comment and, for **each active net**, checks whether it contains that net's keyword, then runs a per-net transaction that takes a `FOR UPDATE` row lock on the session (only if it is still not ended) and loads the station's open check-in (matched by base call sign):
+
+| Situation | Outcome | Broadcast |
+| --- | --- | --- |
+| Open check-in whose `aprs_call_sign` equals this exact station | `:moved`, pin moves, keyword not needed | `checkin_updated` |
+| Open check-in (manual, or tracked under another SSID) and keyword present | `:tracked`, pin moves and this station becomes the tracked one | `checkin_updated` plus `nets_changed(:aprs_checkin)` |
+| No open check-in and keyword present | `:inserted`, new row with location name `"APRS"` and `aprs_call_sign` set | `checkin_added` plus `nets_changed(:aprs_checkin)` |
+| Anything else (no keyword, untracked station) | ignored | none |
+
+Consequences worth knowing: a home station and a mobile beacon under different SSIDs never move each other's pin; only the SSID that sent the keyword is tracked, and its later beacons keep moving the pin without the keyword until the operator leaves or the net ends. The row lock means two app instances receiving the same packet during a blue-green deploy, or a packet racing `end_session/1`, converge on one row and never revive an ended net (the transaction rolls back with `:ended`).
+
+## 3. Net control
+
+- The starter is the initial net control operator. In `NetLive.Show`, a viewer can **Take net control**, **Change** (a modal that searches members by call sign), or **Vacate**.
+- `Net.assign_net_control/2` accepts only approved members (otherwise `{:error, :not_approved}` and a flash); `vacate_net_control/1` sets it to `nil`. The id is never cast from user input.
+- Both broadcast `{:session_updated, session}` with a freshly reloaded session.
+- If the net control operator **leaves** (see below), the role is vacated automatically; this runs only while the net is still active and only when the check-in's member is the current net control.
+
+## 4. Leaving and returning
+
+- **Leave** (`Net.check_out/2`) sets `ended_at` on the open check-in, keeping its start time so the roster shows joined, left and duration. It vacates net control if applicable, broadcasts `{:checkin_updated, ...}` and `:nets_changed(:checkin)`. The Leave button only shows for open rows on a live net, and the LiveView ignores a stale click on an already-ended row.
+- **Return**: the operator simply checks in again. Each stint is its own `NetCheckin` row, so the log preserves every join and leave. Via APRS, the same happens automatically: once the old row is closed there is no open check-in, so the next keyword beacon inserts a new row.
+- **Edits** (`Net.update_checkin/3`): call sign and notes can be corrected; the member link is re-matched when the call sign changes, and a non-blank `location_ref` re-resolves the snapshot (blank keeps the existing one). It broadcasts `checkin_updated` and `nets_changed(:checkin)`.
+
+## 5. Ending the net
+
+`Net.end_session/1` runs a transaction that sets the session's `ended_at` and sets the same `ended_at` on every still-open check-in, so no check-in outlives its net. Only after a successful commit does it broadcast `{:session_ended, ended}` and `{:nets_changed, :session_ended}`. Any approved member may end a net from the page or the `end_net` tool; the MCP tool is a no-op for an already-ended net so retries are safe. After ending, `NetLive.Show` hides check-in controls and the map switches from "currently on frequency" to "everyone who checked in with a known location".
+
+Other session edits: rename (`:session_renamed`, no nets broadcast), keyword change (`update_aprs_keyword/2`, uniqueness re-checked, `session_updated` plus `nets_changed(:keyword)`), and operation (re)assignment (`session_updated` plus `nets_changed(:operation)`).
+
+## 6. PubSub fan-out
+
+Two topics, both on `McEmcomm.PubSub`:
+
+| Topic | Subscribe | Messages | Consumer |
+| --- | --- | --- | --- |
+| `net_session:<id>` | `Net.subscribe/1` | `{:checkin_added, c}`, `{:checkin_updated, c}`, `{:session_updated, s}`, `{:session_renamed, s}`, `{:session_ended, s}` | `NetLive.Show.handle_info/2` |
+| `nets` | `Net.subscribe_nets/0` | `{:nets_changed, reason}` where reason is `:session_started`, `:session_ended`, `:keyword`, `:operation`, `:checkin`, `:aprs_checkin` | `Aprs.Client` |
+
+`NetLive.Show` subscribes only when the socket is connected. Handlers append or replace the check-in in `@session.checkins` and recompute map markers (`assign_markers/1`): live nets show only open check-ins; ended nets show all; markers are de-duplicated by call sign and coordinates. Because the originating LiveView also receives its own broadcast, the `check_in` and `check_out` handlers do not update the roster assigns directly. Session-level actions (net control, keyword, operation, end) also assign the returned session in the initiating view, while other viewers refresh through the broadcast (e.g. `end_session` reloads the session locally and others get `:session_ended`).
+
+## 7. APRS filter refresh
+
+`McEmcomm.Aprs.Client` is a single, receive-only GenServer started by the application supervisor (skipped in test via `:start_aprs_client`). It keeps one APRS-IS connection for **all** active nets.
+
+- **Inputs** (`Net.aprs_filter_inputs/0`): every default location plus the locations of each active net's operation, and the exact tracked station ids (SSID included) from open check-ins on active nets. With no active net it returns `{[], []}`.
+- **Filter** (`Aprs.Filter.build/3`): one `r/lat/lon/km` term per distinct rounded point and one `b/CALL-SSID` budlist term per tracked station, sorted and de-duplicated; empty when there are no points. A warning is logged when the filter exceeds 400 bytes because servers may truncate it.
+- **Triggers:** a `{:nets_changed, _}` message schedules a refresh after a 500 ms debounce (a burst such as start plus net-control check-in yields one refresh); a 60 s periodic refresh is a safety net; `init/1` refreshes at boot.
+- **Applying it:** empty filter closes the socket and goes `:idle`; an unchanged filter does nothing (or connects if idle); a changed filter is pushed as an in-band `#filter ...` line on a connected socket, **not** by reconnecting; if idle, it connects with the filter in the login line.
+- **Resilience:** database errors while building the filter are logged and swallowed so a blip retries on the next refresh instead of crash-looping the supervisor; packet handling errors are likewise caught per line. Connection loss, send failures or 120 s without traffic trigger reconnect with exponential backoff from 1 s up to 60 s (reset on a successful connect).
+- **Config:** host/port/call sign/passcode/radius come from `config :mc_emcomm, :aprs`, overridable via start options along with the timers. The passcode `-1` yields a receive-only login.
+
+```mermaid
+stateDiagram-v2
+    [*] --> idle
+    idle --> connecting: filter non-empty
+    connecting --> connected: login sent
+    connecting --> connecting: connect failed, backoff doubles
+    connected --> connected: filter changed, #filter sent
+    connected --> connecting: closed, error, or idle timeout
+    connected --> idle: filter empty
+    connecting --> idle: filter empty
+```
+
+The diagram shows the `Aprs.Client` connection status as driven by filter refreshes and socket failures.
+
+## Failure and invariant summary
+
+- No check-in outlives its net (single transaction in `end_session/1`).
+- An ended net is never revived by a late APRS packet (row lock plus `ended_at` guard).
+- Keywords are unique among active nets, so a beacon is attributed unambiguously; the same packet may still be applied to several nets if it contains several keywords.
+- MCP retries are safe: `add_checkin` through `idempotency_key`, `end_net` by being a no-op once ended.
+- Only approved members may start a net or hold net control.
+- Broadcasts happen after the database write succeeds; failed writes broadcast nothing.
+
+## Extending safely
+
+- A new mutation that changes active nets, their keyword/operation, or open check-ins with APRS tracking should call `notify_nets_changed/2` (or `broadcast_nets_changed/1`) so the APRS filter follows; a change that only affects viewers needs just the per-net broadcast and a matching `handle_info/2` clause in `NetLive.Show`.
+- New transports for check-ins (like MCP) should reuse `Net.check_in/2` rather than inserting rows, to inherit member matching, location resolution and idempotency.
+- Packet parsing is isolated in `Aprs.Packet`; filter string assembly is pure in `Aprs.Filter`, so both are unit-testable without sockets.
+
+## Tests
+
+Relevant suites: `test/mc_emcomm/net_test.exs` (sessions and check-ins), `test/mc_emcomm/net_aprs_test.exs` (APRS position rules), `test/mc_emcomm/aprs/{client,filter,packet}_test.exs` (client runs against a fake server, plus pure builders and parser), `test/mc_emcomm_web/live/net_live/aprs_test.exs` and `test/mc_emcomm_web/active_net_test.exs` (LiveView behavior).

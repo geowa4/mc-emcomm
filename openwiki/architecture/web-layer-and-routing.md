@@ -1,0 +1,185 @@
+---
+type: architecture
+title: Web Layer, Router Pipelines and live_sessions
+description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, record_sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
+tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T19:27:26.390Z
+sources:
+  - id: openwiki-source-ab078b5237705217b2fcc1d5
+    resource: repo://assets/js/app.js
+  - id: openwiki-source-150f5a19af236ea23610250b
+    resource: repo://assets/js/hooks/index.js
+  - id: openwiki-source-1639f641ac63151d4b06e392
+    resource: repo://assets/js/hooks/modal.js
+  - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
+    resource: repo://assets/js/hooks/sighting_client.js
+  - id: openwiki-source-eabb0c8e9eb519517e5c57a6
+    resource: repo://lib/mc_emcomm_web/active_net.ex
+  - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
+    resource: repo://lib/mc_emcomm_web/components/layouts.ex
+  - id: openwiki-source-1a849a585fd2f4f7fbbce26c
+    resource: repo://lib/mc_emcomm_web/components/layouts/root.html.heex
+  - id: openwiki-source-35e7648cdfb7262dbe3eb892
+    resource: repo://lib/mc_emcomm_web/endpoint.ex
+  - id: openwiki-source-53790c3b52da7483031fb550
+    resource: repo://lib/mc_emcomm_web/live/sighting_live/show.ex
+  - id: openwiki-source-291e64a593dcc1d316bf823a
+    resource: repo://lib/mc_emcomm_web/member_auth.ex
+  - id: openwiki-source-abcd2dbcc077255d582ffb87
+    resource: repo://lib/mc_emcomm_web/plugs/content_security_policy.ex
+  - id: openwiki-source-969c5bb5892214aa1f98a20e
+    resource: repo://lib/mc_emcomm_web/plugs/mcp_auth.ex
+  - id: openwiki-source-663834157f8fbf6911cd9928
+    resource: repo://lib/mc_emcomm_web/plugs/mcp_enabled.ex
+  - id: openwiki-source-67afb5ab36621375b4149af7
+    resource: repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex
+  - id: openwiki-source-787fce8939160df205e10e29
+    resource: repo://lib/mc_emcomm_web/plugs/record_sighting.ex
+  - id: openwiki-source-e1522e7f5c0f152963846091
+    resource: repo://lib/mc_emcomm_web/plugs/verify_resend_signature.ex
+  - id: openwiki-source-c440261b7012131fce595b92
+    resource: repo://lib/mc_emcomm_web/router.ex
+  - id: openwiki-source-c29de7890a9b5fbf025b0ac4
+    resource: repo://lib/mc_emcomm_web/user_auth.ex
+  - id: openwiki-source-543ac4d5daec79e15dfd91c6
+    resource: repo://test/mc_emcomm_web/active_net_test.exs
+  - id: openwiki-source-fdcd98b7bf333b61a42c0e65
+    resource: repo://test/mc_emcomm_web/cache_control_test.exs
+  - id: openwiki-source-6dd25bcd89a48e01aa906460
+    resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+# Web Layer, Router Pipelines and live_sessions
+
+`McEmcommWeb` is a Phoenix/LiveView front end with three very different audiences on one router: anonymous public visitors, approved members and admins, and machine clients (the MCP connector, Resend webhooks, health probes). The design keeps each audience on its own **pipeline** (HTTP-level plugs) and, for LiveViews, its own **live_session** (socket-level `on_mount` hooks). Authorization is enforced at both levels because LiveView navigation between sessions costs a full HTTP request, but navigation *within* a session does not re-run plugs.
+
+<!-- openwiki: broken internal link [../../lib/mc_emcomm_web/plugs] file "../../lib/mc_emcomm_web/plugs" does not exist. Fix the href or restore the target, then delete this comment. -->
+<!-- openwiki: broken internal link [../../assets/js] file "../../assets/js" does not exist. Fix the href or restore the target, then delete this comment. -->
+Main files: [`router.ex`](../../lib/mc_emcomm_web/router.ex), [`endpoint.ex`](../../lib/mc_emcomm_web/endpoint.ex), [`user_auth.ex`](../../lib/mc_emcomm_web/user_auth.ex), [`member_auth.ex`](../../lib/mc_emcomm_web/member_auth.ex), [`active_net.ex`](../../lib/mc_emcomm_web/active_net.ex), [`plugs/`](../../lib/mc_emcomm_web/plugs), [`components/layouts.ex`](../../lib/mc_emcomm_web/components/layouts.ex), and [`assets/js/`](../../assets/js).
+
+Related: [Permissions and tiers](../concepts/permissions-and-tiers.md), [Security hardening](../concepts/security-hardening.md), [Maps and client hooks](maps-and-client-hooks.md), [Adding a LiveView or route](../workflows/adding-a-liveview-or-route.md).
+
+## Request path
+
+```mermaid
+flowchart TD
+  A["Request"] --> B["Endpoint plugs: Static, RequestId, Telemetry, TraceContext"]
+  B --> C["Plug.Parsers with CacheRawBody and MCPBodyParser"]
+  C --> D["Session cookie, then Router"]
+  D --> E["Pipeline for the matched scope"]
+  E --> F["Controller action"]
+  E --> G["live_session on_mount hooks"]
+  G --> H["LiveView mount, then render in Layouts"]
+```
+
+Caption: the shared endpoint stack runs first; the router then selects a pipeline and, for LiveViews, a live_session.
+
+### Endpoint
+
+[`McEmcommWeb.Endpoint`](../../lib/mc_emcomm_web/endpoint.ex) provides:
+
+- **Cookie session** (`_mc_emcomm_key`, signed not encrypted, `SameSite=Lax`). `secure:` follows the compile-time `:secure_cookies` setting, so it is off in dev/test (plain HTTP) and on where served over HTTPS.
+- **LiveView socket at `/live` with `longpoll: false`.** Long polling is disabled as defence in depth for CVE-2026-32689; WebSockets are the only transport. The socket carries the session in `connect_info`. The client matches this: `assets/js/app.js` deliberately sets no `longPollFallbackMs`, because a fallback would flip phoenix.js onto a transport that 404s and leave the page stuck on "Attempting to reconnect".
+- **`Plug.Static`** limited to `McEmcommWeb.static_paths()`.
+- **`TraceContext`** and request-id/telemetry plugs.
+- **`Plug.Parsers`** with a custom `body_reader` (`CacheRawBody`) that retains the raw body so webhook signatures can be verified later, and `MCPBodyParser`, which accepts `application/json` for `/mcp` only so a malformed JSON-RPC body becomes a JSON-RPC parse error rather than a generic 400.
+- Dev-only extras (`Tidewave`, live reload, code reloader) are compiled in conditionally.
+
+The Prometheus listener is separate: [`MetricsEndpoint`](../../lib/mc_emcomm_web/metrics_endpoint.ex) serves only `GET /metrics` via `PromEx.Plug` and 404s otherwise.
+
+## Pipelines
+
+| Pipeline | Plugs (in order) | Purpose |
+|---|---|---|
+| `:browser` | `accepts html`, `fetch_session`, `fetch_live_flash`, root layout, `protect_from_forgery`, `put_secure_browser_headers`, `ContentSecurityPolicy`, `put_no_store_cache_control`, `fetch_current_scope_for_user` | All HTML pages. Ends by assigning `current_scope` (an `Accounts.Scope`, guest scope when not logged in). |
+| `:api` | `accepts json` | Defined for JSON routes; no routes in the current router use it. |
+| `:mcp_api` | `MCPEnabled`, `MCPCors`, `MCPRateLimit key: :ip` | MCP/OAuth surface: JSON, no session, no CSRF. |
+| `:mcp_auth` | `MCPAuth`, `MCPRateLimit key: :token` | Bearer auth for `POST /mcp`, then a per-token limiter. |
+| `:resend_webhook` | `accepts json`, `VerifyResendSignature` | Signature-authenticated inbound webhooks. |
+| `:record_sighting` | `put_noindex_header`, `RecordSighting` | QR-scan sighting capture (always combined with `:browser`). |
+| `:dev_browser` | session, CSRF, secure headers (no CSP) | Dev-only Swoosh mailbox preview; compiled only when `:dev_routes` is set. |
+
+### Browser pipeline: CSP nonce and no-store
+
+- **CSP nonce.** [`ContentSecurityPolicy`](../../lib/mc_emcomm_web/plugs/content_security_policy.ex) generates 16 random bytes per request, assigns them as `@csp_nonce`, and emits a policy assembled per request. `script-src` is `'self'` plus that nonce only (no `'unsafe-inline'`), so injected markup never executes. `style-src` keeps `'unsafe-inline'` because Leaflet and LiveDashboard write style attributes. `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'` and `base-uri 'self'` are fixed. `img-src` adds the OSM tile origin (`:map_tile_url`) and the object-storage origin (`:storage_url`, Tigris); `connect-src` adds the storage origin for direct browser uploads; `frame-src` allows `https://calendar.google.com` for the calendar page. Unset origins are simply omitted (dev/test). The root layout carries the nonce on its inline theme script, and LiveDashboard is pointed at the same assign via `csp_nonce_assign_key`.
+- **`Cache-Control: no-store`.** `put_no_store_cache_control` is applied to every browser response. Each HTML response embeds a per-request nonce, a CSRF token and a session cookie; a shared cache would replay nonces across users and leak tokens. It would also swallow the sighting recorded on `/a/:public_id/s`. `cache_control_test.exs` asserts this for both `/` and a public LiveView.
+- The dev mailbox preview is intentionally outside this pipeline because third-party HTML carries inline scripts the nonce cannot reach.
+
+### `:record_sighting`
+
+Update point 0 of the sighting-first QR flow. `RecordSighting` runs on the *disconnected* HTTP request, before the LiveView plug, so a `sightings` row exists even if the WebSocket never connects. It stores `sighting_id` and `sighting_session_token` in the session so both the disconnected and connected mounts of `SightingLive.Show` find the same row. No row is written for crawler user-agents, unknown assets or retired (`active: false`) assets, and any earlier sighting is dropped from the session so it cannot be reused for another asset. The pipeline also sets `X-Robots-Tag: noindex, nofollow`, since indexing a QR target would create phantom sightings. The client IP is taken from `fly-client-ip`, then `x-forwarded-for`, then `conn.remote_ip`.
+
+### MCP pipelines
+
+`:mcp_api` answers 404 on every route while `MC_EMCOMM_MCP_ENABLED` is off, so a deployment that has not opted in exposes none of the surface. `MCPCors` and an IP-keyed `MCPRateLimit` (429 with `Retry-After`) follow. `MCPAuth` then verifies a hashed bearer token whose audience must equal the configured resource URL, assigns an `McEmcomm.MCP.Context` as `:mcp_context`, and answers 401/403 with a `WWW-Authenticate` challenge that points at protected-resource metadata so clients can discover the OAuth server. Only `POST /mcp` goes through `:mcp_auth`; `GET`/`DELETE`/`OPTIONS /mcp` use `:mcp_api` alone (405 or CORS preflight). The OAuth metadata, `register`, `token` and `revoke` endpoints are also in `:mcp_api`. The consent screen is the single browser-session, CSRF-protected piece (see table).
+
+### Resend webhook
+
+`VerifyResendSignature` implements the Svix scheme without the svix library: `svix-id`, `svix-timestamp` and `svix-signature` headers, HMAC-SHA256 over `id.timestamp.rawbody` using the base64-decoded `whsec_` secret, `v1`-tagged signatures only, constant-time comparison, and a 300-second timestamp tolerance. Any failure yields `401 invalid signature`. It depends on the raw body cached by `CacheRawBody`.
+
+## Route scopes, pipelines and live_sessions
+
+| Route scope | Pipeline(s) | live_session | `on_mount` hooks | Audience |
+|---|---|---|---|---|
+| `/` (`PageController :home`) | `:browser` | none (controller) | none | Everyone |
+| `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations`, `/operations/:id` | `:browser` | `:public` | `UserAuth :mount_current_scope`, `ActiveNet` | Everyone |
+| `/a/:public_id/s` | `:browser`, `:record_sighting` | `:sighting` | `UserAuth :mount_current_scope`, `ActiveNet` | Anyone who scans an asset QR code |
+| `/app/*` (dashboard, profile, directory, operations, inventory, net console) | `:browser`, `:require_authenticated_user` | `:member` | `MemberAuth :require_member`, `ActiveNet` | Approved members and admins |
+| `/admin/*` | `:browser`, `:require_authenticated_user` | `:admin` | `MemberAuth :require_admin`, `ActiveNet` | Admins only |
+| `/oauth/authorize` | `:browser`, `:require_authenticated_user` | `:oauth_consent` | `UserAuth :require_authenticated`, `ActiveNet` | Logged-in users consenting to an MCP client |
+| `/users/settings*` | `:browser`, `:require_authenticated_user` | `:require_authenticated_user` | `UserAuth :require_authenticated`, `ActiveNet` | Any logged-in user |
+| `/users/register`, `/users/log-in*`, `/users/two-factor` | `:browser` | `:current_user` | `UserAuth :mount_current_scope`, `ActiveNet` | Visitors and users |
+| `POST /users/log-in`, `/users/two-factor`, `DELETE /users/log-out` | `:browser` | none (controller) | none | Visitors and users |
+| `POST /users/update-password` | `:browser`, `:require_authenticated_user` | none (controller) | none | Logged-in users |
+| `/dev/dashboard` (LiveDashboard) | `:browser`, `:require_authenticated_user`, `require_admin_user` | none (Phoenix.LiveDashboard) | none | Admins only |
+| `/dev/mailbox` | `:dev_browser` | none | none | Dev builds only |
+| `/robots.txt`, `/sitemap.xml` | none | none | none | Crawlers; generated per request |
+| `/healthz/live`, `/ready`, `/version` | none | none | none | Probes; liveness has no dependencies |
+| `POST /webhooks/resend` | `:resend_webhook` | none | none | Resend (signature) |
+| `/.well-known/oauth-*`, `/oauth/register`, `/oauth/token`, `/oauth/revoke`, non-POST `/mcp` | `:mcp_api` | none | none | MCP/OAuth clients |
+| `POST /mcp` | `:mcp_api`, `:mcp_auth` | none | none | MCP clients with a bearer token |
+
+Notes:
+
+- **Defence in two layers.** `require_authenticated_user` rejects anonymous visitors at the HTTP request, storing the GET path in `:user_return_to` so login returns the user there. The `on_mount` hooks repeat the check for navigation over the socket and, for `:member`/`:admin`, add the tier test. Hiding UI links is not the control; the hooks are.
+- **Redirect semantics.** `UserAuth :require_authenticated` redirects to `/users/log-in`. `MemberAuth` hooks first run `:require_authenticated`; a logged-in user who fails the tier test is flashed an error and redirected to `/`. `:require_member` accepts `Scope.approved_member?` *or* `Scope.admin?`, so an admin without a member profile can enter `/app`. `live_session_auth_test.exs` has one test per gate.
+- **LiveDashboard** exposes process state, ETS and the application environment (API key, webhook secret, DB URL), so it needs `require_admin_user` in every environment; registration is open to the public, and LiveView in another live_session always costs a full HTTP request, making this pipeline the only way in.
+- **Remember-me and sessions** (in `UserAuth`): a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, `live_socket_id` broadcasts to disconnect sockets on logout, and a parked `:pending_two_factor` session entry (10-minute window, 5 attempts) between a successful primary factor and the TOTP challenge. `on_mount :require_sudo_mode` also exists for re-authentication.
+
+## The ActiveNet hook
+
+[`McEmcommWeb.ActiveNet`](../../lib/mc_emcomm_web/active_net.ex) is mounted in **every** live_session. On mount it assigns `:active_net` from `Net.latest_active_session()` (the most recent net on the air, or `nil`). When the socket is connected it subscribes to `Net.subscribe_nets/0` and attaches a `:handle_info` hook. On `{:nets_changed, :session_started | :session_ended}` it re-queries and reassigns; other `:nets_changed` reasons (check-ins, keyword edits) cannot change the flag and are dropped. Two caveats matter when changing it:
+
+- The hook **halts** on every `{:nets_changed, _}` message, so a LiveView that needs those messages itself (for example a net console) must attach its own hook *before* this one.
+- Any new live_session must list `ActiveNet`, otherwise `@active_net` is missing for `Layouts.app/1` callers.
+
+`Layouts.app/1` uses it to add the `net-active` class and `data-active-net` to the header emblem, add a screen-reader note, and point the brand link at `/app/net/:id` instead of `/`. The net console is member-only, so a logged-out visitor is sent through login and back. `active_net_test.exs` covers it.
+
+## Layouts and components
+
+- **Root layout** (`components/layouts/root.html.heex`) is set by the `:browser` pipeline. It renders the CSRF meta tag, title and description, canonical URL (or `noindex` robots meta when a page assigns `:noindex`), Open Graph/Twitter metadata, JSON-LD Organization markup (with `<` escaped so `</script>` cannot appear), the static CSS/JS with `phx-track-static`, and the **nonce-bearing inline theme script** that sets `data-theme` before first paint. SEO helpers (`meta_description/1`, `social_title/1`, `canonical_url/1`) live in `Layouts`; a page opts in by assigning `:meta_description` or `:noindex` in controller `render/3` or LiveView `mount/3`.
+- **`Layouts.app/1`** is the inner layout each template invokes explicitly (`flash`, `current_scope`, `active_net`): skip link, header and nav, mobile menu, tier-aware user menu (Member Portal for logged-in users, Admin link for admins, Profile for approved members), footer, and `flash_group/1` with client/server-disconnect banners.
+- **`theme_toggle/1`** is a component bound to the `ThemeToggle` hook; `CoreComponents` hosts the modal using `phx-hook="Modal"`, and `MapComponents` the Leaflet components.
+
+## Client JavaScript
+
+`assets/js/app.js` builds a single `LiveSocket("/live", ...)` with `_csrf_token` and `tz_offset_minutes` params, merging hooks from two sources: colocated hooks (`phoenix-colocated/mc_emcomm`, e.g. `.SortableRows`, `.CopyIcs`, `.ResetOnSave` declared next to their LiveView) and the named hooks exported by `assets/js/hooks/index.js`:
+
+| Hook | Role |
+|---|---|
+| `LeafletMap`, `LeafletPicker` | Maps; see [Maps and client hooks](maps-and-client-hooks.md) |
+| `Modal` | Opens `<dialog>` via `showModal()`, pushes the `data-on-close` event on cancel/close, restores focus |
+| `SightingClient` | Update point 1: on connect pushes `client_env`, then `geolocation` or `geolocation_denied` |
+| `ThemeToggle` | Keeps `aria-pressed` in step with the client-only theme state |
+
+`app.js` also registers `Uploaders` for external uploads (which is why `connect-src` admits the storage origin), a `dom.onBeforeElUpdated` callback that preserves the `open` attribute on `<dialog>` elements (otherwise the first patch would close the modal), a topbar progress bar on live navigation, and keyboard/click handling to close header `<details>` dropdowns.
+
+## Extension points and cautions
+
+- A new LiveView belongs in an existing live_session chosen by audience; a new tier or gate means a new live_session with `ActiveNet` appended, plus an HTTP pipeline if anonymous users should be rejected before mount. See [Adding a LiveView or route](../workflows/adding-a-liveview-or-route.md).
+- New browser pages inherit CSP and no-store automatically. Inline scripts need `nonce={@csp_nonce}`; a new external origin for images, XHR or frames must be added to the policy in `ContentSecurityPolicy`.
+- Inbound machine endpoints should get their own pipeline (signature or bearer auth) rather than `:browser`, which would add sessions, CSRF and HTML-only `accepts`.
+- Routes with non-GET methods do not store `:user_return_to`.

@@ -1,0 +1,7 @@
+# Files
+
+- [Data Model and Persistence](data-model-and-persistence.md) - How McEmcomm models its data in PostgreSQL/PostGIS through Ecto schemas grouped by context, including geography columns, on_delete referential rules, fields that must never be cast, the migration history, and the expand-contract policy that blue-green deploys require.
+- [Maps and Client-Side Hooks](maps-and-client-hooks.md) - How Leaflet maps (static_map and map_picker), server-side coordinate validation, JS and colocated LiveView hooks, the OSM tile and CSP policy, and keyboard/screen-reader coordinate-form equivalents fit together.
+- [File Storage and Uploads](storage-and-uploads.md) - How the app stores files in a private Tigris (S3-compatible) bucket, including presigned external LiveView uploads, the object key layout, server-side copy, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
+- [System Overview](system-overview.md) - Entry point to the architecture of mc_emcomm, the Phoenix LiveView app behind the Monroe County EmComm site. Covers the McEmcomm and McEmcommWeb namespaces, domain contexts and their dependencies, web pipelines, the supervision tree with its config-gated singletons, and the enforced technology constraints.
+- [Web Layer, Router Pipelines and live_sessions](web-layer-and-routing.md) - How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, record_sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.

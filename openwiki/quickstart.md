@@ -1,0 +1,122 @@
+---
+type: quickstart
+title: Quickstart
+description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveView portal. Covers what the app is, the commands to run and test it, the non-negotiable rules, and a task-to-page routing map into the wiki.
+tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T19:27:26.390Z
+sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-f317ee207e1653d2033c81a4
+    resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-c440261b7012131fce595b92
+    resource: repo://lib/mc_emcomm_web/router.ex
+  - id: openwiki-source-8db048b7a0a03f19039a1932
+    resource: repo://lib/mc_emcomm/application.ex
+  - id: openwiki-source-19fbc20699a8fb92055ed928
+    resource: repo://mix.exs
+  - id: openwiki-source-23775c3de52f3ab95a13cb8b
+    resource: repo://README.md
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+# Quickstart
+
+## What mc_emcomm is
+
+`mc_emcomm` is the website and member portal for **Monroe County EmComm**, a volunteer amateur-radio emergency-communications group (ARES/RACES) in Monroe County, NY. It is a single production-shaped Elixir 1.20 / Erlang OTP 28 application: Phoenix 1.8 with LiveView, Ecto on PostgreSQL 17 with PostGIS, served by Bandit and deployed blue-green on Fly.io. There is no Node build for assets (esbuild and Tailwind run as Mix tools).
+
+Three audiences use it, and the route tree in `lib/mc_emcomm_web/router.ex` is organised around them:
+
+| Tier | Where | What it gets |
+|---|---|---|
+| Public | `/`, `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations` | Group info and public operations; never member PII |
+| Member | `/app/*` | Profile, directory, operations with RSVPs, equipment inventory, live net logger |
+| Admin | `/admin/*` | Membership approval, catalogs, operations, inventory, documents |
+| Claude | `/mcp` plus `/oauth/*` | A hand-rolled MCP connector and OAuth 2.1 server acting as the signed-in member |
+
+Equipment QR codes open a public sighting page (`/a/:public_id/s`) that can turn a member's in-geofence scan into attendance automatically.
+
+## Run it
+
+```bash
+mise install          # Erlang/OTP 28 + Elixir 1.20 (pinned in mise.toml)
+mix dev.server        # one command: podman containers, DB create/migrate/seed,
+                      # ua_inspector data, then mix phx.server with S3Mock env
+```
+
+- `mix dev.server` is the everyday entry point. Pieces by hand: `mix podman.up` / `mix podman.down` (PostGIS + S3Mock containers; `down` also deletes the local DB volume), `mix setup`, `mix ecto.setup`, `mix ecto.reset`, `mix phx.server`.
+- **Plain Postgres will not work.** The first migration creates the `postgis` extension and the app uses `geography(Point,4326)` columns with `ST_DWithin`/`ST_Distance`.
+- Uploads presign only when `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` and `BUCKET_NAME` are set; `mix dev.server` points them at S3Mock.
+- Seeds (`priv/repo/seeds.exs`, idempotent) print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
+- The MCP connector is on by default in dev/test and off in prod until `MC_EMCOMM_MCP_ENABLED=true`.
+
+Full setup, containers, Sprites cloud VM: [Dev Environment](operations/dev-environment.md).
+
+## Test and gate
+
+1. **Narrowest test first.** Reproduce with `mix test path/to/test.exs:42` (also `mix test path/to/test.exs`, `mix test --failed`).
+2. **Then run `mix precommit`** and fix everything it reports. The alias runs `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, then `test`.
+3. **Dialyzer is CI-only** (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` mirrors all of CI locally (dependency audits, sobelow, drift guards, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
+4. Coverage threshold is 90% (`mix test --cover`, enforced in CI).
+5. After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift.
+
+Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable global state is shared), `Phoenix.LiveViewTest`, PhoenixTest and Mox. Assert on element IDs you added to templates (`element/2`, `has_element?/2`), never raw HTML. See [Test Strategy](testing/test-strategy.md).
+
+## Non-negotiable rules
+
+- **Schema changes are expand-contract.** Blue and green run against one database during deploy: ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first. Prod migrates only via `McEmcomm.Release.migrate/0`. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
+- **Programmatic fields stay out of `cast/3`.** Fields such as `user_id` are set explicitly on the struct.
+- **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. TOTP codes are verified only in `UserSessionController.verify_two_factor/2`, never in a LiveView. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`; account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
+- **Webhook signatures are verified by hand** (Svix scheme) with no `svix` dependency; do not add one. See [Resend and Webhooks](integrations/resend-email-and-webhooks.md).
+- **MCP is hand-rolled** on Plug/Phoenix. Do not add an MCP or OAuth framework; new dependencies must be MIT, Apache-2.0 or BSD. The server speaks MCP revision 2026-07-28 only (stateless, no `initialize`, no sessions, no SSE, no legacy fallback). Tools call existing context functions and re-check `McEmcomm.Accounts.Scope` on every call. Tokens, codes, client secrets and PKCE verifiers are never logged or returned and are stored SHA-256-hashed.
+- **HTTP client is `Req`** (never `:httpoison`, `:tesla`, `:httpc`).
+- **Secrets never get committed.** Runtime config comes from env vars in `config/runtime.exs`. Absolute URLs (emails, canonical links, sitemap, QR codes) derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, never the request.
+- **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period.
+- **Fly constraint:** `min_machines_running = 1` is mandatory, or auto-stop would kill the background GenServers.
+- Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets.
+
+## How the app is wired (30-second model)
+
+`McEmcomm.Application` starts a `:one_for_one` supervisor: PromEx, telemetry, `Repo`, DNSCluster, `Phoenix.PubSub`, `McEmcomm.TaskSupervisor`, the MCP `RateLimiter` (owns an ETS table), then three config-gated children (`Health.Probe`, `RetentionScrubber`, `Aprs.Client`), then the `Endpoint` and a separate private Bandit listener for Prometheus metrics. The three gated children are disabled in test by `start_health_probe`, `start_retention_scrubber` and `start_aprs_client` because they would query outside the SQL sandbox or open a real socket; tests that need them start their own.
+
+`McEmcommWeb.Router` defines these pipelines and `live_session`s:
+
+- `:browser` (session, CSRF, per-request CSP nonce, `cache-control: no-store`, current scope) feeds the `:public`, `:sighting`, `:member`, `:admin`, `:oauth_consent`, `:require_authenticated_user` and `:current_user` live_sessions. `/app` and `/admin` are gated by the `MemberAuth` `:require_member` / `:require_admin` on_mount hooks on top of the HTTP-level `require_authenticated_user` plug.
+- `:record_sighting` adds `x-robots-tag: noindex` and the `RecordSighting` plug on `/a/:public_id/s`.
+- `:mcp_api` (enabled check, CORS, per-IP rate limit; no session, no CSRF) serves `.well-known`, `/oauth/register|token|revoke`; `:mcp_auth` adds bearer auth and a per-token limiter for `POST /mcp`.
+- `:resend_webhook` verifies the signature for `POST /webhooks/resend`.
+- `/healthz/*`, `/robots.txt`, `/sitemap.xml` have no session. `/dev/dashboard` is behind admin auth in every environment.
+
+## Task routing map
+
+| I want to… | Read |
+|---|---|
+| Understand the overall layout, contexts and supervision tree | [System Overview](architecture/system-overview.md) |
+| **Add a LiveView or route** | [Adding a LiveView or Route](workflows/adding-a-liveview-or-route.md), then [Web Layer and Routing](architecture/web-layer-and-routing.md) |
+| **Change a schema or write a migration** | [Database Migrations](workflows/database-migrations.md), [Data Model and Persistence](architecture/data-model-and-persistence.md) |
+| **Touch auth, 2FA, sessions, tiers** | [Permissions and Tiers](concepts/permissions-and-tiers.md), [Membership and Accounts](concepts/membership-and-accounts.md), [Security Hardening](concepts/security-hardening.md) |
+| **Add or change an MCP tool** | [Adding an MCP Tool](workflows/adding-an-mcp-tool.md), [MCP Connector](integrations/mcp-connector.md), [MCP Testing](testing/mcp-testing.md) |
+| Understand how Claude connects (OAuth) | [MCP Authorization Flow](workflows/mcp-authorization-flow.md), [OAuth Server](integrations/oauth-authorization-server.md) |
+| **Deploy, configure env vars, run the operator runbook** | [Deployment and Configuration](operations/deployment-and-configuration.md), [CI and Deploy Pipeline](operations/ci-and-deploy-pipeline.md) |
+| **Debug a net** (check-ins, PubSub, APRS) | [Net Logger](concepts/net-logger.md), [Running a Net](workflows/net-logging-and-aprs.md), [APRS-IS Integration](integrations/aprs-is.md) |
+| Debug a QR scan or attendance | [Geofencing and Sightings](concepts/geofencing-and-sightings.md), [QR Sighting Flow](workflows/qr-sighting-flow.md) |
+| Work on operations, RSVPs, locations | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
+| Edit catalogs, documents, public copy, SEO | [Catalogs and Content](concepts/catalogs-and-content.md) |
+| Registration, approval, invites | [Member Onboarding](workflows/member-onboarding-and-approval.md) |
+| Maps, Leaflet, JS hooks | [Maps and Client Hooks](architecture/maps-and-client-hooks.md) |
+| File uploads, Tigris/S3, Mox storage stub | [Storage and Uploads](architecture/storage-and-uploads.md) |
+| Email delivery or inbound webhooks | [Resend Email and Webhooks](integrations/resend-email-and-webhooks.md) |
+| Health, metrics, tracing, logs | [Observability and Health](operations/observability-and-health.md) |
+| Data retention, what is public vs admin | [Privacy and Retention](operations/privacy-and-retention.md) |
+| Set up my machine or a Sprites cloud VM | [Dev Environment](operations/dev-environment.md) |
+| Write or locate tests | [Test Strategy](testing/test-strategy.md) |
+| Ship any change end to end | [Change Checklist](workflows/change-checklist.md) |
+
+## Source-of-truth documents
+
+`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29); `CONTRIBUTING.md` holds setup, testing, migrations, configuration and Sprites detail; `DEPLOY.md` is the operator reference; `AGENTS.md` carries the always-loaded agent rules plus the `usage_rules` sections synced from dependencies. Source and tests are authoritative when they disagree with prose. For dependency API docs use `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.

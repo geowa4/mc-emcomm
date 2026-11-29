@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:8f16d281a37e7f23a735d99da4a10b3b704ae1250387bd11477e9c7743bb2715",
+  "claims": [
+    {
+      "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
+      "statement": "Capabilities, Courses and Certifications are admin-managed catalogs with a per-member join table each; catalog entries have a unique name and an `active` flag (default true), and list functions accept `active_only: true` and order by name. Certifications additionally carry an optional prerequisite course that is preloaded.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/capabilities.ex",
+          "version": "repo-file-v1:sha256:f83a926b8be978c516dcd94700ee7a7d5dc2a5cffae806a336896be6960443c3"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/certifications.ex",
+          "version": "repo-file-v1:sha256:b0eddd6e0231a656dd4ea44c74fb3f88da2ad2bc1b7677ba7bc08927b364a6f5"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/certifications/certification.ex",
+          "version": "repo-file-v1:sha256:18a670016455e070f6edbcfa5b55cce06558fa9550cf3cbe9e24c88dd6830ad6"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/courses.ex",
+          "version": "repo-file-v1:sha256:3abeccbdfb0582626d80b72b4a777acfc9ba4671b8d55e3a578d0d0f2f03eae0"
+        }
+      ]
+    },
+    {
+      "id": "claim_57252ffcb50741a9a18c4f575fffa6f7",
+      "statement": "Admin catalog CRUD pages (capabilities, courses, certifications, locations, positions, documents) are routed under `/admin` in the `:admin` live session guarded by `MemberAuth :require_admin`.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L125-L145",
+          "version": "repo-lines-v1:sha256:327ad804978a2a7ad0566d2932cc772838bb50659d7913b51dbb006b4373705f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxZGJjMTg2MmRkZjc0NWU5YTYzM2U0MzA3YjY3YTNlZDBjODQzNmJkYjFkYTQ4YTMzZmI4Y2VmYjExZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwM2I1MmE1NzIyMzFhZDdjMjEyOWY1MzgwNjRmNDhiMjEwYzQxY2YwYmQyNmEwZDczNTkzZTkwNGJhNzUwNDAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_da5903e3c85e4eb2a846e42b6dd7b58e",
+      "statement": "`Members.list_positions/0` returns every leadership position ordered by `sort_order` with only approved holders preloaded, so unfilled positions still appear (rendered as Vacant on the About page); `holders: :all` includes non-approved holders for admin use.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/members.ex#L248-L268",
+          "version": "repo-lines-v1:sha256:b9c82f0f793830359d8fd9b0e898e11ed9e78be31fc930a017b2b2e130ac146a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YTliOGIzN2M1NGYzNWVkYzgyNDhlMDdiYmUyNGRiNjRiODljZjc0YmQ0MDhkY2QyODU4ODY3YTJkOTQ0OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZjY3ZjAyZDQ2MTkwMzg4OTM0MjgwNWM3OTYyZTczYjQ1NjQ5OGU2ZDI3NjFjZWVmY2FhOTgzMmI0MTU5MTMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L35-L52",
+          "version": "repo-lines-v1:sha256:cc05c22ee01a4864b00aa2fc2637b0179bdbe6ef4d40a33d9097a7342ad14dd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MmYxNzUxYzZkNTc2OWJlYTc5YTVmOGNhOTIzNGY3NzU3M2FmYzgyZWNkZmJjMmJiZTY3NzQyNzU4NDZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTAwNTlmNDhjYTU2ZjZiNTBmZGM2OWExNWM3YjdlNjMzY2MxZTEzNjA4ZGFhNTBlZDkyM2JlYjBmNjM2ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjYjk4OWFlZWQ0YTQ4NzAxMjcwZGM5OTBmZDlmOTFlZWQzZGExMTIzNDBlMzBhNGFmMjk1YTFiOWM4MGM1NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNWM1OGJlOTRjOTcyZTYxMTA1NTIxYjRkYmViNzY2ODllYjFkNGJlZTc2MGMzOTE0NzJkYTYyNjAxNzhiYTMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3cfd4c859ec647ed91de020f22daf698",
+      "statement": "Default locations are an admin catalog of named map points ordered by position then name, selectable as a net check-in location; `Net.aprs_filter_inputs/0` also adds every default location point to the APRS filter while a net is active.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/locations.ex",
+          "version": "repo-file-v1:sha256:e4e5ad74b2393879ce59a9073661c5c447adf13da8f8336b13f6f86ba1c04378"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L303-L325",
+          "version": "repo-lines-v1:sha256:865ad59c2d23b3722a34962eb8fd34e98e16158348941e7540c954b550d9abf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ODkwMDZmYzljMDY5Nzk3N2MyNzUxOGM3NzA2MWQ5MmIwN2UxMzIyM2IxZGYwYzQ4YjAyZWM1YmIyYjMxMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjN2U1YzkxMTc5MDI1OWZkNGFmOThmZWU2NzQwNmUzYjUxN2Q1MjczMTAzZGQ4OTIxYzFjYjJiMTY1MzRhOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYTk1MWMzZGVlMTU5NjNjM2Y4ZTU4NjJkZjhkMDFkZmQ2OWNhZTBhMDY1ZmZlMWNlYWFkNTUyZTI3YTc3NGYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/default_location_index.ex",
+          "version": "repo-file-v1:sha256:a3beeca4c37e5794641d0c3b0e7bc0545579fba323ab6a1e8333dfdb72418b61"
+        }
+      ]
+    },
+    {
+      "id": "claim_6352e8ea21ca42f58e52a2b36828e5bf",
+      "statement": "The member profile (/app/profile) is only for approved members, lists only active catalog entries, toggles capabilities immediately, and saves per-row course completion and certification records that are unique per member and catalog entry; a missing catalog shows an empty-state note with an admin link for admins.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/certifications/member_certification.ex",
+          "version": "repo-file-v1:sha256:cfad61a072e78c0509ac6454770e761d2e84ff27d2eb5f7557b020c29abfa49e"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/courses/member_course.ex",
+          "version": "repo-file-v1:sha256:5c9829e13a32320cf0d4e622ffbb7c6f86a56c456c71abd8a4f43ca155b4e5e8"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex",
+          "version": "repo-file-v1:sha256:573b8f987410ded2626087b40455d0ae753c3a0ceef85194f8be4923377f1e28"
+        }
+      ]
+    },
+    {
+      "id": "claim_7fb5a28be49b4432bf6657c1249e7a61",
+      "statement": "The `verified` flag on member courses and certifications defaults to false and is excluded from the member-facing changeset; only a separate `verify_changeset` (exposed via `verify_member_course/2` and `verify_member_certification/2`) can set it, so members cannot self-verify. No web LiveView currently calls the verify functions, while the profile displays a Verified badge.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/certifications.ex#L70-L74",
+          "version": "repo-lines-v1:sha256:81c280e7aba21671c0773f2918276e7b3fce4416144cf2755cc7d154710264dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2JmNTU4MjA4OWU0NzY4NTBiYzZmOTM2Nzk1NmFhYmFmNWYyOWQxOGE0MGQxNzMxYTFhMmYyMWE4ZmUyN2ZjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmYwZDg2YzViYTViZTgzZjI2NGU3NzVhMzkzZThkZGVmYmU5MDg0MDU3NzI1OWUxNjg5MzQyMWJhYmE1MmIxYSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/certifications/member_certification.ex",
+          "version": "repo-file-v1:sha256:cfad61a072e78c0509ac6454770e761d2e84ff27d2eb5f7557b020c29abfa49e"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/courses.ex#L58-L63",
+          "version": "repo-lines-v1:sha256:e533a475550ea531e0e12a32ecc536b35717ef984a9bb9b1ef28301d171ff485:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWFjNjQwYzMyMGY3OTkyZDI1NjFkZmYzYzY1N2M5MDQxNTlmZDQxYjA2ZjRlNmE4MjkwOGJmMzhmZjdhZGY2MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTBmOTk0YjdiYmI1NDYwM2NjMzk0NjUwMDlhMzdhZjI5YTBkYTg2NjU3YmRhYjdjMDYyNmIyNzFjNmM5ZDU3NCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/courses/member_course.ex",
+          "version": "repo-file-v1:sha256:5c9829e13a32320cf0d4e622ffbb7c6f86a56c456c71abd8a4f43ca155b4e5e8"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L196-L202",
+          "version": "repo-lines-v1:sha256:39451e9f1c7093358698fc2a5803dcca0886e538b0adcf8d946193c3788e266f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjI4NzQ2MTVlMmQ3NzFmZThhM2Y1MmE2ZGI3MWQ3NjMxNjk5NGVhYjFhZTdkYWE2ZDlkZjI3MWUxZjA2ZDA5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ0OWE2MWI0YzhkNzhlNGQxOGUyZmM4MGYyMTU1YTk1M2JhZjVhY2VjZjlmZGIzZDI0MjA0MWQ5Mzg2Y2JhMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmU3ZmM4NDViNDEwOGNmZmIzYzBlYTBlYWVjNjNlNjBjYTE1ODg1MDRhZmVkNzFlNmM4MWNiMGYxOGE1NjczMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFlYTZiOGFhZDU3NjZkNDVhZjEyOWRkZTFjODU3MDRlMGViYTJjZDJhNTYyOGQ4NzIwM2E5NzIwYzQyMTQ1OSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_bd178eded6c348e9b5e6db42c89a53e0",
+      "statement": "Certification prerequisite status (met when the member has the prerequisite course with a non-nil completed_on, or no prerequisite exists) is a display aid on the profile; saving a certification is not blocked when the prerequisite is unmet.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/certifications.ex#L76-L90",
+          "version": "repo-lines-v1:sha256:dfd44a8b5ef78787dce6f37047bc19e52981ee65984b57cbc381dc8a7de7599f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNDEyZGEyYTM5M2JkM2YxOWY0NmNmNDU1ZmVkN2U1MjEzMzQ5NTEyMzJjM2FlZmVlYmZhYTYxODVkOTBjMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmYWIzZmNkNGM5ODkwODQyYTliYzExNmUwYjViNWQ4YzZkYjhjMDNmYTdkYWIwYzhjYTg2NDg3MWJjNDM2NjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L399-L410",
+          "version": "repo-lines-v1:sha256:592df811447b57b42f2f7d58963243ae55a31032da499f72ebb8c3979b81049b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5ODA3OThjZWNkNzA1YjNjZDFlZDRkMTkzOWY1NDFlODZkMDEzOTlkYWExM2I5YThkODQ3YzhjOTQ4OWY1ZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1MDcwNDFiNzhiMjA2Y2JjYzZkMzQ0ODBhMzQwYTc3NGYyODZkY2ViNWQwZTA1OTVkMzRjNGI4M2I0YzRmYmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8eb6eb0086644f4ea242437c7970a557",
+      "statement": "Profile evidence files (course evidence, certification task book and certificate) upload directly to object storage via presigned uploads under the `member-uploads` key prefix; the finished entry's key, filename and content type are merged into the member record on save. Each row has its own named upload config, and row event ids are validated against rendered rows via `ParamHelpers.known_id/2` because the id is interpolated into an atom name.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L18-L50",
+          "version": "repo-lines-v1:sha256:3dfdd5c1aa8cebbc8b6b66d6d9ddf840b118ca73f45ba5e88e10f0147a926b23:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NGU3NWFiN2Y1ZTBiMGQ0NjVkZTc3YmQ2ZmFkZmYxM2M4MDk4MjAxMzBkMjUxNDE0YjU4MDk5MmEyZjY4NzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2Y2RiOTc5NDQ5Mjk3MWJhYjI5YTNlOTY4MTEyNzU3ZDA0OTVlNzg4MWZlNzJkNTM1ZmEwYTUwM2UwNGY0NGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzOTBkYjJjOWUxYzRkMzdlMTdmMjUzNTQ1MmNkYjBhNzllMjQ1N2MxYjUxZGMzZmFkNmY1NDk0ZDljYjcxMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNDkwMTlhNTI1OWJkZDJjOGYyNGZmZDM0NWZlODgwZjE3OWYzMjliN2Q4NmE5ZWM5NmQwMDJkNWEyMDRlOTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L455-L480",
+          "version": "repo-lines-v1:sha256:a137a7163d8e6d9233df58c1efb5d4fd2f198ded7d0f2ccbf00a7f6528c963c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2Y2JlYzhiNWJjZmExNmRlMTk0NjA3NjNjZDI3ZmQxYjNlNDI2ODU3ZDdiMjYxZmZmOWM2MGVmMjdkYmQyMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmZTcwNjQ0MGUyYmY0ZjNlYTc1NjVkZDk2OTY5MmQ1Y2E2M2MyNTA2ZWNhNDk0ODA3Njc4MzkzNWUyY2U0ZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4M2EyZmQ4NjYxN2QxYTgzNGE3ZTRhYjE0NGIyN2I1NWNjNzY5NTY1MDBiNDc2NjRlNjljZjkyMjE0ODhhMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5MGRhOWVkMGI5MGQ3Mzg4ZmQyZGU4MTRjZjIxYTA5ZTRiODNiNTE4MWViNzMwM2M3OGUxMzRhMDdmZjU2YzEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L590-L600",
+          "version": "repo-lines-v1:sha256:88a2bf1f63f8de511c7d5a865c9114c1d48ed5d5c959214f87009ec01abaea33:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwOWVlNTdkYWFmN2IzYTQ3YjFhYjFiMzIxNmEzMWRkZDYwZmFhNjkwZTk4ODIzOWI1MWY3YzgzYWU5YmVlYWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlNWRkNjQzNmFhZWY0OGIyZjAxM2VlMTEyNWE0Y2Y0NGM4ZWI4ZGE3YmE4YmRmZjdmMjQyNjVmYzBjZTczMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyNDU1NDlhMjAxYzQ4ZGM3ZjE5ZTYxZmY2NzUxOWM2MDYxZjQ5YWI4ZTM1NmFiNDgxY2YzNjE1YzJmMWNmOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5db000317188479eab2a2a89da2499a5",
+      "statement": "Typed-but-unsaved course and certification dates are held in `course_drafts`/`certification_drafts` assigns so that re-rendering on file selection does not wipe the input.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L419-L444",
+          "version": "repo-lines-v1:sha256:de120601b4b7ddb2af245b37a8b09af0a1ca8a16c4339ec76c9bc8f51e4cf0ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOWUyN2ZkYTQzNTJhMWJlY2ViZGM3ZjBlNTEwYjk0N2YwNDk5YzVkNGEzM2IzMTI4OTI2NWRlZjk3MmFkNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNWZlMzNkNzU0ZjM0ODMyYmE0YzkyNzJhMzNjOTM0MDJhZTdkYjMwYTAzZDhiYjAwNWE5ODc5MGQ5YTZjNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2YzllOGE5ZTk2MTNiNGJlNWZiZDhkNjkwNjlmM2NlYzUwNDY2NmFlMzExYjdiNzBkN2MzYjIyMGZlOTdmYWYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L57-L68",
+          "version": "repo-lines-v1:sha256:6932fe25dd7367e494c48a1b68b5372ab081529dd1b5cd610cd10834f3c98438:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MWRmMzI0NTFmYzNiZWIzNTYwNTg3OWI4OWE1NWM5YThjNzcwYThjZTFkM2U4Y2JmMTQxNmRiNTBlNmJlOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQzM2QyNTY0M2JlZjE3ZmNmZTdiNDQ3NTM2OGVjYzVkZjk0ZDViNDVjZDUzOGU5NDEwODA4NDQzOGNjNDU1NGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NWM4MzFmYWNkYTcwZmU3N2MyYTMwNjNhNWU3NWRiM2E1NThkMTQxMGZhMjZmNzUxZjAyZDkwN2I5ODYyNDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c7da131a557f450eb099d86b57248f52",
+      "statement": "Resources documents (`Content.Document`) default to members_only true and active true; `Content.list_documents/1` orders by position then title, and excludes members-only documents unless `members_only_allowed: true` is passed.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/content.ex",
+          "version": "repo-file-v1:sha256:b2ccc4207537adf9fe7b707450a3c2c9a7908a345b07129844a26b5f3a54f073"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/content/document.ex",
+          "version": "repo-file-v1:sha256:e3d3a24590f7afe03ceaeeea46516c6e1dd19afe398fdcd0e04575db0a63eb12"
+        }
+      ]
+    },
+    {
+      "id": "claim_a127c13fac4c44d59184922f11557951",
+      "statement": "The admin Documents page uploads one file via presigned upload under the `documents` key prefix, creates the record with a members-only checkbox (checked by default), lists all documents including inactive and members-only ones, and can toggle active or delete records.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/document_index.ex",
+          "version": "repo-file-v1:sha256:3080c59f32ad9246ffb0224fc497d8d6b9fa97868c890dab4b6d9665a56c8e12"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3aa4c32df484327951678741b811851",
+      "statement": "The public Resources page hides members-only documents entirely (titles and filenames) from visitors who are not approved members or admins, and the `download` event re-checks the members-only gate server-side before redirecting to a presigned download URL, refusing forged requests with an error flash.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/resources.ex#L108-L122",
+          "version": "repo-lines-v1:sha256:165921341d06e710fc609e1e195ffcbd80bf1a0c65941287b4a4005c23ddf0be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTcxNTI1NzJlZTg0ZjEwOTA2Yzc0YjlmMmE5MjQzNGRkYWIwZTNjNDI4MTNiMDRlNTk3ZWZjZWM5NTFiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyMjcwMjZlYjMwNzUyNGNkYjIxMjdjZTU1NDBjZjI3Y2E3MDkzYzA5NjdiMzEwYjZiZjlhYzliYzEyNzAxMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/resources.ex#L9-L30",
+          "version": "repo-lines-v1:sha256:bb07108b320e38c742aa5414e190f964ebdf42bb5ae13a6d0851723f1973c909:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiOWJkMGJkMzE4ODBhYjg4OWE5YmYzMTYzMzk2NTc1MGFhNjcxNTkyY2M0YjYyZjBjNDg0NjFmNTg3MTY2YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MTY4YmMyYzM3NWJkMWE1YTY2MjA2YTFmMjJhNjdhOWM4NmMyZjQ5ZmRmNDA5MjMzZTQ1ZjIzZjUxNTUxMzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYmZlNGU3N2U0ZDQ2ZWYyNjYyNGIwNzFlZTRkNTFmNTBmZDZhZGY4OTcxODBjYmRhOWI0YmIwZGNhMThiZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlZWQzM2UzM2E5MjU1YzJmNWNlMGVjZDAzNTRlZWFlMGI1NDU4NWQ0M2EzMjJlZjdlZTAwMDFlM2ZiYWJjYzkifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/public_live/resources_test.exs",
+          "version": "repo-file-v1:sha256:5ba8353164f635fe246e1f9b5534f6a7494476a4fe0c2445f3534b14aeb39bd8"
+        }
+      ]
+    },
+    {
+      "id": "claim_4320d5e191324577a849b25d21b89ff9",
+      "statement": "Home, About, Training, Calendar and Donations render fixed hard-coded copy (plus leadership from Members) rather than admin-editable CMS content, so changing their text requires a code change; only Resources documents are database-backed content.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/content.ex#L1-L4",
+          "version": "repo-lines-v1:sha256:ca620d0f78a76f2c1788a20b8f5bca4db5b4a66f72c93d7e15d386a22b512de0:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTFkZjgwMjEwYjNhMWM3ZDRiOGQxMjI3NTg0MDFmNjMyNmQ3NDQyOTY5NzBmNTExZGQ0ZThiZjU5MzlmZjI1YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2UzYjgzNTRjNGQ2NGY2MGFiZTVmODlhZDI3NWQ1N2Q3YzU1NmI4NzdhNjhlZTdmMTU0M2Y3MWZlMjZlZGRiMiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex",
+          "version": "repo-file-v1:sha256:ed53dd4f11d060019b8634fa8558b07d8769dd856de47832eee2c33c15c529ca"
+        }
+      ]
+    },
+    {
+      "id": "claim_c70d26e2effc48ecaf476d22f513aa64",
+      "statement": "The About page's weekly net and repeater details (W2ARM 146.610 MHz primary and 444.450 MHz 70 cm, PL 110.9 Hz, N2MPE-to-W2ARM callsign change, Thursday 7:00 PM net, fourth-Thursday meetings except July, August, December) are leadership-confirmed and per the spec must change only via leadership.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L507-L507",
+          "version": "repo-lines-v1:sha256:6b6f38636599f0f706e873f00ecc12988934e31340a832a197f76463fe6b72c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI2ZjM4NjM2NTk5ZjBmNzA2ZTg3M2YwMGVjYzEyOTg4OTM0ZTMxMzQwYTgzMmExOTdmNzY0NjNmZTZiNzJjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI2ZjM4NjM2NTk5ZjBmNzA2ZTg3M2YwMGVjYzEyOTg4OTM0ZTMxMzQwYTgzMmExOTdmNzY0NjNmZTZiNzJjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGU5MTQyMzkyZDYwMWJjZDMxNGI0MDIyZGQ0YTM2MTJhODdjZjUxNWE4NTcyYTY0MWVlYTA0ZDYwNTVlOWZhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ0NThkYWM5MzNkNDNjYmFhOTcwMDQ2OGI5ZGQzYWYwNzkyODRiMjBiM2Y5Y2ZmYjJmNjhhN2I0ZjdlYTJkMyJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L58-L86",
+          "version": "repo-lines-v1:sha256:80e7f89f97bd522ca7d1e3002432f46c66505b31148a0b2377db1d99d897e1d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMjk0NTA5ZjJmNDUxYmJjOGI3ZDFkMTliNjIzZWM5OGRiN2EyNTQ4MWQzODI1MmZmYTIxNTdiY2Y1OTkzM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMDcxZDQ0OWI5MTE1Y2ZhYjY3YWEwMjk5M2Y4MmRhYmNmMWFkZmE4NTIxZjE4YzNlYWY1ZjdmOTIxOGFhMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMDBiM2NkZTA0MzM0YzEwMWE5ODM1MDcwZTBlZmJlNWIzMGE2OWJhZGYzMTQ5MDVkZDczZTJhMzE1YzAwNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MjYzODI0Zjg1ZTQ5ZTkyNTAwMTM5MDRjNzkxOWYyNzhiMzQ3M2NkNmI5MDQ4ZDg2OTg5N2Y4OTIzNjg2MzcifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/public_live/about_test.exs",
+          "version": "repo-file-v1:sha256:31c28b5f187ff258898ede9def38dfeb33c178ceeb3f47c6315d0a5ac662d492"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2a1bef10008451fb9bed1c8060ee342",
+      "statement": "Public pages set `meta_description` in their assigns and the layout falls back to an organization-wide default; the layout also derives the canonical URL from the configured public origin plus request path (no query string) and emits Schema.org Organization JSON-LD.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/layouts.ex#L28-L70",
+          "version": "repo-lines-v1:sha256:0611a206ea36439bbc64b5c7cb760456ec0f5c2bf6d0da9c0f18b4fc1f52b1bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZTAxMzFlYWY2ODE5NzA0MzhjNTEwNTdjYTczZmZkMGYwYmE4NzliYmQ1OWIxYzY1MzRhMDBhNzg5MzZkZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4YzYyNzNlZDlkOTJhYjM4NzkyODAyNmFkYTJlM2U5ZGMzMjdiZTAxZTU2MTY2MDYzYWYzOTkwNWNjMWQ4ZDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNGYwMmM3ZTU1MmUzZjM3NjEzNGU4YjFlN2I2MDhiNzc0NDg5Zjc0MTU3YjE4OWIzMTdmMDk0ZjRhZDk0ZWQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L8-L18",
+          "version": "repo-lines-v1:sha256:d06cc7476bd3423cced26ef91aebe86140dbb60b1d6875d67adc0e3fa95ee876:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYzEzYTlkNDhjNDBhN2I5ODZhNzUzNTdiYWEzYTJlNWViMjYxZDM1ZDhmZGFmNTEzNmMzMGRmYzMxZDI3MDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MWQxYTY1N2UxMGFjMWJlYmRlZjg1ZTgyNTUxMmNhYjliMTAzOThiMTJiNjBmYWUwY2E5NDg3OWYwZTRiMGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3OGNhZTk5MGU2ZGVmYTI3MzgyMDVkZTM1MjIwZDJjYzY3NTUzNzI4NDEyYWYwODIxYzdmZjc5ZTRhNjE3NWEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8aeb473601f343698a353e10e64a8274",
+      "statement": "`SeoController` generates `robots.txt` and `sitemap.xml` dynamically (not from priv/static) because they need absolute URLs from the runtime endpoint config; robots.txt disallows /a/, /app, /admin, /dev/ and /users/ while allowing /users/register and pointing at the sitemap.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/seo_controller.ex#L1-L40",
+          "version": "repo-lines-v1:sha256:b12500a0a3bdf3e6a4c933eafc9008e28f1b7c5264358b5b99f0547c2de69e1b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMGYxYjMxMWQ0ZGU1NzcxNDMwOThiOGY0NmU2ZmZkMzdmMWQ0YWM1NjQxMTg5Yjg0MTVhY2M1YmJkMTY5Y2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMDI2MmFmOTc2NWIxYWI1YmNlMWE2MjdkNzkwMDRmZGNlMGVjOTY2MDY0YTM4OTIxOTViM2NjYzE0NDMyOWEifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/seo_controller_test.exs",
+          "version": "repo-file-v1:sha256:e92459933f3997cb29b53cb4c7ecabe22f5e6d6f1dda6a02e7722aeb3dfa1b86"
+        }
+      ]
+    },
+    {
+      "id": "claim_9f007bab9af84d08b1e58a3d5558e46c",
+      "statement": "The sitemap lists a fixed `@public_paths` list plus a `/operations/:id` entry (with lastmod from updated_at) for each operation with public visibility only; members-only operations are excluded. Both crawler files are served with `Cache-Control: public, max-age=3600`. New public pages must be added to `@public_paths` to appear.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/controllers/seo_controller.ex#L12-L69",
+          "version": "repo-lines-v1:sha256:4b86acdecfde3cb2b25c40df175161cea3b1285b69253531426a3a57933f0194:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiOTAwZGUzODc5ZTI2NzgwZTY1ZTI5MjNiZGJiYmE0MjViMDA0NmUzYjQ0Zjk5MmNlNmU0NWRlM2YxMzk1ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlODk0M2M3MDE3NGQwNTQ0OGUwZWZjOTM3MDAzZDA4ODM3YThkZWFlZTI0OTgyOWIyNDdmYzU5MGUwNjIyOTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/controllers/seo_controller_test.exs#L26-L48",
+          "version": "repo-lines-v1:sha256:35c33f090183dfb118e6083f751e6ea169a246be6a8c80aa82c742a0b5aaff6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZWNiOTZjZGVhZGQxMzRkYWNjYzcxNGJmZmE5Y2Q3NWUzMzNmZTU2NDg0MzIzZWZlZDc4NDE1NTc3MTg5NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYTZlMzE2MTZmNWNmZGUzYTBhNDA1MWI0YTNiMDgxNjI1NGQwM2Y4NTg2Nzk3ODBjMWI3N2E1MzY1MzhhY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjdhOWI1N2E4MzNkNDlhZjNjNDgwMGZhOTdhNzAxNzFhMmRiMzc3NTIxZDA2ZDQwZWJlYzdjMWE4MjE2M2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_66ef1191e1c14060af43fb9ac7b15680",
+      "statement": "The sighting route is protected from crawlers with an `x-robots-tag: noindex, nofollow` header in the router in addition to the robots.txt disallow, because a crawler visit would record a phantom sighting.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L62-L67",
+          "version": "repo-lines-v1:sha256:b1bced5fa284c102ab27b8a837599144f30ae80f524e08de637658661d422d14:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWNiOTBlYjY0MzIyMTJiMWM1ZmY5M2ZkYzFmNjYxMmNmNmI5ZGU5YzI5YTY5ZDQ5NGJkNWM1NWE5MjhjNTI3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJkM2M3MmU5OTdkNmQ4NjI5YmFiN2U3YjI0MDViNTk4N2EyODI4YTg0MTY5Mjk4ZDQyNTk2ZTNhNDQ3NmViMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQwZDk0ZDcxMDg4OTdiNTZkMDVhNjQ2NDNkYWVkNjdiYmQzYzQyMzI3Zjk3NzJlMDNlYTcyODJmMDYxM2YyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg5MDI2ZjMwMGVhZTVkNzAyYzVlNzU3NTMzNzg4NjhmODU4YTMwNDQ3NTllOGQxNDY1MzdhYTFiMTdiZjRiOCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

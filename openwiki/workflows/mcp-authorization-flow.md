@@ -1,0 +1,165 @@
+---
+type: workflow
+title: "Workflow: Claude Connects to the Connector"
+description: End-to-end trace of how an MCP client such as Claude discovers the /mcp connector from a 401 challenge, registers dynamically, gets user consent, exchanges a PKCE code for audience-bound tokens, rotates refresh tokens, and makes its first authenticated tools/call.
+tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T19:27:26.390Z
+sources:
+  - id: openwiki-source-f317ee207e1653d2033c81a4
+    resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-38ca375f9331df4d8322eba6
+    resource: repo://lib/mc_emcomm_web/controllers/oauth_controller.ex
+  - id: openwiki-source-771dd8f0eb19700d2d8e532d
+    resource: repo://lib/mc_emcomm_web/live/oauth_live/consent.ex
+  - id: openwiki-source-d5832dded96571e1255f5dbd
+    resource: repo://lib/mc_emcomm_web/mcp/transport.ex
+  - id: openwiki-source-969c5bb5892214aa1f98a20e
+    resource: repo://lib/mc_emcomm_web/plugs/mcp_auth.ex
+  - id: openwiki-source-c440261b7012131fce595b92
+    resource: repo://lib/mc_emcomm_web/router.ex
+  - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
+    resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
+  - id: openwiki-source-c054b92f71c0cd9ce3583dfb
+    resource: repo://lib/mc_emcomm/oauth.ex
+  - id: openwiki-source-13b30c76028374c4f30010ab
+    resource: repo://lib/mc_emcomm/oauth/authorization_codes.ex
+  - id: openwiki-source-4ca3b258c00b743788b7e078
+    resource: repo://lib/mc_emcomm/oauth/authorization_request.ex
+  - id: openwiki-source-66e49369d62075f903918c80
+    resource: repo://lib/mc_emcomm/oauth/clients.ex
+  - id: openwiki-source-b9a5a515382b1477fea27ad9
+    resource: repo://lib/mc_emcomm/oauth/pkce.ex
+  - id: openwiki-source-f51569143a29794cae9000c6
+    resource: repo://lib/mc_emcomm/oauth/scopes.ex
+  - id: openwiki-source-2ddd73aab536ce75e9fa9a7f
+    resource: repo://lib/mc_emcomm/oauth/tokens.ex
+  - id: openwiki-source-9eaa85b91d7cf177cac967eb
+    resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+# Workflow: Claude Connects to the Connector
+
+This page follows one connection attempt from the first unauthenticated request to the first successful `tools/call`. The pieces are documented separately in [MCP Connector](../integrations/mcp-connector.md) (the `/mcp` resource server) and [OAuth Authorization Server](../integrations/oauth-authorization-server.md) (the `McEmcomm.OAuth.*` modules); this page is the connective narrative. The app is both the resource server and its own authorization server, so every hop below stays in the same codebase and database. For how these steps are tested, see [MCP Testing](../testing/mcp-testing.md).
+
+Everything in the flow is behind `MC_EMCOMM_MCP_ENABLED`: the router's `:mcp_api` pipeline starts with `MCPEnabled`, so every route 404s when the connector is off, followed by `MCPCors` and an IP-keyed `MCPRateLimit` (`lib/mc_emcomm_web/router.ex`).
+
+## The whole sequence
+
+```mermaid
+sequenceDiagram
+    participant C as MCP client (Claude)
+    participant M as POST /mcp
+    participant O as OAuthController
+    participant B as Browser
+    participant L as OAuthLive.Consent
+    participant DB as Database
+
+    C->>M: tools/call with no token
+    M-->>C: 401 WWW-Authenticate with resource_metadata URL
+    C->>O: GET /.well-known/oauth-protected-resource
+    O-->>C: resource and authorization_servers
+    C->>O: GET /.well-known/oauth-authorization-server
+    O-->>C: endpoints, S256, grant types
+    C->>O: POST /oauth/register (redirect_uris)
+    O->>DB: insert client (secret stored as digest)
+    O-->>C: 201 client_id
+    C->>B: open /oauth/authorize with PKCE challenge and resource
+    B->>L: GET /oauth/authorize (login first if anonymous)
+    L->>L: validate request, intersect scopes with live role
+    B->>L: Approve
+    L->>DB: insert single-use code, 60 s
+    L-->>B: redirect to redirect_uri with code, state, iss
+    B->>C: callback delivers code
+    C->>O: POST /oauth/token authorization_code plus code_verifier
+    O->>DB: redeem code FOR UPDATE, issue access and refresh pair
+    O-->>C: access_token, refresh_token, expires_in 900
+    C->>M: tools/call with Bearer token
+    M->>DB: verify token hash, audience, expiry
+    M-->>C: 200 tool result
+    C->>O: POST /oauth/token refresh_token (after expiry)
+    O->>DB: revoke old, issue new pair in same family
+    O-->>C: rotated tokens
+```
+
+Caption: the full discovery, registration, consent, token, first-call, and refresh sequence between a client, the `/mcp` endpoint, the OAuth controller, and the consent LiveView.
+
+## 1. Discovery: a 401 that points at metadata
+
+The client has only the connector URL, which must equal `MC_EMCOMM_MCP_RESOURCE_URL`. `POST /mcp` runs through the `:mcp_auth` pipeline, `McEmcommWeb.Plugs.MCPAuth` and then a per-token rate limiter. With no `Authorization` header (or a malformed or unknown bearer token) the plug halts with 401 and a `WWW-Authenticate: Bearer resource_metadata="<issuer>/.well-known/oauth-protected-resource"` challenge. An invalid token adds `error="invalid_token"`. The body never reveals whether the token ever existed, and the response is `Cache-Control: no-store`.
+
+The client then fetches the RFC 9728 protected resource document, served at both `/.well-known/oauth-protected-resource` and the `/mcp`-suffixed path because clients probe both. It names the `resource` and the `authorization_servers` (the issuer). From there it fetches the RFC 8414 document at `/.well-known/oauth-authorization-server`, which lists the authorize, token, register, and revoke endpoints and advertises `S256` as the only PKCE method, the `authorization_code` and `refresh_token` grants, and `authorization_response_iss_parameter_supported`. Both documents are public JSON with `Cache-Control: public, max-age=300`. CORS preflights (`OPTIONS`) for these routes are answered 204 by `OAuthController.preflight`, with the headers supplied by `MCPCors` (browser-based clients like the Inspector depend on this).
+
+## 2. Dynamic client registration
+
+The client posts RFC 7591 metadata to `POST /oauth/register`. `OAuthController.register` drops any client-supplied `client_id` or `client_secret`, then calls `Clients.register/1`, which applies defaults (`client_secret_basic`, grant types `authorization_code` and `refresh_token`, response type `code`) and validates the redirect URIs against the allowlist: the configured Claude callback URLs, or an `http` loopback URI (`127.0.0.1`, `localhost`, `::1`) on any port with no fragment. The server generates the `client_id`. For a confidential client it also generates a secret, returns it once with `client_secret_expires_at: 0`, and stores only its SHA-256 digest. A public client (`token_endpoint_auth_method: "none"`) gets no secret and relies on PKCE alone. Success is `201` with `no-store`.
+
+Failures are `400`: a bad or missing `redirect_uris` set is `invalid_redirect_uri`, any other metadata problem (for example `private_key_jwt`) is `invalid_client_metadata`. An optional static client from `MC_EMCOMM_MCP_STATIC_CLIENT_ID`/`_SECRET` bypasses registration and is looked up before the table, for Claude's Advanced settings path.
+
+## 3. Authorization and consent
+
+The client sends the user's browser to `GET /oauth/authorize` with `client_id`, `redirect_uri`, `response_type=code`, `code_challenge` (S256), `resource`, optional `scope`, and `state`. This is the one browser-session route in the flow, behind `:browser` and `:require_authenticated_user`. An anonymous visitor goes through the normal login and is returned with the same query string. CSRF protection is LiveView's own.
+
+`OAuthLive.Consent.mount/3` calls `AuthorizationRequest.validate/1`, which separates two failure classes on purpose:
+
+- **Fatal** (unknown `client_id`, unregistered `redirect_uri`): an error page is rendered and the user is never redirected to the unverified address.
+- **Redirectable** (not `response_type=code`, `plain` or missing PKCE challenge as `invalid_request`, `resource` not equal to `MC_EMCOMM_MCP_RESOURCE_URL` as `invalid_target`, unknown scope as `invalid_scope`): the browser is redirected to the verified `redirect_uri` with `error`, `error_description`, `state`, and the RFC 9207 `iss`.
+
+The redirect URI must match a registered one exactly, except that a registered loopback URI matches any port (host, path, and query must still match).
+
+If validation passes, the screen shows the client name, the redirect host (with a warning if it is loopback), the scopes that will be granted, and any requested scopes withheld because of the account's tier. Granted scopes are `Scopes.effective/2`: the requested set (empty means all) intersected with what the user's live role permits. Approved members get `emcomm:member` and `emcomm:operations`, admins also `emcomm:membership`, and everyone else gets nothing. With nothing grantable, only Deny is offered (a forged `approve` event is treated as deny).
+
+**Approve** calls `AuthorizationCodes.issue/2`, storing a digest of a random code, bound to user, client, `redirect_uri`, PKCE challenge, `resource`, and the granted scopes, expiring after `MC_EMCOMM_MCP_AUTH_CODE_TTL` (60 s). The browser is redirected to the client with `code`, `state`, and `iss`. **Deny** redirects with `access_denied`. Both emit an `[:mc_emcomm, :mcp, :oauth]` telemetry event with `operation: :authorize`.
+
+## 4. Code-for-token exchange
+
+The client posts form-encoded `grant_type=authorization_code`, `code`, `redirect_uri`, `code_verifier`, and optionally `resource` to `POST /oauth/token`. `authenticate_client` accepts HTTP Basic or `client_id`/`client_secret` form fields. A public client must send no secret, a confidential one the matching secret (constant-time digest comparison). An unknown or mis-authenticated client is always **401 `invalid_client`**, so a Claude connection whose registration has vanished re-registers rather than retrying forever.
+
+`AuthorizationCodes.redeem/2` runs in a transaction with a `FOR UPDATE` lock, so a code works exactly once even under concurrent requests. It fails with a single opaque `invalid_grant` (HTTP 400) if the code is unknown, used, expired, issued to a different client, presented with a different `redirect_uri` (exact string match), failing the PKCE check (`BASE64URL(SHA256(verifier))` against the challenge, 43 to 128 character verifier), or given a `resource` that differs from the one it was issued for. On success `Tokens.issue/5` writes two rows in one transaction: an opaque access token (`MC_EMCOMM_MCP_ACCESS_TOKEN_TTL`, 900 s) and an opaque refresh token (`MC_EMCOMM_MCP_REFRESH_TOKEN_TTL`, 30 days), sharing a new `family_id` and both carrying the `audience` (the resource). Only SHA-256 digests are stored. The raw values go back once in a response marked `Cache-Control: no-store` and `Pragma: no-cache`, with `token_type: "Bearer"`, `expires_in`, and `scope`.
+
+## 5. Refresh rotation
+
+When the access token expires, `/mcp` answers 401 `invalid_token` and the client posts `grant_type=refresh_token`. `Tokens.refresh/2` behaves as follows:
+
+| Presented token | Result |
+| --- | --- |
+| Live refresh token for this client | Old token revoked; new pair issued in the same family; scopes re-intersected against the user's **live** role |
+| Already rotated or revoked refresh token for this client | The whole family is revoked (treated as theft) and the grant fails |
+| Expired, unknown, wrong client, or access token | `invalid_grant` |
+| Live token but the user's role now permits no scopes | Family revoked, `invalid_grant` |
+
+Every failure is a 400 `invalid_grant`, which tells the client to restart the full authorization. Because the scopes are recomputed on each rotation, demoting a member narrows their connector's access at the next refresh. `POST /oauth/revoke` (RFC 7009) always answers 200 for an authenticated client: revoking a refresh token takes its whole family, revoking an access token affects only that token, and unknown or foreign tokens are ignored. `Tokens.purge_expired/0` and `AuthorizationCodes.purge_expired/0` delete rows that expired more than a day ago.
+
+## 6. First `tools/call`
+
+The client repeats `POST /mcp` with `Authorization: Bearer <access_token>`. `MCPAuth` hashes the token and calls `Tokens.verify_access/2`, which requires a non-revoked access token, unexpired, whose `audience` equals `MC_EMCOMM_MCP_RESOURCE_URL` byte for byte. The plug then assigns an `McEmcomm.MCP.Context` (the user's live `Accounts.Scope`, the token's scopes, client id, token id) as `:mcp_context`. A refresh token or a token minted for another resource fails here.
+
+`McEmcommWeb.MCP.Transport` then handles the stateless MCP request (`server/discover`, `tools/list`, `tools/call`; details in [MCP Connector](../integrations/mcp-connector.md)). For `tools/call`, `Registry.call/3` checks the tool's required scope against the token:
+
+- Scope in the token: the tool runs, with the live role checked again by the tool.
+- Scope missing but the role could hold it: HTTP 403 `insufficient_scope` with a `WWW-Authenticate` challenge naming the scope, a step-up signal to re-authorize.
+- Scope the role can never hold: an ordinary tool result with `isError: true`, so the client does not loop through re-authorization it cannot satisfy.
+
+## Invariants worth preserving
+
+- Authorization codes and tokens are single-purpose and digest-stored; raw values are never logged.
+- Audience binding is exact: the `resource` in the authorization request, the code, the token, and `OAuth.resource_url()` must all agree.
+- Scopes are never wider than the live role. They are re-checked at issuance, at every refresh, and on every tool call.
+- Only a bad client or redirect URI ever blocks the redirect; everything else is an OAuth error to a verified URI.
+- Token and revocation endpoints fail closed with uniform errors (`invalid_client` as 401, `invalid_grant` without saying which check failed).
+
+## Trying it locally with the MCP Inspector
+
+[CONTRIBUTING.md](../../CONTRIBUTING.md) (section "Local testing with the MCP Inspector") walks through running this exact flow. With `mix phx.server` running and the connector on (the default in dev and test), save a catalog entry that points at `http://localhost:4000/mcp` with `"protocolEra": "modern"` (the Inspector's default `legacy` era sends `initialize`, which the server refuses with `-32022`), then run:
+
+```
+npx @modelcontextprotocol/inspector --catalog mcp-catalog.json --server mc-emcomm
+```
+
+The Inspector (Node 22.19.0 or newer) discovers `/.well-known/oauth-protected-resource`, registers itself via `POST /oauth/register` with a loopback redirect, and sends the browser to `/oauth/authorize`. Log in as a seeded member (the seed output prints the admin login) and approve; it then holds an audience-bound token and can call `server/discover`, `tools/list`, and tools. The CLI mode shares the OAuth state file, and `--stored-auth-only` reuses the stored token for scripting. Without the Inspector, you can mint a token from `iex -S mix` with `McEmcomm.OAuth.Tokens.issue/5` and call `/mcp` with `curl`, which skips discovery, registration, and consent.
+
+## Tests that pin the contract
+
+`test/mc_emcomm_web/controllers/oauth_controller_test.exs` covers the machine-facing half: both discovery documents (and the `/mcp`-suffixed one), CORS allow and deny by origin, public and confidential registration, allowlist rejection, code redemption with PKCE and audience binding, `no-store` headers, wrong verifier / reused code / inexact redirect as `invalid_grant`, vanished client as 401, Basic and post authentication, the static client, refresh rotation with family revocation on reuse, and revocation answering 200 regardless. See [MCP Testing](../testing/mcp-testing.md) for the surrounding fixtures and the consent LiveView and `/mcp` tests.

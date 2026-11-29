@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:f39d601461cd49163efbc8ca990aa8f1acd528bf4f602274f8b58ed02c439a6d",
+  "claims": [
+    {
+      "id": "claim_33470e60562a4d86aac75eeed6159690",
+      "statement": "McEmcomm.Net.start_session accepts only approved members, defaults the name to the start date, requires any assigned operation to be in progress, makes the starter the initial net control and (if they have a call sign) logs them as the first check-in, then broadcasts {:nets_changed, :session_started}.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L98-L140",
+          "version": "repo-lines-v1:sha256:a1aa5ac52c77405d93723626947dd5e5d85774f3c13ffc8f2bd4926450fa4777:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlNGM0MzJmZjRjZjk3NzBjYzBlMTNjMGYyM2UxMWU3ZGY3MjVlMWM5ZDkzYWYwNDBhYjczYTA5NDZkZmNjNWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyOWMzYjE2ZmIyYmNhZTM0ODQ5OWFmYWMxOTlmYjM4MzcwNDM2ZTM4ZjkzNmIxYjk3MjBmMTE4YjkwZjMxMzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_305c4e0c41374ea9aedeb5a83ddb75e5",
+      "statement": "end_session closes the session and every still-open check-in at the same instant in one transaction, then broadcasts {:session_ended, session} on net_session:<id> and {:nets_changed, :session_ended}.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L142-L170",
+          "version": "repo-lines-v1:sha256:4849f03cd9a28c7ea5b68004c1dd0bdd962ffcccc0b859080b5dbf988bc5e3eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5M2Q3OTNkZWZjNTlhMTlhMjE1YjNlYWNhNWFlNmYwMWZjMzI5NTMwZjcxZDlhN2E3MDI2YzNiYWEwOTc0MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMDdmOTg4OWMyMjE0YjM2MjE2MTU0ZTZmYjBlNWJiOWJmNTZjNDA3YzM5NzdhNmUyYmUzYWU5ZDRiMWRkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllOTkyODU2M2QyZDAzNTM3ODkwOTU5MDhlYjI1MmExMWQ4YTg4NGU4ZTA2OTI4MzRhY2MxMzAxZjg2YTVmZDIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c4b5d78a750d43a8b07a18ec30dda7a2",
+      "statement": "check_in matches a member by normalized call sign, stamps recorded_at, resolves a server-side location snapshot from location_ref (qth, default:ID, op:ID restricted to the session's operation, otherwise none), and broadcasts {:checkin_added, checkin}; each leave/return stint is its own row and check_out ends the row and vacates net control if that operator held it.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L188-L270",
+          "version": "repo-lines-v1:sha256:919070f20e1b5ea168cf625e4626bb0385fefca8f0c400911df0d86596c7e004:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZDhlNDc1OWU1NzRjNTk1N2VhZjQ3MTYxZTc4Y2IzYTA1ZDA5ZTk1ZGRjMDExZTc4Y2NkYmMxYmQyODIxODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYjdkNzMxMzhjOTlhYzc4OThhOGE0ZDYzYmUxZGFhOGZlYjdkOWIwMWE3ZjU1ZDI1ZWQxMTVjMTI4ZmI3ZjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1YzM3NjM5YzgxMDgzMmFmMTMzYTRhMWZiNmE1NGUzNTI1ZDI2NTliNzJlMGQyNWVhZmEwYzE0ZGY1YmExZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljNjA0ZWMxOTBjMWVkNDQwN2NmZDYzYWZiZmE5ZDMwMjBmYTFhNmI0NGFjMzVhZmUxZDM3Mzc3YmMzYTc1ZDMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L476-L520",
+          "version": "repo-lines-v1:sha256:6afe7788ac0fc7f145c053f8ad6c2dc13afe501276ef097e071353bfd95b2b10:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlM2VkNDMyMzk0YWUzMGNiYmMyMmU3OTI1OWVhNTUwYjRhMDEzZDJlZWVlZjI4Njc0M2I4MTJmODFiMGE2MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NjVmZWVmMjkxNWY4MDczYWIwNjQ5NTZmYTkwODk1OGFlZmQ3YjdjOTE4NjljMzkyY2RjNWVlNmYxNzhhYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3MjBkNjk5ZWZhYTUxZWQwN2IyY2UwNDk5ZmIyY2MwODdkZjA4MTJlZGY2MDcxMDM3ZmVjMTNkODIyZTc5OTYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_checkin.ex",
+          "version": "repo-file-v1:sha256:33b7217830fb0e1e8c6846c8eb32d4a37da54e805a9f15b5e66d843ce96efbec"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a6161be9bca40a4a5386a26a5c85006",
+      "statement": "An optional idempotency_key makes check_in retry-safe: a duplicate key on the same net trips the unique index net_checkins_idempotency_key_index and returns the original row without broadcasting.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L188-L245",
+          "version": "repo-lines-v1:sha256:32039d01d1972070e34ef254ffd06e9aedc06c660fd1613e6e004dc7222cf0cb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZDhlNDc1OWU1NzRjNTk1N2VhZjQ3MTYxZTc4Y2IzYTA1ZDA5ZTk1ZGRjMDExZTc4Y2NkYmMxYmQyODIxODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1YzM3NjM5YzgxMDgzMmFmMTMzYTRhMWZiNmE1NGUzNTI1ZDI2NTliNzJlMGQyNWVhZmEwYzE0ZGY1YmExZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyZmYwZjljMDk4ZGE4YTllNDcxNjYzOTRjNDY3NjMyYTY5NjU5MDY5MTNlMGJjMzEwMmI0YWZhZDVlZThmZjUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_checkin.ex#L33-L45",
+          "version": "repo-lines-v1:sha256:1e4418980090f0c930acff8feaffaa6cf571a409a7aa875536e36b4babb3e72e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4NDkwMTNmZmE2NjVlZDFlMTkyNzlkNzI3YzkxNjM1YjhlNDdkY2NmOTExNjU5MmQyNzZhZTFlN2QxMWMwODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3OTI5NmUyYjhiOGMxYWU5YmQyMTIzMmRjZmE1MmUzNmVmYzFhZWY3Y2Y0ZGVjMGJhNTJiYWI5MWIzYWM5ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MmNiMzc5OGNhZDVlYjRiZjEyNmUzNTk1ZDkzOGUyNzQ3YTQ1NGIwMzkyY2JkZDIyODUwM2E4OGQ4OTM4YjYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b37bd869761e483394ad1aeb3021c517",
+      "statement": "The PubSub contract uses two topics on McEmcomm.PubSub: net_session:<id> carries {:checkin_added|:checkin_updated, checkin}, {:session_updated|:session_renamed|:session_ended, session}; the nets topic carries data-less {:nets_changed, reason} (session_started, session_ended, keyword, operation, checkin, aprs_checkin) signalling changes to APRS-IS filter inputs; failed writes broadcast nothing.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L16-L50",
+          "version": "repo-lines-v1:sha256:74216b40f5aea8802913206ec0fb023e96ae77deeb87cde85e9f8a28938631c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ZWViZjEzOWY4YTk5ZWU3MTU0MTkxYTJkODNlMWVhNzZkNDUzY2MzMzk3OGIwODgyYzhlZDMzOTVhMWZiNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhNjcxODNjN2IxOGU5MTViYWFmZDc5MjliZjBmNDFlN2M5MDA0NTM1N2QwMmE2ODg1ZmMxZTE4Mzk3YjE1MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4MThlODZjMjViMDBlZTg5NzIyYzg3YjlmM2UyMjhkYTcwMGU5MmJkNjgwMDQ5YzRmOWYzYmZkZTM5MDcyMGQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L276-L400",
+          "version": "repo-lines-v1:sha256:6657dd89fddb09753bfaccb285c04ea2cc2821de9c417ec0f55e5c481c346e25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzODdkNWJiMThmNTgxYjExMDBkOTU5ZTc4OWU2MWI0NmY1MmI4NzAzNzEwMTM4NmU0MmRlYWE3ZGFiMDBkOTg1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3YWY2ZDFkYzMzNWZmNDNiZjc3OWZmODE3ZjdmNWMxMGU3NDkxODIzYjM0ZDRkNWI1YmY1NzZmZDIwODZmODFjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_b85eb34d2d554ffb8a507bbf45e186ab",
+      "statement": "McEmcommWeb.ActiveNet is an on_mount hook that subscribes to the nets topic, re-queries latest_active_session only on :session_started and :session_ended, and halts every {:nets_changed, _} message, so LiveViews needing those messages must attach their own hook earlier.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/active_net.ex",
+          "version": "repo-file-v1:sha256:2f93d52496cc09a61ffb1425af3a95af62006a66a4c3b9ffcf1829b73a366bdd"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a7c17308da54012a666eca67ad6c2c1",
+      "statement": "NetLive.Show subscribes to net_session:<id> on connected mount and updates its roster and map markers from check-in/session messages; live nets show only open check-ins on the map while ended nets show everyone who checked in with a location.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex#L12-L40",
+          "version": "repo-lines-v1:sha256:0c4ba5e48ebdfcc92c03e232d60ab4f40f1567435b55f99b6eb0e5c3768959c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxNTQwZGJlYjliZDg5ZWQ1ZjgwNDQxNmU0OGU0YmYxY2QyZmE5ZTVjZGQ1YjcyYzZiZGE1MDFlZjA3YTI2ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4NjA3ZjY1NmE5ZTFiYjI2ZmZjM2Y0OGQ0NDIxZjFmYzE0YTVkYWYxMjZiOTMxOGFmZmQ0OTQwODI0MTM2MjMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex#L540-L615",
+          "version": "repo-lines-v1:sha256:03d448edea6995ce301f0a7cd1a0b620f54bde19fdd2f9aab71bb73743b99cab:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxMWQ4ZjMzYjE5NDlhZWRlY2QyMmM5YWU3NDBjMDM3YTFlMmMxNzRiMmYyMzVjOGZjMGNkZmU2YTViODQ5YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljYjk4MjA5ZTQzMzlmMWVlNTExMzE5YTg5NjgxZmE0MmVhNzAyMWNlNTE4YTQ5NGNlYWU2ZGI5ODBkMjRhOGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4YTViZGY5ZjIzMDg0MDI1ZjliYzJkNWY1YjRhYjg0ZDlhMTQ5YTQxNGFlZDJmNDE0NWY2YTlhNDE3NTczYmEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f8ffeeeeea1b4714804f299bffd788f7",
+      "statement": "NetLive.Console lets only approved members start a net, with name defaulting to the operator's local date (browser tz offset), required APRS keyword and optional in-progress operation.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/console.ex",
+          "version": "repo-file-v1:sha256:8ca1c4abff12848fc5afc599120a8b9a33244aadec085ace10e4fad372ad9a5f"
+        }
+      ]
+    },
+    {
+      "id": "claim_51b3210c4dcc4dffa39fa44163d95223",
+      "statement": "The APRS keyword is trimmed, 2-32 characters without whitespace, matched as a case-insensitive substring of a position comment, and unique among active nets via a partial unique index.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_session.ex#L36-L62",
+          "version": "repo-lines-v1:sha256:e04e0d22ee93cb3f3ceb1915293761183fd04f4389d82743b4b5da73f573364f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3ODYxMjM1NzI1ZGVlZjQ4NWIxNzEzZjI1ZmYyYmJhMTUyMWEyYWQ5MzI2NjI3N2Q1NTk1Mzg5ODIzNTVjMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5MmFjNDg5OGI5N2EzNGU4ODUwYWJiMDQyZGFkNmZjZGNmZmY2ZWNmYmFiNGI3NWVjMjI0NTU1MmQyYTgyNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjNGQ0NTAwM2RhYjk2OTliYTUwYzYzNzFkYzQ5YjRiN2JjODhlYTM4MGZlZWU4NjhkNzQzODU4MmVlZDE5YWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f84d4cfa2f344588e36a0b341080ba8",
+      "statement": "McEmcomm.Aprs.Packet is the only module that parses raw APRS-IS lines; position_report returns a position map (station with SSID, base call_sign, ssid, Geo.Point srid 4326 lng/lat, comment) only for position data types (plain, timestamped, with message, both Mic-E) with in-range coordinates, and returns :error for server comments, other packet types, parser crashes and out-of-range positions.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/packet.ex",
+          "version": "repo-file-v1:sha256:c33db36ae72d0099ef58872789abc305319fb586bf6fffa3bb783a3e4277fcf6"
+        }
+      ]
+    },
+    {
+      "id": "claim_f7ffb5e2457f425c9f898d2dcb4f8d83",
+      "statement": "Net.record_aprs_position evaluates each active net independently in a transaction with a FOR UPDATE row lock on an un-ended session: an already tracked station (exact call sign plus SSID) moves the pin with or without keyword; the keyword with an open check-in hands tracking to that station; the keyword without an open check-in inserts a new APRS check-in; anything else is ignored, so other SSIDs are ignored without the keyword and ended nets are never revived.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L282-L395",
+          "version": "repo-lines-v1:sha256:a11e13a50768d1c81c444fa41543a31eb69f6bd10a66cc622c01b350abdc050a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmMWE4ODE3ZDU5YTc0MmE0OTVhYTQ2N2M0YzQ5ZjgxMjcxYzdjZjA1YzY5Y2E2NTE3MGIyZmY0MjJlZTA2YWRlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwYjE2NzQ5MmQzOTU3NjdlMWRkODVkYmJlNTMyZWJmMzA2NDcwOGI0NWUwMGM3NWM4ZDdlYzEzY2QyYWZjOGEyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiOGQ5YTRkOTI2NDg3ZjZhYTUyYWE2ZjI2MWI1NmUwN2EzOGU0NzlkNWE1OTg0NDNkMDEzMTMyNTMzZDVhOTM0In0"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_checkin.ex#L58-L66",
+          "version": "repo-lines-v1:sha256:82ddd21a3d47d3c67fd9ba32b5c95b4a78e4b140c60f12b06ae140c5eead8676:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VmMTk2ZmVlYTRkY2E3ZDQyNmEzNGZkZjdkNmI3YzgxMjNlNzY1ZjJlYjJjMzEzNDJmNGM3MzhlNmVmNTliOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmMwZmQ4ZDkwOTBlZTE3MWRhZDMyM2NiZjJmZjMzMzAxYzc1YTMxYjViYmRlM2M0OGIxODcyZTFhMzRlNDc0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTdhMDgwYmFiYWZjNTViYjFmMTBkYTI4ZDVkYmM5MmRkMDM1ZjViZGI1ZWIyOWQwMjRiYWRjODdhNjFlMjRjYSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_88a4a02211de4b7088ce19b4caab8539",
+      "statement": "APRS outcomes broadcast :checkin_added for inserts and :checkin_updated for moves and handoffs on net_session:<id>, and only inserts and handoffs also send {:nets_changed, :aprs_checkin} because the tracked-station set changed; the row lock makes processing idempotent across two app instances receiving the same packet.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L318-L340",
+          "version": "repo-lines-v1:sha256:7379b96931508a157a79753784896bae062551fdb0917536b69aa8495b65c207:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MDMxNTNhOGNiMzBmMTliZjRiMGE3YTg4Y2E1ZGI2ZTdlNjE1ODYyMmRmZDQ2OGNiOWFiOWQwYTlhYjJmYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2MGI1OGFmOGFhNzlmMDU0Y2IyNmU1NzY0MzFhOTA5OWNkYjBjZWIyNjJmMjY2ODhjODhiZWE1YzhlYzE5OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNTIyYTJlZTRhNzkxODM1ODU4Y2FmY2UwOWZkNmVmMWI4YmU4NGIwM2RkMzc1N2RkNzRmYzViNDQzYmFkODUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_db07da84098341cf91ac6616ba715639",
+      "statement": "Net.aprs_filter_inputs returns {[], []} with no active net; otherwise the points of all default locations plus each active net's operation locations, and the distinct aprs_call_sign (with SSID) of open check-ins in active nets, which bounds how long a station stays tracked.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L282-L318",
+          "version": "repo-lines-v1:sha256:c2fc29925034cbe0e1fc970575a91388244a01e80ce468f69b772992a464892e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk5MDMxNTNhOGNiMzBmMTliZjRiMGE3YTg4Y2E1ZGI2ZTdlNjE1ODYyMmRmZDQ2OGNiOWFiOWQwYTlhYjJmYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiMTY3NDkyZDM5NTc2N2UxZGQ4NWRiYmU1MzJlYmYzMDY0NzA4YjQ1ZTAwYzc1YzhkN2VjMTNjZDJhZmM4YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4MjViYTU4MTliOGM5N2IxOGZiZjM3Nzg2ZDU5ODFmODkxMmJjODg3ZjYzNmU2NmU5NGM2MjRmYjg4NWJmZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d0b21f075013430280adbd5decd132cc",
+      "statement": "McEmcomm.Aprs.Filter is pure: it builds an OR'd filter of r/lat/lon/km radius terms per unique rounded point plus b/CALL-SSID budlist terms per validated tracked station, returns an empty string with no points, warns above 400 bytes, and produces the login line and the in-band #filter line.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/filter.ex",
+          "version": "repo-file-v1:sha256:913ec4e2a25b860b0d2a8ced26150c4888158c272396a164e8905c6be9afa846"
+        }
+      ]
+    },
+    {
+      "id": "claim_6aaaef68af74471886b357d35638ab08",
+      "statement": "McEmcomm.Aprs.Client is a single receive-only GenServer shared by all nets: it rebuilds the filter on debounced nets changes and every 60 s, idles disconnected with an empty filter, pushes changed filters with an in-band #filter line instead of reconnecting, and reconnects with exponential backoff (1 s to 60 s) after closes, errors or 120 s of silence.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex",
+          "version": "repo-file-v1:sha256:dc0db3c4a11d6b9e5316dd76381de6eac486c719c5656f831db977a1b6e0cdd4"
+        }
+      ]
+    },
+    {
+      "id": "claim_85896196bc05475dadebb3784ae1b7d4",
+      "statement": "The client swallows and logs database errors during filter rebuild and per-line packet handling errors so the supervisor does not crash-loop, and routes non-comment lines through Packet.position_report into Net.record_aprs_position.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex#L150-L170",
+          "version": "repo-lines-v1:sha256:bbcbf74f016e008fbcea306260fe10f353cd93524ca177b59d118db075d1ce1f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzZTI2YTUyNTAxOTNhYmY3YmMxZDE3OTVlYWMzY2Y1YzUyZjdhNjBjM2QxMmM4NzFkNjVmMmFjMWY1ZmMzYzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YTJmMTYzNzQ4ZjYwNzY5N2MxNTY1MDA5MTI1NjdkN2RlMzZmZjliZGYxMDhhZGE3OTkzODg1NmRiODhjOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlN2FmODdjMThhY2ZmNGZlMjgwOTU4YmE3NzkzYWE1YTI3YzY5MzdhNTY0ZGM3ZmIyZWJhOTMzN2Y5MDQ4ZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmNDBjOWM0ZTFhNzhiYTMwYTRlMDYzM2QzOTQ2NGVlNmMyMjc0NmUwMzM0ZmViMzVmOTRlMDg4MTI4NjYyNTkifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex#L255-L272",
+          "version": "repo-lines-v1:sha256:35f0854d4bb97491fd13a72ff2a4c4da6001dac5359df5adc01df5f19fbe6281:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZmNkODkzOTRiNzA2OGNkMDI0MTQ2MzQ0MDgxYzQwNWMzZWNkNTVlODY0YjEwZjM1NDkzOTc4NmU5ODJhZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MDE2MWZkMDIwZjNmNWFiYzg4MDYwOGIwYmQwOGJhYzlkMGVjMjk5Y2QzYWUxNGVlOTBkMDc0NmE1MGI2NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c0fe50fbb5884d029e102cbc83d5257f",
+      "statement": "APRS-IS connection is configured through config :mc_emcomm, :aprs from MC_EMCOMM_APRS_* environment variables (default server rotate.aprs2.net:14580, call sign WB2EOC, passcode -1 meaning receive-only, radius 25 km), and the client is started by the application unless :start_aprs_client is false (as in tests).",
+      "evidence": [
+        {
+          "resource": "repo://config/runtime.exs#L38-L49",
+          "version": "repo-lines-v1:sha256:a6066172eb69544dc104ae451a59113ecf1a0398e92483aefef323b4fcc4e622:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkNjc4ODdiMDUxYjhjMDUyZTc3MmIwYmM2OTlmMjY5YWYxMzc1ZGQwNjI5OTM1YjhiOGRiOTFlMmQyYjU4MGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0YWU5ZjZlMzNlOTNmNmM4MDlmMWU1ZWEwYmRiNzBmOWQ1NDM2YjA0ZTZmNWY0ZmQ2OTAxZDI2OTBiZTBiYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFkNDg5N2VkMjAxZmFlODY5MWFhN2I5MTlkZWEzMTZhMjM1N2YxYTVhZjRjMTFkMmE4MTk1MTgxZmUzOTY3ZjUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/application.ex#L68-L78",
+          "version": "repo-lines-v1:sha256:086afe25e69ad003d30bf0c5e7427c97086477824452274127057eeb19077e6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0NmJmMTNkMDAyMjMxNTQzMjBiOTJjMzY4NGZjNWY2MTAwNDg2MDY3NmQ1NWM1Nzk5ZDhlYTQyZTZiZTQ3ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmNjA3OGIyNmVlYWEzMjI4ZTc2NjJiNDU1YTRhOTU2MjY1NzY4M2NlMjdmNzUwYjdhY2Y1YTFiNmE1N2JlYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2084f7c13dcb4cc394a58607da50970c",
+      "statement": "Net control can be assigned only to an approved member, vacated, and is automatically vacated when the net-control operator's check-in is checked out; the id is set programmatically rather than cast from user input.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L398-L430",
+          "version": "repo-lines-v1:sha256:9a9a5c8c388be157bfd6ba60f80ce9e2c2b41f6f97dfdd4701a2c045f9c31a67:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzYzI1ZGI0ZDA0MWRiOGQzYmM1NGEwNDY5NjQyMzUxZDUwNzczZTZmMTdiYzE1MDZlYTYwZDZjNWMzNjM0NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3YzhlODVlNjcyMzU4MTc3YjZlN2ZlOTA0NjM2YTc0MGU0YzAwMGE2NDFjM2Y0Mjc4NjAwNTAxZGJkMjFmYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNzM0NDVjMzBlZjFjNzRhMjI2YTAxMTdmYmM3YTFhMTY5YmExYWMwNDNkYmM3ZGI0YzBlNGJhM2Y1NWQyNTcifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net/net_session.ex#L64-L69",
+          "version": "repo-lines-v1:sha256:c55945d73b598916d0ea31ba79210f6d5b5a1f7470f5169a854a4296647a0c0b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjVmZGNjNWQ3NjQ3ZTI2MjgxNjIxMjY2YTgwMWVmYTcyZjVlYTEwYzk5MzE1MTNmMDVkMzRiNmQ4YjZjMzdjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjc5NzU2MjFmYTU2OThmZTRkYzE4NTZlNGY4MmQ5M2YwMTkwOThjMmIzMjgzODg5NDQwNjZjODhiY2Y2MDkyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY0MTdjZTJmMjVlMmEzNzU1NmY0MjE0OGI3OTNjYjYyNDhiYTBjYjRmNDQ2NWIzNzQ2MzlmYWZhNmIxYzRkOCJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-11-29T19:27:26.390Z"
+  }
+}

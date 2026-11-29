@@ -1,0 +1,157 @@
+---
+type: concept
+title: Permissions, Tiers and Scope
+description: How the app's three access tiers (public, member, admin) are derived from Accounts.Scope and enforced by live_session on_mount gates, with the expected redirect for each failure and the rule that admin-only sighting columns are gated in the query layer.
+tags: [permissions, authorization, scope, live_session, admin, member-auth]
+verified:
+  - by: openwiki/0.9.0
+    at: 2026-11-29T19:27:26.390Z
+sources:
+  - id: openwiki-source-23b10bb375ab1f820f00d366
+    resource: repo://lib/mc_emcomm_web/live/inventory_live/show.ex
+  - id: openwiki-source-291e64a593dcc1d316bf823a
+    resource: repo://lib/mc_emcomm_web/member_auth.ex
+  - id: openwiki-source-c440261b7012131fce595b92
+    resource: repo://lib/mc_emcomm_web/router.ex
+  - id: openwiki-source-c29de7890a9b5fbf025b0ac4
+    resource: repo://lib/mc_emcomm_web/user_auth.ex
+  - id: openwiki-source-96fbceb5bf2216a96b872a24
+    resource: repo://lib/mc_emcomm/accounts/scope.ex
+  - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
+    resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
+  - id: openwiki-source-68120bc981fe8db39036d319
+    resource: repo://lib/mc_emcomm/members.ex
+  - id: openwiki-source-f51569143a29794cae9000c6
+    resource: repo://lib/mc_emcomm/oauth/scopes.ex
+  - id: openwiki-source-ed000add9b11fc12a00da059
+    resource: repo://lib/mc_emcomm/sightings.ex
+  - id: openwiki-source-6dd25bcd89a48e01aa906460
+    resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+---
+
+# Permissions, Tiers and Scope
+
+The app has three tiers on a single account model: **public** (anonymous), **member** (authenticated *and* `members.status = approved`), and **admin**. The tier is never stored as one field. It is computed from an `McEmcomm.Accounts.Scope` struct that is assigned as `current_scope` on every conn and socket. Route access is then enforced by `live_session` `on_mount` hooks, not by hiding links. The normative rules are in `SPEC.md` §3.
+
+Related pages: [Web layer and routing](../architecture/web-layer-and-routing.md), [Membership and accounts](membership-and-accounts.md), [Security hardening](security-hardening.md), [MCP connector](../integrations/mcp-connector.md).
+
+## Accounts.Scope: the single source of tier truth
+
+`Scope` (`lib/mc_emcomm/accounts/scope.ex`) is a struct with `user`, `member`, and `position_admin`.
+
+- `Scope.for_user/1` loads the user's member profile once via `Members.get_member_by_user_id/1` and precomputes `position_admin`. Call sites therefore need no further query. `for_user(nil)` returns `nil`.
+- `approved_member?/1` is true only when the loaded member has status `:approved`.
+- `admin?/1` is true in either of two independent cases:
+  1. `users.is_admin` is true. It is set only through `Accounts.promote_to_admin/1` or `McEmcomm.Release.promote_admin/1`, and is never castable from user input.
+  2. `position_admin` is true: the user is an approved member holding a leadership position with `grants_admin = true`. `Members.holds_admin_position?/1` does this check with a join on member positions and positions.
+- An admin does not need a member profile at all.
+
+Position-derived admin follows the position. It appears on assignment and disappears when the position is vacated, reassigned, or the holder leaves approved status. Leaving approved status deletes the member's position assignments in the same transaction. The `:approved` check in `Scope.position_admin?/1` is only defense in depth.
+
+Because the scope is computed per request (plug) or per socket mount (`mount_current_scope`), a demotion takes effect on the next request or mount. A long-lived socket is not re-evaluated, but a log-out or session deletion broadcasts `disconnect` on the session topic.
+
+## Condensed permissions matrix
+
+| Capability | public | member | admin |
+|---|---|---|---|
+| Home, About, Training, Calendar, Donations, public documents | yes | yes | yes |
+| `/operations` list and detail (public-visibility operations only) | yes | yes | yes |
+| Members-only documents | no | yes | yes |
+| Operations portal, RSVP, own attendance (`/app/operations`) | no | yes | yes |
+| Operations CRUD (`/admin/operations`) | no | no | yes |
+| Asset sighting form (`/a/:public_id/s`: image, name, form only) | yes | yes | yes |
+| Inventory list and detail with submitted sightings (`/app/inventory`) | no | yes | yes |
+| Sighting log with IP/UA/client-hint/geolocation columns, sighting map | no | no | yes |
+| Asset CRUD and QR codes (`/admin/inventory`) | no | no | yes |
+| Net console, net control role, past nets | no | yes (any approved member) | yes |
+| Own profile, capabilities, courses, certifications, emergency contact | no | own | own |
+| Member directory (`/app/directory`) | no | yes | yes |
+| Catalog CRUD, membership approvals and audit, emergency contacts, leadership positions | no | no | yes |
+| Account settings, password, email, two-factor | own (any authenticated user) | own | own |
+| LiveDashboard `/dev/dashboard` | no | no | yes, in every environment |
+| MCP connector member tools (scopes `emcomm:member`, `emcomm:operations`) | no | yes | yes |
+| MCP administration tools (scope `emcomm:membership`) | no | no | yes |
+| OAuth consent `/oauth/authorize` | log in first | own | own |
+| Health endpoints, `robots.txt`, `sitemap.xml` | yes | yes | yes |
+
+## Enforcement: live_session gates
+
+`router.ex` groups routes into `live_session` scopes. Each has its own `on_mount` hook.
+
+| live_session | Paths | Hook | Who passes |
+|---|---|---|---|
+| `:public` | `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations`, `/operations/:id` | `UserAuth :mount_current_scope` | everyone |
+| `:sighting` | `/a/:public_id/s` | `UserAuth :mount_current_scope` (plus the `:record_sighting` pipeline) | everyone |
+| `:member` | `/app/*` | `MemberAuth :require_member` | approved member **or** admin |
+| `:admin` | `/admin/*` | `MemberAuth :require_admin` | admin only |
+| `:require_authenticated_user` | `/users/settings*` | `UserAuth :require_authenticated` | any logged-in user |
+| `:oauth_consent` | `/oauth/authorize` | `UserAuth :require_authenticated` | any logged-in user |
+| `:current_user` | register, log-in, two-factor challenge | `UserAuth :mount_current_scope` | everyone |
+
+Every protected group is guarded twice:
+
+1. **HTTP pipeline.** `/app`, `/admin`, `/oauth`, and `/dev` pipe through `UserAuth.require_authenticated_user/2`. It rejects an anonymous request before any LiveView mounts. For GET requests it stores the current path in `:user_return_to`, so login returns the user to the page they wanted. The plug redirects to `/users/log-in` with "You must log in to access this page."
+2. **`on_mount` hook.** The hook repeats the check for socket (live) navigation and adds the tier test. `MemberAuth.on_mount/4` first runs `UserAuth.on_mount(:require_authenticated, ...)`. If that halts, the halt passes through unchanged. Otherwise it applies the member or admin check. This is what makes `/app/*` and `/admin/*` unreachable for the wrong tier, not merely unlinked.
+
+`/dev/dashboard` is a non-LiveView-session route, so it uses `MemberAuth.require_admin_user/2`, a plug that checks `Scope.admin?/1`. LiveDashboard exposes process state, ETS contents, and the application environment (Resend key, webhook secret, database URL). Registration is open, so being logged in is not enough. This applies in every environment.
+
+```mermaid
+flowchart TD
+    A[Request to /app or /admin] --> B{current_scope.user?}
+    B -- no --> L[redirect /users/log-in<br/>flash: You must log in]
+    B -- yes --> C{Route group}
+    C -- /app --> D{approved member or admin?}
+    C -- /admin --> E{Scope.admin?}
+    D -- yes --> OK[mount LiveView]
+    D -- no --> R1[redirect /<br/>flash: approved member required]
+    E -- yes --> OK
+    E -- no --> R2[redirect /<br/>flash: administrator required]
+```
+
+## Expected redirect outcomes
+
+| Visitor | `/app` | `/admin` |
+|---|---|---|
+| Anonymous | `/users/log-in` | `/users/log-in` |
+| Logged in, no member profile | `/` ("You must be an approved member to access this page.") | `/` ("You must be an administrator to access this page.") |
+| Pending, rejected, or inactive member | `/` (approved-member message) | `/` (administrator message) |
+| Approved member, not admin | allowed | `/` (administrator message) |
+| Admin, with or without a member profile | allowed | allowed |
+
+A denied user always lands on `/` with an error flash, never a 403 page. `MemberAuth.deny/2` implements this with `put_flash` and `redirect`.
+
+## Tests
+
+`test/mc_emcomm_web/live_session_auth_test.exs` has one test group per gate and asserts the outcomes above. It uses `live/2` and matches `{:error, {:redirect, %{to: ...}}}`. It covers:
+
+- Anonymous access to `/about`.
+- Anonymous, no-profile, pending, approved, and admin-without-profile cases on `/app`.
+- Anonymous, approved-non-admin, and admin cases on `/admin`.
+
+The test moduledoc says `:admin` "requires `is_admin`". The implementation is broader: `Scope.admin?/1` also accepts position-derived admin, and the fixture used is only the flag-based `admin_scope_fixture`. Treat `SPEC.md` §3 and `Scope` as authoritative.
+
+## Query-layer enforcement for admin-only columns
+
+Some pages are visible to members but contain admin-only data. The inventory detail page (`InventoryLive.Show`, `/app/inventory/:public_id`) is member-reachable. Its sightings carry IP, user agent, client hints, and geolocation, and members must not see these. The rule (SPEC §3, §7.11, §9.1) is that these columns must be gated **in the template and in the query layer**, not hidden with CSS or only in the template.
+
+`McEmcomm.Sightings` implements it with two projections:
+
+- `list_for_asset_member_view/1` uses a compile-time allowlist `@member_view_fields` (`id`, `asset_id`, `submitted_at`, `call_sign`, `member_id`, `claimed_responsibility`, `note`, `verified`, operation fields, timestamps). It returns only submitted sightings. Sensitive columns are never loaded into the member's process memory or socket assigns.
+- `list_for_asset_admin_view/1` returns full rows.
+
+The LiveView computes `admin? = Scope.admin?(current_scope)`. It loads the admin projection, the sighting map markers, and the extra table columns only when `admin?` is true. The admin map queries (`list_located_for_asset/2`, `last_seen_on/1`) and `verify/2` are admin-only operations.
+
+When adding a new view or MCP tool over sightings or other sensitive data, select the safe projection by default and widen the query only after an explicit `Scope.admin?/1` check. Template-only gating is not sufficient.
+
+## Other consumers of Scope
+
+- **UI affordances.** Layout nav links, the profile page, and the resources page (`members-only documents`) branch on `Scope.admin?/1` or `approved_member?/1`. These are conveniences. The route and query gates are the actual protection.
+- **MCP connector.** `McEmcomm.OAuth.Scopes.permitted_for/1` maps the live role to OAuth scopes: admins get all, approved members get `emcomm:member` and `emcomm:operations`, and everyone else gets nothing. The tool registry re-checks the live role on each `tools/call` with `Scope.admin?` and `Scope.approved_member?`, so a token does not outlive a demotion. See [MCP connector](../integrations/mcp-connector.md).
+- **Admin-only toggles within shared tools.** For example `list_assets` and `list_catalog` honor `include_inactive` only for admins.
+
+## Extension notes
+
+- Add new route groups to an existing `live_session` whose gate matches, or define a new `live_session` with an explicit `on_mount`. Put authenticated groups behind `require_authenticated_user` in the pipeline as well.
+- Do not add a tier by adding a field to the user. Extend `Scope` and keep `admin?/1` and `approved_member?/1` as the only predicates used for decisions.
+- For non-LiveView routes use `MemberAuth.require_admin_user/2`. `on_mount` hooks do not apply to them.
