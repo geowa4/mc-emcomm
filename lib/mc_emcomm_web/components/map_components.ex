@@ -112,4 +112,61 @@ defmodule McEmcommWeb.MapComponents do
     </form>
     """
   end
+
+  @doc """
+  The stations on the air nearest to a place (§32), as a ranked text list.
+
+  `nearest` is `nil` (nothing chosen yet: only the live region is rendered,
+  so a later answer is announced) or a map with the target's `name` and the
+  `stations` and `unlocated_count` of `McEmcomm.Net.nearest_stations/3`.
+  """
+  attr :id, :string, default: "nearest-results"
+  attr :nearest, :any, default: nil
+
+  def nearest_stations(assigns) do
+    ~H"""
+    <div id={@id} aria-live="polite" class="mt-2">
+      <div :if={@nearest}>
+        <p id="nearest-heading" class="text-sm">
+          Stations on the net nearest to <strong>{@nearest.name}</strong>, in a straight line:
+        </p>
+        <ol
+          :if={@nearest.stations != []}
+          id="nearest-stations"
+          class="list bg-base-100 rounded-box border border-base-300 mt-2"
+        >
+          <li
+            :for={station <- @nearest.stations}
+            id={"nearest-station-#{station.checkin.id}"}
+            class="list-row items-center"
+          >
+            <div class="list-col-grow">
+              <span class="font-mono font-semibold">{station.checkin.call_sign}</span>
+              <span :if={station.checkin.member}>&middot; {station.checkin.member.name}</span>
+              <span :if={station.checkin.location_name} class="text-base-content/70">
+                &middot; at {station.checkin.location_name}
+              </span>
+            </div>
+            <span class="tabular-nums">{MapHelpers.distance_label(station.distance_m)}</span>
+          </li>
+        </ol>
+        <p :if={@nearest.stations == []} id="nearest-empty" class="text-base-content/70 mt-2">
+          No station on the net has a known position.
+        </p>
+        <p
+          :if={@nearest.unlocated_count > 0}
+          id="nearest-unlocated"
+          class="text-sm text-base-content/70 mt-1"
+        >
+          {unlocated_label(@nearest.unlocated_count)}
+        </p>
+      </div>
+    </div>
+    """
+  end
+
+  defp unlocated_label(1), do: "1 station on the net has no known position and is not ranked."
+
+  defp unlocated_label(count),
+    do: "#{count} stations on the net have no known position and are not ranked."
 end

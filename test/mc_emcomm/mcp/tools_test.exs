@@ -270,6 +270,92 @@ defmodule McEmcomm.MCP.ToolsTest do
       assert error!(ctx, "list_net_checkins", %{"net_id" => 999_999}) =~ "not found"
     end
 
+    test "nearest_stations ranks the stations on the air from a place (§32)", %{
+      member_ctx: ctx
+    } do
+      near = McEmcommFixtures.default_location_fixture(%{name: "Near Post"})
+
+      far =
+        McEmcommFixtures.default_location_fixture(%{
+          name: "Far Post",
+          point: McEmcommFixtures.geo_point(-77.6088, 43.3)
+        })
+
+      # W2NET starts the net and is checked in without a position.
+      net = call!(ctx, "start_net", %{"aprs_keyword" => "NEARX"})
+      session = Net.get_session!(net["id"])
+
+      for {call_sign, location} <- [{"W2FAR", far}, {"W2NEAR", near}] do
+        {:ok, _} =
+          Net.check_in(session, %{
+            "call_sign" => call_sign,
+            "location_ref" => "default:#{location.id}"
+          })
+      end
+
+      result =
+        call!(ctx, "nearest_stations", %{
+          "net_id" => net["id"],
+          "default_location_id" => near.id
+        })
+
+      assert result["target"]["name"] == "Near Post"
+      assert result["unlocated_count"] == 1
+
+      assert [%{"call_sign" => "W2NEAR"} = first, %{"call_sign" => "W2FAR"} = second] =
+               result["stations"]
+
+      assert first["distance_m"] == 0.0
+      assert first["distance_mi"] == 0.0
+      assert_in_delta second["distance_mi"], 9.9, 0.2
+
+      by_point =
+        call!(ctx, "nearest_stations", %{
+          "net_id" => net["id"],
+          "point" => %{"lat" => 43.3, "lng" => -77.6088},
+          "limit" => 1
+        })
+
+      assert by_point["target"]["name"] == nil
+      assert [%{"call_sign" => "W2FAR"}] = by_point["stations"]
+    end
+
+    test "nearest_stations refuses an ambiguous, foreign, or ended target", %{member_ctx: ctx} do
+      net = call!(ctx, "start_net", %{"aprs_keyword" => "NEARY"})
+      location = McEmcommFixtures.default_location_fixture()
+      [foreign] = McEmcommFixtures.operation_fixture().locations
+      args = %{"net_id" => net["id"]}
+
+      assert error!(ctx, "nearest_stations", args) =~ "exactly one"
+
+      assert error!(
+               ctx,
+               "nearest_stations",
+               Map.merge(args, %{
+                 "default_location_id" => location.id,
+                 "location_id" => foreign.id
+               })
+             ) =~ "exactly one"
+
+      # A location of an operation the net is not assigned to is not a target.
+      assert error!(ctx, "nearest_stations", Map.put(args, "location_id", foreign.id)) =~
+               "not found"
+
+      assert error!(ctx, "nearest_stations", Map.put(args, "default_location_id", 999_999)) =~
+               "not found"
+
+      assert error!(
+               ctx,
+               "nearest_stations",
+               Map.put(args, "net_id", 999_999) |> Map.put("default_location_id", location.id)
+             ) =~ "not found"
+
+      call!(ctx, "end_net", %{"net_id" => net["id"]})
+
+      assert error!(ctx, "nearest_stations", Map.put(args, "default_location_id", location.id)) =~
+               "has ended"
+    end
+
     test "an admin without a member profile can read nets but not run them", %{admin_ctx: ctx} do
       assert call!(ctx, "list_active_nets")["nets"] |> is_list()
       assert error!(ctx, "start_net", %{"aprs_keyword" => "ADMINX"}) =~ "approved member profile"

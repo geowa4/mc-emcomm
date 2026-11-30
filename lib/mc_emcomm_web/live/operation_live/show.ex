@@ -1,9 +1,11 @@
 defmodule McEmcommWeb.OperationLive.Show do
   use McEmcommWeb, :live_view
 
+  alias McEmcomm.Net
   alias McEmcomm.Operations
   alias McEmcomm.Operations.OperationRsvp
   alias McEmcomm.Storage
+  alias McEmcommWeb.ActiveNet
   alias McEmcommWeb.MapHelpers
   alias McEmcommWeb.ParamHelpers
 
@@ -20,9 +22,55 @@ defmodule McEmcommWeb.OperationLive.Show do
        member: member,
        markers_json: markers_json(operation),
        routes_json: MapHelpers.routes_json(operation.routes),
-       tile_url: MapHelpers.tile_url()
+       tile_url: MapHelpers.tile_url(),
+       nets: [],
+       nearest_location_id: nil,
+       nearest: nil
      )
+     |> ActiveNet.attach_before(:operation_nets, &handle_nets_changed/2)
+     |> assign_nets()
      |> assign_rsvps()}
+  end
+
+  # "Nearest stations" (§32) ranks the stations on the nets on the air for
+  # this operation. A net starting, ending, or being assigned can change
+  # which nets those are; the per-net topics carry the check-ins.
+  defp handle_nets_changed({:nets_changed, reason}, socket)
+       when reason in [:session_started, :session_ended, :operation] do
+    {:cont, assign_nets(socket)}
+  end
+
+  defp handle_nets_changed(_message, socket), do: {:cont, socket}
+
+  defp assign_nets(socket) do
+    was = Enum.map(socket.assigns.nets, & &1.id)
+    nets = Net.list_active_sessions_for_operation(socket.assigns.operation.id)
+    now = Enum.map(nets, & &1.id)
+
+    # Most `{:nets_changed, _}` messages are about other operations' nets.
+    if now == was do
+      socket
+    else
+      if connected?(socket) do
+        Enum.each(was -- now, &Net.unsubscribe/1)
+        Enum.each(now -- was, &Net.subscribe/1)
+      end
+
+      socket |> assign(nets: nets) |> assign_nearest()
+    end
+  end
+
+  defp assign_nearest(socket) do
+    %{operation: operation, nets: nets, nearest_location_id: id} = socket.assigns
+
+    case Enum.find(operation.locations, &(&1.id == id)) do
+      nil ->
+        assign(socket, nearest: nil, nearest_location_id: nil)
+
+      location ->
+        nearest = nets |> Net.nearest_stations(location.point) |> Map.put(:name, location.name)
+        assign(socket, nearest: nearest)
+    end
   end
 
   @response_labels [yes: "Going", maybe: "Maybe", no: "Not going"]
@@ -80,13 +128,45 @@ defmodule McEmcommWeb.OperationLive.Show do
         routes_json={@routes_json}
         tile_url={@tile_url}
       />
-      <ul class="mt-2 space-y-1">
-        <li :for={loc <- @operation.locations} class="text-sm">
+      <ul id="operation-locations" class="mt-2 space-y-1">
+        <li :for={loc <- @operation.locations} id={"operation-location-#{loc.id}"} class="text-sm">
           <strong>{loc.name}</strong>
           &middot; geofence {loc.geofence_radius_m}m
           <span :if={loc.notes} class="text-base-content/70"> &mdash; {loc.notes}</span>
+          <button
+            id={"nearest-location-#{loc.id}"}
+            type="button"
+            phx-click="nearest"
+            phx-value-id={loc.id}
+            class="btn btn-ghost btn-xs ml-1"
+            aria-expanded={to_string(@nearest_location_id == loc.id)}
+            aria-controls="nearest-results"
+            aria-label={"Nearest stations to #{loc.name}"}
+          >
+            Nearest stations
+          </button>
         </li>
       </ul>
+      <div :if={@operation.locations != []} id="nearest-to">
+        <p
+          :if={@nearest_location_id && @nets == []}
+          id="nearest-no-net"
+          class="text-sm text-base-content/70 mt-2"
+        >
+          No net is on the air for this operation, so there are no stations to rank.
+        </p>
+        <.nearest_stations nearest={@nets != [] && @nearest} />
+        <p :if={@nearest && @nets != []} id="nearest-nets" class="text-sm text-base-content/70 mt-1">
+          From
+          <span :for={{net, index} <- Enum.with_index(@nets)}>
+            <span :if={index > 0}>, </span><.link
+              navigate={~p"/app/net/#{net.id}"}
+              class="link link-hover"
+            >{net.name}</.link>
+          </span>
+          &middot; updates as stations check in and move.
+        </p>
+      </div>
       <p :if={@operation.locations == []} id="operation-locations-empty" class="text-base-content/70">
         No locations.
       </p>
@@ -234,6 +314,13 @@ defmodule McEmcommWeb.OperationLive.Show do
     end
   end
 
+  # A second click on the same location closes its list.
+  def handle_event("nearest", %{"id" => id}, socket) do
+    id = ParamHelpers.id(id)
+    id = if id == socket.assigns.nearest_location_id, do: nil, else: id
+    {:noreply, socket |> assign(nearest_location_id: id) |> assign_nearest()}
+  end
+
   def handle_event("mark_attendance", _params, socket) do
     member = socket.assigns.member
 
@@ -259,6 +346,19 @@ defmodule McEmcommWeb.OperationLive.Show do
       attachment ->
         {:noreply, redirect(socket, external: Storage.presign_download_url(attachment.key))}
     end
+  end
+
+  @impl true
+  def handle_info({event, _payload}, socket)
+      when event in [:checkin_added, :checkin_updated] do
+    {:noreply, assign_nearest(socket)}
+  end
+
+  # The nets topic announces a net ending or changing operation too, and
+  # that is what refreshes the list of nets; these need no work of their own.
+  def handle_info({event, _payload}, socket)
+      when event in [:session_ended, :session_updated, :session_renamed] do
+    {:noreply, socket}
   end
 
   defp rsvp_options, do: @response_options

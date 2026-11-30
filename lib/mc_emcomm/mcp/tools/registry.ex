@@ -25,6 +25,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.AddCheckin,
     Tools.EndNet,
     Tools.ListNetCheckins,
+    Tools.NearestStations,
     # Operations (emcomm:operations)
     Tools.ListOps,
     Tools.GetOp,

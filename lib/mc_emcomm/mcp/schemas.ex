@@ -146,6 +146,30 @@ defmodule McEmcomm.MCP.Schemas do
     )
   end
 
+  @doc "A check-in ranked by `nearest_stations` (§32): the check-in plus its distance."
+  def nearest_station do
+    checkin = checkin()
+
+    distances = %{
+      "distance_m" => %{
+        "type" => "number",
+        "minimum" => 0,
+        "description" => "Straight-line distance from the place, in meters."
+      },
+      "distance_mi" => %{
+        "type" => "number",
+        "minimum" => 0,
+        "description" => "The same distance in statute miles, to one decimal place."
+      }
+    }
+
+    %{
+      checkin
+      | "properties" => Map.merge(checkin["properties"], distances),
+        "required" => checkin["required"] ++ ~w(distance_m distance_mi)
+    }
+  end
+
   def operation_location do
     object(
       %{

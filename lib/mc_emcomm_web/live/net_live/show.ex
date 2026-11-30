@@ -33,6 +33,9 @@ defmodule McEmcommWeb.NetLive.Show do
        ncs_modal?: false,
        ncs_query: "",
        ncs_results: nil,
+       nearest_ref: "",
+       nearest_point: nil,
+       nearest: nil,
        tile_url: MapHelpers.tile_url()
      )
      |> assign_markers()}
@@ -357,6 +360,34 @@ defmodule McEmcommWeb.NetLive.Show do
         </:action>
       </.table>
 
+      <section :if={is_nil(@session.ended_at)} id="nearest-to" aria-labelledby="nearest-to-heading">
+        <h2 id="nearest-to-heading" class="text-lg font-semibold mt-8">Nearest to</h2>
+        <p class="text-sm text-base-content/70">
+          Choose a place to rank the stations on the net by how close they are to it.
+        </p>
+        <form id="nearest-form" phx-change="nearest_target" phx-submit="nearest_target" class="mt-2">
+          <.input
+            type="select"
+            id="nearest-target"
+            name="target"
+            value={@nearest_ref}
+            label="Place"
+            prompt="Choose a place"
+            options={nearest_options(@session, @default_locations)}
+          />
+        </form>
+        <div :if={@nearest_ref == "point"} id="nearest-point">
+          <.map_picker
+            id="nearest-map"
+            label="Map for choosing the place to measure from"
+            point={@nearest_point}
+            tile_url={@tile_url}
+            on_submit="nearest_set_point"
+          />
+        </div>
+        <.nearest_stations nearest={@nearest} />
+      </section>
+
       <h2 class="text-lg font-semibold mt-8">On-net map</h2>
       <p class="text-sm text-base-content/70">
         <%= if is_nil(@session.ended_at) do %>
@@ -528,6 +559,22 @@ defmodule McEmcommWeb.NetLive.Show do
     end
   end
 
+  def handle_event("nearest_target", %{"target" => ref}, socket) do
+    {:noreply, socket |> assign(nearest_ref: ref) |> assign_markers()}
+  end
+
+  # The picker is only on the page while "Point on map" is the chosen place.
+  def handle_event("point_selected", %{"lat" => lat, "lng" => lng}, socket) do
+    set_nearest_point(socket, MapHelpers.point(lat, lng))
+  end
+
+  def handle_event("nearest_set_point", params, socket) do
+    case MapHelpers.parse_coordinates(params) do
+      {:ok, point} -> set_nearest_point(socket, point)
+      :error -> {:noreply, put_flash(socket, :error, MapHelpers.invalid_coordinates_message())}
+    end
+  end
+
   def handle_event("check_out", %{"id" => id}, socket) do
     case find_checkin(socket, id) do
       %NetCheckin{ended_at: nil} = checkin ->
@@ -609,9 +656,55 @@ defmodule McEmcommWeb.NetLive.Show do
     end
   end
 
+  defp set_nearest_point(socket, point) do
+    {:noreply,
+     socket
+     |> assign(nearest_ref: "point", nearest_point: point)
+     |> assign_markers()
+     |> MapHelpers.push_point("nearest-map", point)}
+  end
+
+  # The ranking is recomputed with the markers, so it follows every check-in,
+  # APRS position, and operation change that reaches this page (§32). A place
+  # that no longer resolves (its operation was unassigned) clears the choice.
+  defp assign_nearest(socket) do
+    %{session: session, nearest_ref: ref, nearest_point: point} = socket.assigns
+
+    target =
+      cond do
+        not is_nil(session.ended_at) -> :error
+        ref == "point" and is_nil(point) -> :pending
+        ref == "point" -> {:ok, %{name: "the map point", point: point}}
+        true -> Net.nearest_target(session, ref)
+      end
+
+    case target do
+      {:ok, %{name: name, point: point}} ->
+        nearest = session |> Net.nearest_stations(point) |> Map.merge(%{name: name, point: point})
+        assign(socket, nearest: nearest)
+
+      :pending ->
+        assign(socket, nearest: nil)
+
+      :error ->
+        assign(socket, nearest: nil, nearest_ref: "")
+    end
+  end
+
+  defp nearest_options(session, default_locations) do
+    operation_location_options(session) ++
+      default_location_options(default_locations) ++ [{"Point on map…", "point"}]
+  end
+
+  defp nearest_marker(%{nearest: %{name: name, point: point}}),
+    do: [%{point: point, title: "Nearest to: #{name}"}]
+
+  defp nearest_marker(_assigns), do: []
+
   # While the net is live the map tracks who is on frequency right now; once
   # it ends, the map becomes the record of everyone who checked in.
   defp assign_markers(socket) do
+    socket = assign_nearest(socket)
     session = socket.assigns.session
 
     checkins =
@@ -626,7 +719,9 @@ defmodule McEmcommWeb.NetLive.Show do
       |> Enum.uniq_by(&{&1.call_sign, &1.location_point && &1.location_point.coordinates})
       |> Enum.map(fn c -> %{point: c.location_point, title: marker_title(c)} end)
 
-    assign(socket, net_markers_json: MapHelpers.markers_json(markers))
+    assign(socket,
+      net_markers_json: MapHelpers.markers_json(markers ++ nearest_marker(socket.assigns))
+    )
   end
 
   defp marker_title(checkin) do

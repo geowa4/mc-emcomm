@@ -24,6 +24,10 @@ defmodule McEmcomm.Net do
     Phoenix.PubSub.subscribe(@pubsub, topic(net_session_id))
   end
 
+  def unsubscribe(net_session_id) do
+    Phoenix.PubSub.unsubscribe(@pubsub, topic(net_session_id))
+  end
+
   @doc """
   Subscribes to `{:nets_changed, reason}`, sent whenever the set of active
   nets, their keywords or operations, or their open check-ins change: the
@@ -298,6 +302,93 @@ defmodule McEmcomm.Net do
         error
     end
     |> notify_nets_changed(:checkin)
+  end
+
+  ## Nearest stations (§32)
+
+  @doc "The nets on the air that are assigned to the operation, newest first."
+  @spec list_active_sessions_for_operation(integer()) :: [NetSession.t()]
+  def list_active_sessions_for_operation(operation_id) do
+    NetSession
+    |> where([n], is_nil(n.ended_at) and n.operation_id == ^operation_id)
+    |> order_by([n], desc: n.started_at, desc: n.id)
+    |> Repo.all()
+  end
+
+  @doc """
+  Resolves a "nearest to" target on `session` from the same client refs a
+  check-in's location uses: `"default:ID"` (a catalog location) or `"op:ID"`
+  (a location of the operation the net is assigned to). Anything else,
+  including an operation location of another operation, is `:error`.
+  """
+  @spec nearest_target(NetSession.t(), term()) ::
+          {:ok, %{name: String.t(), point: Geo.Point.t()}} | :error
+  def nearest_target(%NetSession{} = session, ref)
+      when is_binary(ref) and ref not in ["", "qth"] do
+    case resolve_location(ref, nil, session) do
+      %{"location_name" => name, "location_point" => %Geo.Point{} = point} ->
+        {:ok, %{name: name, point: point}}
+
+      _unresolved ->
+        :error
+    end
+  end
+
+  def nearest_target(%NetSession{}, _ref), do: :error
+
+  @nearest_default_limit 10
+
+  @doc """
+  The stations on the air nearest to `point`: the open check-ins of the given
+  net (or nets) that carry a position, nearest first by straight-line
+  distance (`ST_Distance` on geography, meters), ties broken by call sign,
+  at most `limit` of them. A call sign with more than one open check-in
+  counts once, at its most recent one.
+
+  Returns the ranked `stations` (`%{checkin: check-in with its member,
+  distance_m: float}`) and `unlocated_count`, the number of stations on the
+  air that have no position and so could not be ranked. An ended net has no
+  open check-ins, so it has no nearest stations.
+  """
+  @spec nearest_stations(NetSession.t() | [NetSession.t()], Geo.Point.t(), pos_integer()) ::
+          %{
+            stations: [%{checkin: NetCheckin.t(), distance_m: float()}],
+            unlocated_count: non_neg_integer()
+          }
+  def nearest_stations(sessions, point, limit \\ @nearest_default_limit)
+
+  def nearest_stations(%NetSession{} = session, point, limit),
+    do: nearest_stations([session], point, limit)
+
+  def nearest_stations([], %Geo.Point{}, _limit), do: %{stations: [], unlocated_count: 0}
+
+  def nearest_stations(sessions, %Geo.Point{} = point, limit)
+      when is_list(sessions) and is_integer(limit) and limit > 0 do
+    session_ids = Enum.map(sessions, & &1.id)
+
+    on_air =
+      from c in NetCheckin,
+        where: c.net_session_id in ^session_ids and is_nil(c.ended_at),
+        distinct: c.call_sign,
+        order_by: [asc: c.call_sign, desc: c.recorded_at, desc: c.id]
+
+    ranked =
+      from c in subquery(on_air),
+        where: not is_nil(c.location_point),
+        order_by: [asc: fragment("ST_Distance(?, ?)", c.location_point, ^point), asc: c.call_sign],
+        limit: ^limit,
+        select: {c, fragment("ST_Distance(?, ?)", c.location_point, ^point)}
+
+    unlocated = from c in subquery(on_air), where: is_nil(c.location_point), select: count()
+
+    {checkins, distances} = ranked |> Repo.all() |> Enum.unzip()
+
+    stations =
+      checkins
+      |> Repo.preload(:member)
+      |> Enum.zip_with(distances, &%{checkin: &1, distance_m: &2})
+
+    %{stations: stations, unlocated_count: Repo.one(unlocated)}
   end
 
   ## APRS positions

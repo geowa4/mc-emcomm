@@ -60,6 +60,16 @@ defmodule McEmcomm.MCP.Tools.Present do
     }
   end
 
+  @doc "A station ranked by `McEmcomm.Net.nearest_stations/3`."
+  def nearest_station(%{checkin: %NetCheckin{} = checkin, distance_m: distance_m}) do
+    checkin
+    |> checkin()
+    |> Map.merge(%{
+      "distance_m" => Float.round(distance_m / 1, 1),
+      "distance_mi" => Float.round(distance_m / 1609.344, 1)
+    })
+  end
+
   defp member_name(%Member{name: name}), do: name
   defp member_name(_member), do: nil
 

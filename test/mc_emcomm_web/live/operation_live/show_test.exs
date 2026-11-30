@@ -26,6 +26,76 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
     assert has_element?(lv, "#rsvp-form")
   end
 
+  describe "nearest stations (§32)" do
+    defp check_in_at(session, call_sign, lat) do
+      location =
+        McEmcommFixtures.default_location_fixture(%{
+          point: McEmcommFixtures.geo_point(-77.6088, lat)
+        })
+
+      {:ok, checkin} =
+        McEmcomm.Net.check_in(session, %{
+          "call_sign" => call_sign,
+          "location_ref" => "default:#{location.id}"
+        })
+
+      checkin
+    end
+
+    test "ranks the stations on the operation's net and follows it live", %{conn: conn} do
+      member = McEmcommFixtures.member_fixture()
+      operation = McEmcommFixtures.operation_fixture()
+      [location] = operation.locations
+
+      {:ok, lv, _html} =
+        conn |> log_in_user(member.user) |> live(~p"/app/operations/#{operation.id}")
+
+      # Nothing is asked for until a location's button is pressed.
+      refute has_element?(lv, "#nearest-no-net")
+
+      lv |> element("#nearest-location-#{location.id}") |> render_click()
+      assert has_element?(lv, "#nearest-no-net")
+      refute has_element?(lv, "#nearest-stations")
+
+      # A net starting for the operation is picked up without a reload.
+      session =
+        McEmcommFixtures.net_session_fixture(member, %{"operation_id" => operation.id})
+
+      assert has_element?(lv, "#nearest-empty")
+      refute has_element?(lv, "#nearest-no-net")
+
+      far = check_in_at(session, "W2FAR", 43.4)
+      near = check_in_at(session, "W2NEAR", 43.16)
+
+      ids =
+        lv
+        |> element("#nearest-stations")
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("li")
+        |> LazyHTML.attribute("id")
+
+      assert ids == ["nearest-station-#{near.id}", "nearest-station-#{far.id}"]
+      assert has_element?(lv, "#nearest-nets a[href='/app/net/#{session.id}']")
+
+      # A net that is not this operation's contributes nothing.
+      other = McEmcommFixtures.net_session_fixture(McEmcommFixtures.member_fixture())
+      stray = check_in_at(other, "W2STRAY", 43.157)
+      refute has_element?(lv, "#nearest-station-#{stray.id}")
+
+      # Pressing the button again closes the list.
+      lv |> element("#nearest-location-#{location.id}") |> render_click()
+      refute has_element?(lv, "#nearest-stations")
+
+      lv |> element("#nearest-location-#{location.id}") |> render_click()
+      assert has_element?(lv, "#nearest-station-#{near.id}")
+
+      {:ok, _} = McEmcomm.Net.end_session(session)
+      assert has_element?(lv, "#nearest-no-net")
+      refute has_element?(lv, "#nearest-stations")
+    end
+  end
+
   test "draws GPX routes on the map and lists them in text", %{conn: conn} do
     operation = McEmcommFixtures.operation_fixture()
     attachment = McEmcommFixtures.operation_attachment_fixture(operation)

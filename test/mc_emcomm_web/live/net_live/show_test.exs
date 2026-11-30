@@ -58,6 +58,131 @@ defmodule McEmcommWeb.NetLive.ShowTest do
     assert has_element?(lv, "#net-map[data-markers*='NW']")
   end
 
+  describe "nearest to (§32)" do
+    defp place(name, lat) do
+      McEmcommFixtures.default_location_fixture(%{
+        name: name,
+        point: McEmcommFixtures.geo_point(-77.6, lat)
+      })
+    end
+
+    defp check_in_at(session, call_sign, location) do
+      {:ok, checkin} =
+        McEmcomm.Net.check_in(session, %{
+          "call_sign" => call_sign,
+          "location_ref" => "default:#{location.id}"
+        })
+
+      checkin
+    end
+
+    defp nearest_order(lv) do
+      lv
+      |> element("#nearest-stations")
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("li")
+      |> LazyHTML.attribute("id")
+    end
+
+    test "ranks the stations on the net from a chosen place and follows the net", %{conn: conn} do
+      member = McEmcommFixtures.member_fixture()
+      target = place("EOC", 43.0)
+      near_post = place("Near Post", 43.01)
+      far_post = place("Far Post", 43.3)
+      session = McEmcommFixtures.net_session_fixture(member)
+      far = check_in_at(session, "W2FAR", far_post)
+      {:ok, _} = McEmcomm.Net.check_in(session, %{"call_sign" => "W2LOST"})
+
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/net/#{session.id}")
+
+      assert has_element?(lv, "#nearest-target option[value='default:#{target.id}']")
+      assert has_element?(lv, "#nearest-target option[value='point']")
+      refute has_element?(lv, "#nearest-stations")
+
+      lv |> form("#nearest-form", %{"target" => "default:#{target.id}"}) |> render_change()
+
+      assert has_element?(lv, "#nearest-heading", "EOC")
+      assert has_element?(lv, "#nearest-station-#{far.id}", "W2FAR")
+      assert has_element?(lv, "#nearest-station-#{far.id}", "Far Post")
+      assert has_element?(lv, "#nearest-station-#{far.id}", "mi")
+      assert has_element?(lv, "#nearest-unlocated", "1 station")
+      # The chosen place is drawn on the net map too.
+      assert has_element?(lv, "#net-map[data-markers*='Nearest to: EOC']")
+
+      # A station checking in closer is ranked first without a reload.
+      near = check_in_at(session, "W2NEAR", near_post)
+      assert nearest_order(lv) == ["nearest-station-#{near.id}", "nearest-station-#{far.id}"]
+
+      # Leaving the net takes the station off the list.
+      {:ok, _} = McEmcomm.Net.check_out(near)
+      assert nearest_order(lv) == ["nearest-station-#{far.id}"]
+    end
+
+    test "offers the assigned operation's locations", %{conn: conn} do
+      member = McEmcommFixtures.member_fixture()
+      operation = McEmcommFixtures.operation_fixture()
+      [location] = operation.locations
+
+      session =
+        McEmcommFixtures.net_session_fixture(member, %{"operation_id" => operation.id})
+
+      checkin = check_in_at(session, "W2HERE", place("Post", 43.2))
+
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/net/#{session.id}")
+
+      lv |> form("#nearest-form", %{"target" => "op:#{location.id}"}) |> render_change()
+      assert has_element?(lv, "#nearest-station-#{checkin.id}")
+
+      # Unassigning the operation removes the place and so the list.
+      {:ok, _} = McEmcomm.Net.assign_operation(session, nil)
+      refute has_element?(lv, "#nearest-target option[value='op:#{location.id}']")
+      refute has_element?(lv, "#nearest-stations")
+    end
+
+    test "measures from a point clicked on the map or typed as coordinates", %{conn: conn} do
+      member = McEmcommFixtures.member_fixture()
+      session = McEmcommFixtures.net_session_fixture(member)
+      checkin = check_in_at(session, "W2HERE", place("Post", 43.2))
+
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/net/#{session.id}")
+
+      refute has_element?(lv, "#nearest-map")
+      lv |> form("#nearest-form", %{"target" => "point"}) |> render_change()
+      assert has_element?(lv, "#nearest-map")
+      refute has_element?(lv, "#nearest-stations")
+
+      render_hook(lv, "point_selected", %{"lat" => 43.2, "lng" => -77.6})
+      assert has_element?(lv, "#nearest-station-#{checkin.id}", "0.0 mi")
+      assert_push_event(lv, "picker:set_point", %{id: "nearest-map", lat: 43.2})
+
+      lv
+      |> form("#nearest-map-coordinates", %{"lat" => "43.0", "lng" => "-77.6"})
+      |> render_submit()
+
+      refute has_element?(lv, "#nearest-station-#{checkin.id}", "0.0 mi")
+      assert has_element?(lv, "#nearest-station-#{checkin.id}", "mi")
+
+      lv |> form("#nearest-map-coordinates", %{"lat" => "91", "lng" => "0"}) |> render_submit()
+      assert has_element?(lv, "#flash-error")
+    end
+
+    test "says so when nobody on the net has a position, and goes away when the net ends", %{
+      conn: conn
+    } do
+      member = McEmcommFixtures.member_fixture()
+      target = place("EOC", 43.0)
+      session = McEmcommFixtures.net_session_fixture(member)
+
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/net/#{session.id}")
+      lv |> form("#nearest-form", %{"target" => "default:#{target.id}"}) |> render_change()
+      assert has_element?(lv, "#nearest-empty")
+
+      {:ok, _} = McEmcomm.Net.end_session(session)
+      refute has_element?(lv, "#nearest-to")
+    end
+  end
+
   test "an ended net's map shows everyone who checked in", %{conn: conn} do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2NCO"})
     location = McEmcommFixtures.default_location_fixture(%{name: "NW"})
