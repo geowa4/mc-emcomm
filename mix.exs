@@ -101,6 +101,9 @@ defmodule McEmcomm.MixProject do
       {:geo, "~> 4.1"},
       {:geo_postgis, "~> 3.7"},
 
+      # GPX route files (McEmcomm.Gpx is the only caller)
+      {:saxy, "~> 1.7"},
+
       # APRS-IS packet parsing (McEmcomm.Aprs.Packet is the only caller)
       {:aprs, "~> 1.0"},
 

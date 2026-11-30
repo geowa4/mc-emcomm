@@ -176,6 +176,23 @@ defmodule McEmcomm.MCP.Schemas do
     )
   end
 
+  def operation_route do
+    object(
+      %{
+        "id" => id("Route id."),
+        "name" => string("Route name, from the GPX file."),
+        "length_m" => %{
+          "type" => "number",
+          "minimum" => 0,
+          "description" => "Length of the route in meters."
+        },
+        "position" => %{"type" => "integer", "description" => "Display order."},
+        "attachment" => operation_attachment()
+      },
+      ~w(id name length_m position attachment)
+    )
+  end
+
   def attendance do
     object(
       %{

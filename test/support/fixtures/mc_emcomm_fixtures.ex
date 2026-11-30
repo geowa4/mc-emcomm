@@ -94,6 +94,30 @@ defmodule McEmcomm.McEmcommFixtures do
     operation
   end
 
+  @doc "An attachment record on `operation` (no object is stored; storage is mocked)."
+  def operation_attachment_fixture(operation, attrs \\ %{}) do
+    {:ok, attachment} =
+      Operations.create_operation_attachment(
+        Map.merge(
+          %{
+            operation_id: operation.id,
+            key: "operation-attachments/#{System.unique_integer([:positive])}.gpx",
+            filename: "course.gpx",
+            content_type: "application/gpx+xml",
+            description: "Course",
+            uploaded_by_id: operation.created_by_id
+          },
+          attrs
+        )
+      )
+
+    attachment
+  end
+
+  @doc "The contents of a GPX file under `test/support/fixtures/gpx`."
+  def gpx_fixture(name),
+    do: File.read!(Path.expand(Path.join("gpx", name), __DIR__))
+
   def document_fixture(attrs \\ %{}) do
     {:ok, document} =
       Content.create_document(

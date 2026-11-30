@@ -16,8 +16,21 @@ defmodule McEmcomm.Storage do
   @doc "Presigned POST form for an `allow_upload(external: ...)` upload target."
   def presign_upload(key, content_type), do: client().presign_upload(key, content_type)
 
+  @download_url_ttl_seconds 300
+
   @doc "Short-lived signed GET URL for viewing/downloading an object."
   def presign_download_url(key), do: client().presign_download_url(key)
+
+  @doc "How long a `presign_download_url/1` link stays valid (§11)."
+  @spec download_url_ttl_seconds() :: pos_integer()
+  def download_url_ttl_seconds, do: @download_url_ttl_seconds
+
+  @doc """
+  Reads an object's bytes into memory (used to parse an uploaded GPX file,
+  §31). Uploads are capped at 8 MB (§11), which bounds what this returns.
+  """
+  @spec get_object(String.t()) :: {:ok, binary()} | {:error, term()}
+  def get_object(key), do: client().get_object(key)
 
   @doc "Permanently deletes an object (used when purging a member's uploads on deletion, §20)."
   def delete_object(key), do: client().delete_object(key)

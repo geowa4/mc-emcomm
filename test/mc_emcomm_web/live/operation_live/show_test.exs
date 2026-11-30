@@ -26,6 +26,54 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
     assert has_element?(lv, "#rsvp-form")
   end
 
+  test "draws GPX routes on the map and lists them in text", %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture()
+    attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+    expect(StorageMock, :get_object, fn _key ->
+      {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+    end)
+
+    {:ok, %{routes: [loop_25, loop_50, _unnamed]}} = Operations.import_gpx(attachment)
+    member = McEmcommFixtures.member_fixture()
+
+    {:ok, lv, _html} =
+      conn |> log_in_user(member.user) |> live(~p"/app/operations/#{operation.id}")
+
+    assert has_element?(lv, "#operation-route-#{loop_25.id}", "25 Mile Loop")
+    assert has_element?(lv, "#operation-route-#{loop_50.id}", "mi")
+
+    routes =
+      lv
+      |> element("#operation-map")
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.attribute("data-routes")
+      |> hd()
+      |> Jason.decode!()
+
+    assert [
+             %{"name" => "25 Mile Loop", "color" => "#0072B2", "lines" => [[first | _]]},
+             %{"name" => "50 Mile Loop", "color" => "#D55E00", "lines" => [_, _]},
+             %{"name" => "course 3"}
+           ] = routes
+
+    # Leaflet order: latitude, then longitude.
+    assert first == [43.258, -77.602]
+  end
+
+  test "an operation with no routes has no routes section", %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture()
+    member = McEmcommFixtures.member_fixture()
+
+    {:ok, lv, _html} =
+      conn |> log_in_user(member.user) |> live(~p"/app/operations/#{operation.id}")
+
+    refute has_element?(lv, "#operation-routes")
+    refute has_element?(lv, "#operation-locations-empty")
+    assert has_element?(lv, "#operation-map[data-routes='[]']")
+  end
+
   test "an approved member can RSVP and then change their answer", %{conn: conn} do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2RSV"})
     operation = McEmcommFixtures.operation_fixture()

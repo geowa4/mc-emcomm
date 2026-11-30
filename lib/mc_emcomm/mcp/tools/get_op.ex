@@ -16,7 +16,7 @@ defmodule McEmcomm.MCP.Tools.GetOp do
   def description,
     do:
       "Returns one operation with its named geofenced locations, attachment metadata " <>
-        "(files are downloaded on the website), and attendance."
+        "(download a file with get_op_attachment_url; routes are in list_op_routes), and attendance."
 
   @impl true
   def input_schema,

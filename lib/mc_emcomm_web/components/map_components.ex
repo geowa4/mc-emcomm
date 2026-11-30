@@ -13,12 +13,18 @@ defmodule McEmcommWeb.MapComponents do
   alias McEmcommWeb.MapHelpers
 
   @doc """
-  A read-only map of markers, named for assistive technology. The page is
-  expected to list the same places in text nearby.
+  A read-only map of markers and, optionally, route lines (§31), named for
+  assistive technology. The page is expected to list the same places and
+  routes in text nearby.
   """
   attr :id, :string, required: true
   attr :label, :string, required: true, doc: "the accessible name of the map"
   attr :markers_json, :string, required: true
+
+  attr :routes_json, :string,
+    default: "[]",
+    doc: "route lines from `McEmcommWeb.MapHelpers.routes_json/1`"
+
   attr :tile_url, :string, default: nil
   attr :rest, :global
 
@@ -32,6 +38,7 @@ defmodule McEmcommWeb.MapComponents do
       role="region"
       aria-label={@label}
       data-markers={@markers_json}
+      data-routes={@routes_json}
       data-tile-url={@tile_url}
       {@rest}
     >

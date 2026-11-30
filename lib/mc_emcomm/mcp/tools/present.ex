@@ -18,6 +18,7 @@ defmodule McEmcomm.MCP.Tools.Present do
   alias McEmcomm.Operations.OperationAttachment
   alias McEmcomm.Operations.OperationAttendance
   alias McEmcomm.Operations.OperationLocation
+  alias McEmcomm.Operations.OperationRoute
   alias McEmcomm.Operations.OperationRsvp
 
   def datetime(nil), do: nil
@@ -101,6 +102,17 @@ defmodule McEmcomm.MCP.Tools.Present do
       "filename" => attachment.filename,
       "content_type" => attachment.content_type,
       "description" => attachment.description
+    }
+  end
+
+  @doc "A GPX route (§31) with the attachment it was read from; the line itself is not sent."
+  def operation_route(%OperationRoute{} = route, %OperationAttachment{} = attachment) do
+    %{
+      "id" => route.id,
+      "name" => route.name,
+      "length_m" => route.length_m,
+      "position" => route.position,
+      "attachment" => operation_attachment(attachment)
     }
   end
 

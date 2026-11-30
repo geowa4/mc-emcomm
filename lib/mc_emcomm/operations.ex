@@ -1,7 +1,7 @@
 defmodule McEmcomm.Operations do
   @moduledoc """
-  Operations, their named geofenced locations, attachments, RSVPs, and
-  attendance. An RSVP is a member's intent to attend, recorded before the
+  Operations, their named geofenced locations, attachments, GPX routes (§31),
+  RSVPs, and attendance. An RSVP is a member's intent to attend, recorded before the
   operation ends; attendance is who actually showed up, RSVP or not.
 
   Geofence matching (§10 of the spec) queries `operation_locations` joined to
@@ -11,10 +11,12 @@ defmodule McEmcomm.Operations do
 
   import Ecto.Query, warn: false
 
+  alias McEmcomm.Gpx
   alias McEmcomm.Operations.Operation
   alias McEmcomm.Operations.OperationAttachment
   alias McEmcomm.Operations.OperationAttendance
   alias McEmcomm.Operations.OperationLocation
+  alias McEmcomm.Operations.OperationRoute
   alias McEmcomm.Operations.OperationRsvp
   alias McEmcomm.Repo
   alias McEmcomm.Storage
@@ -59,7 +61,7 @@ defmodule McEmcomm.Operations do
     |> Repo.exists?()
   end
 
-  @preloads [:locations, :attachments, attendance: :member, rsvps: :member]
+  @preloads [:locations, :attachments, :routes, attendance: :member, rsvps: :member]
 
   def get_operation!(id) do
     Operation
@@ -139,14 +141,15 @@ defmodule McEmcomm.Operations do
   end
 
   @doc """
-  Creates a new operation from `source`, carrying over its locations and
-  attachments in one transaction. `attrs` supplies the new title, description,
+  Creates a new operation from `source`, carrying over its locations,
+  attachments, and routes in one transaction. `attrs` supplies the new title, description,
   window, and visibility (the window is never copied). Each attachment's object
   is copied to a fresh key so the two operations never share storage, and the
-  copies are recorded as uploaded by `uploaded_by_id`.
+  copies are recorded as uploaded by `uploaded_by_id`. Routes are copied as
+  stored (the file is not read again) and belong to the copied attachment.
   """
   def copy_operation(%Operation{} = source, attrs, uploaded_by_id) do
-    source = Repo.preload(source, [:locations, :attachments])
+    source = Repo.preload(source, [:locations, :attachments, :routes])
 
     Ecto.Multi.new()
     |> Ecto.Multi.insert(:operation, Operation.changeset(%Operation{}, attrs))
@@ -181,10 +184,35 @@ defmodule McEmcomm.Operations do
         |> repo.insert()
       end)
     end)
+    |> Ecto.Multi.run(:routes, fn repo, %{operation: operation, attachments: attachments} ->
+      copied_attachment_ids =
+        source.attachments
+        |> Enum.zip(attachments)
+        |> Map.new(fn {original, copy} -> {original.id, copy.id} end)
+
+      insert_all_or_error(source.routes, fn route ->
+        %OperationRoute{
+          operation_id: operation.id,
+          attachment_id: Map.fetch!(copied_attachment_ids, route.attachment_id),
+          name: route.name,
+          position: route.position,
+          path: route.path,
+          length_m: route.length_m
+        }
+        |> OperationRoute.changeset()
+        |> repo.insert()
+      end)
+    end)
     |> Repo.transaction()
     |> case do
-      {:ok, %{operation: operation, locations: locations, attachments: attachments}} ->
-        {:ok, %{operation | locations: locations, attachments: attachments}}
+      {:ok, %{operation: operation} = copied} ->
+        {:ok,
+         %{
+           operation
+           | locations: copied.locations,
+             attachments: copied.attachments,
+             routes: copied.routes
+         }}
 
       {:error, _step, changeset, _} ->
         {:error, changeset}
@@ -224,8 +252,180 @@ defmodule McEmcomm.Operations do
     %OperationAttachment{} |> OperationAttachment.changeset(attrs) |> Repo.insert()
   end
 
+  @doc "Deletes the attachment's record; routes read from it go with it (§31)."
   def delete_operation_attachment(%OperationAttachment{} = attachment),
     do: Repo.delete(attachment)
+
+  ## GPX routes and waypoints (§31)
+
+  # Douglas-Peucker tolerance in degrees, about 5 m here: a ride recorded at
+  # one point per second shrinks to a few hundred points with no visible
+  # change at street zoom.
+  @simplify_tolerance_degrees 0.00005
+
+  @doc "Whether the attachment is a GPX file, going by its file name."
+  @spec gpx_attachment?(OperationAttachment.t()) :: boolean()
+  def gpx_attachment?(%OperationAttachment{filename: filename}), do: Gpx.gpx_filename?(filename)
+
+  @doc """
+  Reads a GPX attachment from storage and replaces the routes drawn from it:
+  one per `trk`/`rte`, named after the file when the file does not name it,
+  simplified for the map. Running it again for the same attachment gives the
+  same routes, so it is also how an admin gets the waypoint list back.
+
+  Waypoints are returned, not saved — the admin chooses which become
+  locations (`import_waypoints/3`). Each comes back with a usable name:
+  unnamed ones are numbered and repeats within the file are told apart.
+
+  `{:error, :unavailable}` when the object cannot be read and
+  `{:error, :invalid_gpx}` when it is not GPX; neither touches existing routes.
+  """
+  @spec import_gpx(OperationAttachment.t()) ::
+          {:ok, %{routes: [OperationRoute.t()], waypoints: [Gpx.waypoint()]}}
+          | {:error, :unavailable | :invalid_gpx}
+  def import_gpx(%OperationAttachment{} = attachment) do
+    with {:ok, xml} <- read_attachment(attachment),
+         {:ok, gpx} <- Gpx.parse(xml) do
+      {:ok,
+       %{
+         routes: replace_routes(attachment, gpx.routes),
+         waypoints: name_waypoints(gpx.waypoints)
+       }}
+    end
+  end
+
+  defp read_attachment(%OperationAttachment{key: key}) do
+    case Storage.get_object(key) do
+      {:ok, xml} when is_binary(xml) -> {:ok, xml}
+      _unreadable -> {:error, :unavailable}
+    end
+  end
+
+  defp replace_routes(attachment, parsed_routes) do
+    {:ok, routes} =
+      Repo.transaction(fn ->
+        Repo.delete_all(where(OperationRoute, [r], r.attachment_id == ^attachment.id))
+
+        first_position =
+          Repo.aggregate(
+            where(OperationRoute, [r], r.operation_id == ^attachment.operation_id),
+            :count
+          )
+
+        parsed_routes
+        |> Enum.with_index()
+        |> Enum.each(fn {route, index} ->
+          %OperationRoute{
+            operation_id: attachment.operation_id,
+            attachment_id: attachment.id,
+            name: route_name(route, index, parsed_routes, attachment),
+            position: first_position + index,
+            path: %Geo.MultiLineString{coordinates: route.segments, srid: 4326}
+          }
+          |> OperationRoute.changeset()
+          |> Repo.insert!()
+        end)
+
+        # The length is measured on the line as uploaded (both expressions
+        # read the row's old `path`), then the stored line is simplified.
+        Repo.update_all(
+          from(r in OperationRoute,
+            where: r.attachment_id == ^attachment.id,
+            update: [
+              set: [
+                length_m: fragment("ST_Length(?)", r.path),
+                path:
+                  fragment(
+                    "ST_Multi(ST_Simplify(?::geometry, ?, true))::geography",
+                    r.path,
+                    ^@simplify_tolerance_degrees
+                  )
+              ]
+            ]
+          ),
+          []
+        )
+
+        Repo.all(
+          from r in OperationRoute,
+            where: r.attachment_id == ^attachment.id,
+            order_by: [asc: r.position, asc: r.id]
+        )
+      end)
+
+    routes
+  end
+
+  defp route_name(%{name: name}, _index, _routes, _attachment) when is_binary(name),
+    do: String.slice(name, 0, OperationRoute.name_max_length())
+
+  defp route_name(_route, _index, [_only], attachment), do: file_title(attachment)
+
+  defp route_name(_route, index, _routes, attachment),
+    do: "#{file_title(attachment)} #{index + 1}"
+
+  # Leaves room for the " 12" a multi-route file's unnamed routes get.
+  defp file_title(%OperationAttachment{filename: filename}),
+    do: filename |> Path.rootname() |> String.slice(0, OperationRoute.name_max_length() - 10)
+
+  # `operation_locations.name` is unique per operation, so two waypoints that
+  # share a name in the file become "Rest Stop" and "Rest Stop (2)".
+  defp name_waypoints(waypoints) do
+    {named, _seen} =
+      waypoints
+      |> Enum.with_index(1)
+      |> Enum.map_reduce(%{}, fn {waypoint, number}, seen ->
+        base = String.slice(waypoint.name || "Waypoint #{number}", 0, 240)
+        count = Map.get(seen, base, 0) + 1
+        name = if count == 1, do: base, else: "#{base} (#{count})"
+        {%{waypoint | name: name}, Map.put(seen, base, count)}
+      end)
+
+    named
+  end
+
+  @doc """
+  Adds the chosen GPX waypoints to the operation as locations with the given
+  geofence radius, after its existing ones; a waypoint's description becomes
+  the location's notes. A waypoint whose name the operation already uses is
+  skipped, so importing the same file twice adds nothing.
+  """
+  @spec import_waypoints(Operation.t(), [Gpx.waypoint()], term()) ::
+          {:ok, %{added: non_neg_integer(), skipped: non_neg_integer()}}
+          | {:error, Ecto.Changeset.t()}
+  def import_waypoints(%Operation{} = operation, waypoints, geofence_radius_m) do
+    first_position =
+      Repo.aggregate(where(OperationLocation, [l], l.operation_id == ^operation.id), :count)
+
+    Repo.transaction(fn ->
+      waypoints
+      |> Enum.with_index(first_position)
+      |> Enum.map(fn {waypoint, position} ->
+        insert_waypoint(operation, waypoint, position, geofence_radius_m)
+      end)
+      |> Enum.frequencies()
+      |> then(&%{added: Map.get(&1, :added, 0), skipped: Map.get(&1, :skipped, 0)})
+    end)
+  end
+
+  # With `on_conflict: :nothing` a skipped row comes back without an id.
+  defp insert_waypoint(operation, waypoint, position, geofence_radius_m) do
+    changeset =
+      OperationLocation.changeset(%OperationLocation{}, %{
+        operation_id: operation.id,
+        name: waypoint.name,
+        point: waypoint.point,
+        geofence_radius_m: geofence_radius_m,
+        notes: waypoint.description,
+        position: position
+      })
+
+    case Repo.insert(changeset, on_conflict: :nothing, conflict_target: [:operation_id, :name]) do
+      {:ok, %OperationLocation{id: nil}} -> :skipped
+      {:ok, _location} -> :added
+      {:error, changeset} -> Repo.rollback(changeset)
+    end
+  end
 
   ## Attendance
 

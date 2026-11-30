@@ -147,6 +147,189 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
     assert html =~ "plan.txt"
   end
 
+  describe "GPX attachments (§31)" do
+    defp upload_gpx(lv, filename, type \\ "application/gpx+xml") do
+      file =
+        file_input(lv, "#attachment-form", :attachment, [
+          %{name: filename, content: "uploaded straight to the bucket", type: type}
+        ])
+
+      render_upload(file, filename)
+      lv |> element("#attachment-form") |> render_submit(%{description: "Course"})
+    end
+
+    test "uploading one draws its routes and offers its waypoints", %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture()
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+      assert has_element?(lv, "#attachment-gpx-note")
+      assert has_element?(lv, "#operation-routes-empty")
+      refute has_element?(lv, "#waypoint-import-form")
+
+      # A browser that does not know `.gpx` reports no type at all.
+      expect(StorageMock, :presign_upload, fn key, "application/gpx+xml" ->
+        %{url: "https://tigris.example.com/upload", fields: %{"key" => key}}
+      end)
+
+      expect(StorageMock, :get_object, fn "operation-attachments/" <> _ ->
+        {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+      end)
+
+      upload_gpx(lv, "charity.gpx", "")
+
+      operation = Operations.get_operation!(operation.id)
+
+      assert [%{filename: "charity.gpx", content_type: "application/gpx+xml"} = attachment] =
+               operation.attachments
+
+      assert [loop_25, _loop_50, _unnamed] = operation.routes
+      assert has_element?(lv, "#operation-route-#{loop_25.id}", "25 Mile Loop")
+      assert has_element?(lv, "#operation-route-#{loop_25.id}", "from charity.gpx")
+      assert has_element?(lv, "#read-gpx-#{attachment.id}")
+      refute has_element?(lv, "#operation-routes-empty")
+
+      # Waypoints are offered, all selected, and nothing is a location yet.
+      assert has_element?(lv, "#waypoint-import-form", "Waypoints in charity.gpx")
+      assert has_element?(lv, "#waypoint-0", "Start / Finish")
+      assert has_element?(lv, "#waypoint-0", "Registration tent & net control")
+      assert has_element?(lv, "#waypoint-0-checkbox[checked]")
+      assert has_element?(lv, "#waypoint-2", "Waypoint 3")
+      assert [%{name: "Primary Site"}] = operation.locations
+
+      # Choosing only the rest stop adds only the rest stop.
+      lv
+      |> form("#waypoint-import-form")
+      |> render_submit(%{"waypoints" => ["", "1"], "geofence_radius_m" => "200"})
+
+      assert [_primary, rest_stop] = Operations.get_operation!(operation.id).locations
+      assert {rest_stop.name, rest_stop.geofence_radius_m} == {"Rest Stop 1", 200}
+      refute has_element?(lv, "#waypoint-import-form")
+    end
+
+    test "the selection is kept on the server and a taken name cannot be chosen", %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture(%{}, %{"name" => "Rest Stop 1"})
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+      expect(StorageMock, :get_object, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+      end)
+
+      lv |> element("#read-gpx-#{attachment.id}") |> render_click()
+
+      assert has_element?(lv, "#waypoint-1-taken")
+      assert has_element?(lv, "#waypoint-1-checkbox[disabled]")
+      refute has_element?(lv, "#waypoint-1-checkbox[checked]")
+
+      lv |> element("#waypoints-select-none") |> render_click()
+      refute has_element?(lv, "#waypoint-0-checkbox[checked]")
+
+      # Submitting nothing is refused rather than silently closing the list.
+      lv |> form("#waypoint-import-form") |> render_submit(%{"waypoints" => [""]})
+      assert has_element?(lv, "#waypoint-import-form")
+
+      lv |> form("#waypoint-import-form") |> render_change(%{"waypoints" => ["", "2"]})
+      assert has_element?(lv, "#waypoint-2-checkbox[checked]")
+      refute has_element?(lv, "#waypoint-0-checkbox[checked]")
+
+      lv |> element("#waypoints-select-all") |> render_click()
+      assert has_element?(lv, "#waypoint-0-checkbox[checked]")
+
+      # A bad radius keeps the list; a forged index for the taken name is skipped.
+      lv
+      |> form("#waypoint-import-form")
+      |> render_submit(%{"waypoints" => ["0", "1", "junk"], "geofence_radius_m" => "0"})
+
+      assert has_element?(lv, "#waypoint-import-form")
+      assert [_one] = Operations.get_operation!(operation.id).locations
+
+      lv
+      |> form("#waypoint-import-form")
+      |> render_submit(%{"waypoints" => ["0", "1", "junk"], "geofence_radius_m" => "300"})
+
+      assert ["Rest Stop 1", "Start / Finish"] =
+               Operations.get_operation!(operation.id).locations |> Enum.map(& &1.name)
+
+      refute has_element?(lv, "#waypoint-import-form")
+    end
+
+    test "the waypoint list can be dismissed, and goes with its attachment", %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+      stub(StorageMock, :get_object, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+      end)
+
+      lv |> element("#read-gpx-#{attachment.id}") |> render_click()
+      lv |> element("#waypoint-import-dismiss") |> render_click()
+      refute has_element?(lv, "#waypoint-import-form")
+      assert [_, _, _] = Operations.get_operation!(operation.id).routes
+
+      lv |> element("#read-gpx-#{attachment.id}") |> render_click()
+      assert has_element?(lv, "#waypoint-import-form")
+
+      render_click(lv, "delete_attachment", %{"id" => attachment.id})
+      refute has_element?(lv, "#waypoint-import-form")
+      assert has_element?(lv, "#operation-routes-empty")
+      assert Operations.get_operation!(operation.id).routes == []
+    end
+
+    test "a file with routes only offers no waypoints", %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+      expect(StorageMock, :get_object, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("rochester_road_cycling.gpx")}
+      end)
+
+      lv |> element("#read-gpx-#{attachment.id}") |> render_click()
+
+      assert [route] = Operations.get_operation!(operation.id).routes
+      assert has_element?(lv, "#operation-route-#{route.id}", "Rochester Road Cycling")
+      refute has_element?(lv, "#waypoint-import-form")
+    end
+
+    test "a .gpx file that is not GPX, or cannot be fetched, stays a plain attachment",
+         %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture()
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+      expect(StorageMock, :presign_upload, fn key, _type ->
+        %{url: "https://tigris.example.com/upload", fields: %{"key" => key}}
+      end)
+
+      expect(StorageMock, :get_object, fn _key -> {:ok, "<html>an error page</html>"} end)
+      upload_gpx(lv, "broken.gpx")
+
+      assert [attachment] = Operations.get_operation!(operation.id).attachments
+      assert has_element?(lv, "#read-gpx-#{attachment.id}")
+      assert has_element?(lv, "#operation-routes-empty")
+
+      expect(StorageMock, :get_object, fn _key -> {:error, {:http_status, 503}} end)
+      lv |> element("#read-gpx-#{attachment.id}") |> render_click()
+      assert has_element?(lv, "#operation-routes-empty")
+
+      expect(StorageMock, :get_object, fn _key -> {:ok, "<gpx/>"} end)
+      lv |> element("#read-gpx-#{attachment.id}") |> render_click()
+      assert has_element?(lv, "#operation-routes-empty")
+
+      assert render_click(lv, "read_gpx", %{"id" => "not-an-id"}) =~ "no longer available"
+    end
+
+    test "other files are never read", %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture()
+
+      attachment =
+        McEmcommFixtures.operation_attachment_fixture(operation, %{filename: "plan.pdf"})
+
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+      refute has_element?(lv, "#read-gpx-#{attachment.id}")
+    end
+  end
+
   test "copying an operation prefills the new form and carries over locations and attachments",
        %{conn: conn} do
     source =

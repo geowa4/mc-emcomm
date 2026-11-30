@@ -14,6 +14,7 @@ defmodule McEmcomm.MCP.ToolsTest do
   alias McEmcomm.Net
   alias McEmcomm.OAuth.Scopes
   alias McEmcomm.Operations
+  alias McEmcomm.StorageMock
 
   defp context(user, scopes \\ nil) do
     scope = Scope.for_user(user)
@@ -44,6 +45,99 @@ defmodule McEmcomm.MCP.ToolsTest do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2NET"})
     admin = McEmcommFixtures.admin_scope_fixture().user
     %{member: member, member_ctx: context(member.user), admin: admin, admin_ctx: context(admin)}
+  end
+
+  describe "operation routes and attachment downloads (§31)" do
+    import Mox
+
+    setup :verify_on_exit!
+
+    setup do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+      expect(StorageMock, :get_object, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+      end)
+
+      {:ok, %{routes: routes}} = Operations.import_gpx(attachment)
+      %{operation: operation, attachment: attachment, routes: routes}
+    end
+
+    test "list_op_routes names each route, its length, and its file", %{
+      member_ctx: ctx,
+      operation: operation,
+      attachment: attachment,
+      routes: [first | _]
+    } do
+      assert %{"routes" => [route, _, _], "next_cursor" => nil} =
+               call!(ctx, "list_op_routes", %{"operation_id" => operation.id})
+
+      assert route == %{
+               "id" => first.id,
+               "name" => "25 Mile Loop",
+               "length_m" => first.length_m,
+               "position" => 0,
+               "attachment" => %{
+                 "id" => attachment.id,
+                 "filename" => "course.gpx",
+                 "content_type" => "application/gpx+xml",
+                 "description" => "Course"
+               }
+             }
+
+      assert error!(ctx, "list_op_routes", %{"operation_id" => 0}) =~ "Invalid arguments"
+      assert error!(ctx, "list_op_routes", %{"operation_id" => 999_999}) =~ "not found"
+    end
+
+    test "get_op_attachment_url signs a link for an attachment of that operation only", %{
+      member_ctx: ctx,
+      operation: operation,
+      attachment: attachment
+    } do
+      key = attachment.key
+
+      expect(StorageMock, :presign_download_url, fn ^key ->
+        "https://tigris.example.com/signed"
+      end)
+
+      assert call!(ctx, "get_op_attachment_url", %{
+               "operation_id" => operation.id,
+               "attachment_id" => attachment.id
+             }) == %{
+               "attachment" => %{
+                 "id" => attachment.id,
+                 "filename" => "course.gpx",
+                 "content_type" => "application/gpx+xml",
+                 "description" => "Course"
+               },
+               "url" => "https://tigris.example.com/signed",
+               "expires_in_seconds" => 300
+             }
+
+      # An attachment id from another operation is not signed.
+      other = McEmcommFixtures.operation_fixture()
+
+      assert error!(ctx, "get_op_attachment_url", %{
+               "operation_id" => other.id,
+               "attachment_id" => attachment.id
+             }) =~ "no attachment"
+    end
+
+    test "neither tool serves an account without an approved membership", %{
+      operation: operation,
+      attachment: attachment
+    } do
+      ctx = context(McEmcomm.AccountsFixtures.user_fixture(), Scopes.all())
+
+      for {tool, args} <- [
+            {"list_op_routes", %{"operation_id" => operation.id}},
+            {"get_op_attachment_url",
+             %{"operation_id" => operation.id, "attachment_id" => attachment.id}}
+          ] do
+        assert error!(ctx, tool, args) =~ "approved member"
+      end
+    end
   end
 
   describe "net logger" do

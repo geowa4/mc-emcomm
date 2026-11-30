@@ -19,6 +19,7 @@ defmodule McEmcommWeb.OperationLive.Show do
        operation: operation,
        member: member,
        markers_json: markers_json(operation),
+       routes_json: MapHelpers.routes_json(operation.routes),
        tile_url: MapHelpers.tile_url()
      )
      |> assign_rsvps()}
@@ -72,10 +73,11 @@ defmodule McEmcommWeb.OperationLive.Show do
 
       <h2 class="text-lg font-semibold mt-6">Locations</h2>
       <.static_map
-        :if={@operation.locations != []}
+        :if={@operation.locations != [] or @operation.routes != []}
         id="operation-map"
-        label={"Map of #{@operation.title} locations"}
+        label={"Map of #{@operation.title} locations and routes"}
         markers_json={@markers_json}
+        routes_json={@routes_json}
         tile_url={@tile_url}
       />
       <ul class="mt-2 space-y-1">
@@ -85,6 +87,31 @@ defmodule McEmcommWeb.OperationLive.Show do
           <span :if={loc.notes} class="text-base-content/70"> &mdash; {loc.notes}</span>
         </li>
       </ul>
+      <p :if={@operation.locations == []} id="operation-locations-empty" class="text-base-content/70">
+        No locations.
+      </p>
+
+      <div :if={@operation.routes != []}>
+        <h2 class="text-lg font-semibold mt-6">Routes</h2>
+        <ul id="operation-routes" class="mt-2 space-y-1">
+          <li
+            :for={{route, color} <- MapHelpers.colored_routes(@operation.routes)}
+            id={"operation-route-#{route.id}"}
+            class="text-sm flex items-center gap-2"
+          >
+            <span
+              class="inline-block w-6 h-1 rounded shrink-0"
+              style={"background-color: #{color}"}
+              aria-hidden="true"
+            ></span>
+            <strong>{route.name}</strong>
+            <span class="text-base-content/70">{MapHelpers.distance_label(route.length_m)}</span>
+          </li>
+        </ul>
+        <p class="text-sm text-base-content/70 mt-1">
+          Each route's GPX file is under Attachments.
+        </p>
+      </div>
 
       <h2 class="text-lg font-semibold mt-6">Attachments</h2>
       <ul

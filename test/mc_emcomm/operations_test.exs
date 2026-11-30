@@ -132,6 +132,19 @@ defmodule McEmcomm.OperationsTest do
         :ok
       end)
 
+      course =
+        McEmcommFixtures.operation_attachment_fixture(source, %{
+          key: "operation-attachments/course.gpx"
+        })
+
+      expect(StorageMock, :get_object, fn "operation-attachments/course.gpx" ->
+        {:ok, McEmcommFixtures.gpx_fixture("rochester_road_cycling.gpx")}
+      end)
+
+      {:ok, %{routes: [source_route]}} = Operations.import_gpx(course)
+
+      expect(StorageMock, :copy_object, fn "operation-attachments/course.gpx", _new_key -> :ok end)
+
       attrs = %{
         "title" => "Field Day 2027",
         "description" => "Annual",
@@ -154,15 +167,27 @@ defmodule McEmcomm.OperationsTest do
       assert location.notes == "Gate B"
       assert location.point.coordinates == hd(source.locations).point.coordinates
 
-      assert [attachment] = copy.attachments
+      assert [attachment, copied_course] = Enum.sort_by(copy.attachments, & &1.id)
       assert attachment.filename == "plan.pdf"
       assert attachment.description == "Operations plan"
       assert attachment.uploaded_by_id == copier.id
       assert attachment.key != "operation-attachments/original.pdf"
 
+      # The route is copied as stored and hangs off the copied file.
+      assert [route] = copy.routes
+      assert route.id != source_route.id
+      assert route.attachment_id == copied_course.id
+
+      assert {route.name, route.path, route.length_m} ==
+               {source_route.name, source_route.path, source_route.length_m}
+
       # The source is untouched.
       source = Operations.get_operation!(source.id)
-      assert [%{key: "operation-attachments/original.pdf"}] = source.attachments
+
+      assert [%{key: "operation-attachments/original.pdf"}, _course] =
+               Enum.sort_by(source.attachments, & &1.id)
+
+      assert source.routes == [source_route]
     end
 
     test "returns the operation changeset when the new window is invalid" do
@@ -177,6 +202,185 @@ defmodule McEmcomm.OperationsTest do
 
       assert %{starts_at: ["can't be blank"]} = errors_on(changeset)
       assert Enum.count(Operations.list_operations()) == 1
+    end
+  end
+
+  describe "import_gpx/1" do
+    test "stores one simplified route per track or route and returns named waypoints" do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+      key = attachment.key
+
+      expect(StorageMock, :get_object, fn ^key ->
+        {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+      end)
+
+      assert {:ok, %{routes: routes, waypoints: waypoints}} = Operations.import_gpx(attachment)
+
+      # The unnamed track takes the file's name and its place among several.
+      assert Enum.map(routes, &{&1.name, &1.position}) == [
+               {"25 Mile Loop", 0},
+               {"50 Mile Loop", 1},
+               {"course 3", 2}
+             ]
+
+      [_loop_25, loop_50, _unnamed] = routes
+      assert %Geo.MultiLineString{coordinates: [[_ | _], [_, _]], srid: 4326} = loop_50.path
+      # Two separate segments: roughly 27 km and 8 km, with the gap not counted.
+      assert_in_delta loop_50.length_m, 33_500, 1_500
+
+      assert Enum.map(waypoints, & &1.name) == ["Start / Finish", "Rest Stop 1", "Waypoint 3"]
+      assert Operations.get_operation!(operation.id).routes == routes
+      # Nothing becomes a location until the admin chooses it.
+      assert [%{name: "Primary Site"}] = Operations.get_operation!(operation.id).locations
+    end
+
+    test "simplifies a recorded ride without changing its ends or its length" do
+      operation = McEmcommFixtures.operation_fixture()
+
+      attachment =
+        McEmcommFixtures.operation_attachment_fixture(operation, %{filename: "Evening Ride.GPX"})
+
+      xml = McEmcommFixtures.gpx_fixture("rochester_road_cycling.gpx")
+      {:ok, %{routes: [%{segments: [uploaded]}]}} = McEmcomm.Gpx.parse(xml)
+      expect(StorageMock, :get_object, fn _key -> {:ok, xml} end)
+
+      assert {:ok, %{routes: [route], waypoints: []}} = Operations.import_gpx(attachment)
+      assert route.name == "Rochester Road Cycling"
+      assert %Geo.MultiLineString{coordinates: [stored]} = route.path
+      assert length(stored) < length(uploaded)
+      assert hd(stored) == hd(uploaded)
+      assert List.last(stored) == List.last(uploaded)
+      assert route.length_m > 30_000
+    end
+
+    test "importing the same attachment again replaces its routes only" do
+      operation = McEmcommFixtures.operation_fixture()
+      first = McEmcommFixtures.operation_attachment_fixture(operation, %{filename: "a.gpx"})
+      second = McEmcommFixtures.operation_attachment_fixture(operation, %{filename: "b.gpx"})
+
+      stub(StorageMock, :get_object, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("rochester_road_cycling.gpx")}
+      end)
+
+      {:ok, %{routes: [kept]}} = Operations.import_gpx(first)
+      {:ok, %{routes: [_]}} = Operations.import_gpx(second)
+      {:ok, %{routes: [replacement]}} = Operations.import_gpx(second)
+
+      assert [^kept, ^replacement] = Operations.get_operation!(operation.id).routes
+      assert replacement.position == 1
+    end
+
+    test "tells repeated and unnamed waypoints apart" do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+      expect(StorageMock, :get_object, fn _key ->
+        {:ok,
+         """
+         <gpx>
+           <wpt lat="43.1" lon="-77.6"><name>Rest Stop</name></wpt>
+           <wpt lat="43.2" lon="-77.7"><name>Rest Stop</name></wpt>
+           <wpt lat="43.3" lon="-77.8"/>
+         </gpx>
+         """}
+      end)
+
+      assert {:ok, %{routes: [], waypoints: waypoints}} = Operations.import_gpx(attachment)
+      assert Enum.map(waypoints, & &1.name) == ["Rest Stop", "Rest Stop (2)", "Waypoint 3"]
+    end
+
+    test "an unreadable or non-GPX file leaves existing routes alone" do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+      expect(StorageMock, :get_object, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("rochester_road_cycling.gpx")}
+      end)
+
+      {:ok, %{routes: [route]}} = Operations.import_gpx(attachment)
+
+      expect(StorageMock, :get_object, fn _key -> {:error, {:http_status, 404}} end)
+      assert Operations.import_gpx(attachment) == {:error, :unavailable}
+
+      expect(StorageMock, :get_object, fn _key -> {:ok, "<html>not gpx</html>"} end)
+      assert Operations.import_gpx(attachment) == {:error, :invalid_gpx}
+
+      assert Operations.get_operation!(operation.id).routes == [route]
+    end
+
+    test "routes go with their attachment" do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+      expect(StorageMock, :get_object, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("rochester_road_cycling.gpx")}
+      end)
+
+      {:ok, %{routes: [_]}} = Operations.import_gpx(attachment)
+      {:ok, _} = Operations.delete_operation_attachment(attachment)
+
+      assert Operations.get_operation!(operation.id).routes == []
+    end
+
+    test "gpx_attachment?/1 goes by file name" do
+      operation = McEmcommFixtures.operation_fixture()
+
+      assert Operations.gpx_attachment?(McEmcommFixtures.operation_attachment_fixture(operation))
+
+      refute Operations.gpx_attachment?(
+               McEmcommFixtures.operation_attachment_fixture(operation, %{filename: "plan.pdf"})
+             )
+    end
+  end
+
+  describe "import_waypoints/3" do
+    setup do
+      operation = McEmcommFixtures.operation_fixture()
+
+      waypoints = [
+        %{
+          name: "Rest Stop 1",
+          description: "Water and first aid",
+          point: %Geo.Point{coordinates: {-77.73, 43.271}, srid: 4326}
+        },
+        %{
+          name: "Primary Site",
+          description: nil,
+          point: %Geo.Point{coordinates: {-77.6, 43.2}, srid: 4326}
+        }
+      ]
+
+      %{operation: operation, waypoints: waypoints}
+    end
+
+    test "adds locations after the existing ones and skips names already in use",
+         %{operation: operation, waypoints: waypoints} do
+      assert Operations.import_waypoints(operation, waypoints, 150) ==
+               {:ok, %{added: 1, skipped: 1}}
+
+      assert [primary, rest_stop] = Operations.get_operation!(operation.id).locations
+      # The existing location is untouched.
+      assert primary.geofence_radius_m == 500
+      assert primary.point.coordinates == {-77.6088, 43.1566}
+
+      assert rest_stop.name == "Rest Stop 1"
+      assert rest_stop.notes == "Water and first aid"
+      assert rest_stop.geofence_radius_m == 150
+      assert rest_stop.position == 1
+      assert rest_stop.point.coordinates == {-77.73, 43.271}
+
+      # A second import of the same file adds nothing.
+      assert Operations.import_waypoints(operation, waypoints, 150) ==
+               {:ok, %{added: 0, skipped: 2}}
+    end
+
+    test "an unusable radius adds nothing", %{operation: operation, waypoints: waypoints} do
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               Operations.import_waypoints(operation, waypoints, 0)
+
+      assert %{geofence_radius_m: [_]} = errors_on(changeset)
+      assert [_primary] = Operations.get_operation!(operation.id).locations
     end
   end
 

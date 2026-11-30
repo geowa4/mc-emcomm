@@ -1,5 +1,12 @@
 defmodule McEmcommWeb.MapHelpers do
-  @moduledoc "Shared helpers for building the `data-markers` JSON payload consumed by the LeafletMap hook (§12)."
+  @moduledoc "Shared helpers for building the `data-markers` and `data-routes` JSON payloads consumed by the LeafletMap hook (§12)."
+
+  alias McEmcomm.Operations.OperationRoute
+
+  # Okabe-Ito colors, distinguishable with the common color-vision
+  # deficiencies. Routes cycle through them in order; the page also names
+  # each route in text next to its color, so color is never the only cue.
+  @route_colors ~w(#0072B2 #D55E00 #009E73 #CC79A7 #E69F00 #56B4E9)
 
   @doc "The OSM tile URL template, from `MC_EMCOMM_MAP_TILE_URL`."
   def tile_url, do: Application.get_env(:mc_emcomm, :map_tile_url)
@@ -66,4 +73,38 @@ defmodule McEmcommWeb.MapHelpers do
     end)
     |> Jason.encode!()
   end
+
+  @doc """
+  Pairs each route with its map color, in order. The same pairing drives the
+  map (`routes_json/1`) and the text list beside it.
+  """
+  @spec colored_routes([OperationRoute.t()]) :: [{OperationRoute.t(), String.t()}]
+  def colored_routes(routes), do: Enum.zip(routes, Stream.cycle(@route_colors))
+
+  @doc """
+  JSON-encodes routes into the `data-routes` payload: `{name, color, lines}`
+  with each line a list of `[lat, lng]` pairs rounded to about a meter.
+  """
+  @spec routes_json([OperationRoute.t()]) :: String.t()
+  def routes_json(routes) do
+    routes
+    |> colored_routes()
+    |> Enum.map(fn {route, color} ->
+      %{name: route.name, color: color, lines: lines(route.path)}
+    end)
+    |> Jason.encode!()
+  end
+
+  defp lines(%Geo.MultiLineString{coordinates: lines}) do
+    Enum.map(lines, fn line ->
+      Enum.map(line, fn {lng, lat} -> [Float.round(lat / 1, 5), Float.round(lng / 1, 5)] end)
+    end)
+  end
+
+  defp lines(_path), do: []
+
+  @doc "A length in meters as miles, e.g. `\"24.9 mi\"`."
+  @spec distance_label(number()) :: String.t()
+  def distance_label(meters) when is_number(meters),
+    do: "#{:erlang.float_to_binary(meters / 1609.344, decimals: 1)} mi"
 end

@@ -36,6 +36,8 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.ListOpRsvps,
     Tools.RsvpOp,
     Tools.ListOpAttendance,
+    Tools.ListOpRoutes,
+    Tools.GetOpAttachmentUrl,
     Tools.MarkOpAttendance,
     # Membership (emcomm:membership)
     Tools.ListPendingMembers,

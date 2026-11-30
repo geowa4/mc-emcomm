@@ -11,8 +11,6 @@ defmodule McEmcomm.Storage.S3 do
 
   @behaviour McEmcomm.Storage.Client
 
-  @download_expires_seconds 300
-
   # Mirrors Phoenix.LiveView's default `:max_file_size` for `allow_upload/3`.
   # `external:` uploads go straight to the bucket, so without a
   # content-length-range condition in the POST policy the browser-side limit
@@ -37,7 +35,24 @@ defmodule McEmcomm.Storage.S3 do
 
   @impl true
   def presign_download_url(key) do
-    ReqS3.presign_url(bucket: bucket(), key: key, expires: @download_expires_seconds)
+    ReqS3.presign_url(
+      bucket: bucket(),
+      key: key,
+      expires: McEmcomm.Storage.download_url_ttl_seconds()
+    )
+  end
+
+  @impl true
+  def get_object(key) do
+    url = ReqS3.presign_url(bucket: bucket(), key: key, expires: 60)
+
+    # `decode_body: false` keeps the bytes as uploaded: Req would otherwise
+    # decode by content type, and the caller parses the file itself.
+    case Req.get(url, decode_body: false) do
+      {:ok, %{status: 200, body: body}} -> {:ok, body}
+      {:ok, %{status: status}} -> {:error, {:http_status, status}}
+      {:error, exception} -> {:error, exception}
+    end
   end
 
   @impl true

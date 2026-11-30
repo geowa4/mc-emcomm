@@ -19,6 +19,23 @@ defmodule McEmcommWeb.OperationLive.PublicShowTest do
     assert html =~ "Come one come all"
   end
 
+  test "routes stay members-only: the public page draws no map and lists no routes (§31)",
+       %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture(%{"visibility" => "public"})
+    attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+    Mox.expect(McEmcomm.StorageMock, :get_object, fn _key ->
+      {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+    end)
+
+    {:ok, %{routes: [_ | _]}} = McEmcomm.Operations.import_gpx(attachment)
+    {:ok, lv, _html} = live(conn, ~p"/operations/#{operation.id}")
+
+    refute has_element?(lv, "#operation-routes")
+    refute has_element?(lv, "[data-routes]")
+    refute has_element?(lv, "#main-content", "25 Mile Loop")
+  end
+
   test "redirects away from a members-only operation", %{conn: conn} do
     operation = McEmcommFixtures.operation_fixture(%{"visibility" => "members"})
 

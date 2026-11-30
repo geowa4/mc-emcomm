@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxx="http://www.garmin.com/xmlschemas/GpxExtensions/v3" version="1.1" creator="mc-emcomm test fixture">
+  <metadata>
+    <name>Lakeshore Charity Ride</name>
+  </metadata>
+  <wpt lat="43.2580" lon="-77.6020">
+    <name>Start / Finish</name>
+    <desc>Registration tent &amp; net control</desc>
+  </wpt>
+  <wpt lat="43.2710" lon="-77.7300">
+    <name>Rest Stop 1</name>
+  </wpt>
+  <wpt lat="43.3000" lon="-77.9000">
+    <name>  </name>
+    <cmt>No usable name</cmt>
+  </wpt>
+  <wpt lat="91.0" lon="-77.9000">
+    <name>Off the planet</name>
+  </wpt>
+  <rte>
+    <name>25 Mile Loop</name>
+    <rtept lat="43.2580" lon="-77.6020"><name>Left on Lake Ave</name></rtept>
+    <rtept lat="43.2650" lon="-77.6600"/>
+    <rtept lat="43.2710" lon="-77.7300"/>
+    <rtept lat="43.2580" lon="-77.6020"/>
+  </rte>
+  <trk>
+    <name>50 Mile Loop</name>
+    <extensions><gpxx:TrackExtension><gpxx:DisplayColor>Red</gpxx:DisplayColor></gpxx:TrackExtension></extensions>
+    <trkseg>
+      <trkpt lat="43.2580" lon="-77.6020"><ele>80.0</ele><time>2026-06-06T12:00:00Z</time></trkpt>
+      <trkpt lat="43.2710" lon="-77.7300"><ele>82.0</ele></trkpt>
+      <trkpt lat="43.3000" lon="-77.9000"/>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="43.3100" lon="-77.9500"/>
+      <trkpt lat="43.3300" lon="-78.0500"/>
+      <trkpt lat="not-a-number" lon="-78.0600"/>
+    </trkseg>
+    <trkseg>
+      <trkpt lat="43.3300" lon="-78.0500"/>
+    </trkseg>
+  </trk>
+  <trk>
+    <trkseg>
+      <trkpt lat="43.2580" lon="-77.6020"/>
+      <trkpt lat="43.2000" lon="-77.6000"/>
+    </trkseg>
+  </trk>
+  <trk>
+    <name>Empty track</name>
+  </trk>
+</gpx>

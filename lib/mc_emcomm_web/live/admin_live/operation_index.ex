@@ -63,6 +63,8 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       form: to_form(Operations.change_operation(operation)),
       location_form: to_form(Operations.change_operation_location(%OperationLocation{})),
       pending_point: nil,
+      pending_waypoints: nil,
+      selected_waypoints: MapSet.new(),
       markers_json: markers_json(operation),
       tile_url: MapHelpers.tile_url()
     )
@@ -133,7 +135,8 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       <div :if={@live_action in [:new, :edit, :copy]} class="max-w-lg">
         <p :if={@copy_source} id="copy-source-note" class="mb-4 text-base-content/70">
           Copying <strong>{@copy_source.title}</strong>. The locations and attachments listed
-          below are copied to the new operation; set its start and end times.
+          below are copied to the new operation, along with the routes drawn from its GPX
+          attachments; set its start and end times.
         </p>
 
         <.form for={@form} id="operation-form" phx-change="validate" phx-submit="save">
@@ -236,6 +239,12 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
               <label for={@uploads.attachment.ref} class="label mb-1">File</label>
               <.live_file_input upload={@uploads.attachment} />
             </div>
+            <p id="attachment-gpx-note" class="text-sm text-base-content/70 mb-2">
+              A GPX file (.gpx) also draws its routes on the operation map and offers its
+              waypoints as locations. Members download the file exactly as uploaded: a recorded
+              ride keeps its timestamps and any heart-rate or other sensor data, so upload a
+              planned route or a cleaned export if that should stay private.
+            </p>
             <.input
               name="description"
               value=""
@@ -252,15 +261,145 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
                 <div class="text-sm text-base-content/70">{att.description}</div>
               </div>
               <button
+                :if={Operations.gpx_attachment?(att)}
+                id={"read-gpx-#{att.id}"}
+                type="button"
+                class="link link-hover"
+                phx-click="read_gpx"
+                phx-value-id={att.id}
+                phx-disable-with="Reading..."
+                aria-label={"Read routes and waypoints from #{att.filename} again"}
+              >
+                Read GPX again
+              </button>
+              <button
                 type="button"
                 class="link link-hover"
                 phx-click="delete_attachment"
                 phx-value-id={att.id}
-                data-confirm="Delete this attachment?"
+                data-confirm={delete_attachment_confirmation(att)}
                 aria-label={"Delete #{att.filename}"}
               >
                 Delete
               </button>
+            </li>
+          </ul>
+
+          <form
+            :if={@pending_waypoints}
+            id="waypoint-import-form"
+            phx-change="select_waypoints"
+            phx-submit="import_waypoints"
+            class="mt-4 rounded-box border border-base-300 p-4"
+            aria-labelledby="waypoint-import-heading"
+          >
+            <h3 id="waypoint-import-heading" class="font-semibold">
+              Waypoints in {@pending_waypoints.filename}
+            </h3>
+            <p class="text-sm text-base-content/70 mt-1">
+              Choose the waypoints to add as locations. Some apps export every turn as a
+              waypoint, so nothing is added until you choose it.
+            </p>
+            <div class="mt-2 flex gap-4 text-sm">
+              <button
+                id="waypoints-select-all"
+                type="button"
+                class="link"
+                phx-click="select_all_waypoints"
+              >
+                Select all
+              </button>
+              <button
+                id="waypoints-select-none"
+                type="button"
+                class="link"
+                phx-click="select_no_waypoints"
+              >
+                Select none
+              </button>
+            </div>
+            <input type="hidden" name="waypoints[]" value="" />
+            <ul id="waypoint-import-list" class="mt-2 space-y-1">
+              <li
+                :for={{waypoint, index} <- Enum.with_index(@pending_waypoints.waypoints)}
+                id={"waypoint-#{index}"}
+              >
+                <label class="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    id={"waypoint-#{index}-checkbox"}
+                    name="waypoints[]"
+                    value={index}
+                    class="checkbox checkbox-sm mt-0.5"
+                    checked={
+                      index in @selected_waypoints and not location_name_taken?(@operation, waypoint)
+                    }
+                    disabled={location_name_taken?(@operation, waypoint)}
+                  />
+                  <span>
+                    <strong>{waypoint.name}</strong>
+                    <span class="font-mono text-base-content/70">
+                      ({MapHelpers.lat(waypoint.point)}, {MapHelpers.lng(waypoint.point)})
+                    </span>
+                    <span :if={waypoint.description} class="text-base-content/70">
+                      &mdash; {waypoint.description}
+                    </span>
+                    <span
+                      :if={location_name_taken?(@operation, waypoint)}
+                      id={"waypoint-#{index}-taken"}
+                      class="badge badge-sm badge-ghost"
+                    >
+                      already a location
+                    </span>
+                  </span>
+                </label>
+              </li>
+            </ul>
+            <.input
+              type="number"
+              id="waypoint-radius"
+              name="geofence_radius_m"
+              label="Geofence radius for these locations (m)"
+              value={@pending_waypoints.radius}
+              min="1"
+              required
+            />
+            <div class="flex gap-4 items-center">
+              <.button id="waypoint-import-submit" class="btn btn-secondary">
+                Add selected as locations
+              </.button>
+              <button
+                id="waypoint-import-dismiss"
+                type="button"
+                class="link"
+                phx-click="dismiss_waypoints"
+              >
+                Add none
+              </button>
+            </div>
+          </form>
+
+          <h2 class="text-lg font-semibold mt-8">Routes</h2>
+          <p class="text-sm text-base-content/70">
+            Read from the GPX attachments above and drawn on the operation map for members.
+            Delete the attachment to remove its routes.
+          </p>
+          <ul id="operation-routes" class="list bg-base-100 rounded-box border border-base-300 mt-2">
+            <li :for={route <- @operation.routes} id={"operation-route-#{route.id}"} class="list-row">
+              <div class="flex-1">
+                <strong>{route.name}</strong>
+                &middot; {MapHelpers.distance_label(route.length_m)}
+                <div class="text-sm text-base-content/70">
+                  {route_filename(@operation, route)}
+                </div>
+              </div>
+            </li>
+            <li
+              :if={@operation.routes == []}
+              id="operation-routes-empty"
+              class="list-row text-base-content/70"
+            >
+              No routes. Upload a GPX file as an attachment to add one.
             </li>
           </ul>
         </div>
@@ -357,7 +496,80 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
     id = ParamHelpers.id(id)
     att = Enum.find(operation.attachments, &(&1.id == id))
     att && Operations.delete_operation_attachment(att)
-    {:noreply, assign(socket, operation: Operations.get_operation!(operation.id))}
+
+    {:noreply,
+     socket
+     |> assign(operation: Operations.get_operation!(operation.id))
+     |> forget_waypoints_of(att)}
+  end
+
+  # Reads a GPX attachment again: its routes are replaced by what the file
+  # holds and its waypoints are offered once more (§31).
+  def handle_event("read_gpx", %{"id" => id}, socket) do
+    id = ParamHelpers.id(id)
+
+    case Enum.find(socket.assigns.operation.attachments, &(&1.id == id)) do
+      nil -> {:noreply, put_flash(socket, :error, "That attachment is no longer available.")}
+      attachment -> {:noreply, read_gpx(socket, attachment)}
+    end
+  end
+
+  def handle_event("select_waypoints", params, socket) do
+    {:noreply, assign(socket, selected_waypoints: chosen_waypoints(params))}
+  end
+
+  def handle_event("select_all_waypoints", _params, socket) do
+    count = length(socket.assigns.pending_waypoints.waypoints)
+    {:noreply, assign(socket, selected_waypoints: MapSet.new(0..(count - 1)//1))}
+  end
+
+  def handle_event("select_no_waypoints", _params, socket) do
+    {:noreply, assign(socket, selected_waypoints: MapSet.new())}
+  end
+
+  def handle_event("dismiss_waypoints", _params, socket) do
+    {:noreply, assign(socket, pending_waypoints: nil, selected_waypoints: MapSet.new())}
+  end
+
+  def handle_event("import_waypoints", params, socket) do
+    %{operation: operation, pending_waypoints: pending} = socket.assigns
+    selected = chosen_waypoints(params)
+
+    chosen =
+      pending.waypoints
+      |> Enum.with_index()
+      |> Enum.filter(fn {_waypoint, index} -> index in selected end)
+      |> Enum.map(fn {waypoint, _index} -> waypoint end)
+
+    case {chosen, Operations.import_waypoints(operation, chosen, params["geofence_radius_m"])} do
+      {[], _nothing_to_add} ->
+        {:noreply,
+         socket
+         |> assign(selected_waypoints: selected)
+         |> put_flash(:error, "Select at least one waypoint, or choose Add none.")}
+
+      {_chosen, {:ok, %{added: added, skipped: skipped}}} ->
+        operation = Operations.get_operation!(operation.id)
+
+        {:noreply,
+         socket
+         |> put_flash(:info, waypoints_added_message(added, skipped))
+         |> assign(
+           operation: operation,
+           markers_json: markers_json(operation),
+           pending_waypoints: nil,
+           selected_waypoints: MapSet.new()
+         )}
+
+      {_chosen, {:error, %Ecto.Changeset{}}} ->
+        {:noreply,
+         socket
+         |> assign(
+           selected_waypoints: selected,
+           pending_waypoints: %{pending | radius: params["geofence_radius_m"]}
+         )
+         |> put_flash(:error, "Enter a geofence radius of at least 1 meter.")}
+    end
   end
 
   def handle_event("validate_attachment", _params, socket), do: {:noreply, socket}
@@ -376,14 +588,14 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           operation_id: operation.id,
           key: key,
           filename: filename,
-          content_type: content_type,
+          content_type: content_type(filename, content_type),
           description: description,
           uploaded_by_id: socket.assigns.current_scope.user.id
         }
 
         case Operations.create_operation_attachment(attrs) do
-          {:ok, _} ->
-            {:noreply, assign(socket, operation: Operations.get_operation!(operation.id))}
+          {:ok, attachment} ->
+            {:noreply, attachment_saved(socket, attachment)}
 
           {:error, changeset} ->
             {:noreply,
@@ -442,9 +654,129 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
     end
   end
 
+  # A GPX file is read as soon as it is saved (§31); any other file is only listed.
+  defp attachment_saved(socket, attachment) do
+    if Operations.gpx_attachment?(attachment),
+      do: read_gpx(socket, attachment),
+      else: assign(socket, operation: Operations.get_operation!(attachment.operation_id))
+  end
+
+  # Reloads the operation either way: on success the routes are new, and on
+  # failure the file is still an attachment.
+  defp read_gpx(socket, attachment) do
+    socket =
+      case Operations.import_gpx(attachment) do
+        {:ok, %{routes: routes, waypoints: waypoints}} ->
+          socket
+          |> put_flash(:info, gpx_read_message(attachment, routes, waypoints))
+          |> offer_waypoints(attachment, waypoints)
+
+        {:error, :invalid_gpx} ->
+          put_flash(
+            socket,
+            :error,
+            "#{attachment.filename} is saved as an attachment, but it could not be read as " <>
+              "a GPX file, so no routes were drawn from it."
+          )
+
+        {:error, :unavailable} ->
+          put_flash(
+            socket,
+            :error,
+            "#{attachment.filename} is saved as an attachment, but it could not be fetched " <>
+              "from storage to read its routes. Use \"Read GPX again\" to retry."
+          )
+      end
+
+    assign(socket, operation: Operations.get_operation!(attachment.operation_id))
+  end
+
+  defp offer_waypoints(socket, _attachment, []),
+    do: assign(socket, pending_waypoints: nil, selected_waypoints: MapSet.new())
+
+  # Everything starts selected; a waypoint whose name is already a location
+  # is shown disabled and is skipped on import whatever was submitted.
+  defp offer_waypoints(socket, attachment, waypoints) do
+    assign(socket,
+      pending_waypoints: %{
+        attachment_id: attachment.id,
+        filename: attachment.filename,
+        waypoints: waypoints,
+        radius: "500"
+      },
+      selected_waypoints: MapSet.new(0..(length(waypoints) - 1)//1)
+    )
+  end
+
+  defp forget_waypoints_of(
+         %{assigns: %{pending_waypoints: %{attachment_id: id}}} = socket,
+         %{id: id}
+       ),
+       do: assign(socket, pending_waypoints: nil, selected_waypoints: MapSet.new())
+
+  defp forget_waypoints_of(socket, _attachment), do: socket
+
+  # The checkbox values are positions in the offered list; anything else in
+  # the params (the hidden blank, a forged value) is ignored.
+  defp chosen_waypoints(params) do
+    params
+    |> Map.get("waypoints", [])
+    |> List.wrap()
+    |> Enum.flat_map(fn value ->
+      case is_binary(value) && Integer.parse(value) do
+        {index, ""} when index >= 0 -> [index]
+        _not_an_index -> []
+      end
+    end)
+    |> MapSet.new()
+  end
+
+  defp location_name_taken?(operation, waypoint),
+    do: Enum.any?(operation.locations, &(&1.name == waypoint.name))
+
+  defp gpx_read_message(attachment, [], []),
+    do: "#{attachment.filename} has no routes or waypoints in it."
+
+  defp gpx_read_message(attachment, routes, waypoints) do
+    "Read #{attachment.filename}: #{count(routes, "route")} drawn on the map, " <>
+      "#{count(waypoints, "waypoint")} found."
+  end
+
+  defp waypoints_added_message(added, 0), do: "Added #{count(added, "location")}."
+
+  defp waypoints_added_message(added, skipped),
+    do: "Added #{count(added, "location")}; skipped #{skipped} whose name is already in use."
+
+  defp count(items, noun) when is_list(items), do: count(length(items), noun)
+  defp count(1, noun), do: "1 #{noun}"
+  defp count(number, noun), do: "#{number} #{noun}s"
+
+  defp route_filename(operation, route) do
+    case Enum.find(operation.attachments, &(&1.id == route.attachment_id)) do
+      nil -> nil
+      attachment -> "from #{attachment.filename}"
+    end
+  end
+
+  defp delete_attachment_confirmation(attachment) do
+    if Operations.gpx_attachment?(attachment),
+      do: "Delete this attachment and the routes drawn from it?",
+      else: "Delete this attachment?"
+  end
+
+  # Browsers report no type for extensions they do not know, `.gpx` among
+  # them; the bucket and the attachment record both need one.
+  defp content_type(filename, type) when type in [nil, ""] do
+    if McEmcomm.Gpx.gpx_filename?(filename),
+      do: "application/gpx+xml",
+      else: "application/octet-stream"
+  end
+
+  defp content_type(_filename, type), do: type
+
   defp presign_entry(entry, socket) do
     key = Storage.build_key("operation-attachments", entry.client_name)
-    presigned = Storage.presign_upload(key, entry.client_type)
+    presigned = Storage.presign_upload(key, content_type(entry.client_name, entry.client_type))
     meta = %{uploader: "S3", key: key, url: presigned.url, fields: presigned.fields}
     {:ok, meta, socket}
   end
