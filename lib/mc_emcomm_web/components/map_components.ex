@@ -119,6 +119,10 @@ defmodule McEmcommWeb.MapComponents do
   `nearest` is `nil` (nothing chosen yet: only the live region is rendered,
   so a later answer is announced) or a map with the target's `name` and the
   `stations` and `unlocated_count` of `McEmcomm.Net.nearest_stations/3`.
+
+  A map with `members` instead (`McEmcomm.Members.nearest_members/2`) is the
+  operation page's fallback when no net is on the air: members ranked by
+  home location.
   """
   attr :id, :string, default: "nearest-results"
   attr :nearest, :any, default: nil
@@ -126,7 +130,44 @@ defmodule McEmcommWeb.MapComponents do
   def nearest_stations(assigns) do
     ~H"""
     <div id={@id} aria-live="polite" class="mt-2">
-      <div :if={@nearest}>
+      <div :if={@nearest && @nearest[:members]}>
+        <p id="nearest-heading" class="text-sm">
+          No net is on the air for this operation, so these are the members whose home location
+          (QTH) is nearest to <strong>{@nearest.name}</strong>, in a straight line:
+        </p>
+        <ol
+          :if={@nearest.members != []}
+          id="nearest-members"
+          class="list bg-base-100 rounded-box border border-base-300 mt-2"
+        >
+          <li
+            :for={row <- @nearest.members}
+            id={"nearest-member-#{row.member.id}"}
+            class="list-row items-center"
+          >
+            <div class="list-col-grow">
+              <span :if={row.member.call_sign} class="font-mono font-semibold">
+                {row.member.call_sign}
+              </span>
+              <span :if={row.member.call_sign}>&middot;</span>
+              {row.member.name}
+              <span class="text-base-content/70">&middot; at QTH</span>
+            </div>
+            <span class="tabular-nums">{MapHelpers.distance_label(row.distance_m)}</span>
+          </li>
+        </ol>
+        <p :if={@nearest.members == []} id="nearest-empty" class="text-base-content/70 mt-2">
+          No member has set a home location.
+        </p>
+        <p
+          :if={@nearest.unlocated_count > 0}
+          id="nearest-unlocated"
+          class="text-sm text-base-content/70 mt-1"
+        >
+          {no_qth_label(@nearest.unlocated_count)}
+        </p>
+      </div>
+      <div :if={@nearest && !@nearest[:members]}>
         <p id="nearest-heading" class="text-sm">
           Stations on the net nearest to <strong>{@nearest.name}</strong>, in a straight line:
         </p>
@@ -169,4 +210,9 @@ defmodule McEmcommWeb.MapComponents do
 
   defp unlocated_label(count),
     do: "#{count} stations on the net have no known position and are not ranked."
+
+  defp no_qth_label(1), do: "1 member has set no home location and is not ranked."
+
+  defp no_qth_label(count),
+    do: "#{count} members have set no home location and are not ranked."
 end

@@ -667,4 +667,47 @@ defmodule McEmcomm.MembersNotificationTest do
       refute_new_member_notice()
     end
   end
+
+  describe "nearest_members/2 (§32)" do
+    defp member_at(name, lat) do
+      member = McEmcommFixtures.member_fixture(%{name: name})
+
+      {:ok, member} =
+        Members.update_profile(member, %{qth_point: McEmcommFixtures.geo_point(-77.6088, lat)})
+
+      member
+    end
+
+    test "ranks approved members by distance from their home location" do
+      far = member_at("Far", 43.4)
+      near = member_at("Near", 43.16)
+      _no_qth = McEmcommFixtures.member_fixture()
+
+      pending = McEmcommFixtures.pending_member_fixture()
+      {:ok, _} = Members.update_profile(pending, %{qth_point: McEmcommFixtures.geo_point()})
+
+      result = Members.nearest_members(McEmcommFixtures.geo_point())
+
+      assert Enum.map(result.members, & &1.member.id) == [near.id, far.id]
+      assert result.unlocated_count == 1
+
+      [%{distance_m: near_m, member: listed}, %{distance_m: far_m}] = result.members
+      assert_in_delta near_m, 378, 5
+      assert far_m > 27_000
+
+      # Only what the list shows is loaded.
+      assert listed.name == "Near"
+      assert is_nil(listed.qth_address)
+      assert is_nil(listed.emergency_contact_name)
+    end
+
+    test "honors the limit and breaks ties by name" do
+      b = member_at("Bravo", 43.2)
+      a = member_at("Alpha", 43.2)
+      _c = member_at("Charlie", 43.3)
+
+      result = Members.nearest_members(McEmcommFixtures.geo_point(), 2)
+      assert Enum.map(result.members, & &1.member.id) == [a.id, b.id]
+    end
+  end
 end

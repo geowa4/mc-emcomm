@@ -47,22 +47,32 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
       operation = McEmcommFixtures.operation_fixture()
       [location] = operation.locations
 
+      home = McEmcommFixtures.member_fixture(%{name: "Home Station"})
+
+      {:ok, _} =
+        McEmcomm.Members.update_profile(home, %{qth_point: McEmcommFixtures.geo_point()})
+
       {:ok, lv, _html} =
         conn |> log_in_user(member.user) |> live(~p"/app/operations/#{operation.id}")
 
       # Nothing is asked for until a location's button is pressed.
-      refute has_element?(lv, "#nearest-no-net")
 
+      refute has_element?(lv, "#nearest-heading")
+
+      # With no net on the air, members are ranked by home location.
       lv |> element("#nearest-location-#{location.id}") |> render_click()
-      assert has_element?(lv, "#nearest-no-net")
+      assert has_element?(lv, "#nearest-members #nearest-member-#{home.id}")
+      refute has_element?(lv, "#nearest-member-#{member.id}")
+      assert has_element?(lv, "#nearest-unlocated")
       refute has_element?(lv, "#nearest-stations")
 
-      # A net starting for the operation is picked up without a reload.
+      # A net starting for the operation is picked up without a reload, and
+      # only stations on it are ranked from then on.
       session =
         McEmcommFixtures.net_session_fixture(member, %{"operation_id" => operation.id})
 
       assert has_element?(lv, "#nearest-empty")
-      refute has_element?(lv, "#nearest-no-net")
+      refute has_element?(lv, "#nearest-members")
 
       far = check_in_at(session, "W2FAR", 43.4)
       near = check_in_at(session, "W2NEAR", 43.16)
@@ -90,8 +100,9 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
       lv |> element("#nearest-location-#{location.id}") |> render_click()
       assert has_element?(lv, "#nearest-station-#{near.id}")
 
+      # The net ending brings the home-location list back.
       {:ok, _} = McEmcomm.Net.end_session(session)
-      assert has_element?(lv, "#nearest-no-net")
+      assert has_element?(lv, "#nearest-member-#{home.id}")
       refute has_element?(lv, "#nearest-stations")
     end
   end

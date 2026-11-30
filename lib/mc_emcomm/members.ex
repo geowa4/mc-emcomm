@@ -377,6 +377,48 @@ defmodule McEmcomm.Members do
     |> Repo.all()
   end
 
+  @nearest_default_limit 10
+
+  @doc """
+  The approved members whose home location (`qth_point`) is nearest to
+  `point`, nearest first by straight-line distance (`ST_Distance` on
+  geography, meters), ties broken by name, at most `limit` of them (§32).
+  This is what the operation page ranks when no net is on the air.
+
+  Returns the ranked `members` (`%{member: member, distance_m: float}`, the
+  member carrying only `id`, `name`, `call_sign`, and `qth_point`) and
+  `unlocated_count`, the number of approved members who have set no home
+  location and so could not be ranked.
+  """
+  @spec nearest_members(Geo.Point.t(), pos_integer()) :: %{
+          members: [%{member: Member.t(), distance_m: float()}],
+          unlocated_count: non_neg_integer()
+        }
+  def nearest_members(%Geo.Point{} = point, limit \\ @nearest_default_limit)
+      when is_integer(limit) and limit > 0 do
+    approved = directory_query(nil, :approved)
+
+    members =
+      approved
+      |> where([m], not is_nil(m.qth_point))
+      |> order_by([m],
+        asc: fragment("ST_Distance(?, ?)", m.qth_point, ^point),
+        asc: m.name,
+        asc: m.id
+      )
+      |> limit(^limit)
+      |> select([m], %{
+        member: struct(m, [:id, :name, :call_sign, :qth_point]),
+        distance_m: fragment("ST_Distance(?, ?)", m.qth_point, ^point)
+      })
+      |> Repo.all()
+
+    unlocated_count =
+      approved |> where([m], is_nil(m.qth_point)) |> Repo.aggregate(:count)
+
+    %{members: members, unlocated_count: unlocated_count}
+  end
+
   # `approved` is written into the query, rather than bound, so the planner
   # can match it to the partial `members_directory_name_index`.
   defp directory_query(search, status) when status in [nil, :approved] do

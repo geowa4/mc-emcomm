@@ -1,6 +1,7 @@
 defmodule McEmcommWeb.OperationLive.Show do
   use McEmcommWeb, :live_view
 
+  alias McEmcomm.Members
   alias McEmcomm.Net
   alias McEmcomm.Operations
   alias McEmcomm.Operations.OperationRsvp
@@ -33,8 +34,9 @@ defmodule McEmcommWeb.OperationLive.Show do
   end
 
   # "Nearest stations" (§32) ranks the stations on the nets on the air for
-  # this operation. A net starting, ending, or being assigned can change
-  # which nets those are; the per-net topics carry the check-ins.
+  # this operation, or members by home location when there is none. A net
+  # starting, ending, or being assigned can change which nets those are; the
+  # per-net topics carry the check-ins.
   defp handle_nets_changed({:nets_changed, reason}, socket)
        when reason in [:session_started, :session_ended, :operation] do
     {:cont, assign_nets(socket)}
@@ -68,8 +70,14 @@ defmodule McEmcommWeb.OperationLive.Show do
         assign(socket, nearest: nil, nearest_location_id: nil)
 
       location ->
-        nearest = nets |> Net.nearest_stations(location.point) |> Map.put(:name, location.name)
-        assign(socket, nearest: nearest)
+        nearest =
+          case nets do
+            # No net on the air: fall back to members' home locations (§32).
+            [] -> Members.nearest_members(location.point)
+            nets -> Net.nearest_stations(nets, location.point)
+          end
+
+        assign(socket, nearest: Map.put(nearest, :name, location.name))
     end
   end
 
@@ -148,14 +156,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         </li>
       </ul>
       <div :if={@operation.locations != []} id="nearest-to">
-        <p
-          :if={@nearest_location_id && @nets == []}
-          id="nearest-no-net"
-          class="text-sm text-base-content/70 mt-2"
-        >
-          No net is on the air for this operation, so there are no stations to rank.
-        </p>
-        <.nearest_stations nearest={@nets != [] && @nearest} />
+        <.nearest_stations nearest={@nearest} />
         <p :if={@nearest && @nets != []} id="nearest-nets" class="text-sm text-base-content/70 mt-1">
           From
           <span :for={{net, index} <- Enum.with_index(@nets)}>
