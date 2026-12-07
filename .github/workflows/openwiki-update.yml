@@ -5,9 +5,12 @@ on:
   schedule:
     - cron: "0 8 * * *"
 
+concurrency:
+  group: openwiki-update
+  cancel-in-progress: false
+
 permissions:
   contents: write
-  pull-requests: write
   # Lets the job request a GitHub OIDC token, which the Claude API exchanges
   # for a short-lived access token (Workload Identity Federation).
   id-token: write
@@ -19,6 +22,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
+          ref: trunk
           # Full history so `openwiki code --update` can diff HEAD against the
           # commit it last documented; a shallow clone hides that commit and the
           # update runs against an empty change summary.
@@ -74,37 +78,24 @@ jobs:
         if: ${{ !cancelled() }}
         run: rm -f -- openwiki/.run.json
 
-      - name: List OpenWiki update paths
-        id: paths
-        if: ${{ !cancelled() }}
-        # CLAUDE.md is listed only when present: git add fails on a missing path
-        # and then stages nothing.
+      - name: Push OpenWiki updates to trunk
+        if: ${{ success() && steps.openwiki.outcome == 'success' }}
         run: |
-          paths=openwiki,AGENTS.md,.github/workflows/openwiki-update.yml
-          if [ -e CLAUDE.md ]; then paths="$paths,CLAUDE.md"; fi
-          echo "list=$paths" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Create OpenWiki update pull request
-        id: create-pr
-        if: ${{ !cancelled() }}
-        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
-        with:
-          add-paths: ${{ steps.paths.outputs.list }}
-          branch: openwiki/update
-          commit-message: "docs: update OpenWiki"
-          title: "docs: update OpenWiki"
-          body: |
-            Automated OpenWiki documentation update.
+          # Stage documentation only, never workflow changes.
+          git add -- openwiki AGENTS.md
+          if [ -e CLAUDE.md ]; then git add -- CLAUDE.md; fi
 
-            OpenWiki result: ${{ steps.openwiki.outcome }}
+          if git diff --cached --quiet; then
+            echo "No OpenWiki changes"
+            exit 0
+          fi
 
-            When the result is `failure`, this PR intentionally preserves only the
-            pages completed before the failure. Merge it to make that progress the
-            baseline for the next scheduled run.
-
-      - name: Annotate OpenWiki update pull request
-        if: ${{ !cancelled() && steps.create-pr.outputs.pull-request-url != '' }}
-        run: echo "::notice title=OpenWiki update pull request::${{ steps.create-pr.outputs.pull-request-url }}"
+          git commit -m "docs: update OpenWiki"
+          # Fail safely if trunk advanced during generation; rerun rather than force-push.
+          git push origin HEAD:trunk
 
       - name: Propagate OpenWiki failure
         if: ${{ steps.openwiki.outcome == 'failure' }}
