@@ -212,7 +212,7 @@ defmodule McEmcomm.AccountMerge do
          {:ok, mine} <- inherit_standing(plan, mine, survivor),
          {:ok, _theirs} <- retire_member(plan, survivor) do
       move_or_vacate_positions(mine, theirs)
-      {:ok, purge}
+      {:ok, purge ++ erase_retired(theirs)}
     end
   end
 
@@ -329,6 +329,33 @@ defmodule McEmcomm.AccountMerge do
     end
   end
 
+  # The retired profile stays for history under its name, without the home
+  # location, emergency contact, or files. Returns the storage keys to purge.
+  defp erase_retired(theirs) do
+    Repo.update_all(from(m in Member, where: m.id == ^theirs.id),
+      set: Enum.map([:qth_address, :qth_point | @emergency_contact_fields], &{&1, nil})
+    )
+
+    erase_files(MemberCourse, theirs, [:evidence]) ++
+      erase_files(MemberCertification, theirs, [:task_book, :certificate])
+  end
+
+  defp erase_files(schema, member, files) do
+    records = from r in schema, where: r.member_id == ^member.id
+
+    keys =
+      for record <- Repo.all(records),
+          file <- files,
+          key = Map.get(record, :"#{file}_key"),
+          do: key
+
+    cleared =
+      for file <- files, part <- [:key, :filename, :content_type], do: {:"#{file}_#{part}", nil}
+
+    Repo.update_all(records, set: cleared)
+    keys
+  end
+
   # Only approved members hold positions, so they follow the person when the
   # surviving profile is approved and are vacated otherwise.
   defp move_or_vacate_positions(%Member{status: :approved} = mine, theirs) do
@@ -385,8 +412,12 @@ defmodule McEmcomm.AccountMerge do
     end
   end
 
+  # Administrators are approved members, so the flag brings approval with it.
   defp inherit_admin(%User{is_admin: false} = survivor, %User{is_admin: true}) do
-    Accounts.promote_to_admin(survivor)
+    case Members.ensure_approved(survivor, "Inherited administrator access in an account merge") do
+      {:error, %Ecto.Changeset{} = changeset} -> {:error, changeset}
+      _approved_or_no_profile -> Accounts.promote_to_admin(survivor)
+    end
   end
 
   defp inherit_admin(survivor, _other), do: {:ok, survivor}

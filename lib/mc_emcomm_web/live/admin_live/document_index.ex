@@ -26,8 +26,7 @@ defmodule McEmcommWeb.AdminLive.DocumentIndex do
       <form id="document-form" phx-change="validate" phx-submit="save" class="max-w-md mb-6">
         <.input name="title" label="Title" value="" required />
         <div class="fieldset mb-2">
-          <label for={@uploads.file.ref} class="label mb-1">File</label>
-          <.live_file_input upload={@uploads.file} />
+          <.upload_field upload={@uploads.file} label="File" />
         </div>
         <label class="label mt-2">
           <input

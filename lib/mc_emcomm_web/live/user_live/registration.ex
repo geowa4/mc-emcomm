@@ -80,12 +80,10 @@ defmodule McEmcommWeb.UserLive.Registration do
   @impl true
   def handle_event("save", %{"user" => user_params}, socket) do
     case register(user_params) do
-      {:ok, user} ->
-        :ok = Members.notify_new_member_registered(user)
-
+      {:ok, user, email} ->
         {:noreply,
          socket
-         |> flash_confirmation_delivery(user)
+         |> flash_confirmation_delivery(user, email)
          |> push_navigate(to: ~p"/users/log-in")}
 
       {:error, changeset} ->
@@ -107,32 +105,67 @@ defmodule McEmcommWeb.UserLive.Registration do
     )
   end
 
+  # The answer must be the same whether or not the address already has an
+  # account, so everything that can fail is checked before looking it up. An
+  # existing holder is simply mailed a login link.
   defp register(params) do
     changeset = registration_changeset(params)
 
-    if changeset.valid? do
-      data = Ecto.Changeset.apply_changes(changeset)
-
-      user_changeset = User.email_changeset(%User{}, %{email: data.email})
-
-      Ecto.Multi.new()
-      |> Ecto.Multi.insert(:user, user_changeset)
-      |> Ecto.Multi.insert(:member, fn %{user: user} ->
-        Member.registration_changeset(%Member{}, %{
-          user_id: user.id,
-          name: data.name,
-          call_sign: data.call_sign
-        })
-      end)
-      |> Repo.transaction()
-      |> case do
-        {:ok, %{user: user}} -> {:ok, user}
-        {:error, :user, changeset, _} -> {:error, changeset}
-        {:error, :member, changeset, _} -> {:error, changeset}
+    with {:ok, data} <- Ecto.Changeset.apply_action(changeset, :insert),
+         :ok <- check_fields(changeset, data) do
+      case Accounts.get_user_by_email(data.email) do
+        nil -> create_account(changeset, data)
+        user -> {:ok, user, data.email}
       end
-    else
-      {:error, %{changeset | action: :insert}}
     end
+  end
+
+  defp check_fields(changeset, data) do
+    user = User.email_changeset(%User{}, %{email: data.email}, validate_unique: false)
+
+    member =
+      Member.registration_changeset(%Member{}, %{
+        user_id: 0,
+        name: data.name,
+        call_sign: data[:call_sign]
+      })
+
+    case user.errors ++ member.errors do
+      [] -> :ok
+      errors -> {:error, %{changeset | errors: errors, valid?: false, action: :insert}}
+    end
+  end
+
+  defp create_account(changeset, data) do
+    # A call sign someone else holds is dropped rather than reported: an error
+    # here would let a second attempt reveal whether the first address was new.
+    call_sign = unclaimed_call_sign(data[:call_sign])
+
+    Ecto.Multi.new()
+    |> Ecto.Multi.insert(:user, User.email_changeset(%User{}, %{email: data.email}))
+    |> Ecto.Multi.insert(:member, fn %{user: user} ->
+      Member.registration_changeset(%Member{}, %{
+        user_id: user.id,
+        name: data.name,
+        call_sign: call_sign
+      })
+    end)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{user: user}} ->
+        :ok = Members.notify_new_member_registered(user)
+        {:ok, user, data.email}
+
+      {:error, _step, failed, _changes} ->
+        {:error, %{changeset | errors: failed.errors, valid?: false, action: :insert}}
+    end
+  end
+
+  defp unclaimed_call_sign(nil), do: nil
+
+  defp unclaimed_call_sign(call_sign) do
+    normalized = call_sign |> String.trim() |> String.upcase()
+    unless Repo.get_by(Member, call_sign: normalized), do: normalized
   end
 
   defp assign_form(socket, %Ecto.Changeset{} = changeset) do
@@ -140,15 +173,14 @@ defmodule McEmcommWeb.UserLive.Registration do
     assign(socket, form: form)
   end
 
-  # The account exists once `register/1` returns, so a mail outage must not
-  # crash the LiveView: tell the member how to get a link later instead.
-  defp flash_confirmation_delivery(socket, user) do
-    case Accounts.deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}")) do
+  # A mail outage must not crash the LiveView: say how to get a link later.
+  defp flash_confirmation_delivery(socket, user, email) do
+    case Accounts.deliver_login_instructions(user, &url(~p"/users/log-in/#{&1}"), to: email) do
       {:ok, _email} ->
         put_flash(
           socket,
           :info,
-          "An email was sent to #{user.email}, please access it to confirm your account."
+          "An email was sent to #{email}, please access it to confirm your account."
         )
 
       {:error, reason} ->
@@ -159,7 +191,7 @@ defmodule McEmcommWeb.UserLive.Registration do
         put_flash(
           socket,
           :error,
-          "Your account was created, but the confirmation email could not be sent. " <>
+          "The confirmation email could not be sent. " <>
             "Request a login link from the login page to try again."
         )
     end

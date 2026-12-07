@@ -157,6 +157,18 @@ defmodule McEmcomm.Net do
   so no check-in outlives its net.
   """
   def end_session(%NetSession{} = session) do
+    with :ok <- ensure_on_air(session), do: do_end_session(session)
+  end
+
+  # Reads the row, not the struct: a caller may hold a session loaded before
+  # the net ended.
+  defp ensure_on_air(%NetSession{id: id}) do
+    if Repo.exists?(from n in NetSession, where: n.id == ^id and is_nil(n.ended_at)),
+      do: :ok,
+      else: {:error, :ended}
+  end
+
+  defp do_end_session(session) do
     changeset = NetSession.end_changeset(session)
 
     result =
@@ -197,6 +209,10 @@ defmodule McEmcomm.Net do
 
   @doc "Changes the word stations beacon to check in; must be unique among active nets."
   def update_aprs_keyword(%NetSession{} = session, keyword) do
+    with :ok <- ensure_on_air(session), do: do_update_aprs_keyword(session, keyword)
+  end
+
+  defp do_update_aprs_keyword(session, keyword) do
     session
     |> NetSession.aprs_keyword_changeset(keyword)
     |> Repo.update()
@@ -229,10 +245,17 @@ defmodule McEmcomm.Net do
   created (`net_checkins_idempotency_key_index`) and broadcasts nothing.
   """
   def check_in(%NetSession{} = session, attrs) do
+    attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
+
+    case ensure_on_air(session) do
+      :ok -> do_check_in(session, attrs)
+      error -> recorded_checkin(session, attrs["idempotency_key"]) || error
+    end
+  end
+
+  defp do_check_in(session, attrs) do
     call_sign = attrs["call_sign"] || attrs[:call_sign]
     matched_member = match_member(call_sign)
-
-    attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
 
     tactical =
       TacticalCallSign.normalize(attrs["tactical_call_sign"]) ||
@@ -264,15 +287,20 @@ defmodule McEmcomm.Net do
   # The unique index tripped: this key was already recorded on this net, so
   # answer with the existing row rather than an error.
   defp replayed_checkin(session, key, changeset) when is_binary(key) and key != "" do
-    if Keyword.has_key?(changeset.errors, :idempotency_key) do
-      case Repo.get_by(NetCheckin, net_session_id: session.id, idempotency_key: key) do
-        nil -> nil
-        checkin -> {:ok, Repo.preload(checkin, :member)}
-      end
-    end
+    if Keyword.has_key?(changeset.errors, :idempotency_key),
+      do: recorded_checkin(session, key)
   end
 
   defp replayed_checkin(_session, _key, _changeset), do: nil
+
+  defp recorded_checkin(session, key) when is_binary(key) and key != "" do
+    case Repo.get_by(NetCheckin, net_session_id: session.id, idempotency_key: key) do
+      nil -> nil
+      checkin -> {:ok, Repo.preload(checkin, :member)}
+    end
+  end
+
+  defp recorded_checkin(_session, _key), do: nil
 
   @doc """
   Corrects a check-in. A present, non-blank `"location_ref"` re-resolves the
@@ -667,6 +695,10 @@ defmodule McEmcomm.Net do
   def vacate_net_control(%NetSession{} = session), do: set_net_control(session, nil)
 
   defp set_net_control(session, member_id_or_nil) do
+    with :ok <- ensure_on_air(session), do: do_set_net_control(session, member_id_or_nil)
+  end
+
+  defp do_set_net_control(session, member_id_or_nil) do
     session
     |> NetSession.net_control_changeset(member_id_or_nil)
     |> Repo.update()
@@ -694,6 +726,10 @@ defmodule McEmcomm.Net do
   them (§33).
   """
   def assign_operation(%NetSession{} = session, operation_id_or_nil) do
+    with :ok <- ensure_on_air(session), do: do_assign_operation(session, operation_id_or_nil)
+  end
+
+  defp do_assign_operation(session, operation_id_or_nil) do
     session
     |> NetSession.operation_changeset(operation_id_or_nil)
     |> validate_operation_in_progress()

@@ -642,6 +642,43 @@ defmodule McEmcommWeb.CoreComponents do
   end
 
   @doc """
+  A labelled file picker that surfaces config- and entry-level upload errors
+  beneath it and points the input at them, so a rejected file is announced
+  rather than failing silently.
+  """
+  attr :upload, Phoenix.LiveView.UploadConfig, required: true
+  attr :label, :string, required: true
+
+  def upload_field(assigns) do
+    errors =
+      (upload_errors(assigns.upload) ++
+         Enum.flat_map(assigns.upload.entries, &upload_errors(assigns.upload, &1)))
+      |> Enum.uniq()
+      |> Enum.map(&upload_error_message/1)
+
+    assigns = assign(assigns, errors: errors, error_id: "#{assigns.upload.ref}-errors")
+
+    ~H"""
+    <label for={@upload.ref} class="label">{@label}</label>
+    <.live_file_input
+      upload={@upload}
+      class={["file-input w-full", @errors != [] && "file-input-error"]}
+      aria-invalid={@errors != [] && "true"}
+      aria-describedby={@errors != [] && @error_id}
+    />
+    <p :if={@errors != []} id={@error_id} class="text-sm text-error">
+      {Enum.join(@errors, " ")}
+    </p>
+    """
+  end
+
+  defp upload_error_message(:too_large), do: "That file is too large."
+  defp upload_error_message(:too_many_files), do: "Choose a single file."
+  defp upload_error_message(:not_accepted), do: "That file type is not accepted."
+  defp upload_error_message(:external_client_failure), do: "The upload failed. Try again."
+  defp upload_error_message(other), do: "Upload problem: #{inspect(other)}."
+
+  @doc """
   Translates the errors for a field from a keyword list of errors.
   """
   def translate_errors(errors, field) when is_list(errors) do

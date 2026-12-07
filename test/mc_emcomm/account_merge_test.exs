@@ -305,6 +305,7 @@ defmodule McEmcomm.AccountMergeTest do
       assert retired.status == :inactive
       assert retired.call_sign == nil
       assert retired.name == "Patricia Example"
+      assert retired.qth_address == nil
 
       assert [%MembershipAudit{} = audit | _] = Members.list_audit_for_member(theirs.id)
       assert audit.from_status == "approved"
@@ -335,7 +336,12 @@ defmodule McEmcomm.AccountMergeTest do
           evidence_key: "member-uploads/new.pdf"
         })
 
-      {:ok, _} = Courses.add_member_course(%{member_id: theirs.id, course_id: skipped.id})
+      {:ok, _} =
+        Courses.add_member_course(%{
+          member_id: theirs.id,
+          course_id: skipped.id,
+          evidence_key: "member-uploads/skipped.pdf"
+        })
 
       {:ok, _} =
         Certifications.add_member_certification(%{
@@ -347,6 +353,7 @@ defmodule McEmcomm.AccountMergeTest do
         Capabilities.add_member_capability(%{member_id: theirs.id, capability_id: capability.id})
 
       expect(StorageMock, :delete_object, fn "member-uploads/old.pdf" -> :ok end)
+      expect(StorageMock, :delete_object, fn "member-uploads/skipped.pdf" -> :ok end)
 
       assert {:ok, _} =
                merge_accounts(mine.user, theirs.user, [
@@ -359,7 +366,7 @@ defmodule McEmcomm.AccountMergeTest do
                Courses.list_member_courses(mine.id)
 
       assert id == moved.id
-      assert [%{course_id: left}] = Courses.list_member_courses(theirs.id)
+      assert [%{course_id: left, evidence_key: nil}] = Courses.list_member_courses(theirs.id)
       assert left == skipped.id
       assert [_] = Certifications.list_member_certifications(mine.id)
       assert [_] = Capabilities.list_member_capabilities(mine.id)

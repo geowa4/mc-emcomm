@@ -9,14 +9,24 @@ defmodule McEmcomm.ReleaseTest do
   alias McEmcomm.Release
 
   describe "promote_admin/1" do
-    test "grants the admin flag to the user with that email" do
-      user = user_fixture()
+    test "approves the profile and grants the admin flag" do
+      %{user: user} = McEmcomm.McEmcommFixtures.pending_member_fixture()
 
       {result, output} = with_io(fn -> Release.promote_admin(user.email) end)
 
       assert {:ok, %User{is_admin: true}} = result
       assert output =~ "is now an administrator"
       assert Accounts.get_user!(user.id).is_admin
+      assert McEmcomm.Members.get_member_by_user_id(user.id).status == :approved
+    end
+
+    test "refuses an account with no member profile" do
+      user = user_fixture()
+
+      {result, _output} = with_io(fn -> Release.promote_admin(user.email) end)
+
+      assert result == {:error, :no_profile}
+      refute Accounts.get_user!(user.id).is_admin
     end
 
     test "reports an unknown email without raising" do

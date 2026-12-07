@@ -86,7 +86,7 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
           <:col :let={m} label="Call sign">{m.call_sign}</:col>
           <:col :let={m} label="Registered">{Calendar.strftime(m.inserted_at, "%Y-%m-%d")}</:col>
           <:action :let={m}>
-            <button type="button" class="link link-hover" phx-click="approve" phx-value-id={m.id}>Approve</button>
+            <button type="button" class="link link-hover" phx-click="approve" phx-value-id={m.id}>Approve<span class="sr-only">{m.name}</span></button>
           </:action>
           <:action :let={m}>
             <button
@@ -95,10 +95,10 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
               phx-click="show_reason"
               phx-value-id={m.id}
               phx-value-to="rejected"
-            >Reject</button>
+            >Reject<span class="sr-only">{m.name}</span></button>
           </:action>
           <:action :let={m}>
-            <button type="button" class="link link-hover" phx-click="show_audit" phx-value-id={m.id}>Audit</button>
+            <button type="button" class="link link-hover" phx-click="show_audit" phx-value-id={m.id}>Audit<span class="sr-only">{m.name}</span></button>
           </:action>
         </.table>
       </section>
@@ -166,7 +166,7 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
             phx-value-id={m.id}
             phx-value-to="inactive"
           >
-            Deactivate
+            Deactivate<span class="sr-only">{m.name}</span>
           </button>
           <button
             :if={m.status == :inactive}
@@ -174,17 +174,17 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
             class="link link-hover"
             phx-click="approve"
             phx-value-id={m.id}
-          >Reactivate</button>
+          >Reactivate<span class="sr-only">{m.name}</span></button>
           <button
             :if={m.status == :rejected}
             type="button"
             class="link link-hover"
             phx-click="reopen"
             phx-value-id={m.id}
-          >Reopen</button>
+          >Reopen<span class="sr-only">{m.name}</span></button>
         </:action>
         <:action :let={m}>
-          <button type="button" class="link link-hover" phx-click="show_audit" phx-value-id={m.id}>Audit</button>
+          <button type="button" class="link link-hover" phx-click="show_audit" phx-value-id={m.id}>Audit<span class="sr-only">{m.name}</span></button>
         </:action>
       </.table>
 

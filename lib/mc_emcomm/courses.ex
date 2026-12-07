@@ -6,6 +6,7 @@ defmodule McEmcomm.Courses do
   alias McEmcomm.Courses.Course
   alias McEmcomm.Courses.MemberCourse
   alias McEmcomm.Repo
+  alias McEmcomm.Storage
 
   def list_courses(opts \\ []) do
     Course
@@ -34,7 +35,15 @@ defmodule McEmcomm.Courses do
     course |> Course.changeset(attrs) |> Repo.update()
   end
 
-  def delete_course(%Course{} = course), do: Repo.delete(course)
+  @doc "Deletes the course, every member's record of it, and the files those records hold."
+  def delete_course(%Course{} = course) do
+    records = Repo.all(from mc in MemberCourse, where: mc.course_id == ^course.id)
+
+    with {:ok, deleted} <- Repo.delete(course) do
+      Storage.delete_unreferenced(records, [], [:evidence_key])
+      {:ok, deleted}
+    end
+  end
 
   def list_member_courses(member_id) do
     MemberCourse
@@ -54,12 +63,20 @@ defmodule McEmcomm.Courses do
   end
 
   def update_member_course(%MemberCourse{} = mc, attrs) do
-    mc |> MemberCourse.member_changeset(attrs) |> Repo.update()
+    with {:ok, updated} <- mc |> MemberCourse.member_changeset(attrs) |> Repo.update() do
+      Storage.delete_unreferenced([mc], [updated], [:evidence_key])
+      {:ok, updated}
+    end
   end
 
   def verify_member_course(%MemberCourse{} = mc, verified) when is_boolean(verified) do
     mc |> MemberCourse.verify_changeset(%{verified: verified}) |> Repo.update()
   end
 
-  def remove_member_course(%MemberCourse{} = mc), do: Repo.delete(mc)
+  def remove_member_course(%MemberCourse{} = mc) do
+    with {:ok, removed} <- Repo.delete(mc) do
+      Storage.delete_unreferenced([mc], [], [:evidence_key])
+      {:ok, removed}
+    end
+  end
 end

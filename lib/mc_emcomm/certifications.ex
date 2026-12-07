@@ -7,6 +7,7 @@ defmodule McEmcomm.Certifications do
   alias McEmcomm.Certifications.MemberCertification
   alias McEmcomm.Courses
   alias McEmcomm.Repo
+  alias McEmcomm.Storage
 
   def list_certifications(opts \\ []) do
     Certification
@@ -43,7 +44,16 @@ defmodule McEmcomm.Certifications do
     certification |> Certification.changeset(attrs) |> Repo.update()
   end
 
-  def delete_certification(%Certification{} = certification), do: Repo.delete(certification)
+  @doc "Deletes the certification, every member's record of it, and the files those records hold."
+  def delete_certification(%Certification{} = certification) do
+    records =
+      Repo.all(from mc in MemberCertification, where: mc.certification_id == ^certification.id)
+
+    with {:ok, deleted} <- Repo.delete(certification) do
+      Storage.delete_unreferenced(records, [], [:task_book_key, :certificate_key])
+      {:ok, deleted}
+    end
+  end
 
   def list_member_certifications(member_id) do
     MemberCertification
@@ -65,7 +75,10 @@ defmodule McEmcomm.Certifications do
   end
 
   def update_member_certification(%MemberCertification{} = mc, attrs) do
-    mc |> MemberCertification.member_changeset(attrs) |> Repo.update()
+    with {:ok, updated} <- mc |> MemberCertification.member_changeset(attrs) |> Repo.update() do
+      Storage.delete_unreferenced([mc], [updated], [:task_book_key, :certificate_key])
+      {:ok, updated}
+    end
   end
 
   def verify_member_certification(%MemberCertification{} = mc, verified)
@@ -73,7 +86,12 @@ defmodule McEmcomm.Certifications do
     mc |> MemberCertification.verify_changeset(%{verified: verified}) |> Repo.update()
   end
 
-  def remove_member_certification(%MemberCertification{} = mc), do: Repo.delete(mc)
+  def remove_member_certification(%MemberCertification{} = mc) do
+    with {:ok, removed} <- Repo.delete(mc) do
+      Storage.delete_unreferenced([mc], [], [:task_book_key, :certificate_key])
+      {:ok, removed}
+    end
+  end
 
   @doc """
   Whether `member_id` has completed the certification's prerequisite course

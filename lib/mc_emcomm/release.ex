@@ -27,10 +27,12 @@ defmodule McEmcomm.Release do
 
       fly ssh console -C "/app/bin/mc_emcomm eval 'McEmcomm.Release.promote_admin(\"you@example.org\")'"
 
-  Admin status does not require a member profile. Returns `{:ok, user}`, or
-  `{:error, :not_found}` when no user has that email.
+  Administrators are approved members, so this also approves the account's
+  member profile. Returns `{:ok, user}`, `{:error, :not_found}` when no user
+  has that email, or `{:error, :no_profile}` when the account has no profile.
   """
-  @spec promote_admin(String.t()) :: {:ok, McEmcomm.Accounts.User.t()} | {:error, :not_found}
+  @spec promote_admin(String.t()) ::
+          {:ok, McEmcomm.Accounts.User.t()} | {:error, :not_found | :no_profile}
   def promote_admin(email) when is_binary(email) do
     load_app()
 
@@ -49,9 +51,20 @@ defmodule McEmcomm.Release do
         {:error, :not_found}
 
       user ->
-        {:ok, user} = Accounts.promote_to_admin(user)
+        approve_and_promote(user)
+    end
+  end
+
+  defp approve_and_promote(user) do
+    case McEmcomm.Members.ensure_approved(user, "Granted administrator access") do
+      {:ok, _member} ->
+        {:ok, user} = McEmcomm.Accounts.promote_to_admin(user)
         IO.puts("#{user.email} is now an administrator")
         {:ok, user}
+
+      {:error, :no_profile} ->
+        IO.puts("#{user.email} has no member profile; register the account first")
+        {:error, :no_profile}
     end
   end
 

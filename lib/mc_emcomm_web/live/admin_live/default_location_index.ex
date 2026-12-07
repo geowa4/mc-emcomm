@@ -131,8 +131,14 @@ defmodule McEmcommWeb.AdminLive.DefaultLocationIndex do
   def handle_event("cancel", _params, socket),
     do: {:noreply, assign(socket, editing: nil, form: nil, pending_point: nil)}
 
-  def handle_event("point_selected", %{"lat" => lat, "lng" => lng}, socket) do
-    {:noreply, assign(socket, pending_point: {lat, lng})}
+  def handle_event("point_selected", params, socket) do
+    case MapHelpers.parse_coordinates(params) do
+      {:ok, point} ->
+        {:noreply, assign(socket, pending_point: {MapHelpers.lat(point), MapHelpers.lng(point)})}
+
+      :error ->
+        {:noreply, put_flash(socket, :error, MapHelpers.invalid_coordinates_message())}
+    end
   end
 
   # The typed-coordinates alternative to clicking the map.

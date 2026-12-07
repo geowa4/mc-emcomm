@@ -17,8 +17,9 @@ defmodule McEmcommWeb.MapHelpers do
   end
 
   @doc """
-  Parses the `lat`/`lng` strings a coordinate form submits (see
-  `McEmcommWeb.MapComponents.map_picker/1`) into a `%Geo.Point{}`, or
+  Parses the `lat`/`lng` a coordinate form submits (strings) or a map click
+  pushes (numbers; see `McEmcommWeb.MapComponents.map_picker/1`) into a
+  `%Geo.Point{}`, or
   `:error` when either is missing, malformed, or out of range.
   """
   @spec parse_coordinates(map()) :: {:ok, Geo.Point.t()} | :error
@@ -37,6 +38,9 @@ defmodule McEmcommWeb.MapHelpers do
       _invalid -> :error
     end
   end
+
+  defp parse_float(value, min, max) when is_number(value) and value >= min and value <= max,
+    do: {:ok, value / 1}
 
   defp parse_float(_value, _min, _max), do: :error
 

@@ -62,4 +62,13 @@ defmodule McEmcommWeb.PublicLive.ResourcesTest do
     assert {:error, {:redirect, %{to: "https://tigris.example.com/" <> _}}} =
              lv |> render_click("download", %{"id" => to_string(document.id)})
   end
+
+  test "a deactivated document cannot be downloaded by a forged event", %{conn: conn} do
+    document = McEmcommFixtures.document_fixture(%{members_only: false})
+    {:ok, _} = McEmcomm.Content.update_document(document, %{active: false})
+
+    {:ok, lv, _html} = live(conn, ~p"/resources")
+
+    assert render_click(lv, "download", %{"id" => document.id}) =~ "no longer available"
+  end
 end

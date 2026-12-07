@@ -85,19 +85,40 @@ defmodule McEmcommWeb.UserLive.RegistrationTest do
       assert body =~ "not\nconfirmed their email address yet"
     end
 
-    test "renders errors for duplicated email", %{conn: conn} do
+    test "answers a taken address exactly like a new one", %{conn: conn} do
+      user = user_fixture()
+
       {:ok, lv, _html} = live(conn, ~p"/users/register")
 
-      user = user_fixture(%{email: "test@email.com"})
+      {:ok, _lv, html} =
+        lv
+        |> form("#registration_form", user: %{"email" => user.email, "name" => "Test Member"})
+        |> render_submit()
+        |> follow_redirect(conn, ~p"/users/log-in")
 
-      result =
+      assert html =~ "An email was sent to #{user.email}"
+      refute Members.get_member_by_user_id(user.id)
+
+      address = user.email
+      assert_receive {:email, %Swoosh.Email{subject: "Log in instructions", to: [{_, ^address}]}}
+    end
+
+    test "drops a held call sign instead of reporting it", %{conn: conn} do
+      McEmcommFixtures.member_fixture(%{call_sign: "W2HLD"})
+      email = unique_user_email()
+
+      {:ok, lv, _html} = live(conn, ~p"/users/register")
+
+      {:ok, _lv, _html} =
         lv
         |> form("#registration_form",
-          user: %{"email" => user.email, "name" => "Test Member"}
+          user: %{"email" => email, "name" => "Newcomer", "call_sign" => "w2hld"}
         )
         |> render_submit()
+        |> follow_redirect(conn, ~p"/users/log-in")
 
-      assert result =~ "has already been taken"
+      user = McEmcomm.Accounts.get_user_by_email(email)
+      assert Members.get_member_by_user_id(user.id).call_sign == nil
     end
   end
 

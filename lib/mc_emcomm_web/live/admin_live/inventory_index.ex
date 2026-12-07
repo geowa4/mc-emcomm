@@ -44,8 +44,7 @@ defmodule McEmcommWeb.AdminLive.InventoryIndex do
         <.input field={@form[:name]} label="Name" required />
         <.input field={@form[:description]} type="textarea" label="Description" />
         <div class="fieldset mb-2">
-          <label for={@uploads.image.ref} class="label mb-1">Image</label>
-          <.live_file_input upload={@uploads.image} />
+          <.upload_field upload={@uploads.image} label="Image" />
         </div>
         <.input field={@form[:active]} type="checkbox" label="Active" />
         <.button class="btn btn-primary mt-2">Save</.button>

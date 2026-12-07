@@ -63,6 +63,10 @@ defmodule McEmcommWeb.UserLive.EmailClaim do
           <li :if={@plan.other_member}>
             Its attendance, RSVPs, net check-ins, and sightings move to your profile.
           </li>
+          <li :if={@plan.other_member && !@plan.adopts_profile?} id="merge-erases">
+            Its home location, emergency contact, and training files are permanently erased
+            unless you bring them over below.
+          </li>
           <li :if={@plan.adopts_profile?} id="merge-adopts-profile">
             You have no member profile yet, so its profile
             ({@plan.other_member.name}, {status_label(@plan.other_member.status)}) becomes yours.

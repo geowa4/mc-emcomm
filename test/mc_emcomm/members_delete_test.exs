@@ -88,10 +88,17 @@ defmodule McEmcomm.MembersDeleteTest do
       {:ok, _session} =
         Net.start_session(member, %{"aprs_keyword" => McEmcommFixtures.unique_aprs_keyword()})
 
-      stub(StorageMock, :delete_object, fn _key -> :ok end)
+      {:ok, _} =
+        Courses.add_member_course(%{
+          member_id: member.id,
+          course_id: insert_course!().id,
+          evidence_key: "member-uploads/kept.pdf"
+        })
 
+      # No StorageMock expectation: deleting any object would fail the test.
       assert {:error, :has_started_net_sessions} = Members.delete_member(member)
       assert Repo.get(McEmcomm.Members.Member, member.id)
+      assert [%{evidence_key: "member-uploads/kept.pdf"}] = Courses.list_member_courses(member.id)
     end
 
     test "deleting a member who holds net control vacates the role" do

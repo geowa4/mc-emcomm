@@ -239,16 +239,17 @@ route 404 without touching stored tokens.
 
 Nothing in the deploy path seeds an admin: migrations only create schema, and
 `priv/repo/seeds.exs` is dev-only. On a fresh database, register an account
-through the site as usual, then grant it the admin flag from the release:
+through the site as usual, then make it an admin from the release:
 
 ```sh
 fly ssh console --app <app> -C "/app/bin/mc_emcomm eval 'McEmcomm.Release.promote_admin(\"you@example.org\")'"
 ```
 
-The call is idempotent and does not require a member profile; the admin
-console works with the flag alone. Member-only actions (running a net, marking
-attendance, holding a position) still need an approved member profile, which
-the admin can create and approve like anyone else's.
+The call is idempotent. Administrators are approved members, so it also
+approves the account's member profile (writing an audit row, sending no email)
+and refuses an account that has no profile. Deactivating or rejecting a member
+removes the flag. An admin promoted before this rule may still be unapproved;
+run the command again to approve them.
 
 ### Resetting two-factor authentication
 

@@ -110,13 +110,19 @@ defmodule McEmcommWeb.PublicLive.Resources do
 
   @impl true
   def handle_event("download", %{"id" => id}, socket) do
-    document = Content.get_document!(id)
+    can_download? = socket.assigns.can_download?
 
-    if document.members_only and not socket.assigns.can_download? do
-      {:noreply, put_flash(socket, :error, "Log in as an approved member to download this file.")}
-    else
-      url = Storage.presign_download_url(document.key)
-      {:noreply, redirect(socket, external: url)}
+    case Content.get_document!(id) do
+      %{active: false} ->
+        {:noreply, put_flash(socket, :error, "That file is no longer available.")}
+
+      %{members_only: true} when not can_download? ->
+        {:noreply,
+         put_flash(socket, :error, "Log in as an approved member to download this file.")}
+
+      document ->
+        url = Storage.presign_download_url(document.key)
+        {:noreply, redirect(socket, external: url)}
     end
   end
 end

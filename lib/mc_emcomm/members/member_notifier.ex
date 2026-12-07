@@ -19,23 +19,21 @@ defmodule McEmcomm.Members.MemberNotifier do
   @doc """
   Sends one plain-text "new member awaiting approval" email to each recipient
   about `member` (whose account is `user`). Recipients each get their own
-  message so holders' addresses are not exposed to one another.
+  message so holders' addresses are not exposed to one another. A failed
+  delivery does not stop the rest; the failures come back as
+  `{recipient_user_id, reason}`.
   """
   @spec deliver_new_member_notice(Member.t(), User.t(), [User.t()]) ::
-          {:ok, [Swoosh.Email.t()]} | {:error, term()}
+          {:ok, [Swoosh.Email.t()]} | {:error, [{integer() | nil, term()}]}
   def deliver_new_member_notice(%Member{} = member, %User{} = user, recipients) do
     subject = "New member awaiting approval: #{member.name}"
     body = new_member_body(member, user)
 
-    Enum.reduce_while(recipients, {:ok, []}, fn recipient, {:ok, sent} ->
-      case deliver(recipient.email, subject, body) do
-        {:ok, email} -> {:cont, {:ok, [email | sent]}}
-        {:error, reason} -> {:halt, {:error, reason}}
-      end
-    end)
-    |> case do
-      {:ok, sent} -> {:ok, Enum.reverse(sent)}
-      error -> error
+    results = Enum.map(recipients, &{&1.id, deliver(&1.email, subject, body)})
+
+    case for {id, {:error, reason}} <- results, do: {id, reason} do
+      [] -> {:ok, for({_id, {:ok, email}} <- results, do: email)}
+      failures -> {:error, failures}
     end
   end
 

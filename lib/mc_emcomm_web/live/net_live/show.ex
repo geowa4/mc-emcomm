@@ -54,7 +54,7 @@ defmodule McEmcommWeb.NetLive.Show do
             phx-submit="rename_session"
             class="flex flex-wrap gap-2 items-center"
           >
-            <.input field={@name_form[:name]} />
+            <.input field={@name_form[:name]} aria-label="Net name" />
             <.button class="btn btn-primary btn-sm">Save</.button>
             <button type="button" phx-click="cancel_edit_name" class="btn btn-ghost btn-sm">
               Cancel
@@ -443,6 +443,9 @@ defmodule McEmcommWeb.NetLive.Show do
          |> assign(checkin_form: to_form(Net.change_checkin(%NetCheckin{})))
          |> push_event("checkin_saved", %{})}
 
+      {:error, :ended} ->
+        net_has_ended(socket)
+
       {:error, changeset} ->
         {:noreply, assign(socket, checkin_form: to_form(changeset))}
     end
@@ -496,6 +499,9 @@ defmodule McEmcommWeb.NetLive.Show do
       {:ok, session} ->
         {:noreply,
          socket |> assign(session: session, editing_aprs_keyword?: false) |> assign_markers()}
+
+      {:error, :ended} ->
+        net_has_ended(socket)
 
       {:error, changeset} ->
         {:noreply, assign(socket, aprs_keyword_form: to_form(changeset))}
@@ -553,8 +559,10 @@ defmodule McEmcommWeb.NetLive.Show do
   end
 
   def handle_event("vacate_net_control", _params, socket) do
-    {:ok, session} = Net.vacate_net_control(socket.assigns.session)
-    {:noreply, socket |> assign(session: session) |> assign_markers()}
+    case Net.vacate_net_control(socket.assigns.session) do
+      {:ok, session} -> {:noreply, socket |> assign(session: session) |> assign_markers()}
+      {:error, :ended} -> net_has_ended(socket)
+    end
   end
 
   def handle_event("edit_operation", _params, socket) do
@@ -577,6 +585,9 @@ defmodule McEmcommWeb.NetLive.Show do
         {:noreply,
          socket |> assign(session: session, editing_operation?: false) |> assign_markers()}
 
+      {:error, :ended} ->
+        net_has_ended(socket)
+
       {:error, %Ecto.Changeset{}} ->
         {:noreply,
          socket
@@ -590,8 +601,8 @@ defmodule McEmcommWeb.NetLive.Show do
   end
 
   # The picker is only on the page while "Point on map" is the chosen place.
-  def handle_event("point_selected", %{"lat" => lat, "lng" => lng}, socket) do
-    set_nearest_point(socket, MapHelpers.point(lat, lng))
+  def handle_event("point_selected", params, socket) do
+    handle_event("nearest_set_point", params, socket)
   end
 
   def handle_event("nearest_set_point", params, socket) do
@@ -613,9 +624,11 @@ defmodule McEmcommWeb.NetLive.Show do
   end
 
   def handle_event("end_session", _params, socket) do
-    {:ok, session} = Net.end_session(socket.assigns.session)
-    # Reload for the ended check-ins; other viewers refresh via :session_ended.
-    {:noreply, socket |> assign(session: Net.get_session!(session.id)) |> assign_markers()}
+    case Net.end_session(socket.assigns.session) do
+      # Reload for the ended check-ins; other viewers refresh via :session_ended.
+      {:ok, _session} -> {:noreply, reload_ended(socket)}
+      {:error, :ended} -> net_has_ended(socket)
+    end
   end
 
   @impl true
@@ -638,14 +651,7 @@ defmodule McEmcommWeb.NetLive.Show do
   end
 
   def handle_info({:session_ended, _session}, socket) do
-    {:noreply,
-     socket
-     |> assign(
-       session: Net.get_session!(socket.assigns.session.id),
-       editing_checkin: nil,
-       edit_checkin_form: nil
-     )
-     |> assign_markers()}
+    {:noreply, socket |> assign(editing_checkin: nil, edit_checkin_form: nil) |> reload_ended()}
   end
 
   def handle_info({:session_updated, session}, socket) do
@@ -674,12 +680,32 @@ defmodule McEmcommWeb.NetLive.Show do
          |> assign(session: session, ncs_modal?: false, ncs_results: nil)
          |> assign_markers()}
 
+      {:error, :ended} ->
+        net_has_ended(socket)
+
       {:error, :not_approved} ->
         {:noreply,
          socket
          |> put_flash(:error, "Only approved members may be net control.")
          |> assign(ncs_modal?: false, ncs_results: nil)}
     end
+  end
+
+  # Reloads the session and closes the forms an ended net no longer offers.
+  defp reload_ended(socket) do
+    socket
+    |> assign(
+      session: Net.get_session!(socket.assigns.session.id),
+      editing_aprs_keyword?: false,
+      editing_operation?: false,
+      ncs_modal?: false,
+      ncs_results: nil
+    )
+    |> assign_markers()
+  end
+
+  defp net_has_ended(socket) do
+    {:noreply, socket |> reload_ended() |> put_flash(:error, "This net has ended.")}
   end
 
   defp set_nearest_point(socket, point) do

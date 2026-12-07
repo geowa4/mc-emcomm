@@ -72,6 +72,8 @@ defmodule McEmcomm.MCP.Tools.Support do
   def format_error(:illegal_transition),
     do: "That status change is not allowed from the member's current status."
 
+  def format_error(:ended), do: "That net has ended."
+
   def format_error(:not_approved), do: "Only approved members may do that."
 
   def format_error(:operation_ended),

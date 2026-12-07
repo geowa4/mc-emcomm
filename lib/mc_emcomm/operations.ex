@@ -93,7 +93,11 @@ defmodule McEmcomm.Operations do
   def create_operation(attrs), do: %Operation{} |> Operation.changeset(attrs) |> Repo.insert()
 
   def update_operation(%Operation{} = operation, attrs) do
-    operation |> Operation.changeset(attrs) |> Repo.update()
+    operation
+    |> Operation.changeset(attrs)
+    # The creator is fixed at creation, whatever the caller sends.
+    |> Ecto.Changeset.delete_change(:created_by_id)
+    |> Repo.update()
   end
 
   def delete_operation(%Operation{} = operation), do: Repo.delete(operation)

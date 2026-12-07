@@ -35,6 +35,22 @@ defmodule McEmcomm.Storage do
   @doc "Permanently deletes an object (used when purging a member's uploads on deletion, §20)."
   def delete_object(key), do: client().delete_object(key)
 
+  @doc """
+  Deletes the objects that the `before` records referenced through `fields`
+  and that none of the `remaining` records still does.
+  """
+  def delete_unreferenced(before, remaining, fields) do
+    kept = MapSet.new(for record <- remaining, field <- fields, do: Map.get(record, field))
+
+    for record <- before,
+        field <- fields,
+        key = Map.get(record, field),
+        key && not MapSet.member?(kept, key),
+        do: delete_object(key)
+
+    :ok
+  end
+
   @doc "Server-side copy of an object to a new key (used when copying an operation's attachments)."
   def copy_object(source_key, destination_key),
     do: client().copy_object(source_key, destination_key)

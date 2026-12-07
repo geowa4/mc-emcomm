@@ -242,8 +242,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           <h2 class="text-lg font-semibold mt-8">Attachments</h2>
           <form id="attachment-form" phx-change="validate_attachment" phx-submit="save_attachment">
             <div class="fieldset mb-2">
-              <label for={@uploads.attachment.ref} class="label mb-1">File</label>
-              <.live_file_input upload={@uploads.attachment} />
+              <.upload_field upload={@uploads.attachment} label="File" />
             </div>
             <p id="attachment-gpx-note" class="text-sm text-base-content/70 mb-2">
               A GPX file (.gpx) also draws its routes on the operation map and offers its
@@ -501,8 +500,14 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
     {:noreply, assign(socket, operations: Operations.list_operations())}
   end
 
-  def handle_event("point_selected", %{"lat" => lat, "lng" => lng}, socket) do
-    {:noreply, assign(socket, pending_point: {lat, lng})}
+  def handle_event("point_selected", params, socket) do
+    case MapHelpers.parse_coordinates(params) do
+      {:ok, point} ->
+        {:noreply, assign(socket, pending_point: {MapHelpers.lat(point), MapHelpers.lng(point)})}
+
+      :error ->
+        {:noreply, put_flash(socket, :error, MapHelpers.invalid_coordinates_message())}
+    end
   end
 
   # The typed-coordinates alternative to clicking the map.

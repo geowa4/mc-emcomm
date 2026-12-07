@@ -49,7 +49,11 @@ defmodule McEmcomm.Assets do
   end
 
   def update_asset(%Asset{} = asset, attrs) do
-    asset |> Asset.changeset(attrs) |> Repo.update()
+    asset
+    |> Asset.changeset(attrs)
+    # Printed QR labels carry the public id, so it never changes.
+    |> Ecto.Changeset.delete_change(:public_id)
+    |> Repo.update()
   end
 
   def delete_asset(%Asset{} = asset), do: Repo.delete(asset)

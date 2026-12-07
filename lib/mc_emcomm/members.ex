@@ -14,6 +14,8 @@ defmodule McEmcomm.Members do
 
   import Ecto.Query, warn: false
 
+  require Logger
+
   alias McEmcomm.Accounts.User
   alias McEmcomm.Certifications
   alias McEmcomm.Courses
@@ -103,7 +105,7 @@ defmodule McEmcomm.Members do
          [_ | _] = recipients <- list_new_member_notification_recipients() do
       {:ok, _pid} =
         Task.Supervisor.start_child(McEmcomm.TaskSupervisor, fn ->
-          {:ok, _emails} = MemberNotifier.deliver_new_member_notice(member, user, recipients)
+          send_new_member_notice(member, user, recipients)
         end)
 
       :ok
@@ -219,10 +221,65 @@ defmodule McEmcomm.Members do
   defp notify_member_invited(%Member{} = member, %User{} = user) do
     {:ok, _pid} =
       Task.Supervisor.start_child(McEmcomm.TaskSupervisor, fn ->
-        {:ok, _email} = MemberNotifier.deliver_invitation(member, user)
+        with {:error, reason} <- MemberNotifier.deliver_invitation(member, user),
+             do: log_delivery_failure("invitation", user.id, reason)
       end)
 
     :ok
+  end
+
+  defp send_new_member_notice(member, user, recipients) do
+    with {:error, failures} <-
+           MemberNotifier.deliver_new_member_notice(member, user, recipients) do
+      Enum.each(failures, fn {id, reason} ->
+        log_delivery_failure("new-member notice", id, reason)
+      end)
+    end
+  end
+
+  defp send_approval_notice(member, user) do
+    with {:error, reason} <- MemberNotifier.deliver_membership_approved(member, user),
+         do: log_delivery_failure("approval notice", user.id, reason)
+  end
+
+  # Names the user by id: addresses stay out of the logs.
+  defp log_delivery_failure(what, user_id, reason) do
+    Logger.error("Could not deliver #{what} for user #{user_id}: #{inspect(reason)}")
+  end
+
+  @doc """
+  Makes the user's profile `approved` because administrators are approved
+  members. Writes an audit row naming the user and sends no email: this runs
+  from release tasks and account merges, outside the approval flow.
+  """
+  @spec ensure_approved(User.t(), String.t()) ::
+          {:ok, Member.t()} | {:error, :no_profile | Ecto.Changeset.t()}
+  def ensure_approved(%User{} = user, reason) do
+    case get_member_by_user_id(user.id) do
+      nil ->
+        {:error, :no_profile}
+
+      %Member{status: :approved} = member ->
+        {:ok, member}
+
+      %Member{} = member ->
+        audit = %{
+          member_id: member.id,
+          actor_user_id: user.id,
+          from_status: to_string(member.status),
+          to_status: "approved",
+          reason: reason
+        }
+
+        Ecto.Multi.new()
+        |> Ecto.Multi.update(:member, Member.status_changeset(member, :approved))
+        |> Ecto.Multi.insert(:audit, MembershipAudit.changeset(%MembershipAudit{}, audit))
+        |> Repo.transaction()
+        |> case do
+          {:ok, %{member: member}} -> {:ok, member}
+          {:error, _step, changeset, _changes} -> {:error, changeset}
+        end
+    end
   end
 
   def change_profile(%Member{} = member, attrs \\ %{}) do
@@ -631,6 +688,7 @@ defmodule McEmcomm.Members do
     |> Ecto.Multi.update(:member, member_changeset)
     |> Ecto.Multi.insert(:audit, audit_changeset)
     |> vacate_positions_unless_approved(member, to_status)
+    |> revoke_admin_unless_approved(member, to_status)
     |> Repo.transaction()
     |> case do
       {:ok, %{member: member}} ->
@@ -653,7 +711,7 @@ defmodule McEmcomm.Members do
       %User{} = user ->
         {:ok, _pid} =
           Task.Supervisor.start_child(McEmcomm.TaskSupervisor, fn ->
-            {:ok, _email} = MemberNotifier.deliver_membership_approved(member, user)
+            send_approval_notice(member, user)
           end)
 
         :ok
@@ -676,6 +734,18 @@ defmodule McEmcomm.Members do
     )
   end
 
+  # Administrators are approved members, so leaving approved drops the flag.
+  defp revoke_admin_unless_approved(multi, _member, "approved"), do: multi
+
+  defp revoke_admin_unless_approved(multi, member, _to_status) do
+    Ecto.Multi.update_all(
+      multi,
+      :admin,
+      from(u in User, where: u.id == ^member.user_id),
+      set: [is_admin: false]
+    )
+  end
+
   def reason_required?(to_status), do: to_string(to_status) in @reason_required_statuses
 
   def list_audit_for_member(member_id) do
@@ -686,9 +756,9 @@ defmodule McEmcomm.Members do
   end
 
   @doc """
-  Deletes a member's profile and cascades sensibly (§20): purges their
-  Tigris uploads (course evidence, task books, certificates), then deletes
-  the `members` row. Everything else is handled declaratively by each FK's
+  Deletes a member's profile and cascades sensibly (§20): deletes the
+  `members` row, then purges their Tigris uploads (course evidence, task
+  books, certificates). Everything else is handled declaratively by each FK's
   `on_delete` (membership_audit rows go with them; sightings are de-linked;
   `net_checkins` keep the call sign text with the member link nulled).
   The underlying `users` account is untouched — `membership_audit.actor_user_id`
@@ -700,7 +770,9 @@ defmodule McEmcomm.Members do
   @spec delete_member(Member.t()) ::
           {:ok, Member.t()} | {:error, :has_started_net_sessions | Ecto.Changeset.t()}
   def delete_member(%Member{} = member) do
-    purge_uploads(member)
+    # Read before the delete cascades the rows; purge only once it succeeds.
+    courses = Courses.list_member_courses(member.id)
+    certifications = Certifications.list_member_certifications(member.id)
 
     member
     |> Ecto.Changeset.change()
@@ -709,8 +781,13 @@ defmodule McEmcomm.Members do
     )
     |> Repo.delete()
     |> case do
-      {:ok, member} -> {:ok, member}
-      {:error, changeset} -> delete_error(changeset)
+      {:ok, member} ->
+        Storage.delete_unreferenced(courses, [], [:evidence_key])
+        Storage.delete_unreferenced(certifications, [], [:task_book_key, :certificate_key])
+        {:ok, member}
+
+      {:error, changeset} ->
+        delete_error(changeset)
     end
   end
 
@@ -720,18 +797,5 @@ defmodule McEmcomm.Members do
     else
       {:error, changeset}
     end
-  end
-
-  defp purge_uploads(member) do
-    member.id
-    |> Courses.list_member_courses()
-    |> Enum.each(fn mc -> mc.evidence_key && Storage.delete_object(mc.evidence_key) end)
-
-    member.id
-    |> Certifications.list_member_certifications()
-    |> Enum.each(fn mc ->
-      mc.task_book_key && Storage.delete_object(mc.task_book_key)
-      mc.certificate_key && Storage.delete_object(mc.certificate_key)
-    end)
   end
 end
