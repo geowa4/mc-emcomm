@@ -39,7 +39,15 @@ defmodule McEmcomm.AccountMerge do
   alias McEmcomm.Members.{Member, MemberPosition, MembershipAudit, Position}
   alias McEmcomm.Net.{NetCheckin, NetSession}
   alias McEmcomm.OAuth
-  alias McEmcomm.Operations.{Operation, OperationAttachment, OperationAttendance, OperationRsvp}
+
+  alias McEmcomm.Operations.{
+    Operation,
+    OperationAttachment,
+    OperationAttendance,
+    OperationRsvp,
+    OperationTacticalCallSign
+  }
+
   alias McEmcomm.Repo
   alias McEmcomm.Sightings.Sighting
   alias McEmcomm.Storage
@@ -270,7 +278,7 @@ defmodule McEmcomm.AccountMerge do
   defp move_activity(mine, theirs) do
     # One row per operation and member: where both profiles have one, the
     # survivor's stands and the other stays behind on the retired profile.
-    for schema <- [OperationAttendance, OperationRsvp] do
+    for schema <- [OperationAttendance, OperationRsvp, OperationTacticalCallSign] do
       taken = from r in schema, where: r.member_id == ^mine.id, select: r.operation_id
 
       Repo.update_all(

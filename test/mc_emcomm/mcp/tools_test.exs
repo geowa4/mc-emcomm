@@ -362,6 +362,136 @@ defmodule McEmcomm.MCP.ToolsTest do
     end
   end
 
+  describe "tactical call signs (§33)" do
+    test "a station is named at check-in, renamed, and ranked under its name", %{
+      member_ctx: ctx
+    } do
+      location = McEmcommFixtures.default_location_fixture(%{name: "Checkpoint Alpha"})
+
+      net =
+        call!(ctx, "start_net", %{"aprs_keyword" => McEmcommFixtures.unique_aprs_keyword()})
+
+      checkin =
+        call!(ctx, "add_checkin", %{
+          "net_id" => net["id"],
+          "call_sign" => "W2SAG",
+          "tactical_call_sign" => "SAG1",
+          "location" => "Checkpoint Alpha"
+        })
+
+      assert checkin["tactical_call_sign"] == "SAG1"
+
+      nearest =
+        call!(ctx, "nearest_stations", %{
+          "net_id" => net["id"],
+          "default_location_id" => location.id
+        })
+
+      assert [%{"call_sign" => "W2SAG", "tactical_call_sign" => "SAG1"}] = nearest["stations"]
+
+      # A second station cannot take a name that is on the air.
+      assert error!(ctx, "add_checkin", %{
+               "net_id" => net["id"],
+               "call_sign" => "W2TWO",
+               "tactical_call_sign" => "SAG1"
+             }) =~ "already in use on this net by W2SAG"
+
+      renamed =
+        call!(ctx, "set_net_tactical_call_sign", %{
+          "net_id" => net["id"],
+          "call_sign" => "w2sag",
+          "tactical_call_sign" => "SAG2"
+        })
+
+      assert renamed["id"] == checkin["id"]
+      assert renamed["tactical_call_sign"] == "SAG2"
+
+      cleared =
+        call!(ctx, "set_net_tactical_call_sign", %{
+          "net_id" => net["id"],
+          "call_sign" => "W2SAG",
+          "tactical_call_sign" => nil
+        })
+
+      assert is_nil(cleared["tactical_call_sign"])
+
+      assert [_ncs, %{"call_sign" => "W2SAG", "tactical_call_sign" => nil}] =
+               call!(ctx, "list_net_checkins", %{"net_id" => net["id"]})["checkins"]
+
+      assert error!(ctx, "set_net_tactical_call_sign", %{
+               "net_id" => net["id"],
+               "call_sign" => "W2GONE",
+               "tactical_call_sign" => "SAG1"
+             }) =~ "no open check-in"
+
+      call!(ctx, "end_net", %{"net_id" => net["id"]})
+
+      assert error!(ctx, "set_net_tactical_call_sign", %{
+               "net_id" => net["id"],
+               "call_sign" => "W2SAG",
+               "tactical_call_sign" => "SAG1"
+             }) =~ "has ended"
+    end
+
+    test "an administrator plans them on an operation and members read the plan", %{
+      member_ctx: member_ctx,
+      admin_ctx: admin_ctx,
+      member: member
+    } do
+      operation = McEmcommFixtures.operation_fixture()
+      args = %{"operation_id" => operation.id, "member_id" => member.id}
+
+      assert error!(member_ctx, "set_op_tactical_call_sign", %{}) =~ "administrator"
+
+      plan =
+        call!(admin_ctx, "set_op_tactical_call_sign", Map.put(args, "tactical_call_sign", "SAG1"))
+
+      assert plan["tactical_call_signs"] == [
+               %{
+                 "member_id" => member.id,
+                 "member_name" => member.name,
+                 "call_sign" => "W2NET",
+                 "tactical_call_sign" => "SAG1"
+               }
+             ]
+
+      assert call!(member_ctx, "get_op", %{"operation_id" => operation.id})["tactical_call_signs"] ==
+               plan["tactical_call_signs"]
+
+      # The member takes the planned name when they check in to the operation's net.
+      net =
+        call!(member_ctx, "start_net", %{
+          "aprs_keyword" => McEmcommFixtures.unique_aprs_keyword(),
+          "operation_id" => operation.id
+        })
+
+      assert [%{"call_sign" => "W2NET", "tactical_call_sign" => "SAG1"}] =
+               call!(member_ctx, "list_net_checkins", %{"net_id" => net["id"]})["checkins"]
+
+      other = McEmcommFixtures.member_fixture()
+
+      assert error!(admin_ctx, "set_op_tactical_call_sign", %{
+               "operation_id" => operation.id,
+               "member_id" => other.id,
+               "tactical_call_sign" => "sag1"
+             }) =~ "already assigned on this operation"
+
+      pending = McEmcommFixtures.pending_member_fixture()
+
+      assert error!(admin_ctx, "set_op_tactical_call_sign", %{
+               "operation_id" => operation.id,
+               "member_id" => pending.id,
+               "tactical_call_sign" => "SAG3"
+             }) =~ "approved member"
+
+      assert call!(
+               admin_ctx,
+               "set_op_tactical_call_sign",
+               Map.put(args, "tactical_call_sign", nil)
+             )["tactical_call_signs"] == []
+    end
+  end
+
   describe "pagination" do
     test "list tools page with opaque cursors", %{member_ctx: ctx} do
       for i <- 1..55,

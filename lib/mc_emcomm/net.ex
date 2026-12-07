@@ -14,6 +14,7 @@ defmodule McEmcomm.Net do
   alias McEmcomm.Operations
   alias McEmcomm.Operations.OperationLocation
   alias McEmcomm.Repo
+  alias McEmcomm.TacticalCallSign
 
   @pubsub McEmcomm.PubSub
   @nets_topic "nets"
@@ -216,6 +217,13 @@ defmodule McEmcomm.Net do
   operator who left the net and comes back checks in again: each stint is its
   own row, so the log keeps every join/leave with its duration.
 
+  A `"tactical_call_sign"` names the station for the net (§33) and is refused
+  when another station on the air already goes by it. Without one, the
+  station keeps the tactical call sign of its last stint on this net, or
+  else takes the one planned for the matched member on the net's operation;
+  a carried-over name another station has since taken is dropped rather
+  than refused.
+
   An optional `"idempotency_key"` makes the call safe to retry: a second
   check-in with the same key on the same net returns the row the first one
   created (`net_checkins_idempotency_key_index`) and broadcasts nothing.
@@ -226,15 +234,21 @@ defmodule McEmcomm.Net do
 
     attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
 
+    tactical =
+      TacticalCallSign.normalize(attrs["tactical_call_sign"]) ||
+        inherited_tactical_call_sign(session, call_sign, matched_member)
+
     attrs =
       attrs
       |> Map.put("net_session_id", session.id)
       |> Map.put("member_id", matched_member && matched_member.id)
+      |> Map.put("tactical_call_sign", tactical)
       |> Map.put("recorded_at", DateTime.utc_now())
       |> Map.merge(resolve_location(attrs["location_ref"], matched_member, session))
 
     %NetCheckin{}
     |> NetCheckin.changeset(attrs)
+    |> validate_tactical_call_sign_free()
     |> Repo.insert()
     |> case do
       {:ok, checkin} ->
@@ -263,7 +277,9 @@ defmodule McEmcomm.Net do
   @doc """
   Corrects a check-in. A present, non-blank `"location_ref"` re-resolves the
   location snapshot (`"qth"`, `"none"`, `"default:ID"`, `"op:ID"`); a blank or
-  absent ref keeps the existing snapshot.
+  absent ref keeps the existing snapshot. A present `"tactical_call_sign"`
+  renames the station (§33), or clears the name when blank; one that another
+  station on the air goes by is refused.
   """
   def update_checkin(%NetSession{} = session, %NetCheckin{} = checkin, attrs) do
     changeset = NetCheckin.update_changeset(checkin, attrs)
@@ -279,11 +295,111 @@ defmodule McEmcomm.Net do
       end
 
     changeset
+    |> validate_tactical_call_sign_free()
     |> apply_location_ref(attrs["location_ref"], session)
     |> Repo.update()
     |> broadcast_checkin_change()
     |> notify_nets_changed(:checkin)
   end
+
+  @doc """
+  Gives the station on the air under `call_sign` a tactical call sign (§33),
+  or clears it with `nil`. `{:error, :not_on_net}` when that call sign has no
+  open check-in on the net.
+  """
+  @spec set_tactical_call_sign(NetSession.t(), String.t(), String.t() | nil) ::
+          {:ok, NetCheckin.t()} | {:error, Ecto.Changeset.t() | :not_on_net}
+  def set_tactical_call_sign(%NetSession{} = session, call_sign, tactical_call_sign)
+      when is_binary(call_sign) do
+    case open_checkin(session.id, normalize(call_sign)) do
+      nil ->
+        {:error, :not_on_net}
+
+      checkin ->
+        update_checkin(session, checkin, %{"tactical_call_sign" => tactical_call_sign})
+    end
+  end
+
+  ## Tactical call signs (§33)
+
+  # A tactical call sign names one station on the air at a time. The same
+  # call sign may hold it on more than one open check-in.
+  defp validate_tactical_call_sign_free(changeset) do
+    Ecto.Changeset.validate_change(changeset, :tactical_call_sign, fn _field, tactical ->
+      session_id = Ecto.Changeset.get_field(changeset, :net_session_id)
+      call_sign = Ecto.Changeset.get_field(changeset, :call_sign)
+
+      case tactical_call_sign_holder(session_id, tactical, call_sign) do
+        nil ->
+          []
+
+        holder ->
+          [tactical_call_sign: {"is already in use on this net by %{holder}", holder: holder}]
+      end
+    end)
+  end
+
+  defp tactical_call_sign_holder(session_id, tactical, call_sign)
+       when is_binary(tactical) and is_binary(call_sign) do
+    NetCheckin
+    |> where([c], c.net_session_id == ^session_id and is_nil(c.ended_at))
+    |> where([c], c.tactical_call_sign == ^tactical and c.call_sign != ^call_sign)
+    |> order_by([c], desc: c.recorded_at, desc: c.id)
+    |> limit(1)
+    |> select([c], c.call_sign)
+    |> Repo.one()
+  end
+
+  defp tactical_call_sign_holder(_session_id, _tactical, _call_sign), do: nil
+
+  # What a station is called when nobody says: the name from its last stint
+  # on this net, else the one planned for the member on the net's operation.
+  defp inherited_tactical_call_sign(session, call_sign, member) when is_binary(call_sign) do
+    call_sign = normalize(call_sign)
+
+    candidate =
+      last_tactical_call_sign(session.id, call_sign) ||
+        Operations.planned_tactical_call_sign(session.operation_id, member && member.id)
+
+    if candidate && is_nil(tactical_call_sign_holder(session.id, candidate, call_sign)) do
+      candidate
+    end
+  end
+
+  defp inherited_tactical_call_sign(_session, _call_sign, _member), do: nil
+
+  defp last_tactical_call_sign(session_id, call_sign) do
+    NetCheckin
+    |> where([c], c.net_session_id == ^session_id and c.call_sign == ^call_sign)
+    |> order_by([c], desc: c.recorded_at, desc: c.id)
+    |> limit(1)
+    |> select([c], c.tactical_call_sign)
+    |> Repo.one()
+  end
+
+  # Assigning a net to an operation names the stations already on the air
+  # that the operation's plan covers and that have no tactical call sign yet.
+  defp apply_planned_tactical_call_signs({:ok, %NetSession{operation_id: operation_id} = session})
+       when not is_nil(operation_id) do
+    plan = Operations.tactical_call_signs_by_member(operation_id)
+
+    NetCheckin
+    |> where([c], c.net_session_id == ^session.id and is_nil(c.ended_at))
+    |> where([c], is_nil(c.tactical_call_sign) and c.member_id in ^Map.keys(plan))
+    |> order_by([c], asc: c.recorded_at, asc: c.id)
+    |> Repo.all()
+    |> Enum.each(fn checkin ->
+      tactical = Map.fetch!(plan, checkin.member_id)
+
+      if is_nil(tactical_call_sign_holder(session.id, tactical, checkin.call_sign)) do
+        checkin |> Ecto.Changeset.change(tactical_call_sign: tactical) |> Repo.update!()
+      end
+    end)
+
+    {:ok, session}
+  end
+
+  defp apply_planned_tactical_call_signs(result), do: result
 
   @doc """
   Logs the operator leaving the net; the check-in keeps its start and end
@@ -528,6 +644,7 @@ defmodule McEmcomm.Net do
       "net_session_id" => session.id,
       "call_sign" => call_sign,
       "member_id" => matched_member && matched_member.id,
+      "tactical_call_sign" => inherited_tactical_call_sign(session, call_sign, matched_member),
       "recorded_at" => DateTime.utc_now(),
       "location_name" => "APRS",
       "location_point" => point
@@ -572,13 +689,16 @@ defmodule McEmcomm.Net do
   @doc """
   Assigns the session to an operation, or clears the assignment with `nil`.
   Only an operation whose window contains the present may be assigned; the
-  existing assignment is left alone when it is unchanged.
+  existing assignment is left alone when it is unchanged. Stations on the
+  air that have no tactical call sign take the one the operation plans for
+  them (§33).
   """
   def assign_operation(%NetSession{} = session, operation_id_or_nil) do
     session
     |> NetSession.operation_changeset(operation_id_or_nil)
     |> validate_operation_in_progress()
     |> Repo.update()
+    |> apply_planned_tactical_call_signs()
     |> broadcast_session_updated()
     |> notify_nets_changed(:operation)
   end

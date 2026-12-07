@@ -374,6 +374,9 @@ defmodule McEmcomm.AccountMergeTest do
       {:ok, _} = Operations.rsvp(both, mine.id, %{"response" => "yes"})
       {:ok, _} = Operations.rsvp(both, theirs.id, %{"response" => "no"})
       {:ok, _} = Operations.rsvp(only, theirs.id, %{"response" => "maybe"})
+      {:ok, _} = Operations.set_tactical_call_sign(both, mine.id, "SAG1")
+      {:ok, _} = Operations.set_tactical_call_sign(both, theirs.id, "SAG2")
+      {:ok, _} = Operations.set_tactical_call_sign(only, theirs.id, "Lead")
       {:ok, _} = Operations.record_attendance(only.id, theirs.id, :manual)
 
       session = net_session_fixture(theirs)
@@ -386,6 +389,11 @@ defmodule McEmcomm.AccountMergeTest do
       assert %OperationRsvp{response: :yes} = Operations.get_rsvp(both.id, mine.id)
       assert %OperationRsvp{response: :maybe} = Operations.get_rsvp(only.id, mine.id)
       assert %OperationRsvp{response: :no} = Operations.get_rsvp(both.id, theirs.id)
+
+      # A planned tactical call sign follows the same rule (§33).
+      assert Operations.planned_tactical_call_sign(both.id, mine.id) == "SAG1"
+      assert Operations.planned_tactical_call_sign(only.id, mine.id) == "Lead"
+      assert Operations.planned_tactical_call_sign(both.id, theirs.id) == "SAG2"
       assert [%OperationAttendance{member_id: attended}] = Operations.list_attendance(only.id)
       assert attended == mine.id
 

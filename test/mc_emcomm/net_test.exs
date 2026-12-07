@@ -5,6 +5,7 @@ defmodule McEmcomm.NetTest do
   alias McEmcomm.McEmcommFixtures
   alias McEmcomm.Members
   alias McEmcomm.Net
+  alias McEmcomm.Operations
 
   describe "check-in location snapshots" do
     test "a matched member's QTH is snapshotted by default" do
@@ -349,6 +350,181 @@ defmodule McEmcomm.NetTest do
 
       {:ok, _} = Net.end_session(session)
       assert Net.list_active_sessions_for_operation(operation.id) == []
+    end
+  end
+
+  describe "tactical call signs (§33)" do
+    setup do
+      starter = McEmcommFixtures.member_fixture(%{call_sign: "W2NCS"})
+      %{starter: starter, session: McEmcommFixtures.net_session_fixture(starter)}
+    end
+
+    test "a check-in takes the name it is given, kept as typed", %{session: session} do
+      {:ok, checkin} =
+        Net.check_in(session, %{"call_sign" => "w2sag", "tactical_call_sign" => "  Sag   1 "})
+
+      assert checkin.tactical_call_sign == "Sag 1"
+      assert Net.NetCheckin.display_name(checkin) == "Sag 1"
+
+      {:ok, plain} = Net.check_in(session, %{"call_sign" => "W2PLN", "tactical_call_sign" => " "})
+      assert is_nil(plain.tactical_call_sign)
+      assert Net.NetCheckin.display_name(plain) == "W2PLN"
+    end
+
+    test "a name in use by another station on the air is refused, whatever its case", %{
+      session: session
+    } do
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+
+      assert {:error, changeset} =
+               Net.check_in(session, %{"call_sign" => "W2TWO", "tactical_call_sign" => "sag1"})
+
+      assert %{tactical_call_sign: ["is already in use on this net by W2ONE"]} =
+               errors_on(changeset)
+
+      # The same station may hold it on a second open check-in.
+      assert {:ok, _} =
+               Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+    end
+
+    test "a name is free again once its station leaves", %{session: session} do
+      {:ok, one} =
+        Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+
+      {:ok, _} = Net.check_out(one)
+
+      assert {:ok, %{tactical_call_sign: "SAG1"}} =
+               Net.check_in(session, %{"call_sign" => "W2TWO", "tactical_call_sign" => "SAG1"})
+    end
+
+    test "a returning station keeps its name unless another station took it", %{session: session} do
+      {:ok, one} =
+        Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+
+      {:ok, _} = Net.check_out(one)
+
+      {:ok, back} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+      assert back.tactical_call_sign == "SAG1"
+      {:ok, _} = Net.check_out(back)
+
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2TWO", "tactical_call_sign" => "SAG1"})
+      {:ok, again} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+      assert is_nil(again.tactical_call_sign)
+    end
+
+    test "a member takes the name planned on the net's operation", %{starter: starter} do
+      operation = McEmcommFixtures.operation_fixture()
+      planned = McEmcommFixtures.member_fixture(%{call_sign: "W2PLN"})
+      {:ok, _} = Operations.set_tactical_call_sign(operation, planned.id, "Rest Stop 2")
+      {:ok, _} = Operations.set_tactical_call_sign(operation, starter.id, "Net Control")
+
+      session = McEmcommFixtures.net_session_fixture(starter, %{"operation_id" => operation.id})
+
+      # The operator who starts the net is checked in under their planned name.
+      assert [%{call_sign: "W2NCS", tactical_call_sign: "Net Control"}] =
+               Net.get_session!(session.id).checkins
+
+      {:ok, checkin} = Net.check_in(session, %{"call_sign" => "W2PLN"})
+      assert checkin.tactical_call_sign == "Rest Stop 2"
+
+      # What net control says on the air wins over the plan.
+      {:ok, _} = Net.check_out(checkin)
+
+      {:ok, renamed} =
+        Net.check_in(session, %{"call_sign" => "W2PLN", "tactical_call_sign" => "Rest Stop 3"})
+
+      assert renamed.tactical_call_sign == "Rest Stop 3"
+
+      # A net on no operation has no plan to draw on.
+      other = McEmcommFixtures.net_session_fixture(starter)
+      {:ok, unplanned} = Net.check_in(other, %{"call_sign" => "W2PLN"})
+      assert is_nil(unplanned.tactical_call_sign)
+    end
+
+    test "assigning the operation names the planned stations already on the air", %{
+      session: session
+    } do
+      operation = McEmcommFixtures.operation_fixture()
+      planned = McEmcommFixtures.member_fixture(%{call_sign: "W2PLN"})
+      named = McEmcommFixtures.member_fixture(%{call_sign: "W2NMD"})
+      {:ok, _} = Operations.set_tactical_call_sign(operation, planned.id, "SAG1")
+      {:ok, _} = Operations.set_tactical_call_sign(operation, named.id, "SAG2")
+
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2PLN"})
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2NMD", "tactical_call_sign" => "Lead"})
+      Net.subscribe(session.id)
+
+      {:ok, session} = Net.assign_operation(session, operation.id)
+      assert_receive {:session_updated, _session}
+
+      names = Map.new(session.checkins, &{&1.call_sign, &1.tactical_call_sign})
+      assert names == %{"W2NCS" => nil, "W2PLN" => "SAG1", "W2NMD" => "Lead"}
+    end
+
+    test "an APRS check-in takes the planned name too", %{starter: starter} do
+      operation = McEmcommFixtures.operation_fixture()
+      planned = McEmcommFixtures.member_fixture(%{call_sign: "W2APR"})
+      {:ok, _} = Operations.set_tactical_call_sign(operation, planned.id, "SAG1")
+      session = McEmcommFixtures.net_session_fixture(starter, %{"operation_id" => operation.id})
+
+      {:ok, [checkin]} =
+        Net.record_aprs_position(
+          McEmcommFixtures.aprs_position_fixture(%{
+            station: "W2APR-9",
+            call_sign: "W2APR",
+            comment: session.aprs_keyword
+          })
+        )
+
+      assert checkin.tactical_call_sign == "SAG1"
+    end
+
+    test "editing a check-in renames or clears it and announces the change", %{session: session} do
+      {:ok, one} =
+        Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+
+      {:ok, two} = Net.check_in(session, %{"call_sign" => "W2TWO"})
+      Net.subscribe(session.id)
+
+      assert {:error, changeset} =
+               Net.update_checkin(session, two, %{"tactical_call_sign" => "SAG1"})
+
+      assert %{tactical_call_sign: [_taken]} = errors_on(changeset)
+
+      assert {:ok, %{tactical_call_sign: "SAG2"}} =
+               Net.update_checkin(session, two, %{"tactical_call_sign" => "SAG2"})
+
+      assert_receive {:checkin_updated, %{tactical_call_sign: "SAG2"}}
+
+      # Notes alone leave the name as it is; a blank name clears it.
+      {:ok, noted} = Net.update_checkin(session, one, %{"notes" => "at the turn"})
+      assert noted.tactical_call_sign == "SAG1"
+      {:ok, cleared} = Net.update_checkin(session, noted, %{"tactical_call_sign" => ""})
+      assert is_nil(cleared.tactical_call_sign)
+    end
+
+    test "set_tactical_call_sign/3 names the station on the air by call sign", %{session: session} do
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+
+      assert {:ok, %{call_sign: "W2ONE", tactical_call_sign: "SAG1"}} =
+               Net.set_tactical_call_sign(session, "w2one", "SAG1")
+
+      assert {:ok, %{tactical_call_sign: nil}} = Net.set_tactical_call_sign(session, "W2ONE", nil)
+      assert {:error, :not_on_net} = Net.set_tactical_call_sign(session, "W2GONE", "SAG1")
+    end
+
+    test "nearest stations carry their names", %{session: session} do
+      location = McEmcommFixtures.default_location_fixture()
+
+      {:ok, _} =
+        Net.check_in(session, %{
+          "call_sign" => "W2ONE",
+          "tactical_call_sign" => "SAG1",
+          "location_ref" => "default:#{location.id}"
+        })
+
+      assert %{stations: [%{checkin: %{tactical_call_sign: "SAG1"}}]} =
+               Net.nearest_stations(session, location.point)
     end
   end
 end

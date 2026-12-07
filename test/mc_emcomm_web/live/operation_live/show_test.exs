@@ -272,4 +272,63 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
     assert {:error, {:redirect, %{to: "https://tigris.example.com/plan.pdf?signed=1"}}} =
              lv |> element("button", "Download") |> render_click()
   end
+
+  describe "tactical call signs (§33)" do
+    test "lists the plan and names members by it", %{conn: conn} do
+      viewer = McEmcommFixtures.member_fixture()
+      operation = McEmcommFixtures.operation_fixture()
+      [location] = operation.locations
+
+      planned = McEmcommFixtures.member_fixture(%{name: "Pat Planned", call_sign: "W2PLN"})
+
+      {:ok, _} =
+        McEmcomm.Members.update_profile(planned, %{qth_point: McEmcommFixtures.geo_point()})
+
+      {:ok, assignment} =
+        McEmcomm.Operations.set_tactical_call_sign(operation, planned.id, "SAG1")
+
+      {:ok, rsvp} = McEmcomm.Operations.rsvp(operation, planned.id, %{"response" => "yes"})
+
+      {:ok, lv, _html} =
+        conn |> log_in_user(viewer.user) |> live(~p"/app/operations/#{operation.id}")
+
+      assert has_element?(lv, "#tactical-call-signs #tactical-call-sign-#{assignment.id}", "SAG1")
+      assert has_element?(lv, "#tactical-call-sign-#{assignment.id}", "Pat Planned")
+      assert has_element?(lv, "#rsvp-#{rsvp.id} #rsvp-tactical-#{rsvp.id}", "SAG1")
+
+      # With no net on the air the home-location fallback leads with it too.
+      lv |> element("#nearest-location-#{location.id}") |> render_click()
+
+      assert has_element?(
+               lv,
+               "#nearest-member-#{planned.id} #nearest-member-tactical-#{planned.id}",
+               "SAG1"
+             )
+
+      # On the air, the station's own tactical call sign is the one shown.
+      session = McEmcommFixtures.net_session_fixture(viewer, %{"operation_id" => operation.id})
+
+      {:ok, checkin} =
+        McEmcomm.Net.check_in(session, %{
+          "call_sign" => "W2PLN",
+          "location_ref" => "op:#{location.id}"
+        })
+
+      assert has_element?(
+               lv,
+               "#nearest-station-#{checkin.id} #nearest-station-tactical-#{checkin.id}",
+               "SAG1"
+             )
+    end
+
+    test "an operation with no plan has no tactical call signs section", %{conn: conn} do
+      viewer = McEmcommFixtures.member_fixture()
+      operation = McEmcommFixtures.operation_fixture()
+
+      {:ok, lv, _html} =
+        conn |> log_in_user(viewer.user) |> live(~p"/app/operations/#{operation.id}")
+
+      refute has_element?(lv, "#tactical-call-signs")
+    end
+  end
 end

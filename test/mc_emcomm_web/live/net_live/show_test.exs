@@ -554,4 +554,91 @@ defmodule McEmcommWeb.NetLive.ShowTest do
   defp checkins_for(session_id, call_sign) do
     for c <- McEmcomm.Net.get_session!(session_id).checkins, c.call_sign == call_sign, do: c
   end
+
+  describe "tactical call signs (§33)" do
+    setup %{conn: conn} do
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W2NCO"})
+      session = McEmcommFixtures.net_session_fixture(member)
+      %{conn: log_in_user(conn, member.user), session: session}
+    end
+
+    test "a check-in given one leads with it in the roster, on the map, and nearest", %{
+      conn: conn,
+      session: session
+    } do
+      location = McEmcommFixtures.default_location_fixture(%{name: "NW"})
+      {:ok, lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+
+      lv
+      |> form("#checkin-form", %{
+        "net_checkin" => %{"call_sign" => "W2OTH", "tactical_call_sign" => "SAG1"},
+        "location_ref" => "default:#{location.id}"
+      })
+      |> render_submit()
+
+      [checkin] = checkins_for(session.id, "W2OTH")
+      assert checkin.tactical_call_sign == "SAG1"
+
+      assert has_element?(
+               lv,
+               "#checkin-row-#{checkin.id} #checkin-tactical-#{checkin.id}",
+               "SAG1"
+             )
+
+      assert has_element?(lv, "#checkin-row-#{checkin.id}", "W2OTH")
+      assert has_element?(lv, "#net-map[data-markers*='SAG1 (W2OTH)']")
+
+      lv |> form("#nearest-form", %{"target" => "default:#{location.id}"}) |> render_change()
+
+      assert has_element?(
+               lv,
+               "#nearest-station-#{checkin.id} #nearest-station-tactical-#{checkin.id}",
+               "SAG1"
+             )
+
+      assert has_element?(lv, "#nearest-station-#{checkin.id}", "W2OTH")
+    end
+
+    test "a name already on the air is refused with a form error", %{conn: conn, session: session} do
+      {:ok, _} =
+        McEmcomm.Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+
+      {:ok, lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+
+      lv
+      |> form("#checkin-form",
+        net_checkin: %{call_sign: "W2TWO", tactical_call_sign: "SAG1"}
+      )
+      |> render_submit()
+
+      assert has_element?(lv, "#checkin-form", "is already in use on this net by W2ONE")
+      assert checkins_for(session.id, "W2TWO") == []
+    end
+
+    test "editing a check-in assigns and clears the name for every viewer", %{
+      conn: conn,
+      session: session
+    } do
+      {:ok, checkin} = McEmcomm.Net.check_in(session, %{"call_sign" => "W2OTH"})
+      {:ok, lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+      refute has_element?(lv, "#checkin-tactical-#{checkin.id}")
+
+      lv |> element("#edit-checkin-#{checkin.id}") |> render_click()
+
+      lv
+      |> form("#edit-checkin-form", net_checkin: %{tactical_call_sign: "Rest Stop 2"})
+      |> render_submit()
+
+      assert has_element?(lv, "#checkin-tactical-#{checkin.id}", "Rest Stop 2")
+
+      lv |> element("#edit-checkin-#{checkin.id}") |> render_click()
+      assert has_element?(lv, "#edit-checkin-tactical[value='Rest Stop 2']")
+
+      lv
+      |> form("#edit-checkin-form", net_checkin: %{tactical_call_sign: ""})
+      |> render_submit()
+
+      refute has_element?(lv, "#checkin-tactical-#{checkin.id}")
+    end
+  end
 end

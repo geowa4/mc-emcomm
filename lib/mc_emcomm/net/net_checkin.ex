@@ -2,10 +2,14 @@ defmodule McEmcomm.Net.NetCheckin do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias McEmcomm.TacticalCallSign
+
   @type t :: %__MODULE__{}
 
   schema "net_checkins" do
     field :call_sign, :string
+    # The name the station goes by on this net instead of its call sign (§33).
+    field :tactical_call_sign, :string
     # "K4GWA-4": set only from APRS position reports, never cast.
     field :aprs_call_sign, :string
     field :location_name, :string
@@ -27,6 +31,7 @@ defmodule McEmcomm.Net.NetCheckin do
     |> cast(attrs, [
       :net_session_id,
       :call_sign,
+      :tactical_call_sign,
       :member_id,
       :location_name,
       :location_point,
@@ -36,6 +41,7 @@ defmodule McEmcomm.Net.NetCheckin do
     ])
     |> validate_required([:net_session_id, :call_sign, :recorded_at])
     |> update_change(:call_sign, &String.upcase(String.trim(&1)))
+    |> TacticalCallSign.validate()
     |> validate_length(:idempotency_key, min: 1, max: 128)
     |> foreign_key_constraint(:net_session_id)
     |> foreign_key_constraint(:member_id)
@@ -51,9 +57,10 @@ defmodule McEmcomm.Net.NetCheckin do
   """
   def update_changeset(checkin, attrs) do
     checkin
-    |> cast(attrs, [:call_sign, :notes])
+    |> cast(attrs, [:call_sign, :tactical_call_sign, :notes])
     |> validate_required([:call_sign])
     |> update_change(:call_sign, &String.upcase(String.trim(&1)))
+    |> TacticalCallSign.validate()
     |> foreign_key_constraint(:member_id)
   end
 
@@ -68,6 +75,16 @@ defmodule McEmcomm.Net.NetCheckin do
   def aprs_position_changeset(checkin, station, %Geo.Point{} = point) do
     change(checkin, aprs_call_sign: station, location_name: "APRS", location_point: point)
   end
+
+  @doc """
+  What to call the station: its tactical call sign when it has one (§33),
+  otherwise its call sign.
+  """
+  @spec display_name(t()) :: String.t()
+  def display_name(%__MODULE__{tactical_call_sign: tactical}) when is_binary(tactical),
+    do: tactical
+
+  def display_name(%__MODULE__{call_sign: call_sign}), do: call_sign
 
   @doc "Seconds on the net, or `nil` while the check-in is still active."
   def duration_seconds(%__MODULE__{ended_at: nil}), do: nil

@@ -22,7 +22,8 @@ defmodule McEmcomm.MCP.Tools.NearestStations do
         "nearest first. Name the place with exactly one of location_id (a location of the " <>
         "operation the net is assigned to, from get_op), default_location_id (from " <>
         "list_locations), or point. Only stations with a known position are ranked; " <>
-        "unlocated_count says how many are on the air without one. Works only while the " <>
+        "unlocated_count says how many are on the air without one. A station with a " <>
+        "tactical_call_sign goes by it: answer with that name first. Works only while the " <>
         "net is on the air."
 
   @impl true

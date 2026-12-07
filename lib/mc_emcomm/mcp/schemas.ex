@@ -133,6 +133,11 @@ defmodule McEmcomm.MCP.Schemas do
         "id" => id("Check-in id."),
         "net_id" => id("Net id."),
         "call_sign" => string("Station call sign, upper case."),
+        "tactical_call_sign" =>
+          nullable_string(
+            "The name the station goes by on this net (such as SAG1), or null. When set, " <>
+              "refer to the station by it first and by its call sign second."
+          ),
         "member_id" => nullable_integer("Matched member, if the call sign belongs to one."),
         "member_name" => nullable_string("Matched member's name, if any."),
         "location_name" => nullable_string("Snapshot label (QTH, APRS, or a named location)."),
@@ -142,7 +147,7 @@ defmodule McEmcomm.MCP.Schemas do
         "ended_at" => nullable_datetime("When the station left; null while still on the net."),
         "aprs_station" => nullable_string("Full APRS station id (with SSID) when APRS-tracked.")
       },
-      ~w(id net_id call_sign member_id member_name location_name location notes recorded_at ended_at aprs_station)
+      ~w(id net_id call_sign tactical_call_sign member_id member_name location_name location notes recorded_at ended_at aprs_station)
     )
   end
 
@@ -230,6 +235,19 @@ defmodule McEmcomm.MCP.Schemas do
     )
   end
 
+  @doc "A tactical call sign planned for a member on an operation (§33)."
+  def tactical_assignment do
+    object(
+      %{
+        "member_id" => id("Member id."),
+        "member_name" => string("Member name."),
+        "call_sign" => nullable_string("Member call sign."),
+        "tactical_call_sign" => string("What the member is called on the net for this operation.")
+      },
+      ~w(member_id member_name call_sign tactical_call_sign)
+    )
+  end
+
   def rsvp do
     object(
       %{
@@ -274,9 +292,15 @@ defmodule McEmcomm.MCP.Schemas do
             "locations" => array(operation_location()),
             "attachments" => array(operation_attachment()),
             "rsvps" => array(rsvp()),
-            "attendance" => array(attendance())
+            "attendance" => array(attendance()),
+            "tactical_call_signs" =>
+              array(
+                tactical_assignment(),
+                "Tactical call signs planned for members, by tactical call sign."
+              )
           }),
-        "required" => summary["required"] ++ ~w(locations attachments rsvps attendance)
+        "required" =>
+          summary["required"] ++ ~w(locations attachments rsvps attendance tactical_call_signs)
     }
   end
 

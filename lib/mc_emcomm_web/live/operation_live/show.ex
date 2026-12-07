@@ -25,6 +25,7 @@ defmodule McEmcommWeb.OperationLive.Show do
        routes_json: MapHelpers.routes_json(operation.routes),
        tile_url: MapHelpers.tile_url(),
        nets: [],
+       tactical_call_signs: tactical_call_signs(operation),
        nearest_location_id: nil,
        nearest: nil
      )
@@ -156,7 +157,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         </li>
       </ul>
       <div :if={@operation.locations != []} id="nearest-to">
-        <.nearest_stations nearest={@nearest} />
+        <.nearest_stations nearest={@nearest} tactical_call_signs={@tactical_call_signs} />
         <p :if={@nearest && @nets != []} id="nearest-nets" class="text-sm text-base-content/70 mt-1">
           From
           <span :for={{net, index} <- Enum.with_index(@nets)}>
@@ -217,6 +218,31 @@ defmodule McEmcommWeb.OperationLive.Show do
       </ul>
       <p :if={@operation.attachments == []} class="text-base-content/70">No attachments.</p>
 
+      <div :if={@operation.tactical_call_signs != []}>
+        <h2 class="text-lg font-semibold mt-6">Tactical call signs</h2>
+        <p class="text-sm text-base-content/70">
+          What each station is called on the net for this operation.
+        </p>
+        <ul
+          id="tactical-call-signs"
+          class="list bg-base-100 rounded-box border border-base-300 mt-2"
+        >
+          <li
+            :for={t <- @operation.tactical_call_signs}
+            id={"tactical-call-sign-#{t.id}"}
+            class="list-row"
+          >
+            <div class="flex-1">
+              <strong>{t.tactical_call_sign}</strong>
+              &middot; {t.member.name}
+              <span :if={t.member.call_sign} class="font-mono text-base-content/70">
+                {t.member.call_sign}
+              </span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
       <h2 class="text-lg font-semibold mt-6">RSVPs</h2>
       <p id="rsvp-counts" class="text-sm text-base-content/70">
         <span id="rsvp-count-yes">Going: {@rsvp_counts.yes}</span>
@@ -270,6 +296,13 @@ defmodule McEmcommWeb.OperationLive.Show do
           <div class="flex-1">
             {r.member.name} <span :if={r.member.call_sign}>({r.member.call_sign})</span>
             <span class="badge badge-sm badge-ghost ml-2">{response_label(r.response)}</span>
+            <span
+              :if={@tactical_call_signs[r.member_id]}
+              id={"rsvp-tactical-#{r.id}"}
+              class="badge badge-sm badge-outline ml-1"
+            >
+              <span class="sr-only">Tactical call sign</span> {@tactical_call_signs[r.member_id]}
+            </span>
             <div :if={r.note} class="text-sm text-base-content/70">{r.note}</div>
           </div>
         </li>
@@ -330,7 +363,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         {:noreply,
          socket
          |> put_flash(:info, "Attendance recorded.")
-         |> assign(operation: Operations.get_operation!(socket.assigns.operation.id))}
+         |> assign_operation(Operations.get_operation!(socket.assigns.operation.id))}
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Could not record attendance.")}
@@ -363,6 +396,14 @@ defmodule McEmcommWeb.OperationLive.Show do
   end
 
   defp rsvp_options, do: @response_options
+
+  defp assign_operation(socket, operation) do
+    assign(socket, operation: operation, tactical_call_signs: tactical_call_signs(operation))
+  end
+
+  defp tactical_call_signs(operation) do
+    Map.new(operation.tactical_call_signs, &{&1.member_id, &1.tactical_call_sign})
+  end
 
   defp markers_json(operation) do
     operation.locations

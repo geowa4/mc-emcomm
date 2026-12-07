@@ -20,6 +20,7 @@ defmodule McEmcomm.MCP.Tools.Present do
   alias McEmcomm.Operations.OperationLocation
   alias McEmcomm.Operations.OperationRoute
   alias McEmcomm.Operations.OperationRsvp
+  alias McEmcomm.Operations.OperationTacticalCallSign
 
   def datetime(nil), do: nil
   def datetime(%DateTime{} = dt), do: DateTime.to_iso8601(dt)
@@ -49,6 +50,7 @@ defmodule McEmcomm.MCP.Tools.Present do
       "id" => checkin.id,
       "net_id" => checkin.net_session_id,
       "call_sign" => checkin.call_sign,
+      "tactical_call_sign" => checkin.tactical_call_sign,
       "member_id" => checkin.member_id,
       "member_name" => member_name(checkin.member),
       "location_name" => checkin.location_name,
@@ -91,8 +93,18 @@ defmodule McEmcomm.MCP.Tools.Present do
       "locations" => Enum.map(op.locations, &operation_location/1),
       "attachments" => Enum.map(op.attachments, &operation_attachment/1),
       "rsvps" => op.rsvps |> Operations.sort_rsvps() |> Enum.map(&rsvp/1),
-      "attendance" => Enum.map(op.attendance, &attendance/1)
+      "attendance" => Enum.map(op.attendance, &attendance/1),
+      "tactical_call_signs" => Enum.map(op.tactical_call_signs, &tactical_assignment/1)
     })
+  end
+
+  def tactical_assignment(%OperationTacticalCallSign{member: %Member{} = member} = assignment) do
+    %{
+      "member_id" => member.id,
+      "member_name" => member.name,
+      "call_sign" => member.call_sign,
+      "tactical_call_sign" => assignment.tactical_call_sign
+    }
   end
 
   def operation_location(%OperationLocation{} = location) do

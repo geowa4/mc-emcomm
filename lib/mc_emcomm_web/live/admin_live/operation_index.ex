@@ -1,10 +1,13 @@
 defmodule McEmcommWeb.AdminLive.OperationIndex do
   use McEmcommWeb, :live_view
 
+  alias McEmcomm.Members
   alias McEmcomm.Operations
   alias McEmcomm.Operations.Operation
   alias McEmcomm.Operations.OperationLocation
+  alias McEmcomm.Operations.OperationTacticalCallSign
   alias McEmcomm.Storage
+  alias McEmcomm.TacticalCallSign
   alias McEmcommWeb.MapHelpers
   alias McEmcommWeb.ParamHelpers
 
@@ -62,6 +65,9 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       copy_source: nil,
       form: to_form(Operations.change_operation(operation)),
       location_form: to_form(Operations.change_operation_location(%OperationLocation{})),
+      members: Members.list_members(status: :approved),
+      tactical_form: tactical_form(),
+      tactical_member_id: nil,
       pending_point: nil,
       pending_waypoints: nil,
       selected_waypoints: MapSet.new(),
@@ -402,6 +408,71 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
               No routes. Upload a GPX file as an attachment to add one.
             </li>
           </ul>
+
+          <h2 class="text-lg font-semibold mt-8">Tactical call signs</h2>
+          <p class="text-sm text-base-content/70">
+            What a member is called on the net for this operation, such as SAG1 or Rest Stop 2.
+            A member takes theirs when they check in to a net assigned to this operation; net
+            control can still change it there. Changing it here does not rename a station that
+            is already on the air.
+          </p>
+          <.form
+            for={@tactical_form}
+            id="tactical-form"
+            phx-submit="set_tactical"
+            class="flex flex-wrap gap-2 items-end mt-2"
+          >
+            <.input
+              type="select"
+              id="tactical-member"
+              name="member_id"
+              value={@tactical_member_id}
+              label="Member"
+              prompt="Choose a member"
+              options={Enum.map(@members, &{member_label(&1), &1.id})}
+              required
+            />
+            <.input
+              field={@tactical_form[:tactical_call_sign]}
+              id="tactical-call-sign"
+              label="Tactical call sign"
+              maxlength={TacticalCallSign.max_length()}
+              autocomplete="off"
+              required
+            />
+            <.button class="btn btn-secondary mb-3">Assign</.button>
+          </.form>
+          <ul
+            id="tactical-call-signs"
+            class="list bg-base-100 rounded-box border border-base-300 mt-2"
+          >
+            <li
+              :for={t <- @operation.tactical_call_signs}
+              id={"tactical-call-sign-#{t.id}"}
+              class="list-row items-center"
+            >
+              <div class="flex-1">
+                <strong>{t.tactical_call_sign}</strong> &middot; {member_label(t.member)}
+              </div>
+              <button
+                id={"remove-tactical-#{t.id}"}
+                type="button"
+                phx-click="remove_tactical"
+                phx-value-id={t.id}
+                class="btn btn-ghost btn-xs"
+                aria-label={"Remove tactical call sign #{t.tactical_call_sign}"}
+              >
+                Remove
+              </button>
+            </li>
+            <li
+              :if={@operation.tactical_call_signs == []}
+              id="tactical-call-signs-empty"
+              class="list-row text-base-content/70"
+            >
+              No tactical call signs assigned.
+            </li>
+          </ul>
         </div>
 
         <.link navigate={~p"/admin/operations"} class="link mt-6 inline-block">&larr; Back to operations</.link>
@@ -480,6 +551,43 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       {:error, changeset} ->
         {:noreply, assign(socket, location_form: to_form(changeset))}
     end
+  end
+
+  def handle_event("set_tactical", %{"member_id" => member_id} = params, socket) do
+    operation = socket.assigns.operation
+    member_id = ParamHelpers.id(member_id)
+    tactical = get_in(params, ["operation_tactical_call_sign", "tactical_call_sign"])
+
+    with %{id: member_id} <- Enum.find(socket.assigns.members, &(&1.id == member_id)),
+         {:ok, %OperationTacticalCallSign{}} <-
+           Operations.set_tactical_call_sign(operation, member_id, tactical) do
+      {:noreply,
+       assign(socket,
+         operation: Operations.get_operation!(operation.id),
+         tactical_form: tactical_form(),
+         tactical_member_id: nil
+       )}
+    else
+      {:error, %Ecto.Changeset{} = changeset} ->
+        {:noreply,
+         assign(socket, tactical_form: to_form(changeset), tactical_member_id: member_id)}
+
+      # No member chosen, or a blank tactical call sign: the fields are required.
+      _incomplete ->
+        {:noreply, put_flash(socket, :error, "Choose a member and enter a tactical call sign.")}
+    end
+  end
+
+  def handle_event("remove_tactical", %{"id" => id}, socket) do
+    operation = socket.assigns.operation
+    id = ParamHelpers.id(id)
+
+    case Enum.find(operation.tactical_call_signs, &(&1.id == id)) do
+      nil -> :ok
+      assignment -> Operations.set_tactical_call_sign(operation, assignment.member_id, nil)
+    end
+
+    {:noreply, assign(socket, operation: Operations.get_operation!(operation.id))}
   end
 
   def handle_event("delete_location", %{"id" => id}, socket) do
@@ -786,6 +894,15 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
     |> Enum.map(&%{point: &1.point, title: &1.name, radius_m: &1.geofence_radius_m})
     |> MapHelpers.markers_json()
   end
+
+  defp tactical_form do
+    to_form(Operations.change_tactical_call_sign(%OperationTacticalCallSign{}))
+  end
+
+  defp member_label(%{call_sign: call_sign, name: name}) when call_sign not in [nil, ""],
+    do: "#{name} (#{call_sign})"
+
+  defp member_label(%{name: name}), do: name
 
   defp pending_point({lat, lng}), do: MapHelpers.point(lat, lng)
   defp pending_point(nil), do: nil

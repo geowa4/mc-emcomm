@@ -422,4 +422,47 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
 
     refute Enum.any?(Operations.list_operations(), &(&1.id == operation.id))
   end
+
+  describe "tactical call signs (§33)" do
+    test "assigning, replacing, and removing a member's tactical call sign", %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture()
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W2TAC", name: "Pat Tactical"})
+      other = McEmcommFixtures.member_fixture(%{call_sign: "W2OTH"})
+
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+      assert has_element?(lv, "#tactical-call-signs-empty")
+      assert has_element?(lv, "#tactical-member option[value='#{member.id}']", "W2TAC")
+
+      assign = fn member_id, tactical ->
+        lv
+        |> form("#tactical-form", %{
+          "member_id" => member_id,
+          "operation_tactical_call_sign" => %{"tactical_call_sign" => tactical}
+        })
+        |> render_submit()
+      end
+
+      assign.(member.id, "SAG1")
+
+      assert [%{id: id, tactical_call_sign: "SAG1"}] =
+               Operations.list_tactical_call_signs(operation.id)
+
+      assert has_element?(lv, "#tactical-call-sign-#{id}", "SAG1")
+      assert has_element?(lv, "#tactical-call-sign-#{id}", "Pat Tactical")
+      refute has_element?(lv, "#tactical-call-signs-empty")
+
+      # One member per tactical call sign: the second is told, and nothing changes.
+      assign.(other.id, "sag1")
+      assert has_element?(lv, "#tactical-form", "is already assigned on this operation")
+      assert [_only] = Operations.list_tactical_call_signs(operation.id)
+
+      # Assigning the same member again replaces theirs.
+      assign.(member.id, "SAG2")
+      assert has_element?(lv, "#tactical-call-sign-#{id}", "SAG2")
+
+      lv |> element("#remove-tactical-#{id}") |> render_click()
+      assert has_element?(lv, "#tactical-call-signs-empty")
+      assert Operations.list_tactical_call_signs(operation.id) == []
+    end
+  end
 end

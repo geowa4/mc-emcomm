@@ -25,6 +25,9 @@ defmodule McEmcomm.Operations.Operation do
     has_many :attendance, McEmcomm.Operations.OperationAttendance
     has_many :rsvps, McEmcomm.Operations.OperationRsvp
 
+    has_many :tactical_call_signs, McEmcomm.Operations.OperationTacticalCallSign,
+      preload_order: [asc: :tactical_call_sign]
+
     timestamps(type: :utc_datetime)
   end
 

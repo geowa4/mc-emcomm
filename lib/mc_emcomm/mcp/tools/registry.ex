@@ -23,6 +23,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.ListActiveNets,
     Tools.StartNet,
     Tools.AddCheckin,
+    Tools.SetNetTacticalCallSign,
     Tools.EndNet,
     Tools.ListNetCheckins,
     Tools.NearestStations,
@@ -40,6 +41,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.ListOpRoutes,
     Tools.GetOpAttachmentUrl,
     Tools.MarkOpAttendance,
+    Tools.SetOpTacticalCallSign,
     # Membership (emcomm:membership)
     Tools.ListPendingMembers,
     Tools.InviteMember,

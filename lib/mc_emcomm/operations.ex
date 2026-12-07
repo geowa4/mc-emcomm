@@ -18,8 +18,10 @@ defmodule McEmcomm.Operations do
   alias McEmcomm.Operations.OperationLocation
   alias McEmcomm.Operations.OperationRoute
   alias McEmcomm.Operations.OperationRsvp
+  alias McEmcomm.Operations.OperationTacticalCallSign
   alias McEmcomm.Repo
   alias McEmcomm.Storage
+  alias McEmcomm.TacticalCallSign
 
   ## Operations
 
@@ -61,7 +63,14 @@ defmodule McEmcomm.Operations do
     |> Repo.exists?()
   end
 
-  @preloads [:locations, :attachments, :routes, attendance: :member, rsvps: :member]
+  @preloads [
+    :locations,
+    :attachments,
+    :routes,
+    attendance: :member,
+    rsvps: :member,
+    tactical_call_signs: :member
+  ]
 
   def get_operation!(id) do
     Operation
@@ -519,6 +528,76 @@ defmodule McEmcomm.Operations do
   @spec ended?(Operation.t(), DateTime.t()) :: boolean()
   def ended?(%Operation{ends_at: ends_at}, at \\ DateTime.utc_now()) do
     DateTime.compare(ends_at, at) == :lt
+  end
+
+  ## Tactical call signs (§33)
+
+  @doc "The operation's planned tactical call signs with their members, by tactical call sign."
+  @spec list_tactical_call_signs(integer()) :: [OperationTacticalCallSign.t()]
+  def list_tactical_call_signs(operation_id) do
+    OperationTacticalCallSign
+    |> where([t], t.operation_id == ^operation_id)
+    |> order_by([t], asc: t.tactical_call_sign)
+    |> preload(:member)
+    |> Repo.all()
+  end
+
+  @doc "The planned tactical call signs of an operation as `%{member_id => tactical call sign}`."
+  @spec tactical_call_signs_by_member(integer() | nil) :: %{integer() => String.t()}
+  def tactical_call_signs_by_member(nil), do: %{}
+
+  def tactical_call_signs_by_member(operation_id) do
+    OperationTacticalCallSign
+    |> where([t], t.operation_id == ^operation_id)
+    |> select([t], {t.member_id, t.tactical_call_sign})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc "The tactical call sign planned for the member on the operation, or `nil`."
+  @spec planned_tactical_call_sign(integer() | nil, integer() | nil) :: String.t() | nil
+  def planned_tactical_call_sign(operation_id, member_id)
+      when is_integer(operation_id) and is_integer(member_id) do
+    OperationTacticalCallSign
+    |> where([t], t.operation_id == ^operation_id and t.member_id == ^member_id)
+    |> select([t], t.tactical_call_sign)
+    |> Repo.one()
+  end
+
+  def planned_tactical_call_sign(_operation_id, _member_id), do: nil
+
+  def change_tactical_call_sign(%OperationTacticalCallSign{} = assignment, attrs \\ %{}) do
+    OperationTacticalCallSign.changeset(assignment, attrs)
+  end
+
+  @doc """
+  Plans `tactical_call_sign` for the member on the operation, replacing the
+  one they had; a blank one removes it. A tactical call sign names one
+  member per operation, compared without regard to case. The plan is copied
+  onto check-ins as stations join a net assigned to the operation
+  (`McEmcomm.Net.check_in/2`); changing it does not rename a station that is
+  already on the air.
+  """
+  @spec set_tactical_call_sign(Operation.t(), integer(), String.t() | nil) ::
+          {:ok, OperationTacticalCallSign.t() | nil} | {:error, Ecto.Changeset.t()}
+  def set_tactical_call_sign(%Operation{} = operation, member_id, tactical_call_sign) do
+    case TacticalCallSign.normalize(tactical_call_sign) do
+      nil ->
+        OperationTacticalCallSign
+        |> where([t], t.operation_id == ^operation.id and t.member_id == ^member_id)
+        |> Repo.delete_all()
+
+        {:ok, nil}
+
+      tactical ->
+        %OperationTacticalCallSign{operation_id: operation.id, member_id: member_id}
+        |> OperationTacticalCallSign.changeset(%{"tactical_call_sign" => tactical})
+        |> Repo.insert(
+          on_conflict: {:replace, [:tactical_call_sign, :updated_at]},
+          conflict_target: [:operation_id, :member_id],
+          returning: true
+        )
+    end
   end
 
   ## Geofence matching (§10)

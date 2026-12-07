@@ -7,6 +7,7 @@ defmodule McEmcommWeb.NetLive.Show do
   alias McEmcomm.Net
   alias McEmcomm.Net.NetCheckin
   alias McEmcomm.Operations
+  alias McEmcomm.TacticalCallSign
   alias McEmcommWeb.MapHelpers
 
   @impl true
@@ -251,6 +252,14 @@ defmodule McEmcommWeb.NetLive.Show do
       >
         <.input field={@checkin_form[:call_sign]} label="Call sign" required />
         <.input
+          field={@checkin_form[:tactical_call_sign]}
+          id="checkin-tactical"
+          label="Tactical call sign"
+          placeholder="Optional, e.g. SAG1"
+          maxlength={TacticalCallSign.max_length()}
+          autocomplete="off"
+        />
+        <.input
           type="select"
           id="checkin-location"
           name="location_ref"
@@ -296,6 +305,14 @@ defmodule McEmcommWeb.NetLive.Show do
             required
           />
           <.input
+            field={@edit_checkin_form[:tactical_call_sign]}
+            id="edit-checkin-tactical"
+            label="Tactical call sign"
+            placeholder="Leave blank for none"
+            maxlength={TacticalCallSign.max_length()}
+            autocomplete="off"
+          />
+          <.input
             type="select"
             id="edit-checkin-location"
             name="location_ref"
@@ -314,8 +331,17 @@ defmodule McEmcommWeb.NetLive.Show do
       </.modal>
 
       <.table id="checkins" rows={@session.checkins} row_id={&"checkin-row-#{&1.id}"}>
-        <:col :let={c} label="Call sign">
-          {c.call_sign}
+        <:col :let={c} label="Station">
+          <span
+            :if={c.tactical_call_sign}
+            id={"checkin-tactical-#{c.id}"}
+            class="font-semibold mr-1"
+          >
+            {c.tactical_call_sign}
+          </span>
+          <span class={["font-mono", c.tactical_call_sign && "text-base-content/70"]}>
+            {c.call_sign}
+          </span>
           <span
             :if={c.aprs_call_sign}
             id={"checkin-aprs-#{c.id}"}
@@ -341,7 +367,7 @@ defmodule McEmcommWeb.NetLive.Show do
             phx-value-id={c.id}
             class="btn btn-ghost btn-xs"
             title="Edit check-in"
-            aria-label={"Edit check-in for #{c.call_sign}"}
+            aria-label={"Edit check-in for #{station_label(c)}"}
           >
             <.icon name="hero-pencil-square" class="size-4" />
           </button>
@@ -353,7 +379,7 @@ defmodule McEmcommWeb.NetLive.Show do
             phx-value-id={c.id}
             class="btn btn-ghost btn-xs"
             title="Log leaving the net"
-            aria-label={"Log #{c.call_sign} leaving the net"}
+            aria-label={"Log #{station_label(c)} leaving the net"}
           >
             Leave
           </button>
@@ -726,10 +752,16 @@ defmodule McEmcommWeb.NetLive.Show do
 
   defp marker_title(checkin) do
     case checkin.location_name do
-      nil -> checkin.call_sign
-      name -> "#{checkin.call_sign} — #{name}"
+      nil -> station_label(checkin)
+      name -> "#{station_label(checkin)} — #{name}"
     end
   end
+
+  # The tactical call sign leads wherever a station is named (§33).
+  defp station_label(%NetCheckin{tactical_call_sign: nil} = checkin), do: checkin.call_sign
+
+  defp station_label(%NetCheckin{} = checkin),
+    do: "#{checkin.tactical_call_sign} (#{checkin.call_sign})"
 
   defp location_options(session, default_locations) do
     [{"QTH (member profile)", ""}] ++

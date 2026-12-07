@@ -19,8 +19,10 @@ defmodule McEmcomm.MCP.Tools.AddCheckin do
       "Logs a station checking into a net that is on the air. The call sign is matched to " <>
         "a member when one has it. `location` is \"qth\" (the matched member's home, the " <>
         "default), \"none\", the name of a catalog location from list_locations, or the " <>
-        "name of one of the net's operation locations. Pass the same idempotency_key when " <>
-        "retrying so the station is logged once."
+        "name of one of the net's operation locations. `tactical_call_sign` names the " <>
+        "station for the net (such as SAG1); leave it out and the station keeps the one it " <>
+        "had earlier on this net or the one planned for it on the net's operation. Pass the " <>
+        "same idempotency_key when retrying so the station is logged once."
 
   @impl true
   def input_schema do
@@ -32,6 +34,11 @@ defmodule McEmcomm.MCP.Tools.AddCheckin do
           Schemas.string(
             ~s(Either "qth", "none", a catalog location name, or an operation location name.),
             max: 160
+          ),
+        "tactical_call_sign" =>
+          Schemas.string("What to call the station on this net, such as SAG1.",
+            min: 1,
+            max: McEmcomm.TacticalCallSign.max_length()
           ),
         "notes" => Schemas.string("Operator notes.", max: 1000),
         "idempotency_key" =>
@@ -62,6 +69,7 @@ defmodule McEmcomm.MCP.Tools.AddCheckin do
          {:ok, checkin} <-
            Net.check_in(session, %{
              "call_sign" => args["call_sign"],
+             "tactical_call_sign" => args["tactical_call_sign"],
              "notes" => args["notes"],
              "location_ref" => location_ref,
              "idempotency_key" => args["idempotency_key"]

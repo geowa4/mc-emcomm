@@ -123,9 +123,15 @@ defmodule McEmcommWeb.MapComponents do
   A map with `members` instead (`McEmcomm.Members.nearest_members/2`) is the
   operation page's fallback when no net is on the air: members ranked by
   home location.
+
+  A station or member with a tactical call sign (§33) is named by it first,
+  with the call sign and name after it. Check-ins carry their own;
+  `tactical_call_signs` (`%{member_id => tactical call sign}`, the
+  operation's plan) names the members of the fallback list.
   """
   attr :id, :string, default: "nearest-results"
   attr :nearest, :any, default: nil
+  attr :tactical_call_signs, :map, default: %{}
 
   def nearest_stations(assigns) do
     ~H"""
@@ -146,7 +152,23 @@ defmodule McEmcommWeb.MapComponents do
             class="list-row items-center"
           >
             <div class="list-col-grow">
-              <span :if={row.member.call_sign} class="font-mono font-semibold">
+              <span
+                :if={@tactical_call_signs[row.member.id]}
+                id={"nearest-member-tactical-#{row.member.id}"}
+                class="font-semibold"
+              >
+                {@tactical_call_signs[row.member.id]} &middot;
+              </span>
+              <span
+                :if={row.member.call_sign}
+                class={[
+                  "font-mono",
+                  if(@tactical_call_signs[row.member.id],
+                    do: "text-base-content/70",
+                    else: "font-semibold"
+                  )
+                ]}
+              >
                 {row.member.call_sign}
               </span>
               <span :if={row.member.call_sign}>&middot;</span>
@@ -182,7 +204,22 @@ defmodule McEmcommWeb.MapComponents do
             class="list-row items-center"
           >
             <div class="list-col-grow">
-              <span class="font-mono font-semibold">{station.checkin.call_sign}</span>
+              <span
+                :if={station.checkin.tactical_call_sign}
+                id={"nearest-station-tactical-#{station.checkin.id}"}
+                class="font-semibold"
+              >
+                {station.checkin.tactical_call_sign} &middot;
+              </span>
+              <span class={[
+                "font-mono",
+                if(station.checkin.tactical_call_sign,
+                  do: "text-base-content/70",
+                  else: "font-semibold"
+                )
+              ]}>
+                {station.checkin.call_sign}
+              </span>
               <span :if={station.checkin.member}>&middot; {station.checkin.member.name}</span>
               <span :if={station.checkin.location_name} class="text-base-content/70">
                 &middot; at {station.checkin.location_name}

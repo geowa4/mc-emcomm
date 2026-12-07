@@ -464,4 +464,63 @@ defmodule McEmcomm.OperationsTest do
       assert Operations.list_rsvps(other.id) == []
     end
   end
+
+  describe "tactical call signs (§33)" do
+    setup do
+      %{
+        operation: McEmcommFixtures.operation_fixture(),
+        member: McEmcommFixtures.member_fixture(%{call_sign: "W2TAC"})
+      }
+    end
+
+    test "plans, replaces, and removes a member's tactical call sign", %{
+      operation: operation,
+      member: member
+    } do
+      assert {:ok, %{tactical_call_sign: "SAG1"}} =
+               Operations.set_tactical_call_sign(operation, member.id, " SAG1 ")
+
+      assert Operations.planned_tactical_call_sign(operation.id, member.id) == "SAG1"
+
+      assert {:ok, %{tactical_call_sign: "SAG2"}} =
+               Operations.set_tactical_call_sign(operation, member.id, "SAG2")
+
+      assert [%{tactical_call_sign: "SAG2", member: %{id: id}}] =
+               Operations.list_tactical_call_signs(operation.id)
+
+      assert id == member.id
+      assert Operations.tactical_call_signs_by_member(operation.id) == %{member.id => "SAG2"}
+
+      assert [%{tactical_call_sign: "SAG2"}] =
+               Operations.get_operation!(operation.id).tactical_call_signs
+
+      assert {:ok, nil} = Operations.set_tactical_call_sign(operation, member.id, "")
+      assert Operations.list_tactical_call_signs(operation.id) == []
+      assert is_nil(Operations.planned_tactical_call_sign(operation.id, member.id))
+    end
+
+    test "a tactical call sign names one member per operation, whatever its case", %{
+      operation: operation,
+      member: member
+    } do
+      other = McEmcommFixtures.member_fixture()
+      {:ok, _} = Operations.set_tactical_call_sign(operation, member.id, "SAG1")
+
+      assert {:error, changeset} = Operations.set_tactical_call_sign(operation, other.id, "sag1")
+
+      assert %{tactical_call_sign: ["is already assigned on this operation"]} =
+               errors_on(changeset)
+
+      # Another operation is free to use the same one.
+      elsewhere = McEmcommFixtures.operation_fixture()
+      assert {:ok, _} = Operations.set_tactical_call_sign(elsewhere, other.id, "SAG1")
+    end
+
+    test "is bounded in length", %{operation: operation, member: member} do
+      assert {:error, changeset} =
+               Operations.set_tactical_call_sign(operation, member.id, String.duplicate("A", 33))
+
+      assert %{tactical_call_sign: [_too_long]} = errors_on(changeset)
+    end
+  end
 end
