@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:35d8d0d90303b73f8dda2073f762086bc98a07f44841b40cbb16cba499610c11",
+  "pageVersion": "sha256:f4080e18b384e06206e722096e6954690f44957dd4d9d47b47b7d7017e8e3eb9",
   "claims": [
     {
       "id": "claim_530371def70a4dcc9f179d7ac7b8b058",
@@ -179,10 +179,88 @@
           "version": "repo-lines-v1:sha256:88f3c71667133caa55f2e000de113bf14f4287d04f83393aaa475bfd58a0b9a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YjM4NDQxZGE4MzRmOGY5ZWEzNDM1NDFlZmM0NmE5YzJmNDQ4OTkzNzg2ZWIxY2U1OGUxMWYxMTVlOGZjNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMjAzY2Y2MGQyMDJhYjUyMTJmYmJhZGJkOTZlZWM5ZmJmYWYwMmI3OTBhY2FkZjMxYzNlZGU1ZmMzNTdmZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmOGJmNjA4M2E5YWM1ZWY1NmM1ZGE2NjY2YjQ5OTRhMmJmODhiMDIwYzIxZjdhNDViNjBiYjQ3MjMzZDA5YjAifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0673a644ca8a48ecae2d36393e4c61ae",
+      "statement": "The Docker build context excludes .git (keeping HEAD and refs), _build, deps, test, node_modules, generated priv/static assets and the /docs wiki export, so static assets and deps are fetched and built inside the image; the Dockerfile copies mix.exs and mix.lock first and runs mix deps.get --only prod, keeping dev/test-only tooling out of the release.",
+      "evidence": [
+        {
+          "resource": "repo://.dockerignore#L16-L49",
+          "version": "repo-lines-v1:sha256:b2fea70dbe6518075cf307423a4232e8e51f2edd0e9e9142f35fe410da4e215f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0NTY5ODMxOTY0ZGQ5ZGY1MzEwYzc1ZjliZDI2ZTcwY2Q1ZGE4NmJlNjFmN2JkMjk4OTI2MGI5OGM4ODRkYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MDZjNTgzZjE1NjA2NzlhNDVhMzdjZjEzNDRhMGQwZTg0YzBjZDE2MjFiNDA5OWZkOWE2Yjc2YTQ4N2NjYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://Dockerfile#L36-L66",
+          "version": "repo-lines-v1:sha256:d62ef7327275db98755517f1cafc157bf3c53eb5ddfc8d77e316f98ee66b1ce2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMWY4ZjMwZjQzNWFiOTBhYWM0MzVjZmNiNTA0Y2NhOTI0MzVkZWZkNjI3NGJiNTE1NGYyMjNkOWE3ZTA1MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlOTE4Mzg3OGVjNGYxOTI4NjlmMDkzOWVkNWMyMzA5YzJlMTgyNTBmYjc5OTM1YTY3NWEyZTQ0NDU1MTExYTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzOWU4MDY5NjI5ZDdjNGQzMzgxZjMwMGRjYmE1YmFhOGEyN2ViM2UwYThhMmE4YTNhNjk2NjlmMGI5OTg1Y2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_30f90dfe93b44180a77cbf4aeb374362",
+      "statement": "mix.exs releases/0 marks opentelemetry_exporter :permanent and opentelemetry :temporary so the exporter outlives the SDK on shutdown; the dev/ tooling directory is compiled only in :dev and :test, never into releases.",
+      "evidence": [
+        {
+          "resource": "repo://mix.exs#L260-L270",
+          "version": "repo-lines-v1:sha256:8aa3fbf03ead3e4d07fb33caae5b3c1b8fed65b0582683b3ce86d4febaf863aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZjQ5MGVkNmRmZWNlNTEyZDAyZGE2YjExZDRhZmZlNThlYzJmYWJlMGJhOGZhNWY1NmEwOTY2OTZmZDUwODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhYzdiZTNhYzZhYjUyMDliN2ZhNzcyYzE3ODAwMTVmZjc4ZDYxMWEzZjQzMmRlYWU0NTc4MWUxZWNkZjU1ZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlNjBhMDdiYTBhNTI4ODMxODBiYjlmZDM4ZDc5MGQ5ZjljYmRhMDYxMmYxYTA2YTcwZDJlNjc1YzQ4YzZkNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZmI1MzEzZjZiMmM5NWNhNDQ5ODY1ZjJkNjk3NTliMTNjYjllMzgwZDRjMTUwOTkyMGUyOGE5ODNlYWVhMzUifQ"
+        },
+        {
+          "resource": "repo://mix.exs#L36-L46",
+          "version": "repo-lines-v1:sha256:a159b798867d045e6fb3877cb9b2339c367a34b6b3a5d26f074738a750c905e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZTI2YjJhN2VlNGQxODcxZjZlZDJkNTY1MTMwYmI1MTkyMDE0ODNlNTQ3MWE5OGQ1NzcyNTc1MzY4ZGNlODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3Y2MyNTc5NDc5YTgwYWRiNWJiNjZkODhmYWU3ZGE3YjRlMGRlMzVmNzM0M2YzYzFhYzAyYjFiMWI0MTE5MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyNTc4Yzc3Nzk3MjBjNjdkYzkzMTVkZTA0NzBiYzQyNGEwYWZkOTFjOThlMzQ0Nzg0MDgzODA3M2JlNTE4OTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b6eb12eecad348f4be0ec6d9b3e2239f",
+      "statement": "Dependency changes must be followed by mix usage_rules.sync (CI fails on drift), and mix audit checks mix.lock against advisories with a single acknowledged GHSA id for gun, which is reachable only via the dev-only Sprites SDK.",
+      "evidence": [
+        {
+          "resource": "repo://mix.exs#L172-L180",
+          "version": "repo-lines-v1:sha256:e63d94b54c26cb0a908d305ec70ca2dd2ae17088c584b9837f96d9373c109445:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJiZjNmNmRjNjRlMDIzODQ4YmFhMjI0NGNhMWVlNzliMjY5YzFjNjA2MzU4NDE0NDYyYWQwNWIxN2U0MDc0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgyYzc4YjVjYmY5MzEwYjE2NjM1YTc0MTBjNWQ3MjRjODY4MTEzOWRlMjJkMDJjYTAyOTVjM2RiYWI2YmY1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjI3OGE0ZDgwOTlmZDVkMDg1YjhjOWQwODk1OTMxZmFjMjE4ZDcxNDgxYjE3YmNkZTJiNmMwNjBkZGIxOGEwZiJ9"
+        },
+        {
+          "resource": "repo://mix.exs#L272-L296",
+          "version": "repo-lines-v1:sha256:137afd68e01ddcd88a14caf235f89bf4813671846810fd05d4056ace28b45c3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmYzZjZkYzY0ZTAyMzg0OGJhYTIyNDRjYTFlZTc5YjI2OWMxYzYwNjM1ODQxNDQ2MmFkMDViMTdlNDA3NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0ZWVjOGRlNjA2NzhmNzFiM2JiODdiY2RhMzVjMzg1ZDZiYThlNmRiZjVmNDBjNmJkNTBhMzE4YTU4ZTQyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxYmU3OTI5Y2Y1NWU4ZWJiYmJhYWVhMzYyYzBiZDQ5YzBiNmY0MWM1M2IxNjg4MmIzOGU4MzE0Y2IwNzczOGYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_053d24b781a04717bf44ed2f968de01f",
+      "statement": "McEmcomm.Storage dispatches to the :storage_client application setting, defaulting to McEmcomm.Storage.S3 (ReqS3, used in dev/prod) and replaced by McEmcomm.StorageMock in config/test.exs; the S3 client reads the bucket from the :s3_bucket setting that runtime.exs fills from BUCKET_NAME in prod.",
+      "evidence": [
+        {
+          "resource": "repo://config/runtime.exs#L196-L202",
+          "version": "repo-lines-v1:sha256:2a19c3b292154f573aaa5cb86f949a3ebb9f8c8cc073781a37d881eec5e921f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYyZjdlNTFmODM3MWY4MDk4ZmE4MWU5MTFmMDI0MTZlZGVhNTYzZmM5YjQ2NWNkOThkNThkNmE5YjZmZDQyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQwYTg1YzQzNTVmYTVlN2FkOTQ0MjhkYWNhOTQwODkwMmIzZDRmNGQ4OTNiZjBlYmE2OWMxYzY2Nzg5NjhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTM3MWUyMzQ1MzIwNzMwOTYwYzhlNDZlMjk0N2Y4NDExMWFiYzk0Yjg0YThhNDA2ZWE4MGI4YjM4OGFhOWM2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzVhOWNmOTQ4YjJkMzcyYjZhOWYzNjkwNDJjMzAxNWRjOWQxN2RmYmQ3NjJkMWI0OTAxM2U3Y2I2MjhkNGFiNCJ9"
+        },
+        {
+          "resource": "repo://config/test.exs#L36-L36",
+          "version": "repo-lines-v1:sha256:aac0eb42921d807e257e34a6747c8c39c8d425c9807d5f7d4037f634bc35b6aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFjMGViNDI5MjFkODA3ZTI1N2UzNGE2NzQ3YzhjMzljOGQ0MjVjOTgwN2Q1ZjdkNDAzN2Y2MzRiYzM1YjZhYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFjMGViNDI5MjFkODA3ZTI1N2UzNGE2NzQ3YzhjMzljOGQ0MjVjOTgwN2Q1ZjdkNDAzN2Y2MzRiYzM1YjZhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmNkMWJiZWM1ZjgwMzc5MjMwM2RmZDhjMjUyMjgwMGY1NTFhMWE2ZjRhMGQ0ZWI0YTNjOTA0NDUzNjNlY2UzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNjYzUzMjI3MThjMThiNzE2MWVmYmUwNjQ4MDgxYjM4ODBlZWRhODFlNTcyZGU3M2U3ODU0OTVhZWU3MjFkOSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/storage.ex#L1-L43",
+          "version": "repo-lines-v1:sha256:873ef7d7c67827c4b24c46282ba233919d06f96aeec12addc1f7656d7297816b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODEyOWM4YmM4MDg5NjNhNDRiOTA3NjVmN2I4YzE0NGViMDc5OWZmOWJlMzNjODY2ODY3YTZmZGY5ZTllZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/storage/s3.ex#L1-L81",
+          "version": "repo-lines-v1:sha256:057fe4a9b0bb270dac75558735cde9602d7ebfed6f32772bcbc9c4a7fb8174db:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMzhmOGY3NWZhNDM3MzQwYTIwOTA5MDM0OGMzYTVkZDg4MmQ3MWFkMzlmOWI2NjU2YWI1MmMyZjMzMmY3MzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_61d338e75a8e48899576618cca756baa",
+      "statement": "Storage S3 client behaviour: upload presigned POST forms last one hour and enforce an 8,000,000-byte content-length cap in the policy, download URLs last 300 seconds, get/delete use 60-second presigned URLs, and copy_object is a signed server-side CopyObject via ReqS3.attach.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/storage.ex#L18-L25",
+          "version": "repo-lines-v1:sha256:31eaf9c59268ba2760ce89c7d25b8a73f04c0402746e5d74ff2e501a3b90e231:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjgyMzZiM2JjYzdlZGQ0NGQzMTMxMjZiN2EwZDNiZmUwYWMwZmE3ZGEyOTRlODUwYzM1OWYwZjM0ODhlZWRmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTk2ZGIxZmIyOTExNGJkN2JmMTBkZWQyNmIyMTkwZTcxYzEwZjNjNzkyNDliNzEyNjA3NWQyMGZmOWMzMTY5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjAyMGQ0NDhjMTFhOWE3NTg3YzBmZDYwOTEyZWJkNGNjMDM3NDFjODNhOTE5ZTAzYzdjOGM4ZDQwMDMzNTBmYiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/storage/s3.ex#L12-L81",
+          "version": "repo-lines-v1:sha256:b4d1fd8e47d2d1b3b21fae742b567ced70da53cb9ed95cfb8efb92b707502856:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjMDE5NjQ0ZDVmM2FiMjM1NzhiNmQ2MDMwZmI4MTY4M2I0NzU2MmQyZmY0NGEwMzhhOTBmOGMzOTI4M2YzMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExZjg4ZmFlNDEyNGIxZGE0MDA2NWM3MDE5M2U4ZDM3YzMzZjJjNzMwMzBjNjNjMTE2YmNhMjE0ZDc2MWMxMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T18:26:40.254Z"
   }
 }

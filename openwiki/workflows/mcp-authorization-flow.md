@@ -5,7 +5,7 @@ description: End-to-end trace of how an MCP client such as Claude discovers the 
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T18:26:40.254Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
@@ -37,7 +37,9 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/tokens.ex
   - id: openwiki-source-9eaa85b91d7cf177cac967eb
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+  - id: openwiki-source-4bfe8defae8b996894b5322f
+    resource: repo://test/mc_emcomm/mcp/tools_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -136,11 +138,13 @@ Every failure is a 400 `invalid_grant`, which tells the client to restart the fu
 
 The client repeats `POST /mcp` with `Authorization: Bearer <access_token>`. `MCPAuth` hashes the token and calls `Tokens.verify_access/2`, which requires a non-revoked access token, unexpired, whose `audience` equals `MC_EMCOMM_MCP_RESOURCE_URL` byte for byte. The plug then assigns an `McEmcomm.MCP.Context` (the user's live `Accounts.Scope`, the token's scopes, client id, token id) as `:mcp_context`. A refresh token or a token minted for another resource fails here.
 
-`McEmcommWeb.MCP.Transport` then handles the stateless MCP request (`server/discover`, `tools/list`, `tools/call`; details in [MCP Connector](../integrations/mcp-connector.md)). For `tools/call`, `Registry.call/3` checks the tool's required scope against the token:
+`McEmcommWeb.MCP.Transport` then handles the stateless MCP request (`server/discover`, `tools/list`, `tools/call`; details in [MCP Connector](../integrations/mcp-connector.md)). For `tools/call`, `Registry.call/3` runs a fixed pipeline: look the tool up (unknown name is a protocol error), check the tool's `required_scope/0` against the token, then execute the tool, which checks its `required_role/0` (`:member` or `:admin`), validates the arguments against `inputSchema`, runs as the authenticated user, and validates `structuredContent` against `outputSchema`. The scope check has three outcomes:
 
-- Scope in the token: the tool runs, with the live role checked again by the tool.
-- Scope missing but the role could hold it: HTTP 403 `insufficient_scope` with a `WWW-Authenticate` challenge naming the scope, a step-up signal to re-authorize.
-- Scope the role can never hold: an ordinary tool result with `isError: true`, so the client does not loop through re-authorization it cannot satisfy.
+- Scope in the token: the pipeline continues, and the live role is checked again by the registry before the tool runs.
+- Scope missing but the live role could hold it (`Scopes.permitted?/2`): the registry returns `{:error, {:insufficient_scope, scope}}` and the transport answers HTTP 403 `insufficient_scope` via `MCPAuth.insufficient_scope/2`, with a `WWW-Authenticate` challenge naming the scope, a step-up signal to re-authorize.
+- Scope missing and the role can never hold it: the scope check passes through, and the role check then produces an ordinary tool result with `isError: true` ("requires an administrator account" or "requires an approved member account"), so the client does not loop through re-authorization it cannot satisfy.
+
+Each tool declares one scope. The registry's list groups them: net logger, profile and member directory, and equipment/catalog reads use `emcomm:member`; operations tools use `emcomm:operations`; membership tools and equipment, catalog and location writes use `emcomm:membership`. Tool modules and their `required_scope/0` are the source of truth, not the registry comments. Tool-level failures (role, arguments, business rules, raised exceptions, output-schema mismatch) are all `isError: true` results rather than HTTP errors.
 
 ## Invariants worth preserving
 
@@ -161,5 +165,7 @@ npx @modelcontextprotocol/inspector --catalog mcp-catalog.json --server mc-emcom
 The Inspector (Node 22.19.0 or newer) discovers `/.well-known/oauth-protected-resource`, registers itself via `POST /oauth/register` with a loopback redirect, and sends the browser to `/oauth/authorize`. Log in as a seeded member (the seed output prints the admin login) and approve; it then holds an audience-bound token and can call `server/discover`, `tools/list`, and tools. The CLI mode shares the OAuth state file, and `--stored-auth-only` reuses the stored token for scripting. Without the Inspector, you can mint a token from `iex -S mix` with `McEmcomm.OAuth.Tokens.issue/5` and call `/mcp` with `curl`, which skips discovery, registration, and consent.
 
 ## Tests that pin the contract
+
+The registry-side half is pinned by the "scope enforcement" tests in `test/mc_emcomm/mcp/tools_test.exs`: a member-only token calling an operations tool gets `{:error, {:insufficient_scope, "emcomm:operations"}}` while a member tool still works, every tool denies a pending member and admin tools deny an approved member even with every scope, an unknown tool is a protocol error, and every declared `required_scope/0` is one of `Scopes.all()`.
 
 `test/mc_emcomm_web/controllers/oauth_controller_test.exs` covers the machine-facing half: both discovery documents (and the `/mcp`-suffixed one), CORS allow and deny by origin, public and confidential registration, allowlist rejection, code redemption with PKCE and audience binding, `no-store` headers, wrong verifier / reused code / inexact redirect as `invalid_grant`, vanished client as 401, Basic and post authentication, the static client, refresh rotation with family revocation on reuse, and revocation answering 200 regardless. See [MCP Testing](../testing/mcp-testing.md) for the surrounding fixtures and the consent LiveView and `/mcp` tests.

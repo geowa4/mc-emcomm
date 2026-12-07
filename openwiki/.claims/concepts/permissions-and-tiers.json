@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d2124e2abeef56a0d0e116ba91ee7725fdfbcfc9ffdd43cdb0cf2e5fd685498a",
+  "pageVersion": "sha256:8b984e0c6cf4f0ffa4405089ea20defdef3c9ee99a9dcdb2c94e5dcd1819644d",
   "claims": [
     {
       "id": "claim_cccb1be089174de7a665b1e40e10ffe4",
@@ -85,7 +85,7 @@
       "statement": "The MCP connector derives permitted OAuth scopes from the live Scope role (admin: all; approved member: emcomm:member and emcomm:operations; others: none) and the tool registry re-checks the live role on each call.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L155-L168",
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L160-L173",
           "version": "repo-lines-v1:sha256:1e6942fb8d305767b0d6e5106fad4d4dd2a945537bd98a7956b9bde242713969:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwOWUwNjE2ZWU0NjE3ODI1NDEzOTA1NzZkZWFhNjgwMmVkNjY2ZjYxYWFkNmQyZTc2MzM5NWY1ZjlkN2IwMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNTQ2MTc0ODFiYmFmYTc1NWNlMmFkYTRkM2I3OTYwYWU2NmVhY2UzNjlkZTYyOTllM2JiNmMxZTU1MjZiNmMifQ"
         },
         {
@@ -111,10 +111,132 @@
           "version": "repo-file-v1:sha256:3131ea19837dcb31435ea310bd047cbaa9f7e6440e5e8f033254a60120928ff6"
         }
       ]
+    },
+    {
+      "id": "claim_97618570a40c4497afbb86e70d0f1921",
+      "statement": "The public operation pages (/operations/:id, OperationLive.PublicShow) only serve operations with visibility :public; a private or nonexistent id flashes \"That operation isn't public.\" and redirects to /operations, and the public view renders only title, time window and description, omitting locations, routes, attachments, RSVPs, attendance and tactical call signs.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/public_show.ex",
+          "version": "repo-file-v1:sha256:0cda0b78d5bd161e66336217baccce2d7e57c019ffdb1618b0849a9c887fbdc2"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L77-L90",
+          "version": "repo-lines-v1:sha256:7340377d91d51b15d5ae72ada7ccf560d092d601dffcdcc307dcfbd8cb50bff5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1YWJmOWQ1MWViOGE2ZWE1ZTFlMmVmYWEyMzgzZmUyZmM0ZjE0NjFjOTNhMzljYWI3YjU5OTJiOTNkYzRjOGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiNGI1MjRkMGYzM2QxOWRjNzRlMDczNzJiZDRlODEzYWZjZWExOWUyYzI0OTYyNzljOGEzNTM5NTRkMDkzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzYjI2MWUzZDUyOTA5ZDY0N2JiMjdjZjU0ZTk5M2RmN2FiOGQxMzU0YjUwMzZiMmJhMTZmOTAxNjQ0NmZlYWMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4192cd6e703244daa43c4656599790e9",
+      "statement": "The member operation page (/app/operations/:id, OperationLive.Show) is behind the :member gate and does not filter by visibility; it shows locations, routes, attachments, tactical call signs, RSVPs and attendance, while the RSVP form and Mark my attendance button render only for a current_scope.member with status :approved, so an admin without an approved profile can only read it. RSVPs close once the operation ends.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/operations.ex#L497-L520",
+          "version": "repo-lines-v1:sha256:cdf34f5d274e77e895706195a75bc64faef9d008b397a8f41bb39aeaa2e9fdca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2M2VhY2M5YzI5N2ZiZmYyMDIxN2ZjNTc5YzczMjZkMmU0ZDczYzJhNWQzOTU5YjI5YTkzZWQwMGJmZDY1YjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3YzE3MmRhOWY0NGYwZTk3ZDIzZmMzZTNjNDU2OGU2NTM1OTdmMDg2OGYwNDA4ZDUyNDY1NzI2MGMwNmM0ZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0YTAzOTYwOWFjMTIwOWFlZjk5MjdiYTg1Y2QyZjBhM2Y5MDhlMTc2MzkyNDBkZDI3MzRlMGE5MDg2MDdhYWEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex",
+          "version": "repo-file-v1:sha256:66297580c04e15750413d0fc516ea6c88d85035c6043f2aefa7a5e8c81b9174c"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3c37d80f5b745fbb34bdca926f6771a",
+      "statement": "Every live_session in the router also mounts McEmcommWeb.ActiveNet, which is not an access gate: it assigns @active_net (latest net on the air) and subscribes to net start/end broadcasts so the header emblem is current for all visitors.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/active_net.ex",
+          "version": "repo-file-v1:sha256:19db6ee1a86ecaed61473164ddd6c9a345879469e515461e38f179b8c1ed77ab"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L77-L143",
+          "version": "repo-lines-v1:sha256:646722c39b8d8af0a2ca86d84879db12599e18232fd6c3040c70c449dc231369:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzN2ZhYzY2NDc5ZjdhMDE2YjZkNGVlMzUxNTQ3MDZiYWIwN2Y3Zjk5NTQ1ZjE3ZmFjNWQzYzg0NjU2OTZkODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiNGI1MjRkMGYzM2QxOWRjNzRlMDczNzJiZDRlODEzYWZjZWExOWUyYzI0OTYyNzljOGEzNTM5NTRkMDkzYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2ZWI4ZDAxNDNlYmFkNTYyNjk2YTFhZjI5N2I3MTZjZDQ1NjkyOTM0ZDE5YjRkODliYWM2NDAzNGYwNTI1OWUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_93de07fe44c0451c922557f9a2d79dd7",
+      "statement": "Net routes (/app/net and /app/net/:id) sit behind the :member live_session; starting a net requires an approved member profile (Net.start_session/2 matches status :approved and the console refuses otherwise), and a net can only be assigned to an operation in progress. Net control assignment requires an approved member, but net control is advisory: NetLive.Show lets any user who can open the page rename, edit check-ins, reassign operation, change net control or end the net.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L120-L150",
+          "version": "repo-lines-v1:sha256:2957a782d90b5af9356f63e3c20f5d5a33a8be2fc581c5b1d052198da1c5e54c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NWFhMjEyZDg1NWY2ODNlZjgwMTViMTBlNWExNzg4M2M4M2RkODY5MTMyYzQxOTI3YWZkMzEwNGIzOGExYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5MjFiMjY4ODA2NDgwMjEzOTIyYzMyYTI4OTIwODRkZTdjYjA4MDQ4YTkzNmQyYjM4NzE1ZGU0MGRjZTVhYWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwMzY1MTJmMWRmNzQxZTliMzc3ODY2YTNkNWE1OGRlMjc5MmY2ZmUzZTQ2Y2Q3MDQ4YTE5Zjc0N2FkOTI2NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjMjRhZjYzYTZmZGVkMDA1MWVkNTRhMWIxNmZjOWVhNzk2MTI4Y2UwNGVmNjgyY2ViZmFjYTkyYWQ5MzM3N2EifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L640-L720",
+          "version": "repo-lines-v1:sha256:7bf071f0383d932c2743335cbed763a215d3907f90e9436aa6fd3288cfe104d3:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YWYzYmUxOWMzNmFhYjRjNTBjNzIzYWFlMWJlYWJiZGJhMzZhOTg4Njg3YmNlNjQ0NmIzZTcyYmY5N2ZjZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllNjE0OWVhOWQwN2E0YTcwOWY0YzZkY2U2ZDI4YjQxNWZlODlhZGMzZGUwNzg2ZjBkNTVjMGM2NzJmNjE0YTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiODRlZTkzNDA4ZjJmMjIyYTNmN2JhZTg4YjkwMjNkNzhlYTQ4MWQwMDYxMWYzMjljNWRjZmZjNDg3ZmFjZjcifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/console.ex#L86-L115",
+          "version": "repo-lines-v1:sha256:cddc53dda7ab3a6485466840c5c432342a3e49e6266e9793267f9e7a180fe9cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViYjdhODAwZjBkYjYyODJmN2FjYWI3Yjg3YTgzMjkzZTcxMDM1MjhlNGEwNmYxOTViNjY1NzAyMWRhNjQxNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZDFmZDBkZDY2MGI3ZmJlZjQwOTM2Zjc0ZjdhMjE1NDkyODViYzRjMDJmZTJkZTA2NTIyZmJkNzg0NmY0NTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMjg5MmJhOGZkYmU0ODdlOTMwNmYzMWUwYTUxOGUwMWY2ZDBlMDlkODYwNjJkOTc1Zjc5MGRhYjM5Y2ZiMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNjcyNGY1ODBmYzZlNDkyYjcwZmU4NDEzY2Y4OTMzZTczY2RmZTZkYmRmMWRmMDJiMGNlNjM4YmJhNzhmYmMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex#L436-L630",
+          "version": "repo-lines-v1:sha256:99d77e55833522fa3018f9539fa7272dcb1d20e7e48b03b559d00f4d361d946b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiYTYwMzI2ZDU3MDVhYjAxNDA3ODQ5ODU0YmEwMzNkZTA4ZDE2M2UwMWQzOTFjM2Q2ZmUzYjRiZjBkMDgzOWJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjI4OTJiYThmZGJlNDg3ZTkzMDZmMzFlMGE1MThlMDFmNmQwZTA5ZDg2MDYyZDk3NWY3OTBkYWIzOWNmYjE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlZmNiOWYyZTYyY2JhZTk3ZTUyNDU1ZjEyOWYwODg0Mzc3Yjc5MThkNDY5Y2JhYTQwYjViZGM1ODZmOTUzNmZmIn0"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L104-L123",
+          "version": "repo-lines-v1:sha256:4caeef72171fa2045f229ae64a953e3ed5ac0c599beedce1649148ed94af4a0a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZjI3MThmNWIxYzRlNDE5NDdkOTllMjZjMDE4ZDk0Y2M1NWQ4ZjkyODRmNGQ2YmFjMzY0ZTZhMGY5MTY0NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZjkzODI0NmE1MmIzN2Q5ZmU0NTMwZDdhZTEyNzg2YTIzMmI4MTZlNzNiOWIxODEzYmE5NzFlZTExNzNhNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb2069ad423d4da2854b28461192bcd4",
+      "statement": "Tactical call sign planning per operation (Operations.set_tactical_call_sign/3, one name per member per operation, blank removes it) is exposed only through the admin operation editor and the MCP tool set_op_tactical_call_sign (role :admin, scope emcomm:operations, only approved members may be assigned a name); changing the plan does not rename stations already on the air.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/set_op_tactical_call_sign.ex",
+          "version": "repo-file-v1:sha256:843011f273b3360055aaf8c04a68a8536aae19f81f5eb42bd36cfa9b3df8dba1"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/operations.ex#L535-L600",
+          "version": "repo-lines-v1:sha256:69d2e461fd5c00c44e8f7c54ec6c2faaa0adfe49087b47711fe94b9531398e3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYTc5MTkxYTNlOGQ0ZGQxY2Y4ZTZiMmVhMWM2OWE0YzA3NWQ0NDc5NTVlODY4NzAzMmZmY2Y4OTYwZWQ1ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZDczMDM3NDhmYmUxMjc1NWM5NDQyNjhhY2Y4YTQ4MjExYmU2Y2I3ODdjZmM1MDc4NGFjZTExYjY5NGI1ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZDU4NmRjMjJmOWQzNjE4NGQzYzUwYTNmZDQ4Yzc5MDYwZDMxMzQyNzhhMjliNjEwZDdhZDY4MDAxMGE4OTMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L555-L590",
+          "version": "repo-lines-v1:sha256:0aef099f2eb2edaeac7654ae0406fad9f0ca073a63ba7ada275de77e09de8487:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4MzI4ODU3NDBjNTRiN2I4NmIyMzc1Yjk0NmU5NTJmMWYxNmQwZjI1ZjNjN2JmNGUzMjhiZWNhM2IxNjE1MWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkMWRmZTAxMWE2YzVlODg4YTYyMjNjMWY0NGYzYTIzM2JiZDQ4M2I2MjViN2QwNTJmODEyZjVlMTM3NmZlYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3ZjBlOTE5ZjJjMjBmMmY0YTI5NTM4NzU1OTI3OWUxNDZjYWQ5ZmNkMTk2ZGU5ZWJiZjBjNDViODRiZDA5NDMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d8531652831f46dd8b14aaaccd8065d9",
+      "statement": "Live tactical call signs on a net can be set or cleared by any approved member (net check-in and edit forms, Net.update_checkin/3, Net.set_tactical_call_sign/3, and MCP tool set_net_tactical_call_sign with role :member and an active net), and are refused when another station with an open check-in holds the name. A check-in without an explicit name inherits the station's last name on that net or the operation's planned name, dropping it if taken; assigning a net to an operation fills in planned names for unnamed stations.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/set_net_tactical_call_sign.ex",
+          "version": "repo-file-v1:sha256:fbe7ab58b3c4ba717300dc7cb9b489cbb994fd315678dd4f6f881bc06e3c6d57"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L210-L400",
+          "version": "repo-lines-v1:sha256:f54e1246dc4a3e8b52f0b572abc2d6c3e030d00d52274ec9257e68d22122d515:eyJzZWxlY3RlZExpbmVDb3VudCI6MTkxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNTEzZmFiMDA4NGEyZDkzNjU0MzZjNzc4N2FlODU2ZjY5NWQwNTk1MzhhMGNkMGUzMTJmYWZkN2JmMmIxZjc3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1MjVmZmExNmRjYThkMTQzMWNhY2M4ZGQ4ZDI1N2NiMDc3NGVlMDQ2ZGRkMTUwZTYyZTdlMzlmNTdiNjlmOGE1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MmFlMWZhZTQyNGVhMDMyNzk4ODFkZGZhOThlZDA4NjA5MDUwZWI1YWI1M2QxZTIwNWNkMzdiYmRkOGFlNDJiIn0"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex#L436-L530",
+          "version": "repo-lines-v1:sha256:9c094dc52517732948225efa3981c42fedce4942d9ee388b03481a6837d0555b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNjAzMjZkNTcwNWFiMDE0MDc4NDk4NTRiYTAzM2RlMDhkMTYzZTAxZDM5MWMzZDZmZTNiNGJmMGQwODM5YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMjg5MmJhOGZkYmU0ODdlOTMwNmYzMWUwYTUxOGUwMWY2ZDBlMDlkODYwNjJkOTc1Zjc5MGRhYjM5Y2ZiMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNzA2YjNmZTg5NGZkODFkYjg1NDRlYWI4OTYwZjZmMjVkOTcxNGQ3NDExYTQ2OTg4M2VlNTlmNmRiYzk4YzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1ea2be4a6590479e8627d9f6c1b73daf",
+      "statement": "OAuth scopes are areas, not roles: tools requiring :admin role can sit under the emcomm:operations scope that approved members may hold, and the registry's check_role enforces each tool's required_role (:member admits approved members or admins; :admin requires Scope.admin?) on every call.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L150-L168",
+          "version": "repo-lines-v1:sha256:cc2549341490be6658cd7ae85ecec32eef73c58b71720451759e4c9f7f7bd463:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NWU0MWJhMTg5NTMxNDMzYTU1ZWJkMzUyY2YxNjI4ZGE3OWNkYmFiNzgxOWE4OTdlNDQ2MGM4NDkyYzM2YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwMzE5ODhiMjI1ZDgwMDRiMWVmNzFiODRjZWY3MGJiNGNhMDJmZjgzYzRmZGIwOTdlZWE2YzUzYzFkNjJlZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MDMwODc0ZGE3Njg5NmQyZGNhMDQzMjA5NmQ3MmJjMGY5NTYyNTVlMWVmZDZkZDU5OTVhZTQzODIxM2NhOGUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/set_op_tactical_call_sign.ex#L56-L62",
+          "version": "repo-lines-v1:sha256:df93beb7320b967789489378ba79bbe34ab28ccd2440b78f81bf30270dbd2a07:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2FlZWE0NmM3MjkyYjgzOTk3M2MyZjFlYTAzM2Y5YTI1MTg5NzE2MzU5MGI4MjYxMjgyNWVjYjVkYjViZWE2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFkMWQwZDUxNjAwZWYyNGIxY2Y1YjYwNTUyZjNmOWU3MzgzZTU5YWUyN2U1MmVlZWQ0YzkwY2M1ZDA0YjBkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTIyODkyYmE4ZmRiZTQ4N2U5MzA2ZjMxZTBhNTE4ZTAxZjZkMGUwOWQ4NjA2MmQ5NzVmNzkwZGFiMzljZmIxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFlYjc3ZWNjOTU1NGNjM2Y2MDQxNWViN2NhMDgzODdiNjMwN2E5ZmZjMTBlNzZhYjQ5MjFlYjM4OGY5ZTQzOCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/scopes.ex#L46-L70",
+          "version": "repo-lines-v1:sha256:3c022a0de531dcd04751095e891c987b8d9227afd1d30cb956fd680502e40604:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZjE1ZGI2MGRkZDY1NzZiMDdmZDU3NjNjN2FiZGZmZDMxMDBmMGQ4ZDYxMGU5YzljYzA2NDQ3MzYzMTg3YmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM0YzJlNjIzMWFmNjVlNjA5NzRlZTQ1MDc1NzI0ODM2MGIxNGIwMzViMGU1YzYxMTc4NjQwZjMzYjZhYTRlNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljMmI2MjA2ZTRlMWY3ZThmODk3YTZjZDk2NjYxYzllMWY5ZWI3MzM1YjlhYjE0NTUwOTE5YzA4ZmZjZTc5MTMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T18:26:40.254Z"
   }
 }

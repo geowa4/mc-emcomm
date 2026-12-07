@@ -5,7 +5,7 @@ description: How McEmcomm keeps one receive-only APRS-IS TCP connection, includi
 tags: [aprs, aprs-is, tcp, genserver, net-logger, configuration, reconnect, testing]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T18:26:40.254Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -13,6 +13,10 @@ sources:
     resource: repo://config/test.exs
   - id: openwiki-source-50b78d4ee333d20a569d0118
     resource: repo://fly.toml
+  - id: openwiki-source-eabb0c8e9eb519517e5c57a6
+    resource: repo://lib/mc_emcomm_web/active_net.ex
+  - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
+    resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
     resource: repo://lib/mc_emcomm/application.ex
   - id: openwiki-source-dcb2d23172e2ad04ac2afd2e
@@ -23,9 +27,15 @@ sources:
     resource: repo://lib/mc_emcomm/aprs/packet.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
     resource: repo://lib/mc_emcomm/net.ex
+  - id: openwiki-source-052ff78c3ce089c0be2e0a9b
+    resource: repo://lib/mc_emcomm/net/net_checkin.ex
+  - id: openwiki-source-e686eefac9f35141f04194ef
+    resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-31fbaa3e8a724cc3176174ad
     resource: repo://test/mc_emcomm/aprs/client_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+  - id: openwiki-source-c445b1cac273290deae40632
+    resource: repo://test/mc_emcomm/net_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
 ---
 
 # APRS-IS Integration
@@ -40,6 +50,9 @@ generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
 | `McEmcomm.Aprs.Filter` (`lib/mc_emcomm/aprs/filter.ex`) | Pure functions that build the filter string, the login line, and the `#filter` line. |
 | `McEmcomm.Aprs.Packet` (`lib/mc_emcomm/aprs/packet.ex`) | The only module that parses raw lines (via the `aprs` package). It returns a position map or `:error`. |
 | `McEmcomm.Net` | Supplies filter inputs (`aprs_filter_inputs/0`), broadcasts `{:nets_changed, reason}`, and applies positions. |
+| `McEmcomm.Net.NetCheckin` (`lib/mc_emcomm/net/net_checkin.ex`) | The check-in row. `aprs_call_sign` is set only by `aprs_position_changeset/3` from a position report and is never cast from user input. |
+| `McEmcomm.TacticalCallSign` (`lib/mc_emcomm/tactical_call_sign.ex`) | Normalizes and validates the optional tactical name a station goes by on a net. It is not an APRS concept, but APRS-created check-ins take part in it. |
+| `McEmcommWeb.ActiveNet` (`lib/mc_emcomm_web/active_net.ex`) | LiveView `on_mount` hook that also listens to `{:nets_changed, reason}`. |
 
 `Packet.position_report/1` accepts only position-bearing packet types: plain, compressed, timestamped, with or without messaging, and both Mic-E variants. Status, message, object, item, telemetry, weather, `#` comment lines, unparseable lines and out-of-range coordinates are all dropped as `:error`. A parser crash on a hostile line is also treated as `:error`.
 
@@ -77,7 +90,36 @@ Deploys are blue-green (`strategy = "bluegreen"`), so two instances briefly run 
 
 The inputs come from `Net.aprs_filter_inputs/0`. It returns `{[], []}` when no session is active. Otherwise it returns all default locations plus the locations of each active net's operation, together with the `aprs_call_sign` of every open check-in in an active net. Output is sorted, so an unchanged situation yields a byte-identical filter, which the refresh logic relies on.
 
-Wire formats:
+## What a position report does to a net
+
+`Net.record_aprs_position/1` runs once per active net, case-insensitively matching the packet comment against that net's `aprs_keyword`. Inside a transaction that locks the session row (`FOR UPDATE`) and skips an already-ended net, it picks one outcome by the call sign's open check-in:
+
+| Open check-in for the call sign | Keyword in comment? | Outcome | PubSub message on the net |
+| --- | --- | --- | --- |
+| Its `aprs_call_sign` equals this station | either | `:moved`, updates the pin | `{:checkin_updated, _}` |
+| Exists (manual, or tracked under another SSID) | yes | `:tracked`, hands tracking to this station | `{:checkin_updated, _}` |
+| None | yes | `:inserted`, new check-in | `{:checkin_added, _}` |
+| Anything else | no | ignored (`:no_match`) | none |
+
+The moved or tracked check-in gets `location_name: "APRS"` and the packet point. Only `:inserted` and `:tracked` also send `{:nets_changed, :aprs_checkin}`.
+
+### Tactical call signs on APRS check-ins
+
+A tactical call sign (for example `SAG1`) is the name a station goes by on a net. It is at most 32 characters. `TacticalCallSign.normalize/1` trims it, collapses inner whitespace and turns a blank into `nil`. Comparison is case-insensitive (`same?/2`), though the name keeps the case typed. `NetCheckin.display_name/1` shows the tactical name when present and the call sign otherwise.
+
+- **Inheritance on APRS insert.** `insert_aprs_checkin/4` has no operator to type a name, so it fills `tactical_call_sign` from `inherited_tactical_call_sign/3`. That is the name from the station's most recent stint on this net, otherwise the name planned for the matched member on the net's operation (`Operations.planned_tactical_call_sign/2`). A candidate that another open check-in on the net already holds is dropped, not refused. A keyword beacon therefore never fails because of a name clash. `net_test.exs` covers this ("an APRS check-in takes the planned name too").
+- **Manual entry is stricter.** `check_in/2` and `update_checkin/3` refuse a name that a different call sign holds on an open check-in of the same net, with the error "is already in use on this net by ...". The same call sign may hold it on a second open check-in, and a name becomes free when its holder checks out.
+- **Moving or tracking never touches the name.** `aprs_position_changeset/3` changes only `aprs_call_sign`, `location_name` and `location_point`. A name set by net control survives the station's beacons.
+- **Planning on assignment.** `assign_operation/2` names stations already on the air that have no tactical call sign and whose member the operation plans for, skipping names already held, and then sends `:operation`.
+- `set_tactical_call_sign/3` renames the open check-in for a call sign, and returns `{:error, :not_on_net}` when there is none.
+
+See [Tactical call signs and nearest stations](../concepts/tactical-call-signs-and-nearest-stations.md) for the user-facing behavior.
+
+### Active-net header (`ActiveNet`)
+
+`McEmcommWeb.ActiveNet` is mounted in every `live_session`. It subscribes to `Net.subscribe_nets/0` and reassigns `@active_net` from `Net.latest_active_session/0` only for the `:session_started` and `:session_ended` reasons. Check-in, keyword, operation and `:aprs_checkin` events cannot change which net is latest, so it drops them. Its hook halts the message, so a LiveView that needs the other reasons must attach its own hook first with `ActiveNet.attach_before/3` (`OperationLive.Show` does this) and return `{:cont, socket}`.
+
+## Wire formats
 
 ```
 user <call> pass <passcode> vers mc_emcomm <app vsn> filter <filter>\r\n
@@ -114,7 +156,10 @@ Client status transitions (`:idle`, `:connecting`, `:connected`).
 
 ### Debounce and refresh
 
-- Any `{:nets_changed, _reason}` message cancels the pending refresh timer and schedules `:refresh` in **500 ms**. A burst of changes, such as a net starting and net control checking in, or one packet touching several nets, therefore collapses into one refresh shortly after the last change. `Net` also broadcasts this event after an APRS check-in or tracking change (`:aprs_checkin`), which is how a newly tracked station gains its `b/` term.
+- Any `{:nets_changed, _reason}` message cancels the pending refresh timer and schedules `:refresh` in **500 ms**. A burst of changes, such as a net starting and being assigned an operation, or one packet touching several nets, therefore collapses into one refresh shortly after the last change.
+- `Net` broadcasts the event with these reasons: `:session_started`, `:session_ended`, `:keyword` (`update_aprs_keyword/2`), `:checkin` (`update_checkin/3`, which also covers `set_tactical_call_sign/3`, and `check_out/2`), `:operation` (`assign_operation/2`), and `:aprs_checkin`. The `notify_nets_changed/2` helper broadcasts only on `{:ok, _}` results, so a refused edit does not wake the client.
+- `:aprs_checkin` is sent after an APRS packet inserts a check-in or hands tracking to a new station (`:inserted` or `:tracked`), which is how a newly tracked station gains its `b/` term. A plain pin move (`:moved`) does not change the filter inputs and sends no event.
+- A tactical call sign rename goes through `update_checkin/3`, so it triggers a refresh. The filter does not contain tactical names, so that refresh finds an unchanged filter and does nothing on the wire. A manual `check_in/2` sends no `:nets_changed` at all, because a check-in without an `aprs_call_sign` cannot change the filter.
 - A `:periodic_refresh` every **60 s** (`refresh_ms`) runs the same refresh as a safety net against missed events. It also covers the case where the server dropped the connection while the filter was unchanged.
 
 ### Reconnect and backoff
@@ -148,4 +193,6 @@ Testing tips: `Client.state/1` returns `%{status, filter}` for assertions. Short
 - Keep the client receive-only. A non-`-1` passcode only changes the login. The client has no code path that transmits packets.
 - Extend what is listened for by changing `Net.aprs_filter_inputs/0` and `Filter`, not the socket handling. Mind the roughly 400-byte limit when adding terms.
 - Support for new packet types belongs in `Packet`, where `@position_types` is the allowlist. Whether a packet counts as a check-in belongs in `Net.record_aprs_position/1`.
-- Anything that changes active nets or tracked stations must broadcast `{:nets_changed, reason}`, or the filter is updated only at the next 60 s refresh.
+- Anything that changes active nets or tracked stations must broadcast `{:nets_changed, reason}`, or the filter is updated only at the next 60 s refresh. If you add a reason, check whether `ActiveNet` needs to react; it handles only `:session_started` and `:session_ended`.
+- Keep `aprs_call_sign` out of the casts in `NetCheckin`, so only position reports can set the exact station that is tracked.
+- Tactical names are not part of the filter and APRS inheritance must stay non-failing. If you change `inherited_tactical_call_sign/3`, keep the drop-on-clash behavior so a beacon is never rejected.

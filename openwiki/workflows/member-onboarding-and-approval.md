@@ -5,7 +5,7 @@ description: End-to-end trace of how a visitor registers, confirms their email t
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T18:26:40.254Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -23,6 +23,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-c29de7890a9b5fbf025b0ac4
     resource: repo://lib/mc_emcomm_web/user_auth.ex
+  - id: openwiki-source-4f255826505d5fae0dd240c4
+    resource: repo://lib/mc_emcomm/account_merge.ex
   - id: openwiki-source-2eace9aea7c1cbc13e165d8f
     resource: repo://lib/mc_emcomm/accounts.ex
   - id: openwiki-source-96fbceb5bf2216a96b872a24
@@ -37,7 +39,15 @@ sources:
     resource: repo://lib/mc_emcomm/members/member_notifier.ex
   - id: openwiki-source-416e4e1b5d6f34566438bd3e
     resource: repo://lib/mc_emcomm/members/member.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+  - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
+    resource: repo://lib/mc_emcomm/sightings/sighting.ex
+  - id: openwiki-source-e8e7bc06b6ca32c016c55dcc
+    resource: repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs
+  - id: openwiki-source-a181d4cb6e2d594e0edc387f
+    resource: repo://test/mc_emcomm/account_merge_test.exs
+  - id: openwiki-source-850a1c73d2ccd98a22ae6e83
+    resource: repo://test/mc_emcomm/members_delete_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
 ---
 
 # Workflow: Registration to Approved Member
@@ -163,6 +173,35 @@ The "Invite member" modal on the same page calls `Members.invite_member/2`. It s
 
 The gate checks the member status carried on the current scope (`Scope.approved_member?/1` matches `%Member{status: :approved}`), so it is evaluated from the loaded membership rather than from anything stored in the session cookie.
 
+## 7. After onboarding: account merge and member deletion
+
+Two later events can change or end a membership outside the approval flow. Both are owned by backend code and both interact with the audit trail and with the user-id links that sightings record.
+
+### Account merge
+
+`McEmcomm.AccountMerge` (driven by `UserLive.EmailClaim`) handles one person who ended up with two accounts. It starts when a logged-in user claims an email address that belongs to another account and follows the link mailed to that address, which proves they can read the mailbox. The logged-in account is the **survivor**; the account that held the address is the **other** one.
+
+- `plan/2` describes the merge for the review page: profile and training items that differ (with a default of "bring over what fills a gap, keep what the survivor already has"), a `blocked: :two_factor` flag, and `gains` (inherited approval, positions, admin flag). Items are only offered when both accounts have a member profile; if the survivor has none, the other profile is adopted wholesale (its `user_id` is moved and an audit row records "Moved from account …").
+- `merge/3` runs in one transaction. It validates the add-email token, locks both user rows in id order (so concurrent merges serialize), re-plans, and refuses with `:invalid` (bad, expired, someone else's token, or the address no longer belongs to another active account) or `:two_factor` (the other account has TOTP on).
+- Activity moves to the survivor's profile: attendance, RSVPs, and tactical call signs (only where the survivor has no row for that operation), plus sightings, net check-ins, and nets started or controlled by the other profile.
+- The survivor inherits standing: if the other profile is `approved` and the survivor's is not, the survivor becomes `approved` with a `membership_audit` row ("Merged with …"); the other profile's positions move across only if the surviving profile ends up approved, otherwise they are vacated. The admin flag is inherited too.
+- Everything the other user authored is re-pointed to the survivor: `membership_audit.actor_user_id`, `Operation.created_by_id`, attachment uploader, `Sighting.user_id`, and the email addresses. Because sightings now record the scanning **user** as well as the member, a merge must update both the member link (activity move) and `sightings.user_id`.
+- The other account is deactivated: sessions, login tokens, recovery codes, and OAuth tokens and codes are deleted, and its member profile is set `inactive` with an audit row ("Merged into …") unless already inactive. Files for training records the survivor replaces are deleted from storage only after the transaction commits.
+
+The other account's row is kept so audit rows keep resolving; a deactivated account cannot use a held session or login link.
+
+### Member deletion
+
+`Members.delete_member/1` removes a member profile (not the account). It first purges the member's uploaded files (course evidence, task books, certificates) from storage, then deletes the `members` row and lets foreign-key `on_delete` behavior do the rest:
+
+- `membership_audit` rows about the member go with it; training join rows are removed.
+- Sightings are de-linked (`member_id` becomes null) and net check-ins keep their call sign text with the member link nulled. A sighting's `user_id` is a separate link to the account, which is untouched, so the record of who scanned survives; `sightings.user_id` itself is nilified only if the `users` row is ever deleted.
+- A member who holds net control has the role vacated.
+- The `users` row is never deleted here, because `membership_audit.actor_user_id` on other members' audit rows must keep resolving.
+- If the member has started a net session the call returns `{:error, :has_started_net_sessions}` and the profile stays, so net history is not orphaned. Note that storage purging happens before the delete, so a refused deletion may already have removed uploads.
+
+See [Privacy and Retention](../operations/privacy-and-retention.md) for retention implications.
+
 ## Operational notes and gotchas
 
 - All three membership emails and the confirmation mail are plain text, sent via `McEmcomm.Mailer` from the `:mail_from` config value. In dev the Swoosh local mailbox is mounted at `/dev/mailbox`.
@@ -173,4 +212,6 @@ The gate checks the member status carried on the current scope (`Scope.approved_
 ## Tests
 
 - `test/mc_emcomm/members_test.exs`: transition legality, reasons, audit rows, approval email on first approval and reactivation but not rejection, position vacating on leaving approved, invitation cases (new, pending, duplicate, rollback on duplicate call sign), and recipient resolution for the new-member notice (each holder once, excludes non-approved holders, no-ops).
+- `test/mc_emcomm/account_merge_test.exs`: plan items and defaults, adoption of a lone profile, two-factor blocking, token refusal, chosen-item copying, training replacement with file purge, activity moves, standing and position inheritance with audit, and re-pointing of authored records including `sightings.user_id`.
+- `test/mc_emcomm/members_delete_test.exs`: upload purge, de-linking of sightings and check-ins, the account being left intact, refusal for members who started net sessions, and vacated net control.
 - `test/mc_emcomm_web/live/user_live/registration_test.exs`: registration creates an account without logging in, emails flagged position holders, and rejects duplicate emails.

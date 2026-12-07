@@ -5,10 +5,14 @@ description: How the app is built into a release image, deployed blue-green on F
 tags: [deployment, fly-io, docker, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T18:26:40.254Z
 sources:
+  - id: openwiki-source-715dace563ef484b6e8bd1e2
+    resource: repo://.dockerignore
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
+  - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
+    resource: repo://config/test.exs
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
   - id: openwiki-source-bb1ebe868e35e9e500714501
@@ -17,13 +21,19 @@ sources:
     resource: repo://fly.toml
   - id: openwiki-source-a21487de0348af808875a97c
     resource: repo://lib/mc_emcomm/release.ex
+  - id: openwiki-source-33d5629953d63ec6ef5e131d
+    resource: repo://lib/mc_emcomm/storage.ex
+  - id: openwiki-source-da3b2fb04bbdf24e7254f5e9
+    resource: repo://lib/mc_emcomm/storage/s3.ex
+  - id: openwiki-source-19fbc20699a8fb92055ed928
+    resource: repo://mix.exs
   - id: openwiki-source-2949338bbb27e5d4a8437877
     resource: repo://rel/env.sh.eex
   - id: openwiki-source-357f2e9c83f416a33a7423bb
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-ea66ac51c429646e988e0451
     resource: repo://rel/overlays/bin/server
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
 ---
 
 # Deployment and Configuration
@@ -37,6 +47,16 @@ The `Dockerfile` is a two-stage build.
 - **Builder** (`hexpm/elixir` image, pinned via `ELIXIR_VERSION` / `OTP_VERSION` / `DEBIAN_VERSION` args, `MIX_ENV=prod`): fetches deps, compiles them against `config/config.exs` and `config/prod.exs` only (so config changes recompile deps), then runs `mix assets.setup`, `mix compile`, `mix assets.deploy`, and finally `mix release`. `config/runtime.exs` is copied late, because changing it needs no recompilation.
 - **Final** (plain Debian slim, same Debian version as the builder; Debian rather than Alpine to avoid DNS and NIF problems): installs only runtime libs and sets a UTF-8 locale, copies the release, runs as `nobody`, and starts with `CMD ["/app/bin/server"]`.
 - `GIT_SHA` is a build arg baked into the image as an env var. The remote Fly builder never sees `.git`, so it must be passed explicitly: `fly deploy --remote-only --build-arg GIT_SHA="$(git rev-parse HEAD)"` (the deploy workflow does this). `runtime.exs` exposes it as `:git_sha` (served at `/healthz/version`) and as the OpenTelemetry `service.version`. Baking it into the image keeps it correct across rollbacks.
+
+The build context is trimmed by `.dockerignore`: it drops `.git` (except `.git/HEAD` and `.git/refs`), `_build/`, `deps/`, `test/`, `cover/`, `doc/`, `tmp/`, crash dumps, `/assets/node_modules/`, the generated `priv/static/assets/` and `cache_manifest.json` (all fetched and built inside the image instead), and the `/docs/` static wiki export that GitHub Pages serves. Nothing in the image build therefore depends on locally built artifacts.
+
+### Dependencies and release composition (`mix.exs`, `mix.lock`)
+
+- The Dockerfile copies `mix.exs` and `mix.lock` first and runs `mix deps.get --only prod`, so the lockfile pins exactly what ships and dev/test-only tooling (credo, dialyxir, mix_audit, sobelow, igniter, usage_rules, tidewave, sprites, mox, phoenix_test and so on) is not fetched into the image. The `dev/` directory (`mix sprite.*`, podman, `dev.server` tasks) is compiled only in `:dev` and `:test` via `elixirc_paths/1`, never into a release.
+- Pinned toolchain: Elixir `~> 1.20` in `mix.exs`, with the Dockerfile defaults `ELIXIR_VERSION=1.20.3`, `OTP_VERSION=28.3.3`, `DEBIAN_VERSION=trixie-20260824-slim`.
+- Runtime stack: Phoenix 1.8 / LiveView 1.2 on Bandit, Ecto with Postgrex and `geo`/`geo_postgis`, `req_s3` for Tigris, Swoosh with `req` for Resend, Argon2 and `nimble_totp` for auth, PromEx plus the OpenTelemetry packages and `logger_json` for observability. Assets use the standalone `tailwind` and `esbuild` packages (no Node), with `heroicons` and `daisyui` fetched from GitHub tags as non-compiled sources; `mix assets.deploy` minifies and digests them.
+- `releases/0` lists `opentelemetry_exporter: :permanent` and `opentelemetry: :temporary`, so the exporter starts first and outlives the SDK on shutdown. Keep this ordering if the OpenTelemetry deps change.
+- After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift. `mix audit` (`hex.audit` plus `deps.audit`) checks the lock against advisories; the single acknowledged id in `acknowledged_advisory_ids/0` concerns `gun`, which is reachable only through the dev-only Sprites SDK. See [CI and Deploy Pipeline](ci-and-deploy-pipeline.md).
 
 Release entrypoints (`rel/overlays/bin`):
 
@@ -111,6 +131,15 @@ Continuous deployment (`.github/workflows/deploy.yml`, driven by the `FLY_APP` r
 | | `MC_EMCOMM_MCP_STATIC_CLIENT_ID` / `_SECRET` | Optional pre-registered client; only applied when the ID is present. |
 | Observability | `METRICS_PORT` | Private Prometheus listener, default `9091`. |
 | | `OTEL_EXPORTER_OTLP_ENDPOINT` / `_HEADERS` / `_PROTOCOL` | Tracing is switched to the OTLP exporter only when an endpoint is set; otherwise stays quiet. |
+
+### Storage client configuration
+
+File access goes through `McEmcomm.Storage`, which looks up `:storage_client` with `Application.get_env/3`. The default, and what dev and prod use, is `McEmcomm.Storage.S3` (a `McEmcomm.Storage.Client` behaviour implementation over `ReqS3`); `config/test.exs` sets `McEmcomm.StorageMock` instead, so tests never touch the network. `McEmcomm.Storage.S3` reads the bucket with `Application.fetch_env!(:mc_emcomm, :s3_bucket)`, which `runtime.exs` populates from `BUCKET_NAME` only in prod, so the bucket variable is the one setting an operator must provide. Behaviour relevant to operations:
+
+- Upload form presigns (`presign_upload/2`) are valid for one hour and carry a POST-policy size cap of 8,000,000 bytes, so the limit is enforced by the bucket and not only by the browser.
+- Download URLs are presigned for 300 seconds (`download_url_ttl_seconds/0`); `get_object/1` and `delete_object/1` use 60-second presigned URLs, and `get_object/1` returns raw bytes (`decode_body: false`) or `{:error, {:http_status, status}}`.
+- `copy_object/2` is a server-side S3 CopyObject signed through `ReqS3.attach/1`, so the bucket credentials must permit it.
+- Because the browser posts and fetches directly against the bucket, the Content-Security-Policy needs the bucket origin: that is why `AWS_ENDPOINT_URL_S3` is mirrored into `storage_url`. See [Storage and Uploads](../architecture/storage-and-uploads.md).
 
 Prod also switches the logger to JSON (`LoggerJSON`) with `request_id`, `trace_id`, and `span_id` metadata, and binds the endpoint on all IPv6/IPv4 interfaces.
 
