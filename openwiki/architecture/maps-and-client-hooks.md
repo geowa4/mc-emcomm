@@ -5,7 +5,7 @@ description: How Leaflet maps (static_map markers and GPX route lines, map_picke
 tags: [maps, leaflet, liveview-hooks, accessibility, osm, csp, geolocation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-01eba2bb730584b725b997f1
     resource: repo://assets/css/app.css
@@ -55,7 +55,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Maps and Client-Side Hooks
@@ -157,8 +157,8 @@ sequenceDiagram
 Caption: both input paths converge on server state, and the server moves the pin back with `picker:set_point`.
 
 - **Click or drag.** `LeafletPicker` places or moves the single draggable marker and calls `pushEventTo(this.el, "point_selected", {lat, lng})`, targeting the hook element's own LiveView or component. Initial position comes from `data-lat` and `data-lng`, falling back to the default center when either is missing or NaN. Zoom is 13 with an initial point and 10 otherwise.
-- **Typed form.** The form posts string values. `MapHelpers.parse_coordinates/1` returns `{:ok, %Geo.Point{srid: 4326}}` only when both `lat` and `lng` are present, parse completely as floats (`Float.parse` with an empty remainder, after trimming), and sit within -90..90 and -180..180. Anything else, including a missing key, partial parse such as `"43.1abc"` or out-of-range values, returns `:error`. The LiveViews respond with `put_flash(:error, MapHelpers.invalid_coordinates_message())`. This validation is server-side, so HTML `min`/`max` attributes are only a convenience.
-- **Pin follows.** After handling either path, the LiveView calls `MapHelpers.push_point(socket, map_id, point)`, a `push_event("picker:set_point", %{id, lat, lng})`. The hook's handler ignores events whose `id` is set and differs from its element id, so several pickers on one page do not interfere. Otherwise it moves the marker and sets the view to at least zoom 13. The `point_selected` payload from the browser is passed straight to `MapHelpers.point/2`, which only accepts numbers.
+- **Typed form.** The form posts string values. `MapHelpers.parse_coordinates/1` returns `{:ok, %Geo.Point{srid: 4326}}` only when both `lat` and `lng` are present and sit within -90..90 and -180..180. Strings must parse completely as floats (`Float.parse` with an empty remainder, after trimming); numbers are accepted as-is, which is how a map click arrives. Anything else, including a missing key, partial parse such as `"43.1abc"` or out-of-range values, returns `:error`. The LiveViews respond with `put_flash(:error, MapHelpers.invalid_coordinates_message())`. This validation is server-side, so HTML `min`/`max` attributes are only a convenience.
+- **Pin follows.** After handling either path, the LiveView calls `MapHelpers.push_point(socket, map_id, point)`, a `push_event("picker:set_point", %{id, lat, lng})`. The hook's handler ignores events whose `id` is set and differs from its element id, so several pickers on one page do not interfere. Otherwise it moves the marker and sets the view to at least zoom 13.
 
 Point construction is `%Geo.Point{coordinates: {lng, lat}, srid: 4326}`, the longitude-first SRID 4326 form used for stored points.
 
@@ -166,10 +166,10 @@ Current pickers and their events:
 
 | Page | Map id | Click handling | Typed handling |
 |---|---|---|---|
-| Member profile (QTH) | `qth-map` | `point_selected` saves the point immediately via `save_qth_point/2` | `set_qth_point` |
+| Member profile (QTH) | `qth-map` | `point_selected` delegates to `set_qth_point`, which parses the point and saves it immediately via `save_qth_point/2` | `set_qth_point` |
 | Admin operation locations | `location-map` | `point_selected` stores `pending_point` until "add location" | `set_point` |
 | Admin default locations | `default-location-map` | `point_selected` stores `pending_point` until the form is saved | `set_point` |
-| Net console "Nearest to" (only while "Point on map…" is chosen) | `nearest-map` | `point_selected` calls `set_nearest_point/2` immediately | `nearest_set_point` |
+| Net console "Nearest to" (only while "Point on map…" is chosen) | `nearest-map` | `point_selected` delegates to `nearest_set_point`, which parses the point and calls `set_nearest_point/2` immediately | `nearest_set_point` |
 
 Since each page chooses its own submit event, new picker pages must handle both `point_selected` and their `on_submit` event, and call `push_point/3` with the same DOM id as the component.
 

@@ -5,7 +5,7 @@ description: How member PII and sighting telemetry (recorded against the authent
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -51,7 +51,7 @@ sources:
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Privacy and Retention
@@ -131,9 +131,9 @@ Because the filter requires `scrubbed_at` to be null, the scrub is idempotent: s
 
 ```mermaid
 flowchart TD
-    A["delete_member(member)"] --> B["purge_uploads: delete Tigris objects"]
-    B --> C["Repo.delete members row"]
+    A["delete_member(member)"] --> C["Repo.delete members row"]
     C -->|"started a net session"| D["error has_started_net_sessions"]
+    C -->|"ok"| B["delete_unreferenced: delete Tigris objects"]
     C -->|"ok"| E["FK actions run"]
     E --> F["delete_all: audit rows, positions, capabilities, courses, certifications, RSVPs, attendance"]
     E --> G["nilify: sightings.member_id, net_checkins.member_id, net_control_member_id"]
@@ -144,17 +144,18 @@ Caption: order of effects in `Members.delete_member/1`.
 
 Step by step:
 
-1. **Purge uploads first.** `purge_uploads/1` walks the member's course records and deletes each `evidence_key`, then their certification records and deletes each `task_book_key` and `certificate_key`, through `McEmcomm.Storage.delete_object/1` (a presigned DELETE against Tigris/S3). This happens before, and outside, the database delete.
+1. **Read the file keys first.** `delete_member/1` loads the member's course and certification records before the delete, because the cascade removes them. Their `evidence_key`, `task_book_key` and `certificate_key` values are kept for step 3.
 2. **Delete the `members` row** with `no_assoc_constraint(:started_net_sessions)`. `net_sessions.started_by_member_id` is `on_delete: :nothing`, so a member who started any net cannot be deleted: the function returns `{:error, :has_started_net_sessions}` and keeps net history intact. Any other changeset failure is returned as `{:error, changeset}`.
-3. **Database FKs do the rest** (initial migration `20260831000000_create_initial_schema.exs`):
+3. **Purge uploads after a successful delete.** Only when step 2 succeeds, the kept keys go to `Storage.delete_unreferenced/3` with no remaining records, which calls `McEmcomm.Storage.delete_object/1` (a presigned DELETE against Tigris/S3) for each key. Nothing is deleted when the row delete is refused.
+4. **Database FKs do the rest** (initial migration `20260831000000_create_initial_schema.exs`):
    - `delete_all`: `membership_audit` rows about the member, `member_positions`, member capability/course/certification join rows, `operation_attendance`, and (later migrations) `operation_rsvps` and the member's planned `operation_tactical_call_signs`.
    - `nilify_all`: `sightings.member_id` (the sighting and its submitted call sign remain; `sightings.user_id` is unaffected because the account stays), `net_checkins.member_id` (the `call_sign` and `tactical_call_sign` text remain), and `net_sessions.net_control_member_id` (net control is vacated).
-4. **The `users` account is untouched.** `membership_audit.actor_user_id` is `on_delete: :nothing` and must keep resolving for audit rows the person wrote about *other* members.
+5. **The `users` account is untouched.** `membership_audit.actor_user_id` is `on_delete: :nothing` and must keep resolving for audit rows the person wrote about *other* members.
 
 Things to know before changing this:
 
-- Because uploads are purged before the row delete, a refused deletion (member started a net) has already removed that member's uploaded objects while the course/certification rows still point at the now-missing keys. The refusal test stubs `StorageMock.delete_object/1` for this reason.
-- The purge is not transactional with the delete. `Req.delete!` raises on transport failure, which aborts before the row is touched; a retry is safe.
+- Uploads are purged only after the row delete succeeds, so a refused deletion (member started a net) leaves the member's files in place, and the course and certification rows still point at them.
+- The purge is not transactional with the delete. The row is already gone when `Req.delete!` runs, so a transport failure there raises after the database change and can leave orphaned objects. Nothing retries it.
 - The web admin UI and the MCP connector do not currently expose member deletion (SPEC.md lists it as pending for the connector); the function is the domain entry point for callers such as release tasks or future admin screens.
 
 **Tests.** `test/mc_emcomm/members_delete_test.exs` covers three cases: the full cascade (three storage deletions, join rows gone, sighting and check-in de-linked with `call_sign` preserved, audit rows gone, member gone, user retained); refusal with `:has_started_net_sessions`; and deletion of a net-control holder nulling `net_control_member_id`.

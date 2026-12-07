@@ -5,7 +5,7 @@ description: How net sessions, check-ins with location snapshots and tactical ca
 tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -31,7 +31,7 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_session.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Net Logger and APRS Check-ins
@@ -50,7 +50,7 @@ Related pages: [Operations and RSVPs](operations-and-rsvps.md) (nets attach to a
 ## Session lifecycle
 
 - **Start.** `start_session/2` accepts only an `:approved` member. It defaults the name to the start date and requires the operation, if any, to be in progress (`Operations.active_id?/1`). The starter becomes the initial net control, and if they have a call sign they are logged as the first check-in (through `check_in/2`, so the planned tactical call sign applies). The function then broadcasts `{:nets_changed, :session_started}`.
-- **End.** `end_session/1` runs in a transaction that sets `ended_at` and closes every still-open check-in at the same instant, so no check-in outlives its net. It then broadcasts `{:session_ended, session}` on the net topic and `{:nets_changed, :session_ended}`.
+- **End.** `end_session/1` runs in a transaction that sets `ended_at` and closes every still-open check-in at the same instant, so no check-in outlives its net. It then broadcasts `{:session_ended, session}` on the net topic and `{:nets_changed, :session_ended}`. Ending a net that has already ended returns `{:error, :ended}`. The same refusal guards every other write to a session: `update_aprs_keyword/2`, `check_in/2`, `assign_net_control/2`, `vacate_net_control/1` and `assign_operation/2` all check the row (`ensure_on_air/1`), which reads the database rather than the caller's struct, so a LiveView holding a stale session cannot write to an ended net.
 - **Rename and keyword.** `rename_session/2` broadcasts `:session_renamed`. `update_aprs_keyword/2` broadcasts `:session_updated` and `{:nets_changed, :keyword}`.
 - **Operation assignment.** `assign_operation/2` accepts `nil` to clear the assignment. A non-nil id must pass the same in-progress validation, and the change notifies `:operation`. After a successful assignment, open check-ins of members covered by the operation's tactical plan that have no tactical call sign yet take the planned one (unless another station already holds it). In the UI, an operation that is already assigned stays selectable even if it has since ended (`assignable_operations/1` in `NetLive.Show`).
 
@@ -69,7 +69,7 @@ The location is chosen by a `location_ref` that the client sends but the server 
 
 **Stints.** An operator who leaves and returns checks in again. Each stint is its own row, so the log keeps every join and leave with its duration (`NetCheckin.duration_seconds/1` is `nil` while open). `check_out/2` sets `ended_at` and broadcasts `:checkin_updated`. If the operator was net control, the role becomes vacant (`maybe_vacate_net_control/1`).
 
-**Idempotency.** An optional `"idempotency_key"` makes retries safe (used by MCP check-ins). A second insert with the same key on the same net trips `net_checkins_idempotency_key_index`. `check_in/2` then returns the original row and broadcasts nothing.
+**Idempotency.** An optional `"idempotency_key"` makes retries safe (used by MCP check-ins). A second insert with the same key on the same net trips `net_checkins_idempotency_key_index`. `check_in/2` then returns the original row and broadcasts nothing. The context still answers a repeated key after the net has ended with the recorded row rather than `{:error, :ended}`. The MCP `add_checkin` tool checks that the net is on the air before it calls `check_in/2`, so an MCP retry after the end gets the "ended" message instead.
 
 **Corrections.** `update_checkin/3` can change only the call sign, tactical call sign and notes through the changeset. It re-matches the member when the call sign changes. It re-resolves the location only when `location_ref` is non-blank. Otherwise the existing snapshot is kept. The edit notifies `{:nets_changed, :checkin}`.
 

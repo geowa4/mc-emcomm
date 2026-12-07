@@ -5,7 +5,7 @@ description: End-to-end trace of how a visitor registers, confirms their email t
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T18:26:40.254Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -47,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-850a1c73d2ccd98a22ae6e83
     resource: repo://test/mc_emcomm/members_delete_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Workflow: Registration to Approved Member
@@ -105,12 +105,12 @@ The diagram shows the self-registration path from signup through first `/app` ac
 
 `McEmcommWeb.UserLive.Registration` (`/users/register`) collects email, full name, and an optional call sign. It validates with a schemaless changeset (email and name required, email must look like `x@y` with no spaces). Already-signed-in visitors are redirected away on mount.
 
-On `save`, `register/1` runs an `Ecto.Multi` that inserts the `User` (email only, no password) and then a `Member` through `Member.registration_changeset/2` in one transaction. The member's `status` defaults to `:pending` (`Member.statuses` are `pending approved rejected inactive`). A failure in either insert (for example a duplicate email or call sign) rolls both back and the form re-renders with errors.
+On `save`, `register/1` first validates every field and looks the email up, so the response does not reveal whether an address already has an account. For a new address it runs an `Ecto.Multi` that inserts the `User` (email only, no password) and then a `Member` through `Member.registration_changeset/2` in one transaction. The member's `status` defaults to `:pending` (`Member.statuses` are `pending approved rejected inactive`). A failure in either insert rolls both back and the form re-renders with errors. A call sign another member already holds is dropped rather than reported. An address that already has an account gets no new rows; its holder is only sent a login link.
 
-Only after the transaction commits does the LiveView do the two side effects, in this order:
+Only after a new account's transaction commits does the LiveView do the two side effects, in this order:
 
 1. `Members.notify_new_member_registered/1` (leadership notice, below).
-2. `Accounts.deliver_login_instructions/2` with a builder for `/users/log-in/:token` URLs, which stores a `login` email token and sends the mail.
+2. `Accounts.deliver_login_instructions/3` with a builder for `/users/log-in/:token` URLs, which stores a `login` email token and sends the mail to the address. The same login-link send is the only effect for an existing account.
 
 It then flashes a message and navigates to `/users/log-in`. The user is **not** logged in by registration.
 
@@ -128,7 +128,7 @@ Properties worth knowing before changing it:
 - It is sent at **signup time**, before the address is confirmed, so leadership hears about signups that never confirm. The body says so ("They have not confirmed their email address yet") and links to `/admin/members`.
 - Recipients are resolved synchronously, but delivery is run via `Task.Supervisor.start_child(McEmcomm.TaskSupervisor, …)`, so a mail outage cannot fail the registration.
 - It is a no-op (returns `:ok`) when the user has no member profile or when no approved holder of a flagged position exists.
-- `MemberNotifier.deliver_new_member_notice/3` sends one message per recipient so holders' addresses are not exposed to each other, and halts on the first delivery error. Messages are plain text sent from the configured `:mail_from` address through `McEmcomm.Mailer`.
+- `MemberNotifier.deliver_new_member_notice/3` sends one message per recipient so holders' addresses are not exposed to each other, and keeps sending after a failed delivery, returning every failure as `{recipient_user_id, reason}`. Messages are plain text sent from the configured `:mail_from` address through `McEmcomm.Mailer`.
 - `MemberNotifier` builds the `/admin/members` URL itself with verified routes because it is called from context code with no web caller to supply a URL builder.
 
 ## 3. Confirmation via magic link
@@ -192,7 +192,7 @@ The other account's row is kept so audit rows keep resolving; a deactivated acco
 
 ### Member deletion
 
-`Members.delete_member/1` removes a member profile (not the account). It first purges the member's uploaded files (course evidence, task books, certificates) from storage, then deletes the `members` row and lets foreign-key `on_delete` behavior do the rest:
+`Members.delete_member/1` removes a member profile (not the account). It deletes the `members` row first and lets foreign-key `on_delete` behavior do the rest; only after that delete succeeds does it purge the member's uploaded files (course evidence, task books, certificates) from storage:
 
 - `membership_audit` rows about the member go with it; training join rows are removed.
 - Sightings are de-linked (`member_id` becomes null) and net check-ins keep their call sign text with the member link nulled. A sighting's `user_id` is a separate link to the account, which is untouched, so the record of who scanned survives; `sightings.user_id` itself is nilified only if the `users` row is ever deleted.

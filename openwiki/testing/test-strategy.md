@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md

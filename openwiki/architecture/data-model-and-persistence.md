@@ -5,7 +5,7 @@ description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto sch
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs

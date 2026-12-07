@@ -5,7 +5,7 @@ description: How McEmcomm sends mail through Swoosh and Resend (account and memb
 tags: [resend, swoosh, email, webhooks, svix, inbound, security]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -51,7 +51,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/webhook_controller_test.exs
   - id: openwiki-source-206473dedc03332cba902d8b
     resource: repo://test/support/resend_helpers.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Resend Email and Inbound Webhooks
@@ -82,7 +82,7 @@ Behaviours worth knowing before you change them:
 
 - `UserNotifier.deliver_login_instructions/3` picks the template from account state. An unconfirmed user (`confirmed_at: nil`) gets the confirmation email. A confirmed user gets the magic-link email, sent to the requested address, which defaults to the primary one.
 - Additional-address and merge emails go to the address being claimed, not to the user's primary address. `Accounts` chooses between them: no existing owner means additional-address instructions, and an owning account means merge instructions.
-- `MemberNotifier.deliver_new_member_notice/3` sends one message per recipient, so position holders' addresses are not exposed to each other. It stops at the first failure and returns `{:error, reason}`.
+- `MemberNotifier.deliver_new_member_notice/3` sends one message per recipient, so position holders' addresses are not exposed to each other. A failed delivery does not stop the others; it returns `{:error, [{recipient_user_id, reason}]}` listing every failure, and `Members` logs each one by user id.
 - `MemberNotifier` is called from inside the `McEmcomm.Accounts` and `McEmcomm.Members` contexts, where no web caller can pass a URL builder. It resolves links itself with verified routes (`~p"/users/log-in"`, `~p"/admin/members"`).
 - Invitation emails carry no login token. Login links expire within minutes, so the invitee requests a fresh link from the login page.
 
@@ -90,7 +90,7 @@ Behaviours worth knowing before you change them:
 
 Delivery timing differs between the two notifiers.
 
-- **Membership mail is asynchronous.** `Members` starts each delivery with `Task.Supervisor.start_child(McEmcomm.TaskSupervisor, ...)`. This covers `notify_new_member_registered/1`, the invitation notice, and the approval notice. The supervisor is started in `application.ex`. The comments state the intent: a mail outage must never fail a registration, invitation, or status transition that has already committed. Recipients are resolved synchronously. A missing member profile or an empty recipient list is a no-op returning `:ok`. Inside the task the result is matched with `{:ok, _} = ...`, so a delivery failure crashes only that supervised task. It is not retried and the caller never sees it.
+- **Membership mail is asynchronous.** `Members` starts each delivery with `Task.Supervisor.start_child(McEmcomm.TaskSupervisor, ...)`. This covers `notify_new_member_registered/1`, the invitation notice, and the approval notice. The supervisor is started in `application.ex`. The comments state the intent: a mail outage must never fail a registration, invitation, or status transition that has already committed. Recipients are resolved synchronously. A missing member profile or an empty recipient list is a no-op returning `:ok`. Inside the task a delivery failure is logged through `Members`' `log_delivery_failure/3` (naming the user by id, never the address) rather than raised, so the task does not crash. It is not retried and the caller never sees it.
 - **Account mail returns its result to the caller.** The `Accounts` functions return the notifier's `{:ok, email} | {:error, term}`. In the login LiveView, `submit_magic` always shows the same neutral flash. On `{:error, reason}` it only logs with `Logger.error`, so a delivery failure cannot reveal whether an address is registered.
 
 ## Inbound webhooks

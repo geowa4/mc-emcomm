@@ -5,7 +5,7 @@ description: How operations (events with a time window, visibility, geofenced lo
 tags: [operations, rsvp, attendance, geofence, visibility, routes, tactical-call-signs, nearest-stations, default-locations, liveview]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex
@@ -55,7 +55,7 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Operations and RSVPs
@@ -131,7 +131,7 @@ Caption: the two code paths that write attendance. Duplicates for the same opera
 
 `Operations.match_location(point, at)` is the bridge from [Geofencing and Sightings](geofencing-and-sightings.md) into this domain. It joins `operation_locations` to operations whose window contains `at`, filters by `ST_DWithin(l.point, point, l.geofence_radius_m)` (geography, meters), orders by `ST_Distance` and returns the single nearest `{location, operation}` or `nil`. Operations outside their window never match. The tests cover inside, outside, before-start, after-end and nearest-of-two cases (`test/mc_emcomm/operations_test.exs`).
 
-Other window helpers: `active?/2` and `active_id?/2` (inclusive on both ends) and `list_operations(active_at: dt)`. `Net.assign_operation/2` validates with `active_id?/1`, so a net can only be assigned to an operation that is in progress ("must be in progress"). Net check-ins can also snapshot an operation location with a `"op:<id>"` reference. That reference resolves only if the location belongs to the session's own operation; `"default:<id>"` resolves a default-catalog location, and an unknown or foreign id yields an empty location rather than an error. See [Net Logger](net-logger.md).
+Other window helpers: `active?/2` and `active_id?/2` (inclusive on both ends) and `list_operations(active_at: dt)`. `Net.assign_operation/2` validates with `active_id?/1`, so a net can only be assigned to an operation that is in progress ("must be in progress"), and an assignment to a net that has already ended returns `{:error, :ended}`. Net check-ins can also snapshot an operation location with a `"op:<id>"` reference. That reference resolves only if the location belongs to the session's own operation; `"default:<id>"` resolves a default-catalog location, and an unknown or foreign id yields an empty location rather than an error. See [Net Logger](net-logger.md).
 
 ## Tactical call signs
 

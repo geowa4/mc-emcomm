@@ -5,7 +5,7 @@ description: How the app's three access tiers (public, member, admin) are derive
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T18:26:40.254Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex

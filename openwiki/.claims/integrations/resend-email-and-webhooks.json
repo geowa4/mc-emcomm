@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5acc458794a5f6473a30a506dfa572aa619c8b31c5ca34832e4b78d4ab35a1ed",
+  "pageVersion": "sha256:6f679e1efe4b37458ed7165fa283c532ca8364dd33c2393585a0839ef75ab764",
   "claims": [
     {
       "id": "claim_613eca36dfdf4c12b6713dce953bccd5",
@@ -44,33 +44,33 @@
     },
     {
       "id": "claim_5bcccf407cf34d6f858ec3e1d3c00ab1",
-      "statement": "MemberNotifier sends one message per recipient for new-member notices (so addresses are not exposed to each other), stops at the first delivery failure, and resolves links itself via verified routes because it is called inside contexts; invitation emails carry no login token.",
+      "statement": "MemberNotifier sends one message per recipient for new-member notices (so addresses are not exposed to each other), keeps sending after a failed delivery and returns every failure as {recipient_user_id, reason}, and resolves links itself via verified routes because it is called inside contexts; invitation emails carry no login token.",
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm/members/member_notifier.ex",
-          "version": "repo-file-v1:sha256:805c3ac7676156a9b4c05fa95be9342ce5fab19289f64a3326aee76cbf6baae3"
+          "version": "repo-file-v1:sha256:f1171ea50cf8759471ed6d7a75dcdecaa920140653cb9e5b6e4ec2e2043fcfb5"
         }
       ]
     },
     {
       "id": "claim_270cb81737c349ed94ba354952075291",
-      "statement": "Membership emails (new-member notice, invitation, approval) are delivered asynchronously under McEmcomm.TaskSupervisor after the triggering transaction commits, so a mail outage cannot fail registration, invitation or status transitions; failures crash only the supervised task and are not retried.",
+      "statement": "Membership emails (new-member notice, invitation, approval) are delivered asynchronously under McEmcomm.TaskSupervisor after the triggering transaction commits, so a mail outage cannot fail registration, invitation or status transitions; delivery failures are logged by user id rather than raised, and are not retried.",
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm/application.ex#L19-L19",
           "version": "repo-lines-v1:sha256:d640438ec224885a38a48017fbc42c5679db0380afe208ac2ba6b402e46e5ca7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY0MDQzOGVjMjI0ODg1YTM4YTQ4MDE3ZmJjNDJjNTY3OWRiMDM4MGFmZTIwOGFjMmJhNmI0MDJlNDZlNWNhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY0MDQzOGVjMjI0ODg1YTM4YTQ4MDE3ZmJjNDJjNTY3OWRiMDM4MGFmZTIwOGFjMmJhNmI0MDJlNDZlNWNhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU3OTdhYzU5MGQxYTg4NzM0ZjVkMjIwMGNhOTJlZjVlZjM1ZTQ5YzI2ZDg1NjVkYWQ0MGIzNGMyMTljYWY3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcyODVhNGZkNDNiNGI0YThiZWIyZTZjYTViZjQzYTNkNDE1M2JlN2U5ZjMzMzcwZWM3NWRjZmJiMjdlYzEyYSJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L216-L226",
-          "version": "repo-lines-v1:sha256:dcd0f89648325448e179d498f6ae13f2cbc9b69bdcddbcab1811d56deb81e2dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNzA1ODUwMGI1Mzc0Y2YxMTE3ZWMzMzViYzU2ZjUyZjAyOWU2NjQ3NjgwZjhjNjMyMThiNjgxYTYzN2FmMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlMWJkMmYxYWU1OTUxOTc1NmY2ZWIwODNiMDZlZmVjYWJjZmUyYjM0NmU2OGVjOWQzZDc4MDkyNmUxZGYwMzMifQ"
+          "resource": "repo://lib/mc_emcomm/members.ex#L221-L255",
+          "version": "repo-lines-v1:sha256:5004ca86a5fcdb28c48fca70194ec9f1ec1d850f29cde46323ef1380b5e1f49f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI3YjE1YzhlZjQyMzE5MTA2ODJkOTcwZGNiYjA0ZmRhMzI2Y2E2ZmJmNmQ1M2M4YTE3NGJhOWRkMmY1M2M5NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1MGMwZjM1ZmM0NjJlMjQ2NmUzOTMxYTU1MDE1OGM0MmNlNzRiNWU0Y2IxZDNiOTc5MzNiNDVmODc1OWUwOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxZWQ2YmEzYzRiMTMxYjVjNzFkOTE4M2JlMTZhNDZlYmIxODJhYzY4ZDcwM2IyOGI3MDUxODk0NjIzMDJlZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YWE2MzdlNGEwNjI4MzA2YTA4MDc2YWQ0NzU4MDY4NTFhYmFkNWYyMGE1N2I3Y2IxMGM3ZjI2ZDJjYTM4NmEifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L606-L621",
-          "version": "repo-lines-v1:sha256:665ce483637c863a9667de3ca639b6dbf7e2d430cb64c20ac93f165b6e096c5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZjVhM2UzM2FjZGIyMDc3Njk4YzY2MWQ2MmEyMDM1NDI4OThlZmFmYjRlODg2MWZmYzIzNGNjZDQwNTUxYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1YTk3OTM1ZDU2N2NhOWJiZjg2NTRlZTM0MDljMmZlMGIxMmExMzIxZGQ2ZGUyMTUxNWMzZjBkODU2ZjExNzQifQ"
+          "resource": "repo://lib/mc_emcomm/members.ex#L700-L725",
+          "version": "repo-lines-v1:sha256:6acc4337c6e26231f6941dea5edaa06e62af89ca1d7226e59f12996ad6bfc7b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI1OGRlNDBjZDFmNmIwMDA0MWY3YmExODI5ODM5YWVhNTZmNzgxMWEwZWYxMDRmYTdhYTdiMzYzMTAzM2E5MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyNDAzZDE4MzNhMjFhM2Q2YmFiMjE5NjZkNjI5ZGU0YTRlOTAzY2MyOTM0ZGIwNDgxZDg5OTU1OWJjNmRhOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMGQ1ZmVlNTA5OTQzMmI2MjQ5M2U4YWEyOTg3MmMwOTIyZGM2MjlkMTEwMzU2NmExMzA5MjEzZWJiMTFhYTQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L91-L112",
-          "version": "repo-lines-v1:sha256:7f0c90a2b860809014ce6c705043e0c2d44f3a31a7f65b1ba9bef91e3e5b922a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJkMzVmOGY3MzlkYmU2YmU1OGQ1ZjQ3ZWQyMTVkMWQ5MDMxNjc1ZDhhOGM2MjZmZWE4OTIxMjEzZWVhYzBjNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjODAyNjkyNDlkZjBiYzBmYTdhOWY3YmM2MDQzYWVlMGU0ODkyYzRkY2FkNGZhNTMyYjFjMTcwMDVlNTgzNDEifQ"
+          "resource": "repo://lib/mc_emcomm/members.ex#L94-L115",
+          "version": "repo-lines-v1:sha256:373069e0d0fe8ee29648c7f0366bcc86432443fa984e9e37d82413b7595c8d66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlYzlhNDNmZTY1NGViMjkyNTljYWQ2OTNiODE1M2Y4NzgzN2I3Yzk5MDBhOGM4OGVlYjU4NTcyOGI3MTI4OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZjU1YjUzMTFiNjg0M2RmMmIyZTgxNWNjM2U3ZDEyN2FjNDhhODA2NTQwN2IxZTlkNTRhMTU1ZDBlZWEzM2UifQ"
         }
       ]
     },
@@ -107,7 +107,7 @@
       "statement": "VerifyResendSignature manually implements Svix verification (no svix dependency, by design): requires svix-id, svix-timestamp and svix-signature headers, timestamp within 300 seconds either direction, HMAC-SHA256 over id.timestamp.body using the base64-decoded whsec_-stripped secret, constant-time comparison against any v1-tagged space-separated signature, and any failure yields 401 invalid signature and halts.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L108-L124",
+          "resource": "repo://CONTRIBUTING.md#L107-L123",
           "version": "repo-lines-v1:sha256:9bf05e7afb72658f7ed35faa2503832ce5af2555a9fdaa69a0cc2c4a2be77eda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NzI0Nzc2MWU2OTU0ZmE5NDhjNWM0YTY4NjQwYWExOGU0OGM5ZWY5ZDhhOWFmODA1NDRmZTA2OGM4OTQyNDYifQ"
         },
         {
@@ -121,11 +121,11 @@
       "statement": "POST /webhooks/resend is routed through a :resend_webhook pipeline (accepts json plus VerifyResendSignature) rather than session/browser pipelines, because webhooks are authenticated by signature.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L164-L170",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L166-L172",
           "version": "repo-lines-v1:sha256:4c6b0c73ea3d63c5251e3302bb84e453f4070c12a69437767c362d4f8e8ae6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc4YWJmOGJhNGM5YmE3ZGQ4ZWU1YjJkYTU0ODEwYjgwNjk1NGU1NjU3YjFlZWJhZDczNmY2YTc0YzcyNzcyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQxOTA0OGE2MWM1ZGQ2NWQ1ZjkyZThmOGZjZjhlMDI1MTc1OTdiN2NmYWYyZmRjOWNhYjRiNDM5ODQ3ZDlmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQxMDdhMmNiMzRlYTFkNGM1Y2JkOTQxMjY5NmI5Y2U2ZGRmNWZkNzNmZmY4MmY2M2VhNjgwZGUxMTJlZDE5OSJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L48-L52",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L47-L51",
           "version": "repo-lines-v1:sha256:e67478a42c97c280635c56a16e3ce29cdcbfa7ee568c85b7acbfd32bcd386b7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIzMGUyN2U1ZWZmYWE4NmM5MzdjNmIyMmMxODQ5ZDA4MmYxMzIwOTYyYjcwZjlhOGRjMzRhZjI2YzY5MDNmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhkNWUyODg1ZTk3MGVmMDAzZmRmZGQ5MjBlM2JiNmE4YjJmNjIxNGYxODZjYWM3ZWI2M2I5ZGVmYjM3NzYyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRkOWI5NjAyMzhlN2M1MDJiZjc3OGFlZmFiMTQyNTMzZDI5M2JiMzhmMmRhYTc5OWYxZWYwMDAxM2U5MzRiNyJ9"
         }
       ]
@@ -157,7 +157,7 @@
       "statement": "Only svix_id and event_type (plus inserted timestamp) are persisted for inbound webhooks; email metadata is never stored, and Inbound.handle_event/1 is currently a no-op extension point for future processing such as Receiving API fetches.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L108-L124",
+          "resource": "repo://CONTRIBUTING.md#L107-L123",
           "version": "repo-lines-v1:sha256:9bf05e7afb72658f7ed35faa2503832ce5af2555a9fdaa69a0cc2c4a2be77eda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NzI0Nzc2MWU2OTU0ZmE5NDhjNWM0YTY4NjQwYWExOGU0OGM5ZWY5ZDhhOWFmODA1NDRmZTA2OGM4OTQyNDYifQ"
         },
         {
@@ -187,6 +187,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:27:26.390Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

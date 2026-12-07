@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:85231e3720916582067e1f69fa35d7ad7940f93b1068c7f85884a997024dca98",
+  "pageVersion": "sha256:6443099f0046f0b7cff77f0c47430e28570632cfe189c055c41cc9ae0f3aed47",
   "claims": [
     {
       "id": "claim_c66edf9969464468ab036bc05db3ef44",
@@ -141,18 +141,18 @@
           "version": "repo-lines-v1:sha256:3c9c8d66be5037fafdd0dc8ee32d4932ac40569f6dbdacee538acacf71f5dfbf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYmZmMTlhNzZhMWVkZmI0YzIxYTA4YmQ4NDIzMjdjZGE4ODBkNmYyNjBkZDhiNGYxOTc5YWJlYWU5Y2RmYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxNjcyOWRlNDFkNmM0NTlhODRiYTcxNzBlNDBiNDZkZDZmYjdkYzM1OWJlYzVkZTFiNjYxZDEwMWE2OGZiMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L88-L128",
+          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L90-L130",
           "version": "repo-lines-v1:sha256:7c053ca06af18ed54eb7be51fc8c686bc21dc4b95d47c838a3158eefb13e7e2c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1OTExOWIwODE0OGEzNDc1YWViZjFiZTIxM2FjODE3ZWRjYjg2OWZiODM3N2QyNTYwOTRmZjRkMTMyODY1OTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_744a0869f68a419fb34d9fbf5b1378f8",
-      "statement": "Support.format_error/1 converts strings, changesets, and known error atoms into one actionable sentence, falling back to a generic message for unknown atoms; Support.fetch/3 gives a uniform not-found or integer-id error; take_attrs copies only present argument keys for partial updates.",
+      "statement": "Support.format_error/1 converts strings, changesets, and known error atoms (including :ended for an ended net) into one actionable sentence, falling back to a generic message for unknown atoms; Support.fetch/3 gives a uniform not-found or integer-id error; take_attrs copies only present argument keys for partial updates.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L30-L103",
-          "version": "repo-lines-v1:sha256:d44981bb753a5722552ba6d8462a7e51b1b10a6228f81907e8fef29685cfc149:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZDI3OWUwY2FmMWNiZThhZTI1NDk3MGVhYzliMTY3ZmNmN2Q0ZGRkMzNkOGI1NWYwYTk2NTA2NjNjNmFjMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZGQ3YWNlNzFmMjUzMjExNjg2ZjNjNTg3NGE5MTgxM2ZlNjYzYzlmMmU4OWYxYjM3Mzg3YzhkZjA2ZGQwOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYTViNzk1NjkwYzM4YmMzODcxZWZhNmVhYzY0ZDc4ZmUwMWIwYmNiZDljNjFhYjI2MmJkNDVlMTA1ODY3MmUifQ"
+          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L31-L130",
+          "version": "repo-lines-v1:sha256:8d93f8e13097c964eba5f44f5a9fb53eae79fb11e5706b11b602013028660107:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OWQyOGM4ODM3MTM2YjZjYTNiZjk5OTBlNGI3NDUxN2NlMGFjMjZmMWExZmE3YTExYzNlYjZiNjJmZTQxYTgxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxNGU4M2U1NzE4NmYyMGNlZmNmZjExZjMxMzMyYjljMGIyNDA2ZGI0NGZjMjU2NDcxZmMxNzU0ODIxYmM5ODJkIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
           "resource": "repo://lib/mc_emcomm/mcp/tools/update_op.ex#L44-L55",
@@ -229,8 +229,16 @@
       "statement": "SPEC.md section 28 holds the tool catalog table mapping each tool to scope, role, and backing context call (40 tools), and states the tool conventions (annotations, 50-per-page cursors, enum constraints), so tool changes must update it.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L725-L806",
-          "version": "repo-lines-v1:sha256:79ca0fedee553b529db9cb7c34e12f6be913115b4b7f375044c08319d71bf71f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMDA2ZTJkZDBkMDk4MWQzYjU3ZTQ0ZTM5YWExMTA3NTkxMDM4MGI1OWFhZWNhMjNhZjJmMDU2NGEyMDVjNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzM2MzMzk2ZWZkNzdhNmFhODZmOTJlNDMzMzM2ZTVhZmYxNjY4NTNlNDg1YWI0MDYwYzFiMTgwYWE0Mjk5ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MjBhNDRjZWUwOWZkNjRlYWUwMzQ1NTJmMjJkYTM5ZWE2MTVkOGNhZjkyNjM4OWJjNWMxM2FhMmIyNzM4NWIifQ"
+          "resource": "repo://SPEC.md#L725-L725",
+          "version": "repo-lines-v1:sha256:2b006e2dd0d0981d3b57e44e39aa11075910380b59aaeca23af2f0564a205c76:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIwMDZlMmRkMGQwOTgxZDNiNTdlNDRlMzlhYTExMDc1OTEwMzgwYjU5YWFlY2EyM2FmMmYwNTY0YTIwNWM3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIwMDZlMmRkMGQwOTgxZDNiNTdlNDRlMzlhYTExMDc1OTEwMzgwYjU5YWFlY2EyM2FmMmYwNTY0YTIwNWM3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTNlZGU3OTZlNmQ0ZGZhYTc0Yjc3NTZjNDE1MzA3MGEwYWZmY2E5ODAzNzYyZjBjNzk1MzM3ODkyMzQwZTZmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQ1OTRhNTM1MDJhY2I5ZDlmOTllNjdlOGY2NDA5MWQzM2E3NDRkMzdjZDcxYjg1YWY1ZjgwNjRmYTRkY2ZlMCJ9"
+        },
+        {
+          "resource": "repo://SPEC.md#L767-L767",
+          "version": "repo-lines-v1:sha256:6018bf54cb7885d2b7e1869398cf6a5b7e572fa585dd0d37baed7e1f5a018105:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxOGJmNTRjYjc4ODVkMmI3ZTE4NjkzOThjZjZhNWI3ZTU3MmZhNTg1ZGQwZDM3YmFlZDdlMWY1YTAxODEwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxOGJmNTRjYjc4ODVkMmI3ZTE4NjkzOThjZjZhNWI3ZTU3MmZhNTg1ZGQwZDM3YmFlZDdlMWY1YTAxODEwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGZmMzlmOWJhYTY3OWZlYjQxZTU0N2YwOTk5OGZhNDQ3MmI4NDMwY2E1MWU2ZTkzMTExYTg3NTdhYTRlOGYxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmIyMmY4MjQ1ODFjOGRhOTBlOTczYzRmMmQ4ZGNmY2Q4NjkzYmZlODE3YjU2Mzg5ODk0N2E4MTRlYjk1N2UzYiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L21-L80",
+          "version": "repo-lines-v1:sha256:291cfa3859fcc12b4e3a12ee9f590fc257ca6924ea6daaed07c820014ea6d367:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5ZDcyMjQ4MDA0NTRkZjcxZTEwZmJlOGFjYjQ1MGMyNjg2ZWRmYzEzOWY4NmRhMmVlNmIyZTI0NThlZWI0MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwYzU2MjQ1ZGJkNTVkYjI1ODBmYmZmZDhlNjQxNWU5MTYxZTM3ZDBiMmUxYjJlYjdkYzBjZTIwYWE2MDczZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmNmViMWMyNmMzMjNlYjllOTg4YmM4NGU5YzY1NmFkMTk5YzYyZmU0ODJiNTI1MjdhZmYyYWFiY2M2MGM4NWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
         }
       ]
     },
@@ -251,6 +259,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:44:06.843Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

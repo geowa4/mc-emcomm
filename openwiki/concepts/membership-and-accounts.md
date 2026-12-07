@@ -5,7 +5,7 @@ description: How McEmcomm models users versus members, the audited membership st
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -49,7 +49,7 @@ sources:
     resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-850a1c73d2ccd98a22ae6e83
     resource: repo://test/mc_emcomm/members_delete_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -78,6 +78,7 @@ Key properties of `Members.transition_status/4`:
 - **Admin-only, audited, atomic.** The status update, the `MembershipAudit` insert (`from_status`, `to_status`, `actor_user_id`, `reason`, `inserted_at`) and the position vacating run in one `Ecto.Multi`. Callers are the admin members page (`AdminLive.MemberIndex`) and the MCP tools `approve_member` and `transition_member`; the function trusts its caller to have checked admin rights.
 - **Illegal edges** return `{:error, :illegal_transition}`. The admin LiveView passes the target as a string so it is validated against the transition map before it is ever turned into an atom.
 - **Reason required** when moving to `rejected` or `inactive`: enforced by `MembershipAudit.changeset/2` (the failure surfaces as a changeset error). `Members.reason_required?/1` lets UIs ask up front.
+- **Leaving `approved` clears `users.is_admin`** in the same transaction (`revoke_admin_unless_approved/3`), because administrators are approved members. Position-derived admin access lapses on the same edge.
 - **Leaving `approved` vacates every position** the member holds, in the same transaction, which also removes any position-derived admin access.
 - **Approval email.** Reaching `approved` (first approval and reactivation alike) sends `MemberNotifier.deliver_membership_approved/2` from a task under `McEmcomm.TaskSupervisor` after commit, so a mail outage never fails the transition.
 - `list_audit_for_member/1` returns the audit trail newest first.
@@ -97,7 +98,7 @@ Positions (`positions`: `name`, unique `sort_order`, `grants_admin`, `notify_on_
 
 ## Registration and invitation
 
-**Self-registration** (`UserLive.Registration`): a schemaless form (email, name, optional call sign) inserts the `users` row and a `pending` `members` row in one `Multi` (`Member.registration_changeset/2`; call signs are trimmed, uppercased, max 16, unique). After commit:
+**Self-registration** (`UserLive.Registration`): a schemaless form (email, name, optional call sign). Every field is validated before the email is looked up, so the answer is the same whether or not the address already has an account. A new address inserts the `users` row and a `pending` `members` row in one `Multi` (`Member.registration_changeset/2`; call signs are trimmed, uppercased, max 16). A call sign another member already holds is dropped rather than reported, for the same reason. An address that already has an account gets no new rows: its holder is only sent a login link. After a new account commits:
 
 1. `Members.notify_new_member_registered/1` emails each approved holder of a `notify_on_new_member` position, once each even with several flagged positions, with separate messages so addresses are not exposed to each other. Recipients are resolved synchronously, delivery runs under `McEmcomm.TaskSupervisor`, and an empty recipient list is a no-op. Leadership hears about every signup, including ones that never confirm their email.
 2. `Accounts.deliver_login_instructions/3` sends the confirmation magic link. For an unconfirmed user `UserNotifier` sends the confirmation variant. If delivery fails the account still exists and the flash tells the user to request a login link later (the LiveView must not crash on a mail outage).
@@ -178,8 +179,8 @@ The logged-in account is the **survivor**; the account that held the address is 
 2. Lock both user rows `FOR UPDATE` in id order so concurrent merges serialize; either row missing or deactivated yields `:invalid`.
 3. **Refuse if the other account has TOTP** (`blocked: :two_factor`, result `{:error, :two_factor}`). An account protected by two-factor is never absorbed: reading its mail is not enough to log in to it, so it is not enough to merge it.
 4. Profiles: if the survivor has no member profile the other's is re-pointed to the survivor (with an audit row noting the move). Otherwise ticked profile fields are copied (the other profile releases a unique call sign first), ticked training records replace the survivor's own for the same item, activity moves (attendance, RSVPs and planned tactical call signs, the per-operation rows in `operation_tactical_call_signs`, keep the survivor's row where both profiles have one and the other's stays behind on the retired profile; sightings' `member_id`, net check-ins, started/controlled net sessions always move), an approved status and positions are inherited (positions are vacated if the survivor ends non-approved), and the other profile is set `inactive` with audit rows (`Merged with` / `Merged into`).
-5. Account: authored records (audit `actor_user_id`, operation creator, attachment uploader, and `sightings.user_id`, the visitor account that recorded each sighting) and email rows are re-pointed; the other's session/login tokens, recovery codes and OAuth tokens/authorization codes are deleted; `User.deactivate_changeset/2` drops its password and admin flag, sets `deactivated_at` and `merged_into_id`, and replaces its primary address with a `merged-user-<id>@deactivated.invalid` placeholder, then the old primary address is inserted as a survivor additional address. The survivor inherits the admin flag.
-6. After commit, files of replaced training records are purged from storage; `EmailClaim` disconnects the other account's LiveViews using the returned expired tokens and does a full redirect to rebuild the scope.
+5. Account: authored records (audit `actor_user_id`, operation creator, attachment uploader, and `sightings.user_id`, the visitor account that recorded each sighting) and email rows are re-pointed; the other's session/login tokens, recovery codes and OAuth tokens/authorization codes are deleted; `User.deactivate_changeset/2` drops its password and admin flag, sets `deactivated_at` and `merged_into_id`, and replaces its primary address with a `merged-user-<id>@deactivated.invalid` placeholder, then the old primary address is inserted as a survivor additional address. The survivor inherits the admin flag, and `Members.ensure_approved/2` makes its profile approved too, since administrators are approved members.
+6. After commit, files of replaced training records, and the training files of the retired profile, are purged from storage. The retired profile keeps its name for history but loses its home location (address and point), emergency contact fields and files (`erase_retired/1`); `EmailClaim` disconnects the other account's LiveViews using the returned expired tokens and does a full redirect to rebuild the scope.
 
 The row is kept so audit rows keep resolving. Deactivated users are filtered out of `get_user_by_email/1`, session lookup, and magic-link lookup, so a merged account cannot log in with leftover credentials. Merging cannot be undone.
 
@@ -196,7 +197,7 @@ The row is kept so audit rows keep resolving. Deactivated users are filtered out
 
 ## Member deletion
 
-`Members.delete_member/1` deletes the `members` row after purging that member's storage uploads (course evidence, task books, certificates). Other data follows each foreign key's `on_delete`: audit rows go with the member, sightings are de-linked, and net check-ins keep the call-sign text with the link nulled, and a net session's `net_control_member_id` is nulled (the role is vacated). The underlying **user is kept**, since `membership_audit.actor_user_id` must keep resolving for audit rows on other members. If the member has started net sessions the call returns `{:error, :has_started_net_sessions}` (via `no_assoc_constraint`) so net history is not orphaned. Uploads are purged before the delete is attempted, so a refused delete can already have removed files. In this snapshot no code under `lib/` calls it; it is exercised by `test/mc_emcomm/members_delete_test.exs`.
+`Members.delete_member/1` deletes the `members` row and, only once that succeeds, deletes that member's storage uploads (course evidence, task books, certificates) through `Storage.delete_unreferenced/3`. Other data follows each foreign key's `on_delete`: audit rows go with the member, sightings are de-linked, and net check-ins keep the call-sign text with the link nulled, and a net session's `net_control_member_id` is nulled (the role is vacated). The underlying **user is kept**, since `membership_audit.actor_user_id` must keep resolving for audit rows on other members. If the member has started net sessions the call returns `{:error, :has_started_net_sessions}` (via `no_assoc_constraint`) so net history is not orphaned. Uploads are purged only after the delete succeeds, so a refused delete leaves the files in place. In this snapshot no code under `lib/` calls it; it is exercised by `test/mc_emcomm/members_delete_test.exs`.
 
 ## Operations and extension points
 

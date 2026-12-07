@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6a8b23c401c82f979bc5157d03775114063bba995ab8b8e24581668f59c8ba21",
+  "pageVersion": "sha256:2260337b8b0effcd3dae1d68b641ee6ed2c0248394d11fc13b784aba998d21f6",
   "claims": [
     {
       "id": "claim_5de1c7626f0548e4b37a0c161dca7fcc",
@@ -53,12 +53,12 @@
       "statement": "McEmcomm.StorageMock is defined via Mox.defmock for the five-callback McEmcomm.Storage.Client behaviour (presign_upload, presign_download_url, get_object, delete_object, copy_object) in test/support/mocks.ex (compile-time visible); the McEmcomm.Storage facade resolves its client from :storage_client config on each call, which test config sets to the mock, so the real McEmcomm.Storage.S3 is never exercised. Storage-touching tests use Mox expect/stub with verify_on_exit!.",
       "evidence": [
         {
-          "resource": "repo://config/test.exs#L33-L36",
-          "version": "repo-lines-v1:sha256:091f86f131c82668e84e569d68fadd89d6acdff03067156767a532d333e5001e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRmOWQxOGZmYmViMmMyNDBhNTdkNWJlMjg4NzhhMjNhM2I3YTE4MWFjNzZjZTQ2YzJiNjc0YzYyNDRkY2I1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFjMGViNDI5MjFkODA3ZTI1N2UzNGE2NzQ3YzhjMzljOGQ0MjVjOTgwN2Q1ZjdkNDAzN2Y2MzRiYzM1YjZhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2QzNWRjMWI3ZTc2MDE5ZTg3NTg5ZjQzY2NiMjllZWY5ZmViNjlhMDlkYjYwMDdlNjE3MDBmMjUzNDMzMmFiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNjYzUzMjI3MThjMThiNzE2MWVmYmUwNjQ4MDgxYjM4ODBlZWRhODFlNTcyZGU3M2U3ODU0OTVhZWU3MjFkOSJ9"
+          "resource": "repo://config/test.exs#L30-L36",
+          "version": "repo-lines-v1:sha256:1af80c21884c214e8f569a1f5346e7f191e93b9a5848df6e87fa2ccc6bdfb5eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDExZmRmN2VmM2FjOWRiMDhiMzQ3YzNjODhkYTA1YzM1OTMwZWUyY2VmMTk2MmYyMmYwNDJhZTkxMjJjMGRjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFjMGViNDI5MjFkODA3ZTI1N2UzNGE2NzQ3YzhjMzljOGQ0MjVjOTgwN2Q1ZjdkNDAzN2Y2MzRiYzM1YjZhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTA2M2NjNDRlNzZlZWRiMjJiZmE2NDg5MjM1N2U1MDI2MTc1ZGMyYTg3NGY0YTIyZTM0MmMzZjZmNjJkMzdjOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNjYzUzMjI3MThjMThiNzE2MWVmYmUwNjQ4MDgxYjM4ODBlZWRhODFlNTcyZGU3M2U3ODU0OTVhZWU3MjFkOSJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/storage.ex#L1-L43",
-          "version": "repo-lines-v1:sha256:873ef7d7c67827c4b24c46282ba233919d06f96aeec12addc1f7656d7297816b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODEyOWM4YmM4MDg5NjNhNDRiOTA3NjVmN2I4YzE0NGViMDc5OWZmOWJlMzNjODY2ODY3YTZmZGY5ZTllZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/storage.ex",
+          "version": "repo-file-v1:sha256:a8ea63927fd59bf3ab341fc687fbef5dc77d220eb13b34d664cf022202c29d53"
         },
         {
           "resource": "repo://lib/mc_emcomm/storage/client.ex#L1-L15",
@@ -207,8 +207,8 @@
       "statement": "Geofence and geography tests must run against real PostGIS (fixtures insert real %Geo.Point{srid: 4326} values); CI provides a postgis/postgis:17-3.5 service container and test config connects to a local Postgres with sandbox pooling.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L569-L572",
-          "version": "repo-lines-v1:sha256:01d9777834f85790c150aec3151b9d74122228baa87dc4280a88cde4e4bd556d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIwNjcxMzc0NjA5N2QyMDk0NWY1MWMxMDZmOTYyYjRhNzg2OThmODA2NmFiYmIyYzBhZWZhNDlkMDkwNGMxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI4M2M5YTMxOTg0NDA2NDEyZDBhZDRmMTQ3MDBmNmIyZWQ0MWY2YjljZGZjNDM1MTY1ZjJjOGY4Y2Q1NDRjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJhYThiNmRjMDdiNDE3ZGEyYWJiNzQ5NDE5YjczZDIyM2Q0NjE1ZjQwOWE2MTViMjRmMTJiYmViZWM2OGI5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk0M2E4NDQ3ODg3MDQ1MmM4NDIzMmNlNmI5NTE3MTdiZTY2NDVmY2MwMmY1ZjY5NDJlYWRhNDJmNmI5MDdmNyJ9"
+          "resource": "repo://SPEC.md#L572-L572",
+          "version": "repo-lines-v1:sha256:e283c9a31984406412d0ad4f14700f6b2ed41f6b9cdfc435165f2c8f8cd544c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI4M2M5YTMxOTg0NDA2NDEyZDBhZDRmMTQ3MDBmNmIyZWQ0MWY2YjljZGZjNDM1MTY1ZjJjOGY4Y2Q1NDRjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI4M2M5YTMxOTg0NDA2NDEyZDBhZDRmMTQ3MDBmNmIyZWQ0MWY2YjljZGZjNDM1MTY1ZjJjOGY4Y2Q1NDRjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmVmNjgxNzJiNjJjMTc5ZTI5MDJmZmRiMjAzMzBkNzk5NWJkYzFkOWIzN2M1Y2Q3NzgyMjM4ZmNhYWU4MTkwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY2ZTAyNzAxODVjZDJhYTRhMWM2NTVkYmRjZDIwNWQ1YjBhMzJmZDA3MmNlOTJhZWJlMWE1NTQ2YmIzNGFkNiJ9"
         },
         {
           "resource": "repo://config/test.exs#L9-L19",
@@ -319,6 +319,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:44:06.843Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

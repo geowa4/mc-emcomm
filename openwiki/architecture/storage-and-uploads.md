@@ -5,7 +5,7 @@ description: How the app stores files in a private Tigris (S3-compatible) bucket
 tags: [storage, tigris, s3, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -35,6 +35,10 @@ sources:
     resource: repo://lib/mc_emcomm_web/plugs/content_security_policy.ex
   - id: openwiki-source-4f255826505d5fae0dd240c4
     resource: repo://lib/mc_emcomm/account_merge.ex
+  - id: openwiki-source-9dd8013106e03f2465876fd7
+    resource: repo://lib/mc_emcomm/certifications.ex
+  - id: openwiki-source-685d9941724cc95f5046d34a
+    resource: repo://lib/mc_emcomm/courses.ex
   - id: openwiki-source-5c6efe41ad0b66b1673f8acd
     resource: repo://lib/mc_emcomm/mcp/tools/get_op_attachment_url.ex
   - id: openwiki-source-68120bc981fe8db39036d319
@@ -57,7 +61,7 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # File Storage and Uploads
@@ -201,12 +205,13 @@ The only user is `Operations.copy_operation/3`, which duplicates an operation wi
 
 ## Deletion
 
-`Storage.delete_object(key)` presigns a DELETE URL (60 s) and calls `Req.delete!/1`. It is called in two places:
+`Storage.delete_object(key)` presigns a DELETE URL (60 s) and calls `Req.delete!/1`. Callers do not invoke it directly for course and certification files. They go through `Storage.delete_unreferenced(before, remaining, fields)`, which deletes each key held by a `before` record and by none of the `remaining` records. Passing the record's key fields (`evidence_key`, `task_book_key`, `certificate_key`) makes it a no-op for any key that is still referenced, so a file shared across records is never removed early. `delete_object/1` is reached in three ways:
 
-- `Members.delete_member/1` runs `purge_uploads/1` **before** deleting the row. It deletes every course evidence file, task book, and certificate for the member.
+- `Members.delete_member/1` reads the member's course and certification records, deletes the member row, and only then calls `delete_unreferenced/3` with an empty `remaining` list. Every course evidence file, task book, and certificate for the member is removed.
+- `Courses` and `Certifications` call `delete_unreferenced/3` after a successful `Repo.delete` or `Repo.update` of a member's record. Removing a member's course or certification record, deleting the course or certification itself, or replacing a file on a record (the old key is no longer in the updated record) deletes the superseded object.
 - `AccountMerge.merge/3` collects the keys of records replaced during the merge and deletes them **after** the database transaction commits, so a rolled-back merge never destroys files.
 
-Deleting an operation attachment (`Operations.delete_operation_attachment/1`) removes only the database row (and, by cascade, its routes). It does not call `delete_object`, so that object stays in the bucket. The same applies to replaced files outside the merge path.
+Deleting an operation attachment (`Operations.delete_operation_attachment/1`) removes only the database row (and, by cascade, its routes). It does not call `delete_object`, so that object stays in the bucket. Copies made by `copy_operation/3` have their own objects, so deleting one never affects another.
 
 ## Configuration
 

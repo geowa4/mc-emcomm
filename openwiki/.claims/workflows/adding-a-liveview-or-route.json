@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:99c0e3a7d1f53a244fde8f3dc4d01a67350c6462896a3a8c073748fa7f036a12",
+  "pageVersion": "sha256:2507a158d95ce6b401761188953f81b54d884c43d00ceb2ef25a57521bc29e02",
   "claims": [
     {
       "id": "claim_cd83097861da4fb194d4fb613c5b2b8c",
@@ -93,7 +93,7 @@
       "statement": "ParamHelpers.id/1 coerces phx-value and URL ids to an integer or nil instead of raising, and known_id/2 additionally requires the id to belong to records the socket rendered, preventing crashes and unbounded atom creation from per-record upload names built from event payloads.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L448-L460",
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L413-L425",
           "version": "repo-lines-v1:sha256:bf65efe5fd19871ae6c907baf15343bb064ed85534ef1b9c860bd7f5bcfa404b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOTA5NzMzZjJmYjFmMmNjZmM0MDAxNzc0NjlhODA1MjE4ODU5OTFhNDNkY2MzZDE3OGRmMWNjYWMwNDJjZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YzllOGE5ZTk2MTNiNGJlNWZiZDhkNjkwNjlmM2NlYzUwNDY2NmFlMzExYjdiNzBkN2MzYjIyMGZlOTdmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MmJkYTBlNmNiNWM4YTNhYjE3ZDE2MzEwNjhjNzQ2Yjg3M2M1Y2VkZWNhMmM2NTNjODg2OTAzZjFlNWRkNjgifQ"
         },
         {
@@ -178,15 +178,15 @@
     },
     {
       "id": "claim_1e759d85af874be2a575940023241383",
-      "statement": "Project convention (SPEC §18 and §23) is that tests assert against element IDs and semantic selectors, and new UI must keep the accessibility contract: Layouts.app provides the skip link to main#main-content, forms use labelled inputs with aria-invalid/aria-describedby, repeated row buttons carry per-row names, dialogs use the modal component, and pointer-only widgets have a keyboard equivalent.",
+      "statement": "Project convention (SPEC §18 and §23) is that tests assert against element IDs and semantic selectors, and new UI must keep the accessibility contract: Layouts.app provides the skip link to main#main-content, forms use labelled inputs with aria-invalid/aria-describedby (as the shared CoreComponents.upload_field does for file pickers), repeated row buttons carry per-row names, dialogs use the modal component, and pointer-only widgets have a keyboard equivalent.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L569-L587",
-          "version": "repo-lines-v1:sha256:b30c014c23592fa698de562c146a3910ef4225c7983b98ebe3b1ccbb8f127067:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMDY3MTM3NDYwOTdkMjA5NDVmNTFjMTA2Zjk2MmI0YTc4Njk4ZjgwNjZhYmJiMmMwYWVmYTQ5ZDA5MDRjMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0ODljYTJkNTRhN2Y3N2Y0NmZhYTdlNTRmNmU1Mzk0ODNlMmM2MmJmZTA5YWQ4YmJmOTNjZTVmMTFhZmY5NGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmMTg0NGRhNDNmNDZlMGU3YzlmMWRkYzI4NmM0NTI1NDZjZTU3YWJiZmEzYmRhNjE0ZWYyNGU2YThhMTVlMmEifQ"
+          "resource": "repo://SPEC.md#L651-L651",
+          "version": "repo-lines-v1:sha256:fe7baa2aff74f9fd82e3f71f6be3d885b73191063fc25f04986c4ae35e900184:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU3YmFhMmFmZjc0ZjlmZDgyZTNmNzFmNmJlM2Q4ODViNzMxOTEwNjNmYzI1ZjA0OTg2YzRhZTM1ZTkwMDE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU3YmFhMmFmZjc0ZjlmZDgyZTNmNzFmNmJlM2Q4ODViNzMxOTEwNjNmYzI1ZjA0OTg2YzRhZTM1ZTkwMDE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzY2YmRiMjA0ZWZlMzQ3MTNjZWIxMjdiMjBmMzcxNDQwNTQ2NDZhOTY2ZGFhZjBjODEwZWQ3M2Y5YjlmZmZiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBmMzkwYTdjMTg1MGE0OTNhNjM0NmFiZGYxMjY4ODkzZDcxYzBiNDU1MWI0ZjA1Nzg0ZDY2MTJmYTNhOTAwMiJ9"
         },
         {
-          "resource": "repo://SPEC.md#L651-L692",
-          "version": "repo-lines-v1:sha256:cf4fce8df846008698f788387a5ba6a9519c821b7f66a2fd0373557eb8f7ce2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlN2JhYTJhZmY3NGY5ZmQ4MmUzZjcxZjZiZTNkODg1YjczMTkxMDYzZmMyNWYwNDk4NmM0YWUzNWU5MDAxODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0MjdmZGYxOWIzMzFkNzI2Y2NiODNjODJmOWQ0MjE1YWY3OGYyYTlhMTkzMGQ5ZWYxOTU4OTMxZjg2ZjFhNTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzZmEzODFmMjVlZDExZTA5MmNhNTUxNmFkZDNjYjMwODMyODIwYjA4NjcwZjMwNmMwYzI4MDcwYTcyYjRkZGMifQ"
+          "resource": "repo://lib/mc_emcomm_web/components/core_components.ex#L644-L668",
+          "version": "repo-lines-v1:sha256:6dcfb54e5f1c289fc4848c93d287b2f68f885378681d298ec49d3ccacedf9f2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YWQ2YTdiYWFkYjcwODAzNDU3NGVlMDQwY2I4ZjA1ZTc5OTVjZTUwNDk0ZTIyZjUyMDZlOWEwYTE2N2ZiZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyZmRlOWViOGRkYTMwMTA3ZWYyOWMwMmY0MTAyN2M3NTQxNjkxZGE3ZDI3ZGQ3YzgxMzIyMWViMTY0Yjg1MjMifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/components/layouts.ex#L108-L116",
@@ -211,6 +211,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:44:06.843Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

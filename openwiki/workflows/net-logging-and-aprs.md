@@ -5,7 +5,7 @@ description: Step-by-step flow of running a net in the app, from starting a sess
 tags: [workflow, net-logger, aprs, liveview, check-ins]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-115ebdcb14c413bd2ee3071c
     resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
@@ -31,7 +31,7 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-f7e03958e519528a282273a2
     resource: repo://lib/mc_emcomm/net/net_session.ex
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 
@@ -132,7 +132,7 @@ Consequences worth knowing: a home station and a mobile beacon under different S
 
 ## 5. Ending the net
 
-`Net.end_session/1` runs a transaction that sets the session's `ended_at` and sets the same `ended_at` on every still-open check-in, so no check-in outlives its net. Only after a successful commit does it broadcast `{:session_ended, ended}` and `{:nets_changed, :session_ended}`. Any approved member may end a net from the page or the `end_net` tool; the MCP tool is a no-op for an already-ended net so retries are safe. After ending, `NetLive.Show` hides check-in controls and the map switches from "currently on frequency" to "everyone who checked in with a known location".
+`Net.end_session/1` runs a transaction that sets the session's `ended_at` and sets the same `ended_at` on every still-open check-in, so no check-in outlives its net. Only after a successful commit does it broadcast `{:session_ended, ended}` and `{:nets_changed, :session_ended}`. Any approved member may end a net from the page or the `end_net` tool; the MCP tool is a no-op for an already-ended net so retries are safe, because it skips the call. `Net.end_session/1` itself answers `{:error, :ended}` for an ended net, and `NetLive.Show` routes that result to its net-has-ended handling. After ending, `NetLive.Show` hides check-in controls and the map switches from "currently on frequency" to "everyone who checked in with a known location".
 
 Other session edits: rename (`:session_renamed`, no nets broadcast), keyword change (`update_aprs_keyword/2`, uniqueness re-checked, `session_updated` plus `nets_changed(:keyword)`), and operation (re)assignment (`assign_operation/2`, which re-validates that the operation is in progress, then gives every station on the air that has no tactical call sign the one the operation plans for its member, skipping names already taken; broadcasts `session_updated` plus `nets_changed(:operation)`).
 

@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -63,7 +63,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -110,7 +110,7 @@ Members record their own data on `AppLive.Profile` (`/app/profile`). The profile
 
 ### Evidence uploads
 
-Evidence files go straight from the browser to object storage using presigned uploads (see [Storage and Uploads](../architecture/storage-and-uploads.md)). `presign_entry/2` builds a key under `member-uploads` with `Storage.build_key/2` and presigns it. On save, `consume_uploaded_entries` turns the finished entry into `*_key`, `*_filename` and `*_content_type` attributes merged into the record.
+Evidence files go straight from the browser to object storage using presigned uploads (see [Storage and Uploads](../architecture/storage-and-uploads.md)). `presign_entry/2` builds a key under `member-uploads` with `Storage.build_key/2` and presigns it. On save, `consume_uploaded_entries` turns the finished entry into `*_key`, `*_filename` and `*_content_type` attributes merged into the record. When a save replaces a file, the superseded object is deleted through `Storage.delete_unreferenced/3` once the update commits.
 
 Two details matter when changing the profile:
 
@@ -145,7 +145,7 @@ sequenceDiagram
 
 **Admin side.** `AdminLive.DocumentIndex` takes one file per upload, with the key under `documents`. It creates the record using the client filename and content type. The "Members only" checkbox is checked by default. The admin list uses `members_only_allowed: true` and shows inactive documents too. Admins can toggle `active` or delete a record. Neither action visibly touches the stored object.
 
-**Public side.** `PublicLive.Resources` computes `can_download?` as approved member or admin. Anonymous visitors do not receive members-only documents in the list at all, because titles and filenames are treated as operational detail. They see `#members-only-note` pointing to login instead. The `download` event **re-checks the gate server-side** before redirecting to a presigned URL (`Storage.presign_download_url/1`). A forged event for an unlisted members-only document gets an error flash rather than a link. The page also carries a fixed link to the shared Google Drive folder (`#drive-folder-link`), which holds most operational material outside the app.
+**Public side.** `PublicLive.Resources` computes `can_download?` as approved member or admin. Anonymous visitors do not receive members-only documents in the list at all, because titles and filenames are treated as operational detail. They see `#members-only-note` pointing to login instead. The `download` event **re-checks the gate server-side** before redirecting to a presigned URL (`Storage.presign_download_url/1`). A forged event for an unlisted members-only document gets an error flash rather than a link, and so does an event for a deactivated document ("That file is no longer available."). The page also carries a fixed link to the shared Google Drive folder (`#drive-folder-link`), which holds most operational material outside the app.
 
 Tests in `test/mc_emcomm_web/live/public_live/resources_test.exs` cover the hidden titles, the member view and the refused forged download. `document_index_test.exs` covers the admin side.
 
@@ -176,5 +176,5 @@ When adding a public page, add its route and also add its path to `@public_paths
 
 - A new catalog follows the context plus changeset plus admin LiveView pattern. Add an `active` flag and `active_only` filtering if members pick from it.
 - A new member-submitted field must be cast in `member_changeset/2`, never in the verify changeset. Keep verification admin-only.
-- The catalog contexts delete with a bare `Repo.delete` and add no cleanup logic. Prefer deactivating an entry that members already hold records against.
+- Deleting a course or certification also deletes every member's record of it and the files those records hold (`Courses.delete_course/1`, `Certifications.delete_certification/1`, via `Storage.delete_unreferenced/3`). Prefer deactivating an entry that members already hold records against; deletion is destructive for member-held evidence.
 - Any new document-serving path must repeat the `members_only` check at action time, as `Resources` does, not rely on what the list rendered.

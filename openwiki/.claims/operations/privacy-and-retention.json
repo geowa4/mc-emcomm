@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0d62af87a3ab19462e45670e412d520c27b1e328a7f93c73024a8941d518a0a4",
+  "pageVersion": "sha256:f2e60163a3cc4515d683977e704efb9e4f7c2ad90684287eb236823547c60698",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -68,15 +68,15 @@
     },
     {
       "id": "claim_59c14b80e99a4bc5b7eb0cfa151d5041",
-      "statement": "Members.delete_member/1 first purges the member's Tigris objects (course evidence_key, certification task_book_key and certificate_key) via Storage.delete_object/1, then deletes the members row; it refuses with {:error, :has_started_net_sessions} when the member started a net session. Because the purge runs before and outside the row delete, a refused deletion has already removed the uploads.",
+      "statement": "Members.delete_member/1 reads the member's course and certification file keys, deletes the members row, and only when that succeeds deletes those objects via Storage.delete_object/1 (through Storage.delete_unreferenced/3). It refuses with {:error, :has_started_net_sessions} when the member started a net session. Because the purge runs only after a successful delete, a refused deletion leaves the uploads in place.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L682-L737",
-          "version": "repo-lines-v1:sha256:c071028d3fb172fb8391051e9b490999f1f32cd176c057739f0aedfa264762e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YTJhM2M0YjMxZGExZGMyNmM3MWRiY2YxMGMzZjA0ZDE3MzcwNGUyZGNiNmNhZjczYTEzYWMyNjBjNjk2ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ZTI2MGZjMWNjMGI5NThhNzc4ODYzYTIzM2I2ZDlhZDNjNDhjM2E0M2JmMGQ5MzEwNmQ0Mzg3Yjk0NDZjYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/members.ex#L770-L800",
+          "version": "repo-lines-v1:sha256:75c8a502629cbca25d07ae13e6d5ca0d943573b566bfdd5f0efef3a7a79ff570:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYzdjNTU3OTdkMTE5MzBhNWE0MGQwYmU3YjNlNDU4MTI5MWRkMjI2MDZiNGI1ZjMzYjM0NWZhNzdjZjYzMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNTQxYjc1NTZjY2M2OWE5NjU1ZDIwNzk0MWViZjJjOGIzN2RhMTM0YWQ0YWY0NDFiYTY3NGZmOWY3ZjNlMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/members_delete_test.exs#L85-L96",
-          "version": "repo-lines-v1:sha256:e3f350d14a10610ec35beec88431eb9a3176cc1854f948d14a65b833eb28b37e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmOGU5MDE0YjIzMzEyMzRiYjg3YzFjM2Y1MWE5YjdkYWY1ZjM4YzRiZTVjMDllYjVkNWZhOTg5ZDY5ZDIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNmU0MjI1MDEwYzFlYzUwOTY1ODM2MjRiMTIyOWFiOTI1ZGYwNDU5MjVjMmFmODQwMzhkOTgyMjI1YmRjZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU4MzMyZGY4ZDQ2MDg2N2IwMzU5MGQwNDhmODU3NTEwYjk5ZTc3ZTA4NGY2MjFiYmQ5MmRhYzg4ZDgyYTg4M2YifQ"
+          "resource": "repo://test/mc_emcomm/members_delete_test.exs#L85-L110",
+          "version": "repo-lines-v1:sha256:dd51e92eb83f5faab6ef98e75e0907aaacf8fbf626c66e0c95332c99a61206a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmOGU5MDE0YjIzMzEyMzRiYjg3YzFjM2Y1MWE5YjdkYWY1ZjM4YzRiZTVjMDllYjVkNWZhOTg5ZDY5ZDIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmNmU0MjI1MDEwYzFlYzUwOTY1ODM2MjRiMTIyOWFiOTI1ZGYwNDU5MjVjMmFmODQwMzhkOTgyMjI1YmRjZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MjA5MmIxYzVhYjdlZjAwMTBjMTA5MjMwZDNhNDc2NzBjOThjNjEyNzc1ZDdlZmQ4ZmE2ZTA4ODgzZDMxYWEifQ"
         }
       ]
     },
@@ -115,7 +115,7 @@
       "statement": "Members.list_directory/1 restricts exposure by column selection: members are structs of only id, user_id, name, call_sign, license_class, qth_point and status, the preloaded user carries only id and email, approved is the default status, and search matches name, call sign and primary email only (never additional addresses), with trimmed, length-capped input and escaped LIKE wildcards; list_directory_locations/1 returns only id, name, call_sign and qth_point for approved members with a QTH point.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L260-L437",
+          "resource": "repo://lib/mc_emcomm/members.ex#L317-L494",
           "version": "repo-lines-v1:sha256:79124e83a91372dec97ae0a21a88196d0923c47638958453ff9d563eaae6bead:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODlmMTk3MTllODI5MjQxZTFiOGMyYjU5NWFhN2UzZjI0NjI2OWQ5ZjcyYzhmZjQ4OGRkYjdiMDEwM2MzOTQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZTBhNThiNThmYzI0YWJiMjMwMzA2MGVmNzdjMGIxNjA4NjcwZDliMzc2ZTBkNWJhYTBlZDYxZGE4NThiNWM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDg1YTY0ZjIxNjdhOGMyMmQ0MGJkZDUzMTA1NTdkM2E0MDkzZWI4YWVlYjNlZTkyMjVhNWJjYjI1M2EyODU2In0"
         },
         {
@@ -163,8 +163,8 @@
           "version": "repo-lines-v1:sha256:36a506c94c206508b0bfff6c50f089a0c1b6acb228b6a4255cbf859159f99c4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMWZkYTNhYjczN2IyOGMzMzg1YWY3M2Q0NGE4NGM4ZGNjNDEwODRlZDBlYTBmOGIwZTIyOWNjNzM2YjVjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliOTI2MzQ3MDRjZDRhNjM2NTg5ODhhNDUxNjg5YTFlNGYyYjg0MzVmOTJhM2RjMzNjNDRlZWYxYzE2ZWNkOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYWE1YjE2NTEyNjg3ODY1ZTJkMDJkZmQyMTQ0MWNlMjZjM2YxNDBiNGI5Y2YzNzZkY2Q1NDZkZmFhOTAzZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNjQyOTBkZDhjMjYxMmEzODhjNTVjZjMwZTY1YThmMDFkOTFjMjc2OTg2ZDY3Y2U2YTIyNWI2MDNhNjQwZGQifQ"
         },
         {
-          "resource": "repo://SPEC.md#L588-L590",
-          "version": "repo-lines-v1:sha256:1f1844da43f46e0e7c9f1ddc286c452546ce57abbfa3bda614ef24e6a8a15e2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVhMGYwZDdlN2QwM2MyMmIyZmIyMDYxM2Y0ZmQwNTJmNTExMTdmMWE4ZTRhNzY3YzgwMmM3MGU5NWNmOWQzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUzYzRlYmViMTIyZDliOWEyM2ZmN2E2OTY5ODdlZDY1MzFmMGM5YjkzMTExZmVkZWM2ZWJkYmU2NWEwOTE5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjM1YzA5ZmY1ZTJhZTU4MmUxYzA2MzVhZWRjMGI0NzBkNzU5NGE5N2JmM2ZjMzE3MzFkODg4ZDZjNmRjOTkzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYyYTg1Njk3ZTk2OTM3NzdhMTBhNDU1ZjcwOGM4YzBmZjc4NjY0OTFjZTFmMDJmMjgxYmM4MzliMzY2NzZjMyJ9"
+          "resource": "repo://SPEC.md#L590-L590",
+          "version": "repo-lines-v1:sha256:8a6c1941ebf2b0e853200113d5104dcfd97154ccafa817f77d0a585daaba352c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE2YzE5NDFlYmYyYjBlODUzMjAwMTEzZDUxMDRkY2ZkOTcxNTRjY2FmYTgxN2Y3N2QwYTU4NWRhYWJhMzUyYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE2YzE5NDFlYmYyYjBlODUzMjAwMTEzZDUxMDRkY2ZkOTcxNTRjY2FmYTgxN2Y3N2QwYTU4NWRhYWJhMzUyYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWJkM2EyZjY5NDY5YmFkZTA3MGIwMTUxMzAwMzYxM2QxZWQxMzk3YTc3NTg3OTlhYWJiYzJiZjVlZDQxOTg4MCJ9"
         }
       ]
     },
@@ -217,8 +217,8 @@
       "statement": "Member deletion also removes the member's planned operation_tactical_call_signs (FK delete_all) and keeps net check-in call_sign and tactical_call_sign text while nulling member_id; SPEC §20 specifies this alongside the other cascades.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L590-L592",
-          "version": "repo-lines-v1:sha256:439427fcba5fc69c7a85db3adb916aeffbf6c1c13663df10dd7021dc21a357e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUzYzRlYmViMTIyZDliOWEyM2ZmN2E2OTY5ODdlZDY1MzFmMGM5YjkzMTExZmVkZWM2ZWJkYmU2NWEwOTE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI5MWZhZTlhZGMwOTM3N2ZhOGQzYWU5M2ViZDJhNGUwZTgwNzU4NjVmNDg1ZWIwMzM1ZmUxYjc0NmY3ZTc3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
+          "resource": "repo://SPEC.md#L592-L592",
+          "version": "repo-lines-v1:sha256:757bda76fd79cb65e4f502c4aa1d6272d01159f3bde69cac6345a9de02ba70fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU3YmRhNzZmZDc5Y2I2NWU0ZjUwMmM0YWExZDYyNzJkMDExNTlmM2JkZTY5Y2FjNjM0NWE5ZGUwMmJhNzBmZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU3YmRhNzZmZDc5Y2I2NWU0ZjUwMmM0YWExZDYyNzJkMDExNTlmM2JkZTY5Y2FjNjM0NWE5ZGUwMmJhNzBmZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTc1NmJmNmYxNTdiNmUyZjRmZWViZjdiZjFjZjY3NThmYjllNmUwODhjNGFiNzc2OWQwZmMwMjMxZTQwMjJjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
         },
         {
           "resource": "repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs#L12-L32",
@@ -229,6 +229,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:44:06.843Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

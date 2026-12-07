@@ -5,7 +5,7 @@ description: How the app is built into a release image, deployed blue-green on F
 tags: [deployment, fly-io, docker, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T18:26:40.254Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-715dace563ef484b6e8bd1e2
     resource: repo://.dockerignore
@@ -33,7 +33,7 @@ sources:
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-ea66ac51c429646e988e0451
     resource: repo://rel/overlays/bin/server
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Deployment and Configuration
@@ -187,7 +187,7 @@ Nothing in the deploy path seeds an admin (migrations create schema only; `priv/
 fly ssh console --app <app> -C "/app/bin/mc_emcomm eval 'McEmcomm.Release.promote_admin(\"you@example.org\")'"
 ```
 
-`promote_admin/1` looks the user up by email and calls `Accounts.promote_to_admin/1`; it returns `{:ok, user}` or `{:error, :not_found}` (printing a message). It is idempotent and does not need a member profile, so the admin console works with the flag alone, though member-only actions (running a net, attendance, positions) still need an approved member profile. See [Membership and Accounts](../concepts/membership-and-accounts.md).
+`promote_admin/1` looks the user up by email, approves the account's member profile through `Members.ensure_approved/2` (an audit row, no email), and then calls `Accounts.promote_to_admin/1`. It returns `{:ok, user}`, `{:error, :not_found}` for an unknown email, or `{:error, :no_profile}` when the account has no member profile, and prints a message in each case. It is idempotent. Deactivating or rejecting a member clears the admin flag again. See [Membership and Accounts](../concepts/membership-and-accounts.md).
 
 ### Resetting two-factor authentication
 

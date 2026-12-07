@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f5aee690c2b06eb79fa1d8373a98c55c1328a53e34e6045b4fef91c11f2c04d9",
+  "pageVersion": "sha256:da216ffa4f76c3c201be36d6b07213bb583fed9c0399081a50c28ad59f9eacb6",
   "claims": [
     {
       "id": "claim_121b70f01d514cb89ef7cf8091c5b766",
@@ -204,11 +204,11 @@
     },
     {
       "id": "claim_23273678b8cb4e7e916dd34902a41596",
-      "statement": "Tools.Support supplies shared helpers: approved_member requires an approved member profile, fetch gives uniform not-found / integer-id answers, page builds cursor pages (a bad cursor becomes a tool error asking to restart), and format_error converts strings, changesets and known atoms (:illegal_transition, :not_approved, :operation_ended, :not_on_net, :has_started_net_sessions) into one actionable sentence, with a generic fallback for other terms.",
+      "statement": "Tools.Support supplies shared helpers: approved_member requires an approved member profile, fetch gives uniform not-found / integer-id answers, page builds cursor pages (a bad cursor becomes a tool error asking to restart), and format_error converts strings, changesets and known atoms (:illegal_transition, :ended, :not_approved, :operation_ended, :not_on_net, :has_started_net_sessions) into one actionable sentence, with a generic fallback for other terms.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L1-L128",
-          "version": "repo-lines-v1:sha256:de5b11717211a2629d2079bf2a8f9617ca45efdadb4a0dd8c881047aec495d4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Yjg1OTYzZjhjMmNhYzhlMWU0MzkyNWFkNTU4OTVmZjIyOTljNmNhNTc3ZjJkZjQ0MWUxY2MwOTJlYzAxYWY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://lib/mc_emcomm/mcp/tools/support.ex#L1-L130",
+          "version": "repo-lines-v1:sha256:231f7a6c4ecaa81c80d5d1991d9094c256791554014517ee84493e522922816a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Yjg1OTYzZjhjMmNhYzhlMWU0MzkyNWFkNTU4OTVmZjIyOTljNmNhNTc3ZjJkZjQ0MWUxY2MwOTJlYzAxYWY2IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -415,6 +415,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T17:44:06.843Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

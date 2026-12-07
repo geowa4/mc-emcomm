@@ -5,7 +5,7 @@ description: Step-by-step recipe for implementing a new MCP tool (or changing on
 tags: [mcp, tools, registry, json-schema, oauth-scopes, pagination, workflow, elixir]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
@@ -47,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Adding or Changing an MCP Tool
@@ -169,7 +169,7 @@ Compose context calls with `with`, using the `Support` helpers:
 - `parse_datetime/2`, `parse_date/2`, and `to_point/1` coerce wire values to `DateTime`, `Date`, and `%Geo.Point{}` (SRID 4326, longitude first).
 - Set ownership from the context (`created_by_id` comes from `context.scope.user.id`), never from an argument.
 - Re-read after writing when the output includes associations (`create_op` returns `Present.operation(Operations.get_operation!(op.id))`).
-- Return the context's `{:error, changeset}` or error atom unchanged. `Support.format_error/1` turns changesets into "Validation failed: field message; ..." and known atoms (`:illegal_transition`, `:not_approved`, `:operation_ended`, `:not_on_net`, `:has_started_net_sessions`) into one actionable sentence. If your context introduces a new error atom a model should act on, add a clause there; otherwise it falls back to a generic "The request failed" message.
+- Return the context's `{:error, changeset}` or error atom unchanged. `Support.format_error/1` turns changesets into "Validation failed: field message; ..." and known atoms (`:illegal_transition`, `:ended`, `:not_approved`, `:operation_ended`, `:not_on_net`, `:has_started_net_sessions`) into one actionable sentence. If your context introduces a new error atom a model should act on, add a clause there; otherwise it falls back to a generic "The request failed" message.
 
 Because the schema subset has no `oneOf`, a rule such as "exactly one of these arguments" has to be enforced in `run/2`. `nearest_stations` declares `location_id`, `default_location_id`, and `point` as optional properties, then takes whichever of the three are present with `Map.take/2` and answers "Give exactly one of location_id, default_location_id, or point." for none or several. It resolves a named place through `Net.nearest_target/2` (the shared `op:<id>` / `default:<id>` references, so a location of an operation the net is not assigned to is "not found"), refuses an ended net, bounds `limit` in the schema (1 to 50, default 10), and shapes the result with `Present.net/1`, `Present.point/1`, and `Present.nearest_station/1`. Write the description so the model knows these rules (it also tells the assistant to answer with a station's `tactical_call_sign` first).
 

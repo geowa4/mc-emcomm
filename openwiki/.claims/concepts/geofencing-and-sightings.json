@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8ae999a68036e8c3f4b0d7b9b60d0515d98e648b9a1666b2b571b113bfb928bc",
+  "pageVersion": "sha256:33c6bb7b869b5ca61afe46aca2422bbd58662eef1bd2766890aab9ba7b605915",
   "claims": [
     {
       "id": "claim_6e2bf84b179c468283a4b823ef32d986",
@@ -85,7 +85,7 @@
       "statement": "Operations.match_location uses PostGIS ST_DWithin against each location's geofence_radius_m, restricts to operations whose starts_at..ends_at window contains the submit time, and orders by ST_Distance with limit 1 so the nearest matching location wins.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L322-L346",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L605-L629",
           "version": "repo-lines-v1:sha256:82a88546e2b86e537d6782eabb9739ca7c5d706cdbd27910b605ce310fe583e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2MTg3Yjk4ZGQ3YzhjZTRlNTgxMTcyMDA5NWUwNTY1OWE3N2NkNDEwZmY0YTIxN2RjODNiZTM1YTgyNDY5YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -95,7 +95,7 @@
       "statement": "After a successful submit, attendance with source :asset_checkin and the sighting_id is recorded only for an approved member and a geofence-matched operation; the attendance insert is on_conflict nothing on operation/member so repeat scans do not duplicate it, and no attendance is created without a geofence match.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L243-L259",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L456-L472",
           "version": "repo-lines-v1:sha256:bd79a66f18a7fe356a18d438a856713e7d23a26f3b2f3407c813778f0981820d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkZmQ0N2NjN2MzOWMwM2JlZGFkZmQ3OTMzNmVhY2UyMzgxOTRlZjUxMzc2Yjc5MjE1ZjI2NjM2NjU4ZTlmYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMjFkNjA1MjQyMTQxMTI4Y2RkY2E3YzVhZmM2NmJlOTY0ZjdlMjc0MzFiMTAyMWZkMzYwYTE3OWZlNTI4OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMGMzYjU0ZGQ4NWExNDk1OTNlZjY2YzlmMGI4MmQ5Mzg0NjhjOWRiZDU4MGE3MWViNmUyZTA0NTQ2YmIwMGEifQ"
         },
         {
@@ -142,11 +142,11 @@
     },
     {
       "id": "claim_bca1473b2f944786bb98535d8686ac40",
-      "statement": "Asset public ids are 6-character Crockford base32 strings generated with up to 10 collision retries (then raising), and lookup by public id is case-insensitive via upcase.",
+      "statement": "Asset public ids are 6-character Crockford base32 strings generated with up to 10 collision retries (then raising), lookup by public id is case-insensitive via upcase, and a public id is never changed on update.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/assets.ex#L8-L79",
-          "version": "repo-lines-v1:sha256:18f5b4bf909615918262178e6a091b307891005c11fa7f33701d17bc6d85fc09:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YzU5MjY2YjY4OGMwODkzNzdjYTdkODA4ZDhkOTg5MjA1OGE5YWNjOGM5MzYzYTE5ZTViOTVmMDI4ZTVhZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/assets.ex#L8-L83",
+          "version": "repo-lines-v1:sha256:c17c5fc6651943947fd487b52d9847d2dc8bbc3900ad192d90f8ce5b7d104706:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YzU5MjY2YjY4OGMwODkzNzdjYTdkODA4ZDhkOTg5MjA1OGE5YWNjOGM5MzYzYTE5ZTViOTVmMDI4ZTVhZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -207,6 +207,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

@@ -5,10 +5,12 @@ description: Step-by-step guide to adding a LiveView or controller route in McEm
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
+  - id: openwiki-source-10727c619278aea19611875d
+    resource: repo://lib/mc_emcomm_web/components/core_components.ex
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
   - id: openwiki-source-1a849a585fd2f4f7fbbce26c

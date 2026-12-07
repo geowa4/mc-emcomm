@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f4080e18b384e06206e722096e6954690f44957dd4d9d47b47b7d7017e8e3eb9",
+  "pageVersion": "sha256:ac374862dc3e7a3b11a85e83d2517f5feed1c58626a8d0d425e238e85374ef31",
   "claims": [
     {
       "id": "claim_530371def70a4dcc9f179d7ac7b8b058",
@@ -144,15 +144,15 @@
     },
     {
       "id": "claim_8582eb59ca03444988245733998f7e53",
-      "statement": "No deploy step seeds an admin; the first administrator registers normally and is then promoted from the release with McEmcomm.Release.promote_admin(email), which is idempotent, needs no member profile, and returns {:error, :not_found} for an unknown email.",
+      "statement": "No deploy step seeds an admin; the first administrator registers normally and is then promoted from the release with McEmcomm.Release.promote_admin(email), which is idempotent, approves the account's member profile (with an audit row and no email), returns {:error, :no_profile} when the account has no profile, and returns {:error, :not_found} for an unknown email.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L215-L228",
-          "version": "repo-lines-v1:sha256:19cda0ff07f2e97f01d44dbac9a99da4790d4b3b64191d0809b1c8ce244487e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZmE2MWVmOTFjZWNlYTZmZGYzNGNlYWU0YmE0MzY1M2E5ZGI5YzI2YjJhY2M5MzA2NDk5OTgxYTA4ODEwNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNDNmYjg5ZGQ3MTM5MTcwNmJiNjU1MzM3MTM5YWU2NmFjMTBmYWNjNDI2MmJjZDI0OGMyMjljZjBlMjVkMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2Nzg5YTk5MjNlZTM4ZDg4OTA2NjQ0YWI0YTllMjI0YjAwOGQ2NWVmNjk0MjIwZTYxZDkyMmE1YWJkNzE2N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNzRiZjgxZTc2NDQyNTA1MDUyZTZjOGQxZjk3NTllMjRmMWI0ZWFmYzc3MTJhMDRlNTIxZGZlNzg3MDljYjcifQ"
+          "resource": "repo://DEPLOY.md#L237-L252",
+          "version": "repo-lines-v1:sha256:5bcc9dbd9d9b94ad6eff7d692e1a537430df01db362b282c5e2f9454169b8312:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMTk4NjFlYjJjOTVmMmY3M2ExNzc1YTM0M2MzYWZhMGVkOGFlZTg5YTRiOWY2N2ZiMmJjMmE5NzY4ZGQxMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3YTE0YmJhZWE3MDExY2ViNDZhZDdlMTk1ZDM4YmUwNDViZTE4NWRmMTFiYzViZDk3ZDAyMjQ3MWIyMzM0YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MjFjZDBmYTY0MGQxOGRiNzUzMzg3MTRkYjM1MWM2NGNkMjYyNmY3M2Q3MTEyY2U5ZGNkN2Y5YzRlOGM3NWUifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/release.ex#L22-L54",
-          "version": "repo-lines-v1:sha256:c2224b30864ea8ac6e523c92e1c713f25e9424c7f59775f2be7fd56b558e988e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNDIxYjgwMjllMTRjMzBlZjM0YmI0NjZmNzVhODMxOGNmMThlODg0YTlhMTM3NzBlOTYyMGNlMDNlYjU0MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0NjFjMDQxZjY2OGE5NGNhZTc2ZDhkYzU3ZDk1NjFiNWI2Y2M3YzIwZjJiZjQwNTQ3YWZkNzZmOWIwODlkZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MmNiMzc5OGNhZDVlYjRiZjEyNmUzNTk1ZDkzOGUyNzQ3YTQ1NGIwMzkyY2JkZDIyODUwM2E4OGQ4OTM4YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+          "version": "repo-lines-v1:sha256:b2a32cd1d018e68f9d78eef5ff8cfcb90b23cb3fbf3ecc90d02f888e9c99f75e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxNDIxYjgwMjllMTRjMzBlZjM0YmI0NjZmNzVhODMxOGNmMThlODg0YTlhMTM3NzBlOTYyMGNlMDNlYjU0MTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZTdhNjQwZGQ1ODhlZWVjYmI2N2U0ODBhMDAwZTFiZjdkZTdiNzE2MGJmNWQwYjM1ODZkNDNiNDU0ZGVkYjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MmNiMzc5OGNhZDVlYjRiZjEyNmUzNTk1ZDkzOGUyNzQ3YTQ1NGIwMzkyY2JkZDIyODUwM2E4OGQ4OTM4YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
         }
       ]
     },
@@ -161,12 +161,12 @@
       "statement": "McEmcomm.Release.disable_totp(email) clears a user's TOTP secret and recovery codes idempotently without touching existing sessions, as the escape hatch for members who lost authenticator and recovery codes.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L230-L244",
-          "version": "repo-lines-v1:sha256:bf7ae4284ca353f289081a92f8999dcd253156445af58ab047aa30f59b31e357:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNDNmYjg5ZGQ3MTM5MTcwNmJiNjU1MzM3MTM5YWU2NmFjMTBmYWNjNDI2MmJjZDI0OGMyMjljZjBlMjVkMDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkOWU4Zjc1MmIwYmVmYWEzZWRmZWI4Y2M4YjA5ZmRiYTI5MzFhMTBhNDg5OTg5NTA2ZjZlMjlmMzA5NmYyMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyZDBiNTBlMmQ4M2ViM2ZjYmVjMGI5MjkzNTY2ODkxMDg4NmNlODcwZGY2MGVkODZkMGUwNzQxMmU5ZjA4YTQifQ"
+          "resource": "repo://DEPLOY.md#L256-L272",
+          "version": "repo-lines-v1:sha256:7c89b564f2f150c22afe185cccb8783b526e24219adb085e9e0b87c2cc711fdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MzM3YWJjZWI5NmY2NDI5MjhhYmU3MmM3ZDdiZmEzNDAxMmEwMTA3NmQwOTg5ODVmMTA0NjVlNTYxMjQ4ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjN2E3NGJiN2E3ZjZhMTJkM2QwOGM2ZThjYjliMTk3YmY0MTgyMmUwOTBhN2JjODAzMGI2NjBkNjIxNThmMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3MjFjZDBmYTY0MGQxOGRiNzUzMzg3MTRkYjM1MWM2NGNkMjYyNmY3M2Q3MTEyY2U5ZGNkN2Y5YzRlOGM3NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjMGZjNDA4MjQwYWM1NTFhYTlhN2VjNmMwNDZhYjZmNzc5MDcxM2NkMzk4ZTczODg4NTUxODQ5ZWFlMWE0MTEifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/release.ex#L56-L88",
-          "version": "repo-lines-v1:sha256:a7d2ac37455c99f5a5dabddf4ef299a5138e1704fc94bb5ea3a0af8d41c8fbc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NTc4N2E5OTI3NTBiZmVkZTc3ZTBhMWJiODJlZDVmZmYxMGFjNjY5NmQ3NGZlMTc0YjExN2E3YzgzYmNmZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkZTcwMjU1MzIxZDVjZDA5MTEwOWNiN2VjMTZmNDI3OGEyYmU4MTEwMjllMTU5NWE3ZGQ3OGY1YzA4ZDFlYTgifQ"
+          "version": "repo-lines-v1:sha256:abdb3f3e1cefe39ceef692ff937e7cbe981af827f84723012745d6bb26c2645c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmMWM2ZGU5NjdkYzA1NDlhMzQ5MjVhOTg4M2NmZTI2ZjJiZTQ3NWIyNDYyOTU1MDI4NzZkZjYzYzYyMmZmMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlZWEyZWViZDQ1MTQzMzY1NzA2NmUxYjU1NzBjYjJiYjVmNzI2MTM0NzUxMTY0MWQ4OTg2YTYyMDZlNTZmNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlNTFmZTNhNDFlY2Y1NjZjYTg5Mzk3MzhjYjFhZGFhYzU2MDYyZWM5NGVhYTcwZWQ0YTNlZDFjOThiNDQxMWEifQ"
         }
       ]
     },
@@ -175,8 +175,8 @@
       "statement": "Database credential rotation must create a new schema_admin user, re-attach to rewrite DATABASE_URL (rolling machines), wait for old machines to be gone, and only then delete the old user, since a writer role fails migrations and deleting the user early breaks the pool and readiness.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L246-L272",
-          "version": "repo-lines-v1:sha256:88f3c71667133caa55f2e000de113bf14f4287d04f83393aaa475bfd58a0b9a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YjM4NDQxZGE4MzRmOGY5ZWEzNDM1NDFlZmM0NmE5YzJmNDQ4OTkzNzg2ZWIxY2U1OGUxMWYxMTVlOGZjNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMjAzY2Y2MGQyMDJhYjUyMTJmYmJhZGJkOTZlZWM5ZmJmYWYwMmI3OTBhY2FkZjMxYzNlZGU1ZmMzNTdmZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmOGJmNjA4M2E5YWM1ZWY1NmM1ZGE2NjY2YjQ5OTRhMmJmODhiMDIwYzIxZjdhNDViNjBiYjQ3MjMzZDA5YjAifQ"
+          "resource": "repo://DEPLOY.md#L273-L293",
+          "version": "repo-lines-v1:sha256:4d8b096da5b4f74ed1b8ee654aa5fdd304515c6dc9fe9316c83a51ee540fde65:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2YjM4NDQxZGE4MzRmOGY5ZWEzNDM1NDFlZmM0NmE5YzJmNDQ4OTkzNzg2ZWIxY2U1OGUxMWYxMTVlOGZjNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYjQ4YzBkNGJmZTZmMmJkMTcyNzUyZmQyMzRhODY2ZTk2NGMwNTc0YzA0MWIzZWE1ODBlOWQyYTQ3MTJhOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMTMyMDBjN2JmMzJjMjkxMGQ5ZTk5NGIyZWEzYjE4Mzk1MmU0OGJmOTUwN2IzMzRmMTg5ZTM1ZWVmYzZiMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -227,8 +227,8 @@
       "statement": "McEmcomm.Storage dispatches to the :storage_client application setting, defaulting to McEmcomm.Storage.S3 (ReqS3, used in dev/prod) and replaced by McEmcomm.StorageMock in config/test.exs; the S3 client reads the bucket from the :s3_bucket setting that runtime.exs fills from BUCKET_NAME in prod.",
       "evidence": [
         {
-          "resource": "repo://config/runtime.exs#L196-L202",
-          "version": "repo-lines-v1:sha256:2a19c3b292154f573aaa5cb86f949a3ebb9f8c8cc073781a37d881eec5e921f2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWYyZjdlNTFmODM3MWY4MDk4ZmE4MWU5MTFmMDI0MTZlZGVhNTYzZmM5YjQ2NWNkOThkNThkNmE5YjZmZDQyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQwYTg1YzQzNTVmYTVlN2FkOTQ0MjhkYWNhOTQwODkwMmIzZDRmNGQ4OTNiZjBlYmE2OWMxYzY2Nzg5NjhiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTM3MWUyMzQ1MzIwNzMwOTYwYzhlNDZlMjk0N2Y4NDExMWFiYzk0Yjg0YThhNDA2ZWE4MGI4YjM4OGFhOWM2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzVhOWNmOTQ4YjJkMzcyYjZhOWYzNjkwNDJjMzAxNWRjOWQxN2RmYmQ3NjJkMWI0OTAxM2U3Y2I2MjhkNGFiNCJ9"
+          "resource": "repo://config/runtime.exs#L215-L225",
+          "version": "repo-lines-v1:sha256:331a5a8a19508f9061bd06b43f4802c330e161934e59816eeaded717ef57683a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYmY0MzI5NTk4ODVmZjE3NTdkMDE4OTk4ZjQzNGJiNGNkOWRmYmM3YWVlM2YxMjY0YzhhMjBhYzk4MjliMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMDY3Mzc0NDYzMTk5YWY3NjdkMTc1NzhjN2Y4MDMyMmJjNmQ0ZTU1OTZiZTkxNzZmYWUxZTEyYmYyODc4MzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNDliMzhlOWMwM2M0MDczMTBhZGZkMjdhMDI3ODFiYzI2NzJiMmE5MjYwMGNjMzIzOWIyZWNiZmRlYzI3MjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjODEzMTcwY2RlYjViMGJkMzM2Yjk2YjhmMTYxYzE2N2FlNTg3MzIzMThmZWQ4Y2UzNmJmM2IyNmNlMTVlNzIifQ"
         },
         {
           "resource": "repo://config/test.exs#L36-L36",
@@ -236,7 +236,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm/storage.ex#L1-L43",
-          "version": "repo-lines-v1:sha256:873ef7d7c67827c4b24c46282ba233919d06f96aeec12addc1f7656d7297816b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODEyOWM4YmM4MDg5NjNhNDRiOTA3NjVmN2I4YzE0NGViMDc5OWZmOWJlMzNjODY2ODY3YTZmZGY5ZTllZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:254e8192332267954d9ad49e628cc06a5fd3e737ec19721ff8ab91d57d7fa08e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODEyOWM4YmM4MDg5NjNhNDRiOTA3NjVmN2I4YzE0NGViMDc5OWZmOWJlMzNjODY2ODY3YTZmZGY5ZTllZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNzVjOTE0YTg2YTk1Mjk4ODY5ZGNiZWZiNDMzZjUwNmQ2MTg4MTFiOGY3YTIwNTA3ODFmNmZjYmZmYzQ3YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkYzViM2E4MDE4YzM5OWM1M2UyYmQxZDRlYzZjNzc0ODJjN2RkNjJmNTgxNjU1OTFlODdiZDk1MDE5ZmE4MjQifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/storage/s3.ex#L1-L81",
@@ -261,6 +261,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T18:26:40.254Z"
+    "at": "2026-12-07T22:04:48.804Z"
   }
 }

@@ -5,7 +5,7 @@ description: How a QR scan of an inventory asset becomes a sighting row across t
 tags: [sightings, assets, qr, geofence, postgis, attendance, retention, privacy]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T22:04:48.804Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -29,7 +29,7 @@ sources:
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
 ---
 
 # Asset Inventory, QR Sightings and Geofence Attendance
@@ -40,7 +40,7 @@ The end-to-end user flow is described in [QR Sighting Flow](../workflows/qr-sigh
 
 ## Assets and public ids
 
-`McEmcomm.Assets` owns inventory assets. `create_asset/1` generates a six-character `public_id` from the Crockford base32 alphabet (no `I`, `L`, `O`, `U`) unless the caller supplies one. It retries on collision up to 10 times and then raises. `get_asset_by_public_id/1` upcases its argument, so lowercase URLs still resolve. An asset has an `active` flag. Retired (inactive) assets stop producing sightings, as described below.
+`McEmcomm.Assets` owns inventory assets. `create_asset/1` generates a six-character `public_id` from the Crockford base32 alphabet (no `I`, `L`, `O`, `U`) unless the caller supplies one. It retries on collision up to 10 times and then raises. `get_asset_by_public_id/1` upcases its argument, so lowercase URLs still resolve. `update_asset/2` drops any change to `public_id`, because printed QR labels carry it. An asset has an `active` flag. Retired (inactive) assets stop producing sightings, as described below.
 
 ## The three update points
 
