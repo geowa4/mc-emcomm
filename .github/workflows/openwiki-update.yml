@@ -11,6 +11,8 @@ concurrency:
 
 permissions:
   contents: write
+  # Lets the job ask GitHub Pages to rebuild after it pushes.
+  pages: write
   # Lets the job request a GitHub OIDC token, which the Claude API exchanges
   # for a short-lived access token (Workload Identity Federation).
   id-token: write
@@ -78,6 +80,19 @@ jobs:
         if: ${{ !cancelled() }}
         run: rm -f -- openwiki/.run.json
 
+      - name: Export static site to docs/
+        if: ${{ success() && steps.openwiki.outcome == 'success' }}
+        run: |
+          openwiki visualize openwiki --export docs
+          # Serve the files as they are, without a Jekyll build.
+          touch docs/.nojekyll
+          # graph.json is stamped with the export time; if nothing else in it
+          # changed, keep the committed copy so quiet days produce no commit.
+          if git ls-files --error-unmatch docs/graph.json >/dev/null 2>&1 &&
+            git diff --quiet -I'"generatedAt":' -- docs/graph.json; then
+            git checkout -- docs/graph.json
+          fi
+
       - name: Push OpenWiki updates to trunk
         if: ${{ success() && steps.openwiki.outcome == 'success' }}
         run: |
@@ -85,7 +100,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           # Stage documentation only, never workflow changes.
-          git add -- openwiki AGENTS.md
+          git add -- openwiki docs AGENTS.md
           if [ -e CLAUDE.md ]; then git add -- CLAUDE.md; fi
 
           if git diff --cached --quiet; then
@@ -96,6 +111,19 @@ jobs:
           git commit -m "docs: update OpenWiki"
           # Fail safely if trunk advanced during generation; rerun rather than force-push.
           git push origin HEAD:trunk
+
+      - name: Rebuild GitHub Pages
+        # Pushes made with GITHUB_TOKEN do not start a Pages build. This also
+        # runs when nothing was pushed, so a rerun repairs a failed build.
+        if: ${{ success() && steps.openwiki.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          else
+            echo "GitHub Pages is not enabled; skipping the build request"
+          fi
 
       - name: Propagate OpenWiki failure
         if: ${{ steps.openwiki.outcome == 'failure' }}
