@@ -5,7 +5,7 @@ description: How McEmcomm models users versus members, the audited membership st
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -43,7 +43,13 @@ sources:
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-796369250c8bc504dea5e782
     resource: repo://lib/mc_emcomm/members/membership_audit.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+  - id: openwiki-source-576ccf87137431d982546b3e
+    resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
+  - id: openwiki-source-a181d4cb6e2d594e0edc387f
+    resource: repo://test/mc_emcomm/account_merge_test.exs
+  - id: openwiki-source-850a1c73d2ccd98a22ae6e83
+    resource: repo://test/mc_emcomm/members_delete_test.exs
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -171,8 +177,8 @@ The logged-in account is the **survivor**; the account that held the address is 
 1. Verify the token via `Accounts.fetch_email_claim/2` and resolve the other account with `get_user_by_email/1`.
 2. Lock both user rows `FOR UPDATE` in id order so concurrent merges serialize; either row missing or deactivated yields `:invalid`.
 3. **Refuse if the other account has TOTP** (`blocked: :two_factor`, result `{:error, :two_factor}`). An account protected by two-factor is never absorbed: reading its mail is not enough to log in to it, so it is not enough to merge it.
-4. Profiles: if the survivor has no member profile the other's is re-pointed to the survivor (with an audit row noting the move). Otherwise ticked profile fields are copied (the other profile releases a unique call sign first), ticked training records replace the survivor's own for the same item, activity moves (attendance and RSVPs keep the survivor's row where both exist; sightings, net check-ins, started/controlled net sessions always move), an approved status and positions are inherited (positions are vacated if the survivor ends non-approved), and the other profile is set `inactive` with audit rows (`Merged with` / `Merged into`).
-5. Account: authored records (audit actor, operation creator, attachment uploader) and email rows are re-pointed; the other's session/login tokens, recovery codes and OAuth tokens/authorization codes are deleted; `User.deactivate_changeset/2` drops its password and admin flag, sets `deactivated_at` and `merged_into_id`, and replaces its primary address with a `merged-user-<id>@deactivated.invalid` placeholder, then the old primary address is inserted as a survivor additional address. The survivor inherits the admin flag.
+4. Profiles: if the survivor has no member profile the other's is re-pointed to the survivor (with an audit row noting the move). Otherwise ticked profile fields are copied (the other profile releases a unique call sign first), ticked training records replace the survivor's own for the same item, activity moves (attendance, RSVPs and planned tactical call signs, the per-operation rows in `operation_tactical_call_signs`, keep the survivor's row where both profiles have one and the other's stays behind on the retired profile; sightings' `member_id`, net check-ins, started/controlled net sessions always move), an approved status and positions are inherited (positions are vacated if the survivor ends non-approved), and the other profile is set `inactive` with audit rows (`Merged with` / `Merged into`).
+5. Account: authored records (audit `actor_user_id`, operation creator, attachment uploader, and `sightings.user_id`, the visitor account that recorded each sighting) and email rows are re-pointed; the other's session/login tokens, recovery codes and OAuth tokens/authorization codes are deleted; `User.deactivate_changeset/2` drops its password and admin flag, sets `deactivated_at` and `merged_into_id`, and replaces its primary address with a `merged-user-<id>@deactivated.invalid` placeholder, then the old primary address is inserted as a survivor additional address. The survivor inherits the admin flag.
 6. After commit, files of replaced training records are purged from storage; `EmailClaim` disconnects the other account's LiveViews using the returned expired tokens and does a full redirect to rebuild the scope.
 
 The row is kept so audit rows keep resolving. Deactivated users are filtered out of `get_user_by_email/1`, session lookup, and magic-link lookup, so a merged account cannot log in with leftover credentials. Merging cannot be undone.
@@ -190,7 +196,7 @@ The row is kept so audit rows keep resolving. Deactivated users are filtered out
 
 ## Member deletion
 
-`Members.delete_member/1` deletes the `members` row after purging that member's storage uploads (course evidence, task books, certificates). Other data follows each foreign key's `on_delete`: audit rows go with the member, sightings are de-linked, and net check-ins keep the call-sign text with the link nulled. The underlying **user is kept**, since `membership_audit.actor_user_id` must keep resolving for audit rows on other members. If the member has started net sessions the call returns `{:error, :has_started_net_sessions}` (via `no_assoc_constraint`) so net history is not orphaned. Uploads are purged before the delete is attempted, so a refused delete can already have removed files. In this snapshot no code under `lib/` calls it; it is exercised by `test/mc_emcomm/members_delete_test.exs`.
+`Members.delete_member/1` deletes the `members` row after purging that member's storage uploads (course evidence, task books, certificates). Other data follows each foreign key's `on_delete`: audit rows go with the member, sightings are de-linked, and net check-ins keep the call-sign text with the link nulled, and a net session's `net_control_member_id` is nulled (the role is vacated). The underlying **user is kept**, since `membership_audit.actor_user_id` must keep resolving for audit rows on other members. If the member has started net sessions the call returns `{:error, :has_started_net_sessions}` (via `no_assoc_constraint`) so net history is not orphaned. Uploads are purged before the delete is attempted, so a refused delete can already have removed files. In this snapshot no code under `lib/` calls it; it is exercised by `test/mc_emcomm/members_delete_test.exs`.
 
 ## Operations and extension points
 

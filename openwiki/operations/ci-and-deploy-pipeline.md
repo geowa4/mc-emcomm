@@ -1,11 +1,11 @@
 ---
 type: operations guide
 title: CI and Continuous Deployment
-description: How the GitHub Actions CI workflow (test and dialyzer jobs), the Fly.io deploy workflow and its trigger guards, the scheduled OpenWiki update workflow that opens a docs pull request, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
+description: How the GitHub Actions CI workflow (test and dialyzer jobs), the Fly.io deploy workflow and its trigger guards, the scheduled OpenWiki update workflow that commits regenerated docs straight to trunk through a Workload Identity Federation proxy for the Claude API, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
 tags: [ci, github-actions, deployment, fly-io, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -13,6 +13,8 @@ sources:
     resource: repo://.githooks/pre-commit
   - id: openwiki-source-baf30c604828cfde90a8ab63
     resource: repo://.githooks/pre-push
+  - id: openwiki-source-bfd0db36686b3ba78468a4f2
+    resource: repo://.github/scripts/anthropic-wif-proxy.mjs
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-6766b7a0c14857435d2077c9
@@ -23,11 +25,13 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-a2371d6362e5db4bc834ad03
     resource: repo://CLAUDE.md
+  - id: openwiki-source-bb1ebe868e35e9e500714501
+    resource: repo://Dockerfile
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # CI and Continuous Deployment
@@ -37,7 +41,7 @@ The pipeline has three layers that are intentionally kept in sync, plus an indep
 1. **`.github/workflows/ci.yml`**: the authoritative gate, with a `test` job and a `dialyzer` job.
 2. **`mix precommit` / `mix prepush`** (defined in `mix.exs`): local mirrors of CI, wired to optional git hooks in `.githooks/`.
 3. **`.github/workflows/deploy.yml`**: a Fly.io deploy that runs only after CI succeeds on the default branch (or by manual dispatch).
-4. **`.github/workflows/openwiki-update.yml`**: a scheduled job that regenerates the `openwiki/` docs and proposes them as a pull request. It is not part of the CI-to-deploy chain. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
+4. **`.github/workflows/openwiki-update.yml`**: a scheduled job that regenerates the `openwiki/` docs and pushes them directly to `trunk`. It is not part of the CI-to-deploy chain. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
 
 For runtime configuration and Fly specifics, see [Deployment and Configuration](deployment-and-configuration.md). For the test suite itself, see [Test Strategy](../testing/test-strategy.md). For a contributor-facing "what to run before a change" list, see [Change Checklist](../workflows/change-checklist.md).
 
@@ -144,7 +148,7 @@ The comments explain the reasoning. `workflow_run` runs with this repository's s
 2. The `Require FLY_API_TOKEN` step fails fast with an error annotation if `FLY_APP` is set but the token is missing.
 3. `actions/checkout` uses `ref: ${{ github.event.workflow_run.head_sha || github.sha }}`. `workflow_run` would otherwise check out the default branch, and this makes it deploy the exact commit CI verified.
 4. flyctl is installed via `superfly/flyctl-actions/setup-flyctl`, pinned to a commit SHA rather than a tag.
-5. `flyctl deploy --remote-only --app "$FLY_APP" --build-arg GIT_SHA="$(git rev-parse HEAD)"` builds on Fly's remote builder and passes the commit SHA into the image build.
+5. `flyctl deploy --remote-only --app "$FLY_APP" --build-arg GIT_SHA="$(git rev-parse HEAD)"` builds on Fly's remote builder and passes the commit SHA into the image build. The `Dockerfile` declares `ARG GIT_SHA=unknown` in its final stage and bakes it into `ENV GIT_SHA`, so the version stays correct across rollbacks; the app exposes it at `/healthz/version` and as the OpenTelemetry `service.version`. The image is a two-stage build (a `hexpm/elixir` builder that runs `mix release`, then a slim Debian runner that runs `/app/bin/server` as `nobody`).
 
 ### Concurrency and permissions
 
@@ -156,23 +160,45 @@ The comments explain the reasoning. `workflow_run` runs with this repository's s
 
 ## OpenWiki update workflow (`openwiki-update.yml`)
 
-This workflow keeps the generated `openwiki/` wiki current without a human running the CLI. It is independent of `ci.yml` and `deploy.yml`: it does not trigger on pushes, and it never deploys.
+This workflow keeps the generated `openwiki/` wiki current without a human running the CLI. It is independent of `ci.yml` and `deploy.yml`: it does not trigger on pushes, and it does not deploy itself.
 
-**Triggers and permissions.** It runs on `workflow_dispatch` and on a daily cron (`0 8 * * *`). Unlike the other workflows, the token has `contents: write` and `pull-requests: write`, because it pushes a branch and opens a pull request, and `id-token: write`, so the job can request a GitHub OIDC token for Workload Identity Federation with the Claude API.
+**Triggers, permissions and concurrency.** It runs on `workflow_dispatch` and on a daily cron (`0 8 * * *`). The `openwiki-update` concurrency group has `cancel-in-progress: false`, so overlapping runs queue instead of cancelling each other. Unlike the other workflows, the token has `contents: write`, because the job commits and pushes to `trunk` directly (there is no `pull-requests` permission any more), and `id-token: write`, so the job can request a GitHub OIDC token that the Claude API exchanges for a short-lived access token (Workload Identity Federation).
+
+```mermaid
+sequenceDiagram
+  participant Job as update job
+  participant Proxy as anthropic-wif-proxy (127.0.0.1:8787)
+  participant GH as GitHub OIDC endpoint
+  participant API as Claude API
+  Job->>Proxy: start in background, wait for ready file
+  Proxy->>GH: request OIDC JWT (audience https://api.anthropic.com)
+  Proxy->>API: POST /v1/oauth/token (jwt-bearer grant)
+  API-->>Proxy: short-lived access token
+  Proxy-->>Job: ready file written
+  Job->>Proxy: openwiki code --update (placeholder X-Api-Key)
+  Proxy->>API: same request with Authorization Bearer
+```
 
 **Steps, in order:**
 
-1. `actions/checkout` with `fetch-depth: 0`. The full history is required so `openwiki code --update` can diff `HEAD` against the commit it last documented. A shallow clone hides that commit and the update would run against an empty change summary.
-2. Node.js 22, then a global `npm install` of pinned `openwiki@0.9.0` plus optional `mermaid` and `jsdom`, which add high-fidelity validation of Mermaid diagrams.
-3. A federation proxy (`.github/scripts/anthropic-wif-proxy.mjs`) is started in the background and the step waits up to 30 seconds for its ready file, failing the job if the token exchange fails. OpenWiki only accepts a static `ANTHROPIC_API_KEY`, so the proxy swaps a placeholder key for a federated bearer token and refreshes it during the run. No Anthropic API key is stored as a secret.
-4. `openwiki code --update --print` (step id `openwiki`, `continue-on-error: true`). It is configured for the Anthropic provider with the placeholder key and `ANTHROPIC_BASE_URL` pointing at the local proxy, and `OPENWIKI_LANGSMITH_API_KEY` for the LangSmith connector. Optional LangSmith tracing of the run itself uses `LANGSMITH_API_KEY`.
-5. `rm -f -- openwiki/.run.json` removes transient run state so it never lands in the PR. It runs under `!cancelled()`, so it also runs after a failed generation.
-6. A path-listing step builds the staging list `openwiki,AGENTS.md,.github/workflows/openwiki-update.yml`, appending `CLAUDE.md` only if that file exists, because `git add` on a missing path fails and then stages nothing.
-7. `peter-evans/create-pull-request` stages only those `add-paths` on the fixed branch `openwiki/update`, titled `docs: update OpenWiki`. Reusing one branch means a still-open PR is refreshed rather than duplicated. Nothing else in the working tree is committed.
-8. If a PR URL was produced, a notice annotation links to it.
-9. A final step runs `exit 1` when the `openwiki` step's outcome was `failure`.
+1. `actions/checkout` pinned to `ref: trunk` with `fetch-depth: 0`. The full history is required so `openwiki code --update` can diff `HEAD` against the commit it last documented. A shallow clone hides that commit and the update would run against an empty change summary.
+2. Node.js 22, then a global `npm install` of pinned `openwiki@0.9.0` plus optional `mermaid@11.16.0` and `jsdom@29.1.1`, which add high-fidelity validation of Mermaid diagrams.
+3. The federation proxy (`.github/scripts/anthropic-wif-proxy.mjs`, see below) is started in the background with `nohup`. The step polls up to 30 seconds for the ready file and fails the job, with an error annotation pointing at the Claude Console authentication history, if the proxy dies or the first token exchange fails. The rule, organization, service-account and workspace ids come from repository variables (`ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID`). No Anthropic API key is stored as a secret.
+4. `openwiki code --update --print` (step id `openwiki`, `continue-on-error: true`) with `OPENWIKI_PROVIDER=anthropic`, `OPENWIKI_MODEL_ID` set to `claude-sonnet-5-5`, `ANTHROPIC_BASE_URL=http://127.0.0.1:8787` (the local proxy) and `ANTHROPIC_API_KEY=wif-proxy-placeholder`. The key is not a credential; OpenWiki only requires the variable to be set, and the proxy strips it. The workflow no longer passes any LangSmith variables, so the run is not traced to LangSmith.
+5. `rm -f -- openwiki/.run.json` removes transient run state so it never gets committed. It runs under `!cancelled()`, so it also runs after a failed generation.
+6. `Push OpenWiki updates to trunk` runs only when the `openwiki` step succeeded. It configures the `github-actions[bot]` identity and stages documentation only: `git add -- openwiki AGENTS.md`, plus `CLAUDE.md` only if that file exists (adding a missing path would fail). The workflow file itself is deliberately not staged, so OpenWiki can never rewrite its own workflow. If `git diff --cached --quiet` shows nothing staged, the step prints "No OpenWiki changes" and exits 0. Otherwise it commits `docs: update OpenWiki` and runs `git push origin HEAD:trunk`. There is no force-push: if `trunk` advanced during generation the push is rejected and the run fails, to be rerun.
+7. A final step runs `exit 1` when the `openwiki` step's outcome was `failure`.
 
-**Failure semantics.** Because generation is `continue-on-error`, a failed run still opens a PR that preserves only the pages completed before the failure, and the PR body records the OpenWiki outcome. Merging it makes that progress the baseline for the next scheduled run. The job itself is then marked failed so the problem remains visible. Third-party actions are pinned to commit SHAs.
+**Failure semantics.** Generation is `continue-on-error`, but the commit-and-push step requires a successful outcome. A failed generation therefore commits and pushes nothing: no partial pages reach `trunk`, the transient run state is still removed, and the final step marks the job failed so the problem stays visible. Because there is no pull request, a successful run lands docs on `trunk` with no review gate. Third-party actions are pinned to commit SHAs.
+
+### Claude API federation proxy (`anthropic-wif-proxy.mjs`)
+
+OpenWiki accepts only a static `ANTHROPIC_API_KEY`, while the Claude API is reached here through Workload Identity Federation. The script is a small dependency-free Node HTTP server that bridges the two.
+
+- **Startup.** It exits immediately if any of `ACTIONS_ID_TOKEN_REQUEST_URL`, `ACTIONS_ID_TOKEN_REQUEST_TOKEN` (both provided by GitHub when the job has `id-token: write`), `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` or `ANTHROPIC_SERVICE_ACCOUNT_ID` is unset. It then performs one token exchange before listening, so a misconfigured rule fails the workflow step clearly. Only after the exchange does it listen on `127.0.0.1` (port `ANTHROPIC_WIF_PROXY_PORT`, default 8787) and write the ready file named by `ANTHROPIC_WIF_READY_FILE`.
+- **Token exchange.** Each exchange fetches a fresh GitHub OIDC JWT for the audience (`ANTHROPIC_WIF_AUDIENCE`, default `https://api.anthropic.com`), because Anthropic rejects a reused `jti`. It then POSTs it to `/v1/oauth/token` with the `jwt-bearer` grant and the rule, organization, service-account and optional workspace ids. Federated tokens live only minutes, so the proxy refreshes when less than 120 seconds remain; concurrent callers share one in-flight exchange.
+- **Request forwarding.** For every request the proxy drops hop-by-hop headers plus the placeholder `x-api-key` and any incoming `authorization`, sets `Authorization: Bearer <token>`, and forwards to the upstream (`ANTHROPIC_WIF_UPSTREAM`, default `https://api.anthropic.com`). A `401` triggers a single forced re-exchange and retry. Response bodies are streamed back, and a client disconnecting mid-stream does not crash the proxy. Upstream failures return a `502` JSON error, and `/__wif_proxy/health` answers `ok`.
+- **Secrecy.** Neither token is written to stdout, stderr or disk. Logs record only the refresh and its lifetime, and error output from a failed exchange is truncated to 500 characters.
 
 ### Interaction with `AGENTS.md`
 
@@ -180,10 +206,9 @@ This workflow keeps the generated `openwiki/` wiki current without a human runni
 
 - OpenWiki maintains its own block in `AGENTS.md`, delimited by `<!-- OPENWIKI:START -->` and `<!-- OPENWIKI:END -->`. It tells agents to treat `openwiki/` as optional just-in-time context and not to hand-edit generated pages. This block sits after the `<!-- usage-rules-end -->` marker, outside the managed section that `usage_rules` maintains, so the two writers own separate regions of the same file.
 - The `mix usage_rules.sync --check` drift guard in `ci.yml` (and in `prepush.ci`) compares the usage_rules-managed section as configured by `usage_rules/0` in `mix.exs`. It targets `AGENTS.md` with `usage_rules:all`, `phoenix:all` and `~r/^phoenix_/`. After a dependency change, run `mix usage_rules.sync` and commit the result; do not edit inside the managed markers by hand.
-- The bridge check requires `CLAUDE.md` and `GEMINI.md` to each contain a line that is exactly `@AGENTS.md`. `CLAUDE.md` currently consists of just that line, which is why the update workflow stages `CLAUDE.md` when present (an OpenWiki run may touch it) and why a PR that rewrites it must keep the bridge line.
-- The `openwiki-update.yml` file itself is in the staged list, so changes OpenWiki makes to the workflow ride in the same PR.
+- The bridge check requires `CLAUDE.md` and `GEMINI.md` to each contain a line that is exactly `@AGENTS.md`. `CLAUDE.md` currently consists of just that line, which is why the update workflow stages `CLAUDE.md` when present (an OpenWiki run may touch it) and why a run that rewrites it must keep the bridge line.
 
-Pull requests trigger `ci.yml`, so a bot PR touching `AGENTS.md` is subject to the same bridge and drift checks as any other change. Merging the PR is the only way generated docs reach the default branch.
+Since the workflow now pushes straight to `trunk`, the bridge and drift checks do not gate its commits ahead of time (there is no pull request to run `ci.yml` against). A bad `AGENTS.md` or `CLAUDE.md` rewrite would surface only afterwards, so keep the generated block outside the usage_rules markers and the bridge line intact. Note also that pushes made with the default `GITHUB_TOKEN` do not start new workflow runs under GitHub's rules, so such a commit would not by itself trigger CI or the CI-chained deploy.
 
 ## Operational notes and failure modes
 
@@ -191,5 +216,5 @@ Pull requests trigger `ci.yml`, so a bot PR touching `AGENTS.md` is subject to t
 - **Deploy fails immediately with a missing-token error.** `FLY_APP` is set but the `FLY_API_TOKEN` secret is not.
 - **CI passes locally but fails remotely.** The likely causes are that `prepush.ci` has drifted from `ci.yml`, or that you ran only `precommit`, which skips audit, sobelow, usage_rules, coverage and dialyzer.
 - **CI-only failures after dependency changes.** Run `mix usage_rules.sync` and commit the result, and `mix deps.unlock --unused` for lock cleanup.
-- **OpenWiki PR missing or run red.** Check that the `ANTHROPIC_API_KEY` secret is set and that the run used full history. A red run with a PR means partial progress was preserved. Merge the PR before the next scheduled run so it becomes the baseline.
+- **OpenWiki run red or no docs commit.** If the proxy step fails, check that the four `ANTHROPIC_*` repository variables are set and match a federation rule in the Claude Console (there is no `ANTHROPIC_API_KEY` secret to check). A failed generation pushes nothing, so rerun the workflow. A rejected `git push` means `trunk` advanced during generation; rerun rather than force-push. "No OpenWiki changes" in the log is a normal success.
 - **Local Postgres versus CI.** `SPEC.md` notes that local dev pins a different PostGIS minor version (`17-3.6-alpine`) from CI's `17-3.5`. The same PostgreSQL major is a deliberate tolerance.

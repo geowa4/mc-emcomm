@@ -5,7 +5,7 @@ description: How to change the Postgres schema safely in this Fly blue-green dep
 tags: [migrations, database, ecto, expand-contract, blue-green, postgis, citext, release, fly, workflow]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -23,6 +23,8 @@ sources:
     resource: repo://lib/mc_emcomm/postgrex_types.ex
   - id: openwiki-source-a21487de0348af808875a97c
     resource: repo://lib/mc_emcomm/release.ex
+  - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
+    resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-576ccf87137431d982546b3e
@@ -37,11 +39,19 @@ sources:
     resource: repo://priv/repo/migrations/20260927185812_add_user_emails_and_account_merge.exs
   - id: openwiki-source-6c8e6535f7bb24eab09a3d83
     resource: repo://priv/repo/migrations/20260927203010_add_directory_name_index_to_members.exs
+  - id: openwiki-source-e8e7bc06b6ca32c016c55dcc
+    resource: repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs
+  - id: openwiki-source-94347462eb46624773a2b695
+    resource: repo://priv/repo/migrations/20261129210510_index_sightings_user_id.exs
+  - id: openwiki-source-0cb3efff4e22cce0eeb04a69
+    resource: repo://priv/repo/migrations/20261130000030_create_operation_routes.exs
+  - id: openwiki-source-e6927223de2c28ec0bfbe2c9
+    resource: repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs
   - id: openwiki-source-2949338bbb27e5d4a8437877
     resource: repo://rel/env.sh.eex
   - id: openwiki-source-357f2e9c83f416a33a7423bb
     resource: repo://rel/overlays/bin/migrate
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Database Schema Changes and Migrations
@@ -83,16 +93,27 @@ sequenceDiagram
 
 ### How the existing migrations apply them
 
-All migrations after the baseline carry a comment headed "Expand step" explaining why they are safe for the overlap, and each states "There is no contract step for this feature". They follow a consistent pattern worth copying:
+Almost every migration after the baseline carries a header comment explaining why it is safe for the blue-green overlap, and most state "There is no contract step for this feature". The one deliberate exception is `record_user_on_sightings` (see below). The common pattern worth copying:
 
 | Situation | Treatment | Example |
 |---|---|---|
-| Brand-new table | Indexes built inside the normal transaction, because nothing reads the table during rollout | `create_oauth_tables`, `create_operation_rsvps`, `add_user_emails_and_account_merge` (`users_emails`) |
-| New nullable column with no default | Catalog-only change in Postgres (no rewrite), so no `lock_timeout` needed; old code never selects it | `add_totp_to_users`, `add_emergency_contact_to_members` |
-| Index on an existing live table | `concurrently: true` with `@disable_ddl_transaction true` and `@disable_migration_lock true` | `add_directory_name_index_to_members` (partial index `WHERE status = 'approved'`), `add_idempotency_key_to_net_checkins` (partial unique index, after adding a nullable column) |
+| Brand-new table | Indexes built inside the normal transaction, because nothing reads the table during rollout | `create_oauth_tables`, `create_operation_rsvps`, `add_user_emails_and_account_merge` (`users_emails`), `create_operation_routes`, `add_tactical_call_signs` (`operation_tactical_call_signs`) |
+| New nullable column with no default | Catalog-only change in Postgres (no rewrite), so no `lock_timeout` needed; old code never selects it | `add_totp_to_users`, `add_emergency_contact_to_members`, `add_tactical_call_signs` (`net_checkins.tactical_call_sign`, `citext`, deliberately unindexed because lookups are already narrowed by `net_session_id`) |
+| Index on an existing live table | `concurrently: true` with `@disable_ddl_transaction true` and `@disable_migration_lock true` | `add_directory_name_index_to_members` (partial index `WHERE status = 'approved'`), `add_idempotency_key_to_net_checkins` (partial unique index, after adding a nullable column), `index_sightings_user_id` |
 | Deactivating or merging data | Old code must still behave correctly; the account merge deactivates accounts using data the old code already honours, not by the new flag alone | `add_user_emails_and_account_merge` |
 
-Note that the existing migrations contain no `NOT VALID` constraints or explicit `lock_timeout`/`statement_timeout` settings; those rules apply when a change needs them (for example a CHECK constraint on a live table or a rewriting `ALTER`). Also, a concurrent migration that mixes an `alter table` with a concurrent index (as the idempotency-key migration does) runs outside a transaction, so a partial failure can leave the earlier step applied; keep such migrations small and idempotent-friendly.
+### Recent migrations
+
+- **`record_user_on_sightings`** (`20261129210509`): adds a nullable `sightings.user_id` referencing `users` with `on_delete: :nilify_all`, because the sighting page moved behind login (SPEC.md §9). It stays nullable since older rows have no user and deleting an account keeps its sightings. The same migration removes five columns that the dropped `ua_inspector` user-agent parsing filled: `browser_name`, `browser_version`, `os_name`, `os_version`, `device_type`. The raw `user_agent` column from the baseline is **not** removed; the sighting schema, the `RecordSighting` plug and the privacy scrub still use it.
+- **`index_sightings_user_id`** (`20261129210510`): a separate migration that builds `index(:sightings, [:user_id], concurrently: true)` with both disable flags. It backs the foreign key (nilify on account deletion, re-pointing on account merge). Splitting it from the column migration keeps the concurrent index out of the column change's transaction.
+- **`create_operation_routes`** (`20261130000030`): expand-only new table for GPX routes (SPEC.md §31). `operation_routes` has `operation_id` and `attachment_id` foreign keys (both `delete_all`, so a route goes when its attachment file is deleted), `name`, `position`, a `geography(MultiLineString,4326)` `path`, `length_m`, and plain indexes on both foreign keys inside the transaction.
+- **`add_tactical_call_signs`** (`20261130052333`): expand step for tactical call signs (SPEC.md §7.17, §7.31, §33). It adds a nullable `net_checkins.tactical_call_sign` (`citext`) and a new `operation_tactical_call_signs` table (`operation_id`, `member_id`, `citext` sign) with unique indexes on `[operation_id, member_id]` and on `[operation_id, tactical_call_sign]` (named `operation_tactical_call_signs_sign_index`), so each member has one sign per operation and a sign is unique within an operation, plus an index on `member_id`.
+
+### The sightings migration is not expand-contract
+
+`record_user_on_sightings` adds a column and drops five others in a single release. Its own header says this is not expand-contract: instances of the previous release fail to write sightings until the rollout finishes, because they still write the removed columns. It was accepted only because just the dev site existed when it shipped, and the comment says not to copy the pattern once a production database exists. For a future column removal, stop writing and reading the column in one deploy and drop it in a later one.
+
+Note that the existing migrations contain no `NOT VALID` constraints or explicit `lock_timeout`/`statement_timeout` settings; those rules apply when a change needs them (for example a CHECK constraint on a live table or a rewriting `ALTER`). Also, a concurrent migration that mixes an `alter table` with a concurrent index (as the idempotency-key migration does) runs outside a transaction, so a partial failure can leave the earlier step applied; keep such migrations small and idempotent-friendly (the sightings change avoids this by putting its index in a separate migration).
 
 ### Writing a migration
 

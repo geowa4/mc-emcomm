@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eb8a9e034cc91dac28295322a44eca7dc0191cf098cd9584f4019efb8a678a52",
+  "pageVersion": "sha256:3a02f2d7233869e8379eb2401f3eafa9c64153fb61be3ce336b28c867056f175",
   "claims": [
     {
       "id": "claim_7ae2438c5b204feaa9ba047ca15710aa",
@@ -16,7 +16,7 @@
         },
         {
           "resource": "repo://mix.exs",
-          "version": "repo-file-v1:sha256:0ae6dea8ff646d3b3c5642d9da6f34301dfa97cb8750210a13f8223f60dbb78b"
+          "version": "repo-file-v1:sha256:7bc646346ce38e378c27d4bf19aecf862963284c714e3fd829296483d9659e55"
         }
       ]
     },
@@ -30,7 +30,7 @@
         },
         {
           "resource": "repo://mix.exs",
-          "version": "repo-file-v1:sha256:0ae6dea8ff646d3b3c5642d9da6f34301dfa97cb8750210a13f8223f60dbb78b"
+          "version": "repo-file-v1:sha256:7bc646346ce38e378c27d4bf19aecf862963284c714e3fd829296483d9659e55"
         }
       ]
     },
@@ -161,10 +161,30 @@
           "version": "repo-file-v1:sha256:663a7c5c361d5d90150390f1a92f8a27125684acc57daf8e8eeb6bf873686e8b"
         }
       ]
+    },
+    {
+      "id": "claim_aaa61f13f85345e9bfc4670069a1a7fa",
+      "statement": "mix.exs defines setup (deps.get, ecto.setup, assets.setup, assets.build), ecto.setup (create, migrate, seeds), ecto.reset, a test alias that creates and migrates the DB first, assets.build/assets.deploy (Tailwind and esbuild, deploy minifies and digests), and an audit alias running hex.audit then deps.audit.",
+      "evidence": [
+        {
+          "resource": "repo://mix.exs#L130-L170",
+          "version": "repo-lines-v1:sha256:9d48a12ce35f43d1f9728307014b4d4e2f1fa0d6cc55f1183e989a7d515e8d86:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNhN2Q2NWM5NDllNzk3ZDU4MDk1YzI0Zjg2Y2I2NGM0MTRiOTk0Y2FhYTMzOTQ3ZjdiOTMyZDE1YWI4ZjVkMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY4ZDY2OGNkZTk0NmI0MmJlMWJjNDhmMjQ4YmVkYzAwMDdlZGVmNmFhZmIxNjJkOTVmYTllZTliN2UwNDUwMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhMmRjM2JkZTg0YWUwZjNmNmM3YjY4YTA4ODJhN2JjMDMzODA3NjU5NGI3ZDZkYTRlNDdkMDI1ZjAwOThkNzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b9373ae9517457f8cca63cdd849eac2",
+      "statement": "SPEC.md sections 31, 32 and 33 define GPX routes, nearest stations and tactical call signs; the wiki documents GPX routes in concepts/gpx-routes.md and tactical call signs plus nearest stations together in concepts/tactical-call-signs-and-nearest-stations.md.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L839-L880",
+          "version": "repo-lines-v1:sha256:5c1ce96f727d066f6f3a61ac21d158c3e24c593f33409c1a1950ae2989426179:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwM2JlMzgyM2FiZjI2MTliMTA0ZmY1MTE0NmI0NDUzYzA4OTA1NDI1ZTJjZGNlNTg2OGY4MzljMmViNTUxY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZTIwY2NlM2QzNDRiYjY5ZjIwOGVhMTg4ZGZlODllNWQ2ODExOWZjY2VmMGUzN2IwYTM4NTlhZmQxMjk2NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNDIyNTQzYjc5MjBmZmI3YWU2ODhhMjdjOTUyYTk0ZWJkZDQ3NzFhMWYwMTNhNGY5YmJhOWJiMWRmMDAzNjUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

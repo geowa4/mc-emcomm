@@ -1,11 +1,11 @@
 ---
 type: concept
 title: Net Logger and APRS Check-ins
-description: How net sessions, check-ins with location snapshots, net control and leave/return stints work in McEmcomm.Net, the PubSub contract (net_session:<id> and nets), and how the receive-only APRS-IS client, filter builder and packet parser turn position reports into check-ins.
-tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview]
+description: How net sessions, check-ins with location snapshots and tactical call signs, net control, leave/return stints and "nearest to" ranking work in McEmcomm.Net, the PubSub contract (net_session:<id> and nets), the ActiveNet hook, and how the receive-only APRS-IS client, filter builder and packet parser turn position reports into check-ins.
+tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -29,32 +29,34 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-f7e03958e519528a282273a2
     resource: repo://lib/mc_emcomm/net/net_session.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+  - id: openwiki-source-e686eefac9f35141f04194ef
+    resource: repo://lib/mc_emcomm/tactical_call_sign.ex
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Net Logger and APRS Check-ins
 
 The net logger is the live roster and map for radio nets. `McEmcomm.Net` (`lib/mc_emcomm/net.ex`) is the single context that owns sessions (`NetSession`) and check-ins (`NetCheckin`). It also owns the PubSub contract that keeps LiveViews and the APRS-IS client in sync. A separate, receive-only APRS-IS client feeds position beacons into the same context, so a station can check in over the air as well as by hand.
 
-Related pages: [Operations and RSVPs](operations-and-rsvps.md) (nets attach to an operation in progress), [APRS-IS integration](../integrations/aprs-is.md), [MCP connector](../integrations/mcp-connector.md) (tools that call `Net`), and the [net logging and APRS workflow](../workflows/net-logging-and-aprs.md).
+Related pages: [Operations and RSVPs](operations-and-rsvps.md) (nets attach to an operation in progress), [Tactical call signs and nearest stations](tactical-call-signs-and-nearest-stations.md), [APRS-IS integration](../integrations/aprs-is.md), [MCP connector](../integrations/mcp-connector.md) (tools that call `Net`), and the [net logging and APRS workflow](../workflows/net-logging-and-aprs.md).
 
 ## Data model
 
 - **`NetSession`** (`net_sessions`): `name`, `aprs_keyword`, `started_at`, `ended_at`, `notes`. It belongs to `started_by_member`, an optional `net_control_member` and an optional `operation`. A session is "active" while `ended_at` is `nil`.
-- **`NetCheckin`** (`net_checkins`): `call_sign`, `member_id` (auto-matched), a location snapshot (`location_name`, `location_point` as PostGIS geometry), `notes`, `recorded_at`, `ended_at`, an `idempotency_key`, and `aprs_call_sign`.
+- **`NetCheckin`** (`net_checkins`): `call_sign`, an optional `tactical_call_sign`, `member_id` (auto-matched), a location snapshot (`location_name`, `location_point` as PostGIS geometry), `notes`, `recorded_at`, `ended_at`, an `idempotency_key` (1 to 128 characters), and `aprs_call_sign`. `NetCheckin.display_name/1` returns the tactical call sign when present, otherwise the call sign.
 - `aprs_call_sign` holds the full station id with SSID (for example `K4GWA-4`). It is set only by APRS reports and is never cast from user input.
 - The keyword is trimmed, 2 to 32 characters, with no whitespace. A partial unique index (`net_sessions_active_aprs_keyword_index`) keeps it unique among active nets.
 
 ## Session lifecycle
 
-- **Start.** `start_session/2` accepts only an `:approved` member. It defaults the name to the start date and requires the operation, if any, to be in progress (`Operations.active_id?/1`). The starter becomes the initial net control, and if they have a call sign they are logged as the first check-in. The function then broadcasts `{:nets_changed, :session_started}`.
+- **Start.** `start_session/2` accepts only an `:approved` member. It defaults the name to the start date and requires the operation, if any, to be in progress (`Operations.active_id?/1`). The starter becomes the initial net control, and if they have a call sign they are logged as the first check-in (through `check_in/2`, so the planned tactical call sign applies). The function then broadcasts `{:nets_changed, :session_started}`.
 - **End.** `end_session/1` runs in a transaction that sets `ended_at` and closes every still-open check-in at the same instant, so no check-in outlives its net. It then broadcasts `{:session_ended, session}` on the net topic and `{:nets_changed, :session_ended}`.
 - **Rename and keyword.** `rename_session/2` broadcasts `:session_renamed`. `update_aprs_keyword/2` broadcasts `:session_updated` and `{:nets_changed, :keyword}`.
-- **Operation assignment.** `assign_operation/2` accepts `nil` to clear the assignment. A non-nil id must pass the same in-progress validation, and the change notifies `:operation`. In the UI, an operation that is already assigned stays selectable even if it has since ended (`assignable_operations/1` in `NetLive.Show`).
+- **Operation assignment.** `assign_operation/2` accepts `nil` to clear the assignment. A non-nil id must pass the same in-progress validation, and the change notifies `:operation`. After a successful assignment, open check-ins of members covered by the operation's tactical plan that have no tactical call sign yet take the planned one (unless another station already holds it). In the UI, an operation that is already assigned stays selectable even if it has since ended (`assignable_operations/1` in `NetLive.Show`).
 
 ## Check-ins, location snapshots and stints
 
-`check_in/2` normalizes the call sign (trim and upcase), matches a `Member` by call sign, stamps `recorded_at`, resolves a location snapshot and broadcasts `{:checkin_added, checkin}`.
+`check_in/2` normalizes the call sign (trim and upcase), matches a `Member` by call sign, stamps `recorded_at`, resolves a tactical call sign and a location snapshot, and broadcasts `{:checkin_added, checkin}`.
 
 The location is chosen by a `location_ref` that the client sends but the server resolves:
 
@@ -69,11 +71,28 @@ The location is chosen by a `location_ref` that the client sends but the server 
 
 **Idempotency.** An optional `"idempotency_key"` makes retries safe (used by MCP check-ins). A second insert with the same key on the same net trips `net_checkins_idempotency_key_index`. `check_in/2` then returns the original row and broadcasts nothing.
 
-**Corrections.** `update_checkin/3` can change only the call sign and notes through the changeset. It re-matches the member when the call sign changes. It re-resolves the location only when `location_ref` is non-blank. Otherwise the existing snapshot is kept. The edit notifies `{:nets_changed, :checkin}`.
+**Corrections.** `update_checkin/3` can change only the call sign, tactical call sign and notes through the changeset. It re-matches the member when the call sign changes. It re-resolves the location only when `location_ref` is non-blank. Otherwise the existing snapshot is kept. The edit notifies `{:nets_changed, :checkin}`.
 
 ## Net control
 
 `assign_net_control/2` requires an approved member (otherwise `{:error, :not_approved}`). `vacate_net_control/1` clears the role. The id is set programmatically and never cast from user input. Both broadcast `:session_updated` with a freshly reloaded session. The show page offers "Take net control", a call-sign search modal and "Vacate".
+
+## Tactical call signs
+
+A tactical call sign (for example `SAG1`) is the name a station goes by on the net instead of its own call sign. `McEmcomm.TacticalCallSign` normalizes it (trim, collapse inner whitespace, blank becomes `nil`) and caps it at 32 characters. Rules in `McEmcomm.Net`:
+
+- **Uniqueness among stations on the air.** A tactical call sign may be held by only one call sign at a time among a net's open check-ins; a clash is refused with the changeset error "is already in use on this net by <holder>". The same call sign may hold it on several open rows. The comparison is case-insensitive, and a name is free again once its holder leaves.
+- **Resolution on `check_in/2`.** An explicit value wins. Otherwise the station inherits the name from its last stint on this net, or else the one the net's operation plans for the matched member (`Operations.planned_tactical_call_sign/2`). An inherited name that another station has since taken is silently dropped, not refused. APRS-inserted check-ins resolve the same way.
+- **Renaming.** `update_checkin/3` renames or (when blank) clears the name. `set_tactical_call_sign/3` does the same for the open check-in under a call sign and returns `{:error, :not_on_net}` when there is none.
+- **Plan back-fill.** See operation assignment above.
+
+## Nearest to
+
+`Net.nearest_stations/3` ranks stations on the air by straight-line distance from a point.
+
+- It takes one net or a list, and a limit (default 10). Only open check-ins with a position are ranked, using PostGIS `ST_Distance` on geography (meters), ties broken by call sign.
+- A call sign with several open check-ins counts once, at its most recent. It returns `%{stations: [%{checkin, distance_m}], unlocated_count: n}`, where `unlocated_count` is the number of stations on the air with no position. An ended net has no open check-ins, so it has no nearest stations.
+- `Net.nearest_target/2` resolves a place from the same refs as check-in locations (`default:ID`, or `op:ID` of the net's own operation). Anything else, including `qth`, blank or another operation's location, is `:error`. `list_active_sessions_for_operation/1` lists nets on the air for an operation, newest first.
 
 ## PubSub contract
 
@@ -90,7 +109,7 @@ Both topics go over `McEmcomm.PubSub`.
 - **Consumers.**
   - `NetLive.Show` subscribes to `net_session:<id>` on connected mount. It appends or replaces check-ins, reloads on `:session_ended`, and recomputes map markers.
   - `McEmcomm.Aprs.Client` subscribes to `nets`.
-  - `McEmcommWeb.ActiveNet` also subscribes to `nets`. It is an `on_mount` hook in every `live_session` that keeps `@active_net` (`latest_active_session/0`) fresh for the header emblem. It re-queries only on `:session_started` and `:session_ended`, and it halts every `{:nets_changed, _}` message. A LiveView that needs those messages must attach its own hook before it.
+  - `McEmcommWeb.ActiveNet` also subscribes to `nets`. It is an `on_mount` hook in every `live_session` that keeps `@active_net` (`latest_active_session/0`) fresh for the header emblem. It re-queries only on `:session_started` and `:session_ended`, and it halts every `{:nets_changed, _}` message. A LiveView that needs those messages must attach its own hook before it with `ActiveNet.attach_before/3`, which must return `{:cont, socket}` for them so `@active_net` stays current.
 
 ## APRS-IS check-ins
 
@@ -130,7 +149,7 @@ The comment is lowercased and checked for each active net's keyword as a case-in
 
 1. **Already tracked station** (`aprs_call_sign` equals the sending station): the pin moves, with or without the keyword (`:moved`).
 2. **Open check-in and keyword** (manual check-in, or another SSID of the operator): tracking is handed to this exact station and the pin moves (`:tracked`).
-3. **No open check-in and keyword**: a new check-in is inserted, with the location named "APRS", the member auto-matched and `aprs_call_sign` set (`:inserted`).
+3. **No open check-in and keyword**: a new check-in is inserted, with the location named "APRS", the member auto-matched, a tactical call sign resolved as for manual check-ins, and `aprs_call_sign` set (`:inserted`).
 4. Otherwise nothing happens. Beacons from the operator's other SSIDs, such as a home station, are ignored unless they send the keyword. A net that ended mid-flight rolls back and is never revived.
 
 `:inserted` and `:moved` produce `{:checkin_added, _}` and `{:checkin_updated, _}` respectively on the net topic. `:tracked` produces `{:checkin_updated, _}`. `:inserted` and `:tracked` also send `{:nets_changed, :aprs_checkin}`, because the tracked-station set changed. Plain moves do not. The row lock makes processing idempotent when two app instances receive the same packet during a blue-green overlap. Tracking ends when the operator leaves or the net ends, since `aprs_filter_inputs/0` only lists stations from open check-ins in active nets.
@@ -173,13 +192,13 @@ A single GenServer started by `McEmcomm.Application` serves every active net. It
 ## LiveViews
 
 - **`NetLive.Console`** (`/app/net`) lists active and past nets and starts a session. The form takes a name (defaulting to the operator's local date, using the browser's `tz_offset_minutes` connect param), a required APRS keyword and an optional operation among those in progress. Non-approved members get a flash error. Changeset errors, such as a duplicate keyword, re-render the form.
-- **`NetLive.Show`** (`/app/net/:id`) is the live roster and map. It supports rename, keyword and operation editing, net control, check-in with a location choice, edit and "Leave", and ending the net. The roster shows an "APRS · station" badge for APRS-tracked rows and the join, leave and duration for each stint. While a net is live, the map shows only open check-ins. After the net ends, it shows everyone who checked in with a location. Markers are de-duplicated by call sign and coordinates.
+- **`NetLive.Show`** (`/app/net/:id`) is the live roster and map. It supports rename, keyword and operation editing, net control, check-in with an optional tactical call sign and a location choice, edit and "Leave", and ending the net. The roster shows the tactical call sign ahead of the call sign, an "APRS · station" badge for APRS-tracked rows, and the join, leave and duration for each stint. While the net is live, a "Nearest to" section lets the user pick a catalog location, an operation location or a point on a map and lists the nearest stations; the ranking is recomputed with the markers on every check-in, APRS position or operation change, and a place that no longer resolves clears the choice. It is hidden once the net ends. While a net is live, the map shows only open check-ins. After the net ends, it shows everyone who checked in with a location. Markers are de-duplicated by call sign and coordinates.
 
 Other entry points call the same context: the MCP tools `start_net`, `end_net`, `add_checkin`, `list_active_nets` and `list_net_checkins` use `Net.start_session/2`, `end_session/1`, `check_in/2` (with idempotency keys), `list_active_sessions/0` and `get_session/1`. `get_session/1` returns `nil` for an unknown id instead of raising.
 
 ## Tests
 
-`test/mc_emcomm/net_test.exs` and `test/mc_emcomm/net_aprs_test.exs` cover the context, including APRS semantics. `test/mc_emcomm/aprs/client_test.exs` runs the client against a fake server. LiveView tests are under `test/mc_emcomm_web/live/net_live`.
+`test/mc_emcomm/net_test.exs` covers location snapshots, net control, operation assignment, nearest-station ranking and tactical call sign rules (uniqueness regardless of case, release on leave, inheritance, planned names). `test/mc_emcomm/net_aprs_test.exs` covers APRS semantics, filter inputs and keyword rules. `test/mc_emcomm/aprs/client_test.exs` runs the client against a fake server. LiveView tests are under `test/mc_emcomm_web/live/net_live`.
 
 ## Safe-change notes
 

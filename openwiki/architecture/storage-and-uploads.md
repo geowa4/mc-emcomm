@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: File Storage and Uploads
-description: How the app stores files in a private Tigris (S3-compatible) bucket, including presigned external LiveView uploads, the object key layout, server-side copy, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
-tags: [storage, tigris, s3, uploads, liveview, presigned-urls, csp, mox]
+description: How the app stores files in a private Tigris (S3-compatible) bucket, including presigned external LiveView uploads, the object key layout, reading, copying and deleting objects, GPX processing when an operation attachment is saved, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
+tags: [storage, tigris, s3, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -35,6 +35,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/plugs/content_security_policy.ex
   - id: openwiki-source-4f255826505d5fae0dd240c4
     resource: repo://lib/mc_emcomm/account_merge.ex
+  - id: openwiki-source-5c6efe41ad0b66b1673f8acd
+    resource: repo://lib/mc_emcomm/mcp/tools/get_op_attachment_url.ex
   - id: openwiki-source-68120bc981fe8db39036d319
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-44a1ee6ac714bb94da35c5b8
@@ -45,6 +47,8 @@ sources:
     resource: repo://lib/mc_emcomm/storage/client.ex
   - id: openwiki-source-da3b2fb04bbdf24e7254f5e9
     resource: repo://lib/mc_emcomm/storage/s3.ex
+  - id: openwiki-source-0cb3efff4e22cce0eeb04a69
+    resource: repo://priv/repo/migrations/20261130000030_create_operation_routes.exs
   - id: openwiki-source-2d669061c2cf3341e39e3752
     resource: repo://test/mc_emcomm_web/live/admin_live/operation_index_test.exs
   - id: openwiki-source-850a1c73d2ccd98a22ae6e83
@@ -53,19 +57,19 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # File Storage and Uploads
 
-All user-supplied files (member training evidence, operation attachments, library documents, inventory images) live in one **private Tigris bucket**. The Phoenix app never proxies file bytes. It only signs requests: the browser posts uploads straight to the bucket, and downloads are short-lived signed URLs. The database stores only object **keys** and filename/content-type metadata. See [Data Model and Persistence](data-model-and-persistence.md) for the owning tables.
+All user-supplied files (member training evidence, operation attachments, library documents, inventory images) live in one **private Tigris bucket**. The browser posts uploads straight to the bucket and downloads are short-lived signed URLs, so the Phoenix app does not proxy file bytes to or from users. The one exception is server-side reading of a GPX attachment so its routes can be parsed (see [GPX processing on attachment save](#gpx-processing-on-attachment-save)). The database stores only object **keys** and filename/content-type metadata. See [Data Model and Persistence](data-model-and-persistence.md) for the owning tables.
 
 ## Layers
 
 | Layer | Module / file | Role |
 | --- | --- | --- |
-| Facade | `McEmcomm.Storage` (`lib/mc_emcomm/storage.ex`) | Public entry point. Builds keys and dispatches to the configured client. |
-| Contract | `McEmcomm.Storage.Client` (`lib/mc_emcomm/storage/client.ex`) | Behaviour with four callbacks: `presign_upload/2`, `presign_download_url/1`, `delete_object/1`, `copy_object/2`. |
+| Facade | `McEmcomm.Storage` (`lib/mc_emcomm/storage.ex`) | Public entry point. Builds keys, owns the download-URL TTL, and dispatches to the configured client. |
+| Contract | `McEmcomm.Storage.Client` (`lib/mc_emcomm/storage/client.ex`) | Behaviour with five callbacks: `presign_upload/2`, `presign_download_url/1`, `get_object/1`, `delete_object/1`, `copy_object/2`. |
 | Real client | `McEmcomm.Storage.S3` (`lib/mc_emcomm/storage/s3.ex`) | Implements the contract with `ReqS3`/`Req`. |
 | Test client | `McEmcomm.StorageMock` (`test/support/mocks.ex`) | `Mox.defmock` for the behaviour. |
 | Browser | `Uploaders.S3` (`assets/js/uploaders.js`) | XHR POST of each entry to the presigned form. |
@@ -87,7 +91,7 @@ Prefixes in use, by call site:
 
 ## Upload flow (presigned external LiveView uploads)
 
-Each upload LiveView calls `allow_upload(..., external: &presign_entry/2)`. The same four-line `presign_entry/2` appears in each of those LiveViews: it builds a key, asks `Storage.presign_upload(key, entry.client_type)` for a presigned POST form, and returns upload metadata `%{uploader: "S3", key: key, url: ..., fields: ...}`. The `uploader: "S3"` value selects the JS uploader registered in `assets/js/app.js` (`uploaders: Uploaders`).
+Each upload LiveView calls `allow_upload(..., external: &presign_entry/2)`. Each `presign_entry/2` builds a key, asks `Storage.presign_upload(key, content_type)` for a presigned POST form, and returns upload metadata `%{uploader: "S3", key: key, url: ..., fields: ...}`. The `uploader: "S3"` value selects the JS uploader registered in `assets/js/app.js` (`uploaders: Uploaders`). Most LiveViews pass `entry.client_type` straight through; the admin operation editor first runs it through a `content_type/2` fallback (see below).
 
 ```mermaid
 sequenceDiagram
@@ -118,10 +122,10 @@ Details that matter:
 
 ### Size cap and expiry
 
-- `@max_upload_bytes` is `8_000_000` and is passed as `max_size:` to `ReqS3.presign_form/1`. It mirrors Phoenix LiveView's default `:max_file_size`. Because uploads bypass the server, the browser-side limit alone would be the only bound. The presigned POST policy adds a `content-length-range` condition so the **bucket itself rejects larger bodies**. If the LiveView `max_file_size` is changed, this constant must be changed with it.
+- `@max_upload_bytes` is `8_000_000` and is passed as `max_size:` to `ReqS3.presign_form/1`. It mirrors Phoenix LiveView's default `:max_file_size`. Because uploads bypass the server, the browser-side limit alone would be the only bound. The presigned POST policy adds a `content-length-range` condition so the **bucket itself rejects larger bodies**. If the LiveView `max_file_size` is changed, this constant must be changed with it. The same cap bounds what `get_object/1` can pull into memory.
 - Upload form expiry is `:timer.hours(1)`.
-- Presigned download URLs expire after `@download_expires_seconds` (300 s, five minutes).
-- Delete URLs are presigned with `expires: 60`.
+- Presigned download URLs expire after `McEmcomm.Storage.download_url_ttl_seconds/0` (a 300 s module attribute on the facade, five minutes). `Storage.S3` reads that function rather than keeping its own constant, so the MCP attachment tool can report the same value.
+- Presigned delete URLs and the short-lived read URL inside `get_object/1` use `expires: 60`.
 
 ### Per-record upload names and `ParamHelpers.known_id`
 
@@ -134,21 +138,66 @@ Interpolating an id from an event into an atom is a hazard, since atoms are not 
 
 `save_course`, `save_certification`, and the `validate_*` handlers call `known_id/2` against `socket.assigns.courses` or `.certifications` and ignore the event on `nil`. The upload names are only built from an id that passed this check, so the event payload cannot create atoms without bound. The upload configs themselves are registered in `mount/3` for the active courses and certifications at that moment.
 
+## Admin operation attachments
+
+`AdminLive.OperationIndex` registers a single `:attachment` upload (`accept: :any`, `max_entries: 1`, external). The form takes a file and a required description, and the attachment list is rendered below it. Two details are specific to this screen:
+
+- **Content-type fallback.** Browsers report no type for extensions they do not know, `.gpx` among them, but both the presigned POST policy and the attachment record need one. `content_type/2` maps an empty or missing type to `application/gpx+xml` for `.gpx` names (via `Gpx.gpx_filename?/1`) and to `application/octet-stream` otherwise. The same value is used when presigning and when saving the record, so the object's stored content type matches the row.
+- **Privacy note.** The form states that members download the file exactly as uploaded, so a recorded ride keeps its timestamps and sensor data; the admin should upload a planned route or a cleaned export if that should stay private. Only a *copy of the geometry* is simplified; the stored object is never rewritten.
+
+### GPX processing on attachment save
+
+`save_attachment` consumes the uploaded entry, builds the attachment attrs (including `uploaded_by_id` from the current scope), and calls `Operations.create_operation_attachment/1`. On success, `attachment_saved/2` branches on `Operations.gpx_attachment?/1`, which goes **by file name only** (`.gpx` extension, any case):
+
+- Non-GPX files are just listed: the operation is reloaded.
+- GPX files are read immediately through `read_gpx/2`, which calls `Operations.import_gpx/1`.
+
+```mermaid
+flowchart TD
+    A[save_attachment] --> B[create_operation_attachment row saved]
+    B --> C{gpx_attachment? by filename}
+    C -- no --> L[reload operation]
+    C -- yes --> D[import_gpx]
+    D --> E[Storage.get_object key]
+    E -- error --> U[flash: saved but could not be fetched, Read GPX again]
+    E -- bytes --> F[Gpx.parse]
+    F -- invalid --> V[flash: saved but not readable as GPX]
+    F -- ok --> G[replace_routes in a transaction]
+    G --> H[waypoints named and offered, not saved]
+    U --> L
+    V --> L
+    H --> L
+```
+
+`Operations.import_gpx/1` does the work:
+
+1. `Storage.get_object/1` fetches the object bytes (see below). Any failure maps to `{:error, :unavailable}`.
+2. `Gpx.parse/1` returns `{:error, :invalid_gpx}` for anything that is not well-formed XML with a `gpx` root.
+3. `replace_routes/2` runs in a transaction: it deletes the attachment's existing `OperationRoute` rows, inserts one route per `trk`/`rte` (named from the file when the file does not name it) positioned after the operation's other routes, then in a single `update_all` records `length_m` from the line as uploaded and replaces the stored path with a Douglas-Peucker simplification (tolerance about 5 m) cast back to geography.
+4. Waypoints are returned, **not saved**. They get usable unique names ("Waypoint N", "Name (2)") and the LiveView offers them in a selection form (all preselected, default radius 500 m) from which the admin chooses which become operation locations via `Operations.import_waypoints/3`, which skips names already used by a location.
+
+Failure semantics: the attachment row is created *before* the GPX is read, so an invalid or unreadable file stays a plain attachment and existing routes are untouched; the flash message says the file is saved but no routes were drawn. A storage fetch failure suggests **Read GPX again**. That button (`read_gpx` event, shown only for GPX attachments) re-runs the same import against the attachment found in the already loaded operation, which is idempotent for routes and also re-offers the waypoints. Deleting an attachment deletes its row; the route rows reference it with `on_delete: :delete_all`, so routes drawn from it go with it, and pending waypoints from that attachment are dropped. The confirmation text warns when routes will be removed. See [GPX Routes](../concepts/gpx-routes.md) for the parsing and map side.
+
 ## Downloads
 
 `Storage.presign_download_url(key)` returns a GET URL via `ReqS3.presign_url/1`. Callers redirect the browser to it (`redirect(socket, external: url)`) or embed it as an image URL:
 
 - Public resources page: members-only documents are refused unless the viewer can download, and then `presign_download_url(document.key)` is used.
 - Operation page: `download_attachment` resolves the attachment from the already loaded operation (`ParamHelpers.id/1`) before presigning, so only attachments of that operation are reachable.
+- MCP tool `get_op_attachment_url` (member role, operations scope) finds the attachment within the operation and returns the presigned URL together with `Storage.download_url_ttl_seconds/0` as `expires_in_seconds`.
 - Inventory and sighting pages: `image_url` is presigned for `asset.image_key`.
 
-Because the bucket is private and every access is a signed, short-lived URL, authorization is enforced in the LiveView before the URL is issued.
+Because the bucket is private and every access is a signed, short-lived URL, authorization is enforced in the calling code before the URL is issued; the URL itself works for anyone who holds it until it expires.
+
+## Reading objects
+
+`Storage.get_object(key)` returns `{:ok, binary}` or `{:error, term}`. The S3 client presigns a 60-second GET URL and fetches it with `Req.get(url, decode_body: false)`, so Req does not decode the body by content type and the caller sees the bytes as uploaded. A 200 is `{:ok, body}`, any other status is `{:error, {:http_status, status}}`, and a transport error is returned as `{:error, exception}`. Its only production caller is `Operations.import_gpx/1`, which folds every failure into `:unavailable`. Reads are bounded in memory by the 8 MB upload cap.
 
 ## Copy semantics
 
 `Storage.copy_object(source_key, destination_key)` is a server-side S3 CopyObject: a signed `PUT` to `s3://bucket/destination` with an `x-amz-copy-source: /bucket/source` header, via `Req` with `ReqS3.attach/1`. It asserts `%{status: 200}`, so any other response raises. Content type metadata is copied with the bytes.
 
-The only user is `Operations.copy_operation/3`, which duplicates an operation with its locations and attachments inside one `Ecto.Multi` transaction (see [Operations and RSVPs](../concepts/operations-and-rsvps.md)). For each attachment it builds a **fresh key** with `build_key("operation-attachments", attachment.filename)`, copies the object, and inserts a new attachment row pointing at the new key with the copier as `uploaded_by_id`. The source and the copy therefore never share an object, and deleting or purging one cannot break the other. The `copy_object` call is a side effect outside the database transaction. If a later step fails and the transaction rolls back, already-copied objects are left in the bucket, and `:ok = Storage.copy_object(...)` raises on a failed copy rather than returning an error.
+The only user is `Operations.copy_operation/3`, which duplicates an operation with its locations, attachments and routes inside one `Ecto.Multi` transaction (see [Operations and RSVPs](../concepts/operations-and-rsvps.md)). For each attachment it builds a **fresh key** with `build_key("operation-attachments", attachment.filename)`, copies the object, and inserts a new attachment row pointing at the new key with the copier as `uploaded_by_id`. The source and the copy therefore never share an object, and deleting or purging one cannot break the other. Routes are copied as stored (the GPX file is not read again) and re-pointed to the copied attachment by zipping source and copied attachments. The `copy_object` call is a side effect outside the database transaction. If a later step fails and the transaction rolls back, already-copied objects are left in the bucket, and `:ok = Storage.copy_object(...)` raises on a failed copy rather than returning an error.
 
 ## Deletion
 
@@ -157,7 +206,7 @@ The only user is `Operations.copy_operation/3`, which duplicates an operation wi
 - `Members.delete_member/1` runs `purge_uploads/1` **before** deleting the row. It deletes every course evidence file, task book, and certificate for the member.
 - `AccountMerge.merge/3` collects the keys of records replaced during the merge and deletes them **after** the database transaction commits, so a rolled-back merge never destroys files.
 
-Deleting an operation attachment (`Operations.delete_operation_attachment/1`) removes only the database row. It does not call `delete_object`, so that object stays in the bucket. The same applies to replaced files outside the merge path.
+Deleting an operation attachment (`Operations.delete_operation_attachment/1`) removes only the database row (and, by cascade, its routes). It does not call `delete_object`, so that object stays in the bucket. The same applies to replaced files outside the merge path.
 
 ## Configuration
 
@@ -179,6 +228,7 @@ Because the browser posts to the bucket by XHR and loads presigned images from i
 Tests `import Mox` and set per-test expectations. They never hit Tigris:
 
 - `Operations.copy_operation/3` expects `copy_object` with the source key and asserts the new key matches `operation-attachments/<uuid>.pdf` and differs from the source (`test/mc_emcomm/operations_test.exs`).
+- GPX import tests expect `get_object` to return XML, `{:error, {:http_status, 404}}`, or non-GPX content to cover the success, `:unavailable` and `:invalid_gpx` paths (`operations_test`, `admin_live/operation_index_test`; the MCP, public and member operation page tests also stub it).
 - LiveView tests expect `presign_upload` (checking the content type passed through) and `presign_download_url` (`document_index_test`, `operation_index_test`, `operation_live/show_test`, `resources_test`).
 - Deletion tests use `expect(StorageMock, :delete_object, n, ...)` or `stub` (`members_delete_test`, `account_merge_test`).
 
@@ -189,3 +239,5 @@ See [Test Strategy](../testing/test-strategy.md) for wider conventions.
 - Add a new upload site by calling `allow_upload(..., external: &presign_entry/2)` with a new `build_key` prefix, and store the key from `consume_uploaded_entries`. No JS change is needed, since `uploader: "S3"` is reused.
 - If the size cap changes, update `@max_upload_bytes` and the LiveView `max_file_size` together.
 - Any per-record upload name derived from an event id must pass through `ParamHelpers.known_id/2` first.
+- A new object operation must be added to the `Client` behaviour, `Storage.S3`, and the `Storage` facade together, or `StorageMock` and production diverge.
+- GPX detection is by file name, so any rule about which attachments are parsed lives in `Operations.gpx_attachment?/1`.

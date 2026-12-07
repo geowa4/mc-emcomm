@@ -5,7 +5,7 @@ description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_a
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -23,6 +23,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/components/layouts/root.html.heex
   - id: openwiki-source-35e7648cdfb7262dbe3eb892
     resource: repo://lib/mc_emcomm_web/endpoint.ex
+  - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
+    resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-53790c3b52da7483031fb550
     resource: repo://lib/mc_emcomm_web/live/sighting_live/show.ex
   - id: openwiki-source-291e64a593dcc1d316bf823a
@@ -51,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -153,12 +155,14 @@ Notes:
 
 ## The ActiveNet hook
 
-[`McEmcommWeb.ActiveNet`](../../lib/mc_emcomm_web/active_net.ex) is mounted in **every** live_session. On mount it assigns `:active_net` from `Net.latest_active_session()` (the most recent net on the air, or `nil`). When the socket is connected it subscribes to `Net.subscribe_nets/0` and attaches a `:handle_info` hook. On `{:nets_changed, :session_started | :session_ended}` it re-queries and reassigns; other `:nets_changed` reasons (check-ins, keyword edits) cannot change the flag and are dropped. Two caveats matter when changing it:
+[`McEmcommWeb.ActiveNet`](../../lib/mc_emcomm_web/active_net.ex) is mounted in **every** live_session. On mount it assigns `:active_net` from `Net.latest_active_session()` (the most recent net on the air, or `nil`). When the socket is connected it subscribes to `Net.subscribe_nets/0` and attaches a `:handle_info` hook. On `{:nets_changed, :session_started | :session_ended}` it re-queries and reassigns; other `:nets_changed` reasons (such as `:checkin`, `:aprs_checkin`, `:keyword` and `:operation`) cannot change the flag and are dropped. Two caveats matter when changing it:
 
-- The hook **halts** on every `{:nets_changed, _}` message, so a LiveView that needs those messages itself (for example a net console) must attach its own hook *before* this one.
+- The hook **halts** on every `{:nets_changed, _}` message, so a LiveView that needs those messages itself must attach its own hook *before* this one. Use `ActiveNet.attach_before(socket, name, fun)` rather than a plain `attach_hook/4`: it detaches the `:active_net` `:handle_info` hook, attaches `fun` under `name`, then re-attaches the ActiveNet hook behind it. `fun` receives every `{:nets_changed, reason}` first and must return `{:cont, socket}` for those messages, otherwise `@active_net` goes stale.
 - Any new live_session must list `ActiveNet`, otherwise `@active_net` is missing for `Layouts.app/1` callers.
 
-`Layouts.app/1` uses it to add the `net-active` class and `data-active-net` to the header emblem, add a screen-reader note, and point the brand link at `/app/net/:id` instead of `/`. The net console is member-only, so a logged-out visitor is sent through login and back. `active_net_test.exs` covers it.
+The one current user of `attach_before/3` is the member operation page (`OperationLive.Show`), which registers `:operation_nets`. It re-assigns the nets on the air for that operation on `:session_started`, `:session_ended` and `:operation`, and returns `{:cont, socket}` for everything else. This feeds the "nearest stations" ranking described in [Tactical call signs and nearest stations](../concepts/tactical-call-signs-and-nearest-stations.md). Because `attach_before/3` must run after `ActiveNet.on_mount/4` has attached its hook, call it from `mount/3`, not from another `on_mount`.
+
+`Layouts.app/1` uses it to add the `net-active` class and `data-active-net` to the header emblem, add a screen-reader note, and point the brand link at `/app/net/:id` instead of `/`. The net console is member-only, so a logged-out visitor is sent through login and back. `active_net_test.exs` covers the emblem lighting up and going dark as nets start and end, the brand link, and the login round trip; it does not exercise `attach_before/3` directly.
 
 ## Layouts and components
 

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9199894656d3a8448f1e8a304bdb5d1a46e1321d8a0ec5ce93356011f5f9316a",
+  "pageVersion": "sha256:ff5847368bc91f5aae6cba2beb3e7191c129abede9da0e6fedd4106127362f10",
   "claims": [
     {
       "id": "claim_126aec8d034b4a5aa8502bff9219cb78",
       "statement": "An Operation has a UTC starts_at/ends_at window, visibility of public or members (default members), and its changeset requires title, window and creator and rejects ends_at not strictly after starts_at.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations/operation.ex#L1-L45",
-          "version": "repo-lines-v1:sha256:d7c19f9697c36c9fa038c83224ca45bd05f3b7a474c6cb3d4c938ac9880585e5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxN2RjMDFjYThjNGJmNWJkZThhNTcwZTY2ZWRkZmMyYTdjODA5MTk0ODVlZTRlMDI0YzQ4ZDA2OGZjMmM3NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/operations/operation.ex#L1-L52",
+          "version": "repo-lines-v1:sha256:9ce23ddfcdd82c991269eefe7e4bf4c23cc9766b4e620df8814bc5437a22df29:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxN2RjMDFjYThjNGJmNWJkZThhNTcwZTY2ZWRkZmMyYTdjODA5MTk0ODVlZTRlMDI0YzQ4ZDA2OGZjMmM3NjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -17,8 +17,8 @@
       "statement": "RSVPs are upserted per (operation, member) via Operations.rsvp/3, which casts only response and note (operation_id, member_id, responded_at are set by the context), and returns {:error, :operation_ended} once ends_at has passed; list_rsvps sorts going, maybe, no then by name and rsvp_counts always includes all three responses.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L1-L346",
-          "version": "repo-lines-v1:sha256:a1a1d9e78b4745c0b0d77c5e1f701ad2cff6a87b59b95a63b1d7ca8d3b700e41:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQ2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiM2Q1Y2Y5NGQwMDQ0ZTcyYTYwMzViOGNiMDMyNjUwM2YwYjFlZDYzZjA0YmFjZmI2NDFiMzU3NGI4NDk2YjM3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://lib/mc_emcomm/operations.ex#L469-L531",
+          "version": "repo-lines-v1:sha256:ccbe6c642e57b0b87133f3ab7e4a65543f114ff8ba64e023e39ff9bd6be83c62:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZGMzNDIyY2U4Y2JjZTYyODU2ZmZhOGM0YTQzNjQ0YWFiNDM3MzllYzE3MmUwYWExZWM4YzFmZTFmMGZhZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmZDczMDM3NDhmYmUxMjc1NWM5NDQyNjhhY2Y4YTQ4MjExYmU2Y2I3ODdjZmM1MDc4NGFjZTExYjY5NGI1ZWIifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/operations/operation_rsvp.ex#L1-L55",
@@ -31,7 +31,7 @@
       "statement": "Attendance is a separate table from RSVPs, unique per (operation, member), recorded with on_conflict: :nothing so the first record wins; sources are manual, asset_checkin and admin.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L236-L260",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L445-L469",
           "version": "repo-lines-v1:sha256:30e7fd1665af74a0ecbf3d3421999df3f1ed85feea1e0d992863e3d5a711e1c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MDM0NTBkYmUzOWUxOGJiMjUyYWUzYzg1YmFkN2IyZmU3YzIwZjRhZDBlNTAxOTkwNWQ4MzJjZjZhMmZlNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MzZmNGI0ZmQ3OGI2OWUxNmMyMDg2YmU1NGI5ZjhjNjZhMGQzMmY1ZGMyMTA5NDg2NWQwZDRjMGQ1ODRhYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlZDA1N2ZmM2IzZDQxOTdkZGMwNjliMzhjYzY5MmZiMDc2N2E4Y2QzYjM5Yzg1ZDhjMzk3ZDY2OTcxMjAxNzMifQ"
         },
         {
@@ -53,8 +53,8 @@
           "version": "repo-lines-v1:sha256:9a43ce2b3b4cf8fdd592843ba57877c6dc75dad0593ba493be71443b5928ba7f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGQwMzA0Yzk0ODUyZTdkMTU2ZmFlYjI3MzJhMmRmMGUxOTFiODlhNWUxZTg0ODg5ZWVkMmE5OTFlNjc3NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTllMjQyZjRmNzI3YjVmZjZiNjljZjJmMDgzNmEwM2FjOTIyZTc5MzAwNWIzMGIxOWZmNGZlMTFmYWQxYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOThmM2NjNWQ1MTYwY2IyMzZkYmY4NzA5YzEwODg1MTQ3YjNkY2IxYjEzNzlhMDBkNDUwNTY3OWNhOTYyMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMDhlZWJjYmIwN2QxNzNlYjJkYjJlZWI3MjY5YWI3OWNmNjQ4NGFlNDI2MGQ5NWMzOTZlMThhMTc0ZTUzMjQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L208-L225",
-          "version": "repo-lines-v1:sha256:2f66f15bfc9d8e999e5db6ba13e3774a73f8c26a81dace0177a40af2f211ddfe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZWJjYzU5MjFkY2ZjNTQ3ZDkyMjc2MjJhZGFhYjA5YmUxNjQ5ZmEyODk4ZjU2YjY2ZTY0ZDgyNGMzODdmNTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjYWVhZDEwMWFmN2NjYzE0MTQyOWZhNDZiMjQxOTdkYWE2OTFjNTkzYzQwNmU4NTUzOTM4ZTdiMjdjZjE4YTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkYTM1ZDcwOWZiNDRmMDgwYTE2YTJjYTY5Njc0ZjNjZmM4OGNiOWZjYTFkNGYwZTJlMDFiYmI3YjUxYWExZDUifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L358-L371",
+          "version": "repo-lines-v1:sha256:42c19b9741131495d30c0e5432ac11a1a2564276f55160c437ada4963b3bcc6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiOWNmOTJkMjk0Y2Q1ODZiMTMxNzdlNmJkYWFhMzgxZjYyNDYyNDFlODA1NWM1MDY4OTA5YmRmNzg5YTkzMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhOWU5MjJkODg5ZmZiMTViMThmNTRkYjJiZjhkNDdiYjhhODg3NmNkNDc1YTkzZWFkNmMxNzYxNWNhNWVmN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNGEzNjY1NmUxN2M1NzI5Y2E2MjMyNjNmNWFlZDNhYWQ2ODNlNTA4YmZkODQ4YzRjYjg3Mzg0MDZkZjMwZTYifQ"
         }
       ]
     },
@@ -63,8 +63,8 @@
       "statement": "Operations.match_location/2 returns the single nearest operation location whose operation window contains the time and whose geofence_radius_m contains the point, using PostGIS ST_DWithin and ST_Distance with limit 1.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L318-L345",
-          "version": "repo-lines-v1:sha256:ef1292d3e4d1253fe35477fca29ce5c4718ac71b14b5cf50fc1b3c5e7cea052d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZWMzZjQ4NGM5OGE2Y2YzNGM3ZmI5NjkzZGRiODVhZWE5MDZjMzNiZjg5ODI3YWJiYjA4ZTM1ODZmMWRlNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+          "resource": "repo://lib/mc_emcomm/operations.ex#L606-L625",
+          "version": "repo-lines-v1:sha256:bfcaf72d9c0ce53a4d8e8968a6d0eac0c01597227e31e7aa3bb0307c6acaef71:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwNjgwNjUzOTE1MmFlNWU2ODg3OGQ3YzIzOGI4YTA0MDEyYzlkNjMyNzg0MzQyNjEwNmE3NWJlYmU0NDdkZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRkMTEwM2NhNThkNzNmMzZkZjQ3YzY5ZDkyZWFjMDIzOWE2ODAyODU0M2FkZmY4ZWM0MTQ1MGY4Zjk3YjZjMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -73,26 +73,30 @@
       "statement": "Net.assign_operation validates that the operation is active via Operations.active_id?, and net check-in location references of the form op:<id> resolve only when the location belongs to the session's own operation, while default:<id> resolves a DefaultLocation and unknown ids produce an empty location.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/net.ex#L486-L581",
-          "version": "repo-lines-v1:sha256:3ef8366b550e097ac2c4a80fb421f3959bd5a11035dcc2593c645cf330245b55:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOTI3YTE1Yzk2YjJlMzRlNTVmN2M0N2E1OGU5NDc1ZjQzYzM3YTU3MmM4MmZmOGNjM2I5MjIyZjE2Y2VkZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3OTRmNTdkMzU3MWI5ODlmYjcwYTNjNDBjZTRmYWRmODhmY2ZlMjA3YjZkMDZjNTZjZmJlNjU3OGMzZTJlMWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/net.ex#L688-L712",
+          "version": "repo-lines-v1:sha256:6ac7e88c6db65b7e7685eccde3b6f1343da545f7a727e0c51dc6a8f920b5967a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZDhkNmU0MDIzYmZiNGQwOTVmYzczYWU1MWZhMWViOWIzODIyZmQ4ZjcwOGI0ZDYzNTQ4NjQxZmI4YWE5NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjNDNjOTQxZDAyZDA3YWRkMzM1ODJkZWRjMDc3MzAzYWFmZWE2OWMyZjU0ZmVmNzdjNDU1MWIwZmQ2NGRkNTEifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L45-L60",
-          "version": "repo-lines-v1:sha256:99a11dfb7a89ae4a8790c27f20e5a6340fc7ebced6aa6f76a04e41c3053b2f94:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwZGRjYzQ3NTU4MjIzNTRjZTE4Nzc2YzAzNzQ1ZDViMjQzMTMxOWNhNWE0OWFhYzNlMGIwMTVhY2FmMzMyNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOGVmNzg2YjNhMWE4ZTUxMTIyMzZiOWE4NTFlMTg1YmZiNjhiMTJkNjk5ODFhYWQxN2FkYjNmMjE3OTgyOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMzQ2ZTBiNTNlNWY1NGNkYTZiNDdhOGUzYzY0YjUzMWFkZWM0ZjFkOGNmOGU1N2U0NDc3OWYzMjA5ODJlYTIifQ"
+          "resource": "repo://lib/mc_emcomm/net.ex#L735-L792",
+          "version": "repo-lines-v1:sha256:e6330e66905250cb0c1a33818dc7f0731ade64b6b9e7ab6b6f1ebc24b6e94d2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiZTBmZjJjZjkyOGE4MDQ3MmNjNjljMWUyNDZhYWJiMDEwNmUxOWIzZDc4OTlmMWE3MThjOWE0YjhiMDdjZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MjBkNjk5ZWZhYTUxZWQwN2IyY2UwNDk5ZmIyY2MwODdkZjA4MTJlZGY2MDcxMDM3ZmVjMTNkODIyZTc5OTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/operations.ex#L57-L64",
+          "version": "repo-lines-v1:sha256:35f1290562906a78a4aa14bafad91f19c32f2403b9cf22684d0ea6973790dbcc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjg5NjU0ZWFkNTQ5OGUyMmM1NzE4MTFkM2UyZjMwZTYyOTdlOWY4Yzg5Y2EyMWEyM2RjMmYwYjMyN2FkZjZkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDY5OTdjMTY2OWQ3NWIxOGFhZGRiYzUxMzM0OTcxZjZhMTk1NDZmODU4Y2Y0NDIwNTVhNTFiOTY5Njg4ZTk3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzNkMGE2NDQ0ZDk5NGZjZGEwOTFmZGQwMmNmYWEzOTc1N2ZlNjMwNGQzMTM2ZmE0ZjVlYTZlZmYwMTk5ZmUzMyJ9"
         }
       ]
     },
     {
       "id": "claim_f4cd00a722c7410e85d42d1b0faa358f",
-      "statement": "Operations.copy_operation/3 runs in one Ecto.Multi transaction, creating a new operation from supplied attrs (the window is not copied), cloning locations, and copying each attachment's storage object to a freshly built key so operations never share objects, recording the copying user as uploader; RSVPs and attendance are not copied.",
+      "statement": "Operations.copy_operation/3 runs in one Ecto.Multi transaction, creating a new operation from supplied attrs (the window is not copied), cloning locations, copying each attachment's storage object to a freshly built key so operations never share objects (recording the copying user as uploader), and copying routes as stored onto the copied attachments; RSVPs, attendance and planned tactical call signs are not copied.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L110-L175",
-          "version": "repo-lines-v1:sha256:5ff4951645b63656c0dbf3d862d3e56f9f974d091963cc662bc380d4e72da689:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzMDlkOGFmMWE4NjY5MWYyMDBkZDlmMGQxY2ZhZWJlMWIzYzcyZTQzYmFhMmRiZGUwOGUxYWFiNWRjNWRlNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjMTkyNTdiMjZmYzVhOWYzYzcwNjc4NDIwZGJhNzJjMzFlOWZlODE1MWYzNjAwMmM2NTNiNDU2ZDgyYzU5MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzY2UxMTk4NDRkNWMzMjFhYmY5Zjg4MDBmZGMxYjM3NjFhM2I4ZjdkMDk1NWYxNjBlYjI5Yzc2ZGQ4MDUyMWMifQ"
+          "resource": "repo://lib/mc_emcomm/operations.ex#L152-L240",
+          "version": "repo-lines-v1:sha256:f8ab4f55670fd89c166a44b23069b655fb2681204117fb54623c4664ab498d99:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMzVmZGU5OTBhMjJiZGI4MGQ3YWE4YzNhZTBlZTVlNGE1OGZiNzM4YzRiMDJkYjAxYjdhZmU3YWFkMjZjMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L38-L52",
-          "version": "repo-lines-v1:sha256:bdb9712d1b437a34a211c6089f266f7b7bfd2db59804fde9e0164f4bf62bf53e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkY2E4ODIwNjhiNDk2ZTZlOTcyODY5MmRlZTQyN2JiZjU2ZGJhZjFhOWZmYWIzM2VkYzdhNGExOTExOWYyN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhOTM4MWRhYjkxZTA0Y2JlZTBiZWVlMjNhYjk1NGY3NTQwYmFhOWYyMDRhMmRhZGY4ODNmNGE5MzUwYWJkZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5MmE2MTI1NDc2M2MxOWQ4MGUwYzcwYjdlYjA2MGJhMGVjZjMxMzViMTkxYmM5NjU1NGI3Yzg1MzQ0Y2E5ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxZWQzNzU4OGEwMjYyZjU1YjljZjFmYzFhNmQzNzBhNmUwNTFkNTVjOTM4ZTdjZGRhMmIwZjg2M2NkNDg4N2UifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L37-L52",
+          "version": "repo-lines-v1:sha256:7d0fc32b445de82f65fbf3cfa395a1cb2804f3e8e8e8feb3da1fad2ad04d94e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwYzFmMTg4ZjE0MmVkN2E4MjQ2ODBiMjA3MTcyYzU1MTliYzYxNGE0OGZkYTdjZjE2N2VkYjhkZGY3OTk1NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTlkYjRlNjAzYmE5ZGJkZjZmOTk0YWQ2OTgwNWI0YTc5MTUwZGI5NDI1ZTBiNGFkMmFjZDg2ZjY1ZWNmYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhYmIxNGJkNjU0Y2ZjM2YwNzU2Y2EwNDc0NTFiYjdlZjUzZTQ3MDlhYTY1MzdhMWI5Y2ExNzFmMmNhMDg2NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4OTM1ZDg0ZjkyYTQzNWI3YTYyNTAwMGYyY2U2MTQ5NTA4MjM1YWIzYzQxZTQ3MmQwZDE4Y2NlMzE2ODNjNjAifQ"
         }
       ]
     },
@@ -101,16 +105,16 @@
       "statement": "create_operation_with_locations and the admin add-location handler default a blank name to Primary Site only for a single or first location; locations require a name, point and positive radius (default 500 m) and names are unique per operation.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L95-L140",
-          "version": "repo-lines-v1:sha256:0bd9d0749092235ab7fb1cf7a65b357ad92d38011bc90bac6e43f260c0b07d59:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2MzZjYzE1MjA1ZTg5YWU5NWVlYWI2ZjI3N2Q0YWI4MDJjNGEwZmNkZTMzMDcxMzg5MGVlYWNhYjczNDBmN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkZGIxMDQxNTRlZjMyNDgyZGIyZGYxZWIwOWU3ZmUxN2I4NmUzYTE4ZTVhZjRmN2YwNzJiYTg2NmM5Yzc1NGEifQ"
+          "resource": "repo://lib/mc_emcomm/operations.ex#L117-L150",
+          "version": "repo-lines-v1:sha256:175760a94ef9f8088395406f7acafcec25e3eb4377b8d9b7020a4178ef94406b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMzkyZDQ3ZjEzYTJmZmY2YzdiOWI0OTU0ZGJlZWI3NDZkY2QwM2FmOTE4MTE0NmQxMjlkMzNlYTcxYmViYmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0NTc1ZTZiZjUwZmRmOTFjN2UxYTM4MGE2MGI2YjJlYWFhZTk3NWJjYTI2ODJiOTNiODdjMmJlZjY4MTExNDUifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/operations/operation_location.ex#L1-L27",
           "version": "repo-lines-v1:sha256:4dbfa29c70b4775e6e37063a2a7cbd4b02594cffcb9a5ed9ef472dd691641912:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkM2I3MDI3YWQ1YzdmZGExYjE3NjEyZDkwNGQwMmEyN2NjOTg0NWE0N2QwNmQ0YTcyNDUwODAxM2I1MDQwYmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L258-L290",
-          "version": "repo-lines-v1:sha256:46ab791035bf0df971e6ed3f7103c9e7a4ce08e4ac45e979861dbaf909a9a75c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNzI1YmRmNjVjZmQxYzUyODI3YWM1NTIwODk2YTQ0ZjYzMmY0YjdkZTkxMTJlZWMwYjhlM2QxY2QyNmQ5NzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMDRjNDU1YzBjOTI1NDY2NDkyZDlkZGViOGY2ODUzNDA5ZGE5OGNmYTc2YjFhMWQ0NDQxYzM0NTQyNmJkMWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4NTNmOTBmOGY5ZGJhZGI0ZDhkMDRhZTc3NjMwNjAzNjQ5MzJlZjRmNDk1ZjhiYjUwY2YzYWRkNmU5MjJmN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY3YWVkN2U2YzIwNjEzMWMyYzRiZWQ2NjhlYjVmYTllZmZkMTFhMDQ0MjI0ZjE3OTQ2OWRmMWJkZTBlYTQ3NzgifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L522-L554",
+          "version": "repo-lines-v1:sha256:2c7cc4553df9c481019a85f5ba2acc558206f133d213943c82893cef93669ba2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxYjMzM2RjNmM3MzdlMTkwYjNhNjIxOWRjOTc4OTc4ZWViZmM3M2YyM2JiYjg2ZWM0ZWE5MWMwNTE5ZWUzM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkMjRiNGJiY2I0NGVkODE3OGEwN2RiOWQ4OWNhNmI2Y2E5NmFkZDM4Zjc0OTlmZDkwN2IxMjJmMTBjNWIyMTAifQ"
         }
       ]
     },
@@ -119,16 +123,20 @@
       "statement": "Admin attachment upload uses a LiveView external S3 upload with a server-generated key under operation-attachments, and saving requires a chosen file and non-empty description; admin routes are gated by MemberAuth :require_admin on_mount.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L322-L360",
-          "version": "repo-lines-v1:sha256:247855d1a6322bdc7b9bf424128e3aefe963e4ee1fbc0ef8608d27697b6393c6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNTM4MTA3MjdmODEyY2RhZWE3MzJiMTFiYzUyNjg3MjMxZDYxZGY0ODU1MDA0Y2YxZjQyYzNmNDMyNDFmMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4MzI4ODU3NDBjNTRiN2I4NmIyMzc1Yjk0NmU5NTJmMWYxNmQwZjI1ZjNjN2JmNGUzMjhiZWNhM2IxNjE1MWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0N2MzZWIxNzNmN2QwZjI5MDEzNjVkZDIyNTRlY2NlZDFiZDY0MjY0Yzg2MWY4NDI0ZWE3ODIzZWFjOTU3N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkZWMxNmJjNjY3ZmNlNjcxZjE4ODU2MTJlNTBkNmExMjRiNTlmY2IzMDUxOWI3NzUwNzQxODAxZTAzYWQzYjkifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L14-L20",
+          "version": "repo-lines-v1:sha256:426e7e79b42a05309ca0bbafe2eea4e9b9b0e0f6996917c3f16da6ea2ba454ac:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTFkMWQwZDUxNjAwZWYyNGIxY2Y1YjYwNTUyZjNmOWU3MzgzZTU5YWUyN2U1MmVlZWQ0YzkwY2M1ZDA0YjBkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmJhNmMyYWFkZGNkZWUwYWNiMzM5Y2UzMGQ1ZTBlNDMyNTI0ZTk5ODFkMDM1ZmI4Y2ZmZmM0M2M0YTBhY2U5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQxNzJjZDljMzM2Nzc2ODUzYzdmMjhmOGFiNzA5M2E3OGYzNWM4Mjc3MWE0OWM0MTAyMmIxZDAwYzUxNDNhNCJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L9-L16",
-          "version": "repo-lines-v1:sha256:6c39d58cc2a6d6d47e9aef61892150e929a0bd941c8406e4c2837fd5da6a2127:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2VmZTgwODAzYjQ3N2E4ZWU0NDQwZmUxMTYxMzJjNGFjYjRhOGU2MTg4MjY0ZjhiYzc3NDUzZTkxNTYxZTMzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGVkYzU1NzE3NjdiNmQzMzk2M2UyZmQwZTNhNzJjYWI1OGQ1YmEzZTVkZTMxZjc4OWZhNzk5NWM0MjA4OTJjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzM1ZWI2N2FhNmEyYzlmNTI2YWEzZTRiOTVhYTIxOWZiZWIwODI0YjcxMGYzNTRiMmNlYzlmYzJkZTYyNjU0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTIyODkyYmE4ZmRiZTQ4N2U5MzA2ZjMxZTBhNTE4ZTAxZjZkMGUwOWQ4NjA2MmQ5NzVmNzkwZGFiMzljZmIxNCJ9"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L685-L712",
+          "version": "repo-lines-v1:sha256:01def0a4ce7898540b9812a4cd7603f461cd53eca705add8b685820a105041eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmNTc4NjE1NmVlYzZhMGYxNjBiYjc3M2NiMzFiNTdkM2EzNWQ5Yzc2YTQzMzdiMzFkNThjNTQ3YzU0MDc1N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NWZhZjYwMWI0ZmRlZTRiMTUzNjk5MzAxZTYyZTliMGZkMWFiNjE2N2U0N2JjYjA2OTIzNTZkYTlkZWU1YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjYmJjOWU4MTZmNmU2ZGI5ZTVkMzI2ODFlNTk5NzhiZjc3YTM2NWJmYjUxMDkwNDU3ZjJlNzM5OWUzZTU3OWIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L56-L78",
-          "version": "repo-lines-v1:sha256:b318e2204caed5d403c51266dc800a00c02dda32a498885414faea48ca995a7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMTk4ZWNiYTEyNjBmMTZmZTQxYTllYWZiNDE1ZjdlNmI3N2I4NmJiNTdjNmFmYTI1OGQwNDAxNTEyODZiM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L890-L897",
+          "version": "repo-lines-v1:sha256:b66053ee96b05f7b20ad99dc9aeaf2a374a2e54099e44b7d43e872ff3f55ac1c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTg3ODMzMzg5ZWNjNDIzMjI3YzA5MGQ3ZGI5ZDk0ZTY1ZDZkOWQyYjQ3NmI5ZTQ0YTQwMGFiMDIxODI4MTg5NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk5M2ZjNjg3ZjU1ZjZhMGZlMDM5YmNmNmIzNmE3ZDk3MDk2ODEzZTUzNDdjY2EwN2UyNTRiMmJmMGQxMGQ1YSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L59-L70",
+          "version": "repo-lines-v1:sha256:b5c8bad11c23103d863995488752f35fd04a69791dc13e7b08659e6d481c4e39:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyYzhmNTJmMzM1Mzc1ZTI4MzM0MmUyZDQ5ZjgwYzY2ZDE2NTI3MjE1NWY4NDg2MWNlMjI3YzIxNGQwZjU0NTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNjMwOGQ0YjAxNzY3ZTBmZTA2ZThiYTEzZGMzZjEwZTM3ZGQ4Y2RjMTUxN2Y0NzkzOWJkNmE1NzQ0YjAzMzYifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/router.ex#L130-L148",
@@ -138,7 +146,7 @@
     },
     {
       "id": "claim_1cea3b48406d4c65acd049cf30ce6fcb",
-      "statement": "The public operation pages list and show only public operations, exposing title, window and description only (no locations, attachments, RSVPs or attendance); PublicShow treats nonexistent and members-only operations identically, flashing an error and redirecting to /operations, so existence is not leaked.",
+      "statement": "The public operation pages list and show only public operations, exposing title, window and description only (no locations, attachments, routes, RSVPs or attendance); PublicShow treats nonexistent and members-only operations identically, flashing an error and redirecting to /operations, so existence is not leaked.",
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm_web/live/operation_live/public_index.ex#L1-L46",
@@ -149,26 +157,30 @@
           "version": "repo-lines-v1:sha256:0cda0b78d5bd161e66336217baccce2d7e57c019ffdb1618b0849a9c887fbdc2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMGM3ZWUwYzFiNmY1YzQwOTAwZGRkZWZlYjEyYzZmYWFlNzBhMjZlMjBiYzVkNTY0NzE2M2YyNDkzNzcyNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs#L1-L32",
-          "version": "repo-lines-v1:sha256:7a0179d8d79b7cdab129b125bae2a1bc3ea31cc4b536aa32045e1440bba0d375:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNTQ4MDgzNGRkNjllZGZjZjJlNzdjYWI5OTk2ZmNlYjIzZTQyNDQ2NWQxOWQ0MjlhNGQ1ZWE1NGMxZTcwYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs#L1-L49",
+          "version": "repo-lines-v1:sha256:8cc20b27ee942299f183b99ce13b444e086919a091c5271a1915860818e2f38e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNTQ4MDgzNGRkNjllZGZjZjJlNzdjYWI5OTk2ZmNlYjIzZTQyNDQ2NWQxOWQ0MjlhNGQ1ZWE1NGMxZTcwYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_c2a32e959d704828add58252b617aa8e",
-      "statement": "The member operation pages under /app/operations (gated to approved members or admins) list all operations regardless of visibility and show locations with radius and map, attachments, RSVP counts and list, and attendance; attachment downloads redirect to a presigned storage URL after resolving the id within the operation's own attachments.",
+      "statement": "The member operation pages under /app/operations (gated to approved members or admins) list all operations regardless of visibility and show locations with radius and map, routes, attachments, tactical call signs, RSVP counts and list, and attendance; attachment downloads redirect to a presigned storage URL after resolving the id within the operation's own attachments.",
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm_web/live/operation_live/index.ex#L1-L37",
           "version": "repo-lines-v1:sha256:e6160274afd97fe84383e2344d75ba4ddd2c03b0fe767128e6b67879d826dc4a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZTY2ZWNiY2I5NWVkOTM4ZDY4ZTNkY2NhOThjMDQxNWE5ZTBkMmQ4NzU0Njg0ZWRmMWM5NzMzMDZlNDlmYWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L1-L244",
-          "version": "repo-lines-v1:sha256:cc69425c0d3ac13bb1d6bf594fd9cb77cc5056b30dc1ed1d73164dd691d6edbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQ0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0ZGM3ZDBiOWVmNGZmMzdlMDdkNDc5NWUxZDhlZWFmMDA1ZDI4MjA5ZTUwYmNmMWY2MzE3NjZkOTZlM2RhNzdiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L100-L330",
+          "version": "repo-lines-v1:sha256:77339d633fc191abb8293cb9010a83a4ff597d6835f689e77a266844c4e562c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMGMxZjE4OGYxNDJlZDdhODI0NjgwYjIwNzE3MmM1NTE5YmM2MTRhNDhmZGE3Y2YxNjdlZGI4ZGRmNzk5NTZjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhNTk4ZjQ2YWExODczNDVhNmE0ZDk2OTE4ZTFlYjRkODVkYWE5ODQzZmI2YTAyZDI0NGFlY2M5MGQwMDc2YjYyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0NTNiNTllNWYwZGZlNmMxMjRjZjU1ZDU5NWNiMTZmZmI3NTdkYmViMjg4NjhiOTEwODNiOWU1Y2NmNWZlYWY4In0"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L43-L55",
-          "version": "repo-lines-v1:sha256:922e4773b6e60c1fe9927d6b3f504b1f87517e04f1b521b3c9af7ef25983169c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMmE3NzYxZThkMTQxOGVkNWM5ZDU1NTYxOTc5YWY4MjMyNWMwOWJkODM0YmY1YTRkNWIyOTY5YjQ4YzlhYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YmMwNGE4YjEzMzRmZmE2OTg1ZDBmZWNlNzE3MWNlZTlkZjZiZTkzMzhjOTc5ZDg2NjhkNzg5MjhiZjQ5NzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNmI3ODFhNTBkMzBhOTMwMWZlMjE1YmU2NGM5NjA3YWMxYTEwZTg0YmVhZTc2YTk5OWZlM2RhYzg0MzJiOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L373-L384",
+          "version": "repo-lines-v1:sha256:92e128144e991add02299b536d05699bfa52bec2aa62c140ac35fb02f5c94bbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZWJjYzU5MjFkY2ZjNTQ3ZDkyMjc2MjJhZGFhYjA5YmUxNjQ5ZmEyODk4ZjU2YjY2ZTY0ZDgyNGMzODdmNTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5NzM2MWY3YWVkMmRhYmZiYmI1YjdmMmRlMmRjNzU3MjY1NzI4ZTM3ZTZkOWFhOTI4MjQzNGFmZmE1YmRmZjAifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L42-L56",
+          "version": "repo-lines-v1:sha256:f0b7f847278b37697bcc9f7ba74f50566bb24b385fbe76db5a4443da3dbb2020:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NzU2NzEwMzI5ODY0OWUzNWYzOTc5YmU1NjVlMWQzNWU3MjgxNmNkNDQ1MjhlZWMzM2JjMjE5MDcxYTRkZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3NzZkMmU1M2FlYzZjYTEwZjkwNWJlZDFmMjg1ODM5Yjk0YWQyY2M3YTk0MTU4NzljMzExYTQwNzdmY2VkNjMifQ"
         }
       ]
     },
@@ -187,8 +199,12 @@
       "statement": "The member RSVP form is shown only to approved members while the operation is open, otherwise a closed notice appears; the rsvp event handler delegates to Operations.rsvp/3 and flashes an error on :operation_ended.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L110-L205",
-          "version": "repo-lines-v1:sha256:d6112f8d656d7af80f8b4f3fe3d8cacae50366aeeeff6641d688c3264cf756bd:eyJzZWxlY3RlZExpbmVDb3VudCI6OTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZDkzNjEzMzEzZmQ3MDNjZTQzMTUyNDI0MGMyOTZhYmJiMWM2OTg2OWI2NWVmOGFjNzhlZmYxYjUxMGU1NzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiODA0OTQzYTc0ODI0MWY1ZjU2YjkzMzE0ZTdhZjc1NjQyYTc0ZWRhMDMzMDY5ODRkOGI2Zjc2NDljNTBiNzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYThlY2U1OTQ5MjJjZjRmMjZlZjVkMjY1OTg5Mjk0NDU2ZTUxZGI4NjdiNWVjOWEwNzI1OTk2ZWMzODI5MDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMGU1YWU4OTc4MDMwMzljZTliNGVkMmNlOWNhYTRkZWIwYWM0NmEwMzdhZmI5ZGI5YjJhODZkMmZkOWIxM2IifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L255-L300",
+          "version": "repo-lines-v1:sha256:8a91fd095bb6f10680e359b67d9d8cfa1e429ae4f68f0e9a3cc43e617f29b822:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YTg1NmY2NTBjMWVjYmE5OWYzZGE2OGYxZmI5NmI0ZDNkMTExMmM4Y2Q3N2M5MmQxMTA2MTM2ZjQwMjQzOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmM2E0YjQ4YTEwZDhmODk5MGNiZTBlOWJmNTIwYTZmMTA5MDdlY2M2N2VmNTAwMjEwM2EwZmM0Njc5ZWJmNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkNDc0ZDRkYzE1NzlmY2JiNWJjODZmNDg3ZTFkZGFmZDBkY2E0MmY1MTk2ZjIxZWMzNWU5MGVkYTliOTIxNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmNjdlZDU0OTMyYWY5ZDMwMTA3NzJiYWY3NDVmMjM4Yzg0ZDI5NWI1NzhiMjVlZWYwMDc0NjhlM2YzZGVmZTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L332-L350",
+          "version": "repo-lines-v1:sha256:342247f8e4bb6671599ef2a72cdafc435dec25446c6d4bf3ee13044789e8bdc8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyMDQzYTVlOWQyZWZjNDU0YTZjN2NiZTdhODVjYTE3MTVmN2JkNzFlOTM0Y2RlOWM0Y2Y3OTE0NDA1NGQ1YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMjg5MmJhOGZkYmU0ODdlOTMwNmYzMWUwYTUxOGUwMWY2ZDBlMDlkODYwNjJkOTc1Zjc5MGRhYjM5Y2ZiMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4MmQ3NDEwMWZlYWQ0YTVlNWJkODAyYjQ5MDQ3OTM0ZGY2M2JmMzQ3OGFmZTVhZGIwZTY2MTQzMjE4ZDZkMGIifQ"
         }
       ]
     },
@@ -205,18 +221,18 @@
           "version": "repo-lines-v1:sha256:7a8a1e1f153f5a352c9d8d0c04967f2fef68293511599d8e65c575b488611bcc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0ODZmZGM5MzJjYzFlZTdjZGQ5ZTM2YjdmMWRhMDk0MzEyMWVhNWI5MDEwYTFmZDhhMGNjNjE2ZWIyNmZkNWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/net.ex#L548-L560",
+          "resource": "repo://lib/mc_emcomm/net.ex#L759-L771",
           "version": "repo-lines-v1:sha256:5a9f22b5b85fc7114c7c16bc41a362d6ccf67fe4c7a9fecc0439155710dfcaf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MzNjZDA1NzcwOWI0OTYzOTY4MDQ1ZTI2M2EyZDVkNjBhYzBmZWUxZDMxMWNjMzkzODE5MjI0NjRhNzczNjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4MjZhNDA0MTJhNzE2YTI3YWJhMWFkODk3Y2VlMzNhZGZlZjFmNjhmOGM2ZDgzYWEzZDY2YjE0MzQ4MjY3M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMjk2YmRjYzY4NDNkNjgxYTdhNWE2NGYwNWZjMjNmMTliZjkzZjNlYzZiNDhmNzQ2NGYyOTI0NDhlMzI0NzUifQ"
         }
       ]
     },
     {
       "id": "claim_7fe2b328140c4dd496b88d257b831e10",
-      "statement": "AccountMerge moves a retired profile's attendance and RSVP rows to the survivor except where the survivor already has a row for the same operation, in which case the survivor's row stands.",
+      "statement": "AccountMerge moves a retired profile's attendance, RSVP and planned tactical call sign rows to the survivor except where the survivor already has a row for the same operation, in which case the survivor's row stands.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/account_merge.ex#L269-L285",
-          "version": "repo-lines-v1:sha256:41f37fe2998c31ff4db7589ac666aed316cc9645a4bfefcd0d460186c59d28e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzYjQyNDA2NmVkMTA2ZGUzMmY1MGYxYmQ0OTU4MTY0MmQzOTYwZDdiY2I3MTkwZWYzODM0YzI0ODk3YzA2OGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MDRjNDI2OWU5NDUxNmIyOTY1NDY0ZTFjZmE1ZjAzNzU1MmY0MDc3YjczYTYzMjk5NjUyZThjNGUxYWY4MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY5NDQzNmNiNzA3ZmM4MDIxZWQwYmI2OWZmZmVkM2RiMWExYmZmYjRmYjgxYWVmNWQ2YTFmMzZjZWYzNDE0Y2EifQ"
+          "resource": "repo://lib/mc_emcomm/account_merge.ex#L276-L292",
+          "version": "repo-lines-v1:sha256:78ecd633e3fce2f472190ce410a12223786a269a85e68a0c16f421443d32ad6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyNWJiYzEyMTcyMDU1NjVhZTg3NTdjZDQzNTRhYmFjYjRlY2Q2YTU4ZGZlMzI5NGM3YzNkM2FlYzA3ZTdlZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3MTQwZGUzOTg5NDk0OWYyZTljNjU5N2M2YTQyM2Y0MDM3NzUxN2Y3OGFkODFkYTFiYzFjNGJhYzU5OTA1MzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmZmNjNDA2YzY1MDA3NWQ2OTJkMjgwNmJhZTIyZGIwN2U5N2ZiZjM1MTJlMTdhZDg0OGJhMjRmOGQ5Y2Q0N2IifQ"
         }
       ]
     },
@@ -233,10 +249,84 @@
           "version": "repo-lines-v1:sha256:4d7354722b315e0e22bae7c5a4a4ae8596dd3fb272a6124e8b5f2001ca5b76cb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZDcyMTFhMTAxZjdkYmFjMWQ3ZDVmYzI2NzA1OTBmZDQ3ODU5OTIyY2Q5ZGZjNWRhNWIxYjE5M2QxYmEwYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_adcafb995e24420d8a5cb250b0d52ce4",
+      "statement": "Planned tactical call signs are per-operation, per-member names normalized and bounded to 32 characters, unique per operation case-insensitively; Operations.set_tactical_call_sign/3 replaces a member's plan and a blank value removes it. The plan is only a default: Net.check_in uses an explicit name, else the station's last stint on the net, else the member's planned name (dropping a carried-over name another open station holds), and Net.assign_operation applies it to open check-ins lacking one, but later plan changes never rename stations already on the air.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L213-L250",
+          "version": "repo-lines-v1:sha256:819bf645a71fe8c959f356dcced61cdbee4b7d0368f0ea83450918d29b0dc98d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyMzY3MDczNmU0NGM1MDdjNzljNWM2NjA1YjZmNDUzZDc2Yzk2YmYxNTgwN2RmYzhmYmIxNzMwYjYyYjhhYTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5M2I0NGNmOGFiMzM5ODcwYTM2YTlmNWZhOTQzODlkZDZmMGNjODMyNGFhNmI1YTk1YmE2MzQzZDkyMjU0OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmOTI3N2YzNGZjYTI5ZmE0YmU3YWVkOGZlMmJjNzRhYWY5ZjMxZGJlZjU4NzQxMjQ5OWZkMTNlNTlkZGRjNjcifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L352-L400",
+          "version": "repo-lines-v1:sha256:0dea7665e3be2e66958107f31e1f58f3845dc4909a7c881db823acf256e1c024:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZDUwNjUwMjI5NDU3ZWI0OTIzNTBhNTM2OTFjNmU4ZGExNzVhOWFlODkxMDYzZTE0ZDgxMGU5NGQyMTU3MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyYWUxZmFlNDI0ZWEwMzI3OTg4MWRkZmE5OGVkMDg2MDkwNTBlYjVhYjUzZDFlMjA1Y2QzN2JiZGQ4YWU0MmIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L688-L704",
+          "version": "repo-lines-v1:sha256:c6e1828ee5f0f2c66ba6f0e67a7cbf7467006251c1da150227e17e628ef366dd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZDhkNmU0MDIzYmZiNGQwOTVmYzczYWU1MWZhMWViOWIzODIyZmQ4ZjcwOGI0ZDYzNTQ4NjQxZmI4YWE5NDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1YTVlYWFhYWY3ZmZlYTNjYzY1NTkzNzY4MzFkOWIxMGFiOGYxZWZlZjY1MTNlMmYwMDgyMWZlOWFmMzhmZWEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/operations.ex#L532-L604",
+          "version": "repo-lines-v1:sha256:ebb4da32d0719c8b376184c2ef44892a7e33a4bbc1246f959f319443311550aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMGU2NDg3OWM2NTBlNmFhZDVmYWUwZTZmNDVkOWYyZmM4OTIxYWUyZGI1ZGE5MDM1OWI5ZGQwMDBjZWM3OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyYWQxZjQ4YjYyMGI1YmRmODZmZjM2YjNjMGRkZDIxNGUzMTU5MWJmZTQ3OWIwYzk0ODczYWM1Yjc1YTVlMmYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/operations/operation_tactical_call_sign.ex#L1-L38",
+          "version": "repo-lines-v1:sha256:e24bcb4a08a69be8e290d88ddb839d373eff80f05c0e36208266e85c7bd38f81:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4ZjRjNTE3ZDVkZWViM2U0Y2E0OWRjZjkyYmZlZDMxZDhjNzUwMWRmMDVmZGM0NjNjMDk0ZDQ4NjMyZTcwMWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/tactical_call_sign.ex#L1-L39",
+          "version": "repo-lines-v1:sha256:2f3a2d4c83c3cf765004be14ee5241c5aa09a0d28ddec3b360a9e16e7feaac07:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MTU1N2YyODg1ZWJlYWVlMGMyYzA1YzNhY2M5ODU3YzYyNWJjMTg1ODYzYTBkMDBjYmM0OTlhNzllNjY0YzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d3e25ed6b509497f91d5b16d0de3a76e",
+      "statement": "The member operation page's Nearest stations button ranks, for a chosen location, the open positioned check-ins of the nets on the air for that operation via Net.nearest_stations (ST_Distance, ties by call sign, limit 10, one row per call sign, with an unlocated count), and falls back to Members.nearest_members (approved members' QTH) when no net is on the air; it re-ranks on check-in and net-change broadcasts.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/members.ex#L378-L417",
+          "version": "repo-lines-v1:sha256:98daac40af7094675415686dbb37cd6b054f56ff7bba037dba4f99b734aa1948:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZWQ4MjIyNWMzMTI1MjQxZjgwMGYzMDdlNDg2YzhlNzVmMGM1N2RhNjE0NTNmY2I3ZjcwZGFiNzk4MjhjZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4OTAzYjdhNTRlZDQwYmE1ZTNmMjAwMmI0OTdjZjAwZWQzNDQxZjMxYTIzMmZmOTBhMTY0ZjJlM2Y2Yjg1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxNWU5OGE5YWUxNjQxNWEyYTFiM2Y1ODkxYjIwYWExMjc4Njk3YzRiNjRiNjc2MjVmZGM1MDA1ZTZmZDFhZjMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L424-L500",
+          "version": "repo-lines-v1:sha256:807760f51fe05c267740aa9e9b953cadeeca734e5eb46e72753c217101743082:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ5MDgyMmNlNTI5MmE2YjhiNDRlMGNjMTA4MmFkZGQxYTBjNmY5MjBhYTkyZDc0YTIzNmU2MTYzM2E3MGY2ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4M2NkMDJlOWRjNTk2YjljMDBkMWM5ZDY5MzUyYmMxZjUzZTZhYWY4ZDQxYzA2OTYyZjNjNGY3MmY1ZTg2YzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZTQxNGQ2OWMzMTBhMGRjZjk2NTk2N2UyMmYzOWViOTc2OGMzNmFmNzhkNGQ4NTFlODk0Y2NjYmE3MWFhMTEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L350-L357",
+          "version": "repo-lines-v1:sha256:a8bf8c092e75af8d3c26c869c1eb1b0f217010dc41c52f1548874bcc4fe2f256:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmIwZTVhZTg5NzgwMzAzOWNlOWI0ZWQyY2U5Y2FhNGRlYjBhYzQ2YTAzN2FmYjlkYjliMmE4NmQyZmQ5YjEzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmJlOTQwMWZiMGM0NTA5NWI2YjMxMjkzZGI0Y2Y0YmE4MmU5MTQ4MDBkNGM1MWQ5ZmZmNDhjMTgzZDYzODBkYiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L36-L90",
+          "version": "repo-lines-v1:sha256:51fa60edf1616fdab56473ccd48486c7aed4bc12a77925da6448db660c6bc1fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkODM2MzUzZmY0ZmU5ZmU0N2IyMDhkZmUxYmZiZDY0N2NlZDEzMWM5MzA4MmM0YjFkMDAxODcxNmRjNGNlZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjNGU3MmQzYmU2MTViMmNhZjE2ZmY1NTVhN2IwMjEwZDA1MGI2OWI0YWM4YzY2ZmFhNzdkOGM0OWMzNzBiZDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiZGNmZjliYzI0ZDk5N2ZkZTNlOTcwYmFjY2ZiMTM4MjBmZDEwNDljY2FjNzM2ZWFlMWIzYTJjN2IwOWI3M2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c3731e1814174d34b7c7b028b7ff214d",
+      "statement": "The admin operation editor manages tactical call sign plans (set_tactical only for approved members with a non-blank name, remove_tactical) and shows routes read from GPX attachments; saving a .gpx attachment immediately reads it into routes and offers its waypoints as optional locations, with routes withheld from the public operation page.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L556-L592",
+          "version": "repo-lines-v1:sha256:97294b843eef256a1968e83f4241c1e883f4db65b20f86f99f81fc2f165f3601:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmYWU3OWFkNDk2ZDQxYjZiNjNmNzVhYjkyZWYwZGYyM2IxZDhjMGJlZjIzZjdkNGFlMjljOWYyMmYyZDdhNTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiYzI3MWQ5NzFkZTlkMTFmOTI3NjQ0NDA3NDM5MDU4NzI0MzhlODIxOWU0ZGFjYjUzY2E0YmM0ZjBmYTg4OGYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L740-L790",
+          "version": "repo-lines-v1:sha256:4ab55ec32624353dc44ffa3a4260249885d140cfaa7a6f022513a621d36cb46d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNTA3ZTc4NjNlYmY1OWQyNjk4NjYwMDhhMDY5YTY2OWIzZjY5OGQ1MWVmMzIyZjhmZWFlZDI1M2E2ZGE4ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMGRmMWE5NjljN2VlZTgxYWNlNzk4MTc2NzZkNWZiYjE5YzY5YmY2NDc0MmVjNDIwYjhmY2NmMjBhZWY1MDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4MTdkZmE1YzRkMjhkYWNlNGNiMTRkNmI0ZDk0ZGQ1ZTYzZDFmNDdlNTkxMjRmMmNmMWVhNWQzZDBmN2E4NDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxZTkwNzI5ODE0YmMxMGJhOTEzM2U3MDkxNjBiNDVkNjAxNzRmMWU3NDJhMWU1ZTMyZDJkYjFlNTczMDhhYzgifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/public_show.ex#L1-L67",
+          "version": "repo-lines-v1:sha256:0cda0b78d5bd161e66336217baccce2d7e57c019ffdb1618b0849a9c887fbdc2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkMGM3ZWUwYzFiNmY1YzQwOTAwZGRkZWZlYjEyYzZmYWFlNzBhMjZlMjBiYzVkNTY0NzE2M2YyNDkzNzcyNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs#L22-L36",
+          "version": "repo-lines-v1:sha256:3d758ce37b80e4d77fb5ed5633ae690266f9cd79b6aef9089cde6c59a89d1e24:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2MGQ4MGVhNzY3MTI5Mzg0NWFmY2IyNDM2ZmI0YTUwNWY1YWNjNTMxZWRjMTY4Y2E0MmRlODY3MGI4Y2VkZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMDE3MDIwNjMyZTljZTIzYzNjMjE2MzExNDQ0YmFlMDg2YTNlNDAzMGEyZTA5Y2MwMmY0ODdiMDVlOTJlYzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3MGJjY2IxNTcwMjBhYzA3NGU3M2Q3NGE2YThhZjNhMmI0NjkxNTQwYjg2NTJhMGY5NzU4MmY3MTdhNDRhNzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1ZDhhYmJjZWFlNDM3NDlkOWZhYmVhZjE0YWI3ZDQwODVmMzgzNGU1NjM2OTgxOGE1ZmFhMGE0ZDlkMDUzZDgifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

@@ -5,7 +5,7 @@ description: Step-by-step guide to adding a LiveView or controller route in McEm
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -19,6 +19,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/app_live/dashboard.ex
   - id: openwiki-source-c9827791916554caceac2b93
     resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
+  - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
+    resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-a2f2d896f3d61c0e2c8413e4
     resource: repo://lib/mc_emcomm_web/live/param_helpers.ex
   - id: openwiki-source-291e64a593dcc1d316bf823a
@@ -35,7 +37,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-e1f395dcb87108643e23efba
     resource: repo://test/mc_emcomm_web/seo_metadata_test.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Adding a LiveView or Route
@@ -102,7 +104,23 @@ A new gate type (for instance a requirement for recent authentication) is a new 
 
 ### Handling `ActiveNet` messages
 
-`ActiveNet` subscribes to net changes when the socket is connected and re-reads the active net on `{:nets_changed, :session_started | :session_ended}`. Its `handle_info` hook **halts** on every `{:nets_changed, _}` message, and passes any other message on. A new LiveView that needs the other `:nets_changed` reasons (check-ins, keyword edits) must attach its own hook before `ActiveNet` runs, because the later `handle_info/2` of the LiveView never sees those messages. Net pages avoid this by subscribing to a per-session topic (`Net.subscribe(session.id)`).
+`ActiveNet.on_mount/4` assigns `@active_net`, subscribes to the global `nets` topic only when the socket is connected, and attaches a `:handle_info` hook named `:active_net`. That hook re-reads the active net on `{:nets_changed, :session_started | :session_ended}`, **halts** on every `{:nets_changed, _}` message, and passes any other message on. A plain `handle_info/2` in the LiveView therefore never sees any `{:nets_changed, _}` message (the SPEC PubSub contract lists the reasons: `:session_started`, `:session_ended`, `:keyword`, `:operation`, `:checkin`, `:aprs_checkin`).
+
+If the page needs those messages, do not use a bare `attach_hook/4`. It would run after the `ActiveNet` hook, which has already halted. Call `ActiveNet.attach_before/3` from `mount/3`:
+
+```elixir
+socket
+|> ActiveNet.attach_before(:operation_nets, &handle_nets_changed/2)
+```
+
+`attach_before(socket, name, fun)` detaches the `:active_net` hook, attaches `fun` under `name`, then re-attaches the `ActiveNet` hook behind it. Rules for `fun`:
+
+- It receives every `{:nets_changed, reason}` before `ActiveNet` does, and it must return `{:cont, socket}` for them. Returning `{:halt, ...}` would starve `ActiveNet` and leave `@active_net` stale.
+- It runs before `@active_net` is re-assigned on `:session_started` and `:session_ended`, so query `Net` rather than reading `@active_net` in it.
+- It must run after `ActiveNet.on_mount/4`, which is why it is called from `mount/3` and not from another `on_mount` hook. `name` must be an atom and `fun` a two-arity function.
+- The only current caller is `OperationLive.Show` (`:operation_nets`, reacting to `:session_started`, `:session_ended` and `:operation`; see [Tactical call signs and nearest stations](../concepts/tactical-call-signs-and-nearest-stations.md)).
+
+Pages that only need check-in traffic for one net avoid the hook entirely by subscribing to the per-session topic (`Net.subscribe(session.id)`), as `NetLive.Show` does. Unsubscribe from per-session topics that the page stops following.
 
 ## 3. Write the LiveView
 
@@ -123,11 +141,11 @@ Payloads from `phx-click`, `phx-value-*` and URL params are client-controlled. [
 - `ParamHelpers.known_id/2` additionally requires that the id belongs to one of the records the socket already rendered. This stops handlers from acting on ids the page never offered. It also stops a per-record upload name such as `:"course_evidence_#{id}"` from creating unbounded atoms out of event payloads. `AppLive.Profile` uses it for capability and course events.
 - Handle the `nil` result explicitly (decline the event, or flash an error) instead of passing it down to a context function.
 
-SPEC §22 records two net-page handlers that still call `String.to_integer/1` directly. Treat that as a known gap, not a pattern to copy.
+SPEC §22 (open questions) records that the net page still calls `String.to_integer/1` on client-supplied ids, in `find_checkin/2` and `assign_operation`; `NetLive.Show` does so today. Treat that as a known gap, not a pattern to copy.
 
 ## 4. Stable element IDs for tests
 
-Tests assert against IDs and semantic selectors, never against raw HTML strings (SPEC §18). So that a test can find an element:
+SPEC §18 (Testing) requires tests to assert against key element IDs and semantic selectors, never raw HTML. So that a test can find an element:
 
 - Give each form, list, modal and key link a deterministic `id`. Existing examples are `#dashboard-directory`, `#leadership-list` and `#position-<id>` on the About page, `#registration_form`, and `#nav-home`.
 - Give each repeated row an id derived from the record (`position-#{position.id}`), so a test can target one row.
@@ -192,7 +210,7 @@ Test conventions:
 1. Pick the audience, then the scope prefix, pipeline and existing `live_session`.
 2. Add `live "/path", Module, :action` to that session, using verified routes elsewhere.
 3. In the LiveView: `use McEmcommWeb, :live_view`, set `page_title` (and `meta_description` or `noindex`), and render inside `Layouts.app`.
-4. Coerce event ids with `ParamHelpers`, and subscribe to PubSub only when connected.
+4. Coerce event ids with `ParamHelpers`, and subscribe to PubSub only when connected. If the page needs `{:nets_changed, _}` reasons other than start/end, attach its hook with `ActiveNet.attach_before/3` from `mount/3`.
 5. Put stable IDs on forms, lists, rows and key links, and follow SPEC §23 for labels, buttons, dialogs and map equivalents.
 6. For a public page, add it to `@public_paths`. For a private page, check that `robots.txt` already covers the prefix.
 7. Add one gate test per outcome, the page's feature tests, and SEO assertions. Then run `mix precommit`.

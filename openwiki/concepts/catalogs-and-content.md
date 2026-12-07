@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -17,6 +17,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/admin_live/document_index.ex
   - id: openwiki-source-c9827791916554caceac2b93
     resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
+  - id: openwiki-source-112ae89c7ab640ca9e77d8c0
+    resource: repo://lib/mc_emcomm_web/live/net_live/show.ex
   - id: openwiki-source-c0c5346a7af12713e3043fc7
     resource: repo://lib/mc_emcomm_web/live/public_live/about.ex
   - id: openwiki-source-dfc5517edb8a43fb8729406d
@@ -41,10 +43,18 @@ sources:
     resource: repo://lib/mc_emcomm/courses/member_course.ex
   - id: openwiki-source-14d03e67138046fd18cee031
     resource: repo://lib/mc_emcomm/locations.ex
+  - id: openwiki-source-823fa2b2aea704623f686fe4
+    resource: repo://lib/mc_emcomm/mcp/tools/create_location.ex
+  - id: openwiki-source-75cf31cf8ca0ff4e1ac1fafb
+    resource: repo://lib/mc_emcomm/mcp/tools/list_locations.ex
+  - id: openwiki-source-e91249d89a3dabfbb92a9f48
+    resource: repo://lib/mc_emcomm/mcp/tools/update_location.ex
   - id: openwiki-source-68120bc981fe8db39036d319
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
     resource: repo://lib/mc_emcomm/net.ex
+  - id: openwiki-source-44a1ee6ac714bb94da35c5b8
+    resource: repo://lib/mc_emcomm/operations.ex
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-95d72e87c03f686e31dfe910
@@ -53,7 +63,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -81,7 +91,11 @@ Related pages: [Storage and Uploads](../architecture/storage-and-uploads.md) (pr
 
 ### Default locations
 
-`McEmcomm.Locations` manages `DefaultLocation` rows: named map points, such as county rally points, ordered by `position` then `name`. They are chosen at net check-in as a location snapshot. `Net.aprs_filter_inputs/0` also includes every default location's point in the APRS-IS filter, but only while a net is active. Admins edit them in `AdminLive.DefaultLocationIndex` with a map picker.
+`McEmcomm.Locations` manages `DefaultLocation` rows: named map points, such as county rally points, ordered by `position` then `name`. They are chosen at net check-in as a location snapshot. `Net.aprs_filter_inputs/0` also includes every default location's point in the APRS-IS filter, but only while a net is active. Admins edit them in `AdminLive.DefaultLocationIndex` with a map picker. The MCP connector can also list, create and update them (`list_locations`, `create_location`, `update_location`).
+
+**Default locations versus operation locations.** The two are separate tables. A default location is a global catalog row. An operation location belongs to one operation. On `NetLive.Show`, the check-in and edit-check-in selects offer the member's QTH, then every default location (value `default:<id>`), then the locations of the operation the net is assigned to (value `op:<id>`, labelled `<operation title>: <name>`). The APRS filter likewise adds the points of each active net's operation on top of the default points.
+
+**GPX waypoints.** Waypoints found in a `.gpx` operation attachment are *offered* as locations and are never imported automatically. `Operations.import_gpx/1` returns them with usable names, and `Operations.import_waypoints/3` adds the admin's chosen ones as **operation locations**, not default locations. Names are unique per operation, so a waypoint whose name is already in use is skipped and re-importing the same file adds nothing. Once imported, they appear in the net check-in selects through the operation. See [GPX Routes](./gpx-routes.md) for the parsing and import flow.
 
 ## Member records and verified flags
 
@@ -141,7 +155,7 @@ Home, About, Training, Calendar and Donations are not CMS-backed. As `McEmcomm.C
 
 `PublicLive.About` is the dynamic exception. It renders `#leadership-list` from `Members.list_positions/0` (name and call sign per approved holder, or "Vacant"). It also hard-codes the meeting cadence (fourth Thursday except July, August and December), the Thursday 7:00 PM local weekly net, contact addresses and social links.
 
-> **Leadership-confirmed details.** The repeater and net facts in `#weekly-net` and `#repeaters` are leadership-confirmed. They are the primary 2 m repeater W2ARM at 146.610 MHz (-0.6 MHz offset, PL 110.9 Hz, Cobbs Hill, FM and P-25), the 70 cm W2ARM at 444.450 MHz (+5 MHz offset, PL 110.9 Hz), the callsign change from N2MPE to W2ARM, and the meeting and net schedule. Per `SPEC.md` they must change **only on instruction from leadership**. Do not "fix" them from third-party listings, which may still show N2MPE. `about_test.exs` asserts that W2ARM appears in `#repeaters`.
+> **Leadership-confirmed details.** The repeater and net facts in `#weekly-net` and `#repeaters` are leadership-confirmed. They are the primary 2 m repeater W2ARM at 146.610 MHz (-0.6 MHz offset, PL 110.9 Hz, Cobbs Hill, FM and P-25), the 70 cm W2ARM at 444.450 MHz (+5 MHz offset, PL 110.9 Hz), the callsign change from N2MPE to W2ARM, and the meeting and net schedule. Per the Public pages section of `SPEC.md` (leadership confirmed them on 2026-09-04) they must change **only on instruction from leadership**. Do not "fix" them from third-party listings, which may still show N2MPE. `about_test.exs` asserts that W2ARM appears in `#repeaters`.
 
 The public pages are routed in the `:public` live session at `/about`, `/training`, `/resources`, `/calendar`, `/donations` and `/operations`. `/` is a controller (`PageController`).
 

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6246984059c03ee967e71f74a21860918265f6f12ac42d17074fe147c9569df5",
+  "pageVersion": "sha256:a1883a736bb293461565262878d91e8116665cc5cb638846c7a1450ae13b07c7",
   "claims": [
     {
       "id": "claim_df496557f2644b79bd3f1eaec06abb03",
       "statement": "Fly deploys use the bluegreen strategy with release_command /app/bin/migrate, so migrations run against the database the old version is still serving and old and new code overlap; this is why CONTRIBUTING.md requires expand-contract (additive migration, roll out code, contract later; never change schema and dependent code in one step).",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L249-L252",
+          "resource": "repo://CONTRIBUTING.md#L248-L251",
           "version": "repo-lines-v1:sha256:4375fdcf18aee5e8ec9a259529f34efd98370e8db2f66b493696e88d7b48b228:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDUwM2NjODYzMjFlYzAwMzkzOTBiZjY5NmM2NWQzN2FiMjFkYzE1NTU1YTVlMmMxNDdiNjU4NDNlNTdmZGVmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTAxYzM3ZDFmZDBkMjJiNDU5MTlmYTMzZTg0NzkwMGM2NjFhYjkxZTJjNDQzMTM5MzdiZTQ4ZDZmNDdkYTE3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTY3ODk5YjRlZThkNTYwN2QyNjg4YjUwMzQwNjQ5Mzc4OWVlYTBlZTRkOWE4NDc1MTUyYWE1Zjk4NDFiMjdkOCJ9"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L93-L98",
+          "resource": "repo://CONTRIBUTING.md#L92-L97",
           "version": "repo-lines-v1:sha256:2032c4a0e413deca12e767a891a7606af8ce2fbce57231888f82e331d8727f8d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWMyMWMyYWY1ZTM0YWMzYzY1ZWZhOTU0ZjVmY2IwMDM4NDNlOGI4NTZkZTY0MjdhZmVhMjc2YTI3ZDcxMjNiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxZGM1ZTk5ZjRiNDczNzMyNWZhYWQ5N2M3M2NlZGZjZGMzN2I1N2ZlMjg0MTFjNTBjMjZkZTgzODBhMzJiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkyMGI3ODg2ZGNjYWRhOTAzM2QyNGExNjViNTcwZGNkY2RhYmZmYjc3ZWI3OGIxZDI2YmJjNGI3MWMyZWMwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmNjZmI1MjMyMDMwNzgxMmU3YjM3YTc0ODk2MjliOGUzOTA2NmI1NWVlYTg5NWMyNGU0NDNhMTJhMzJiM2E1NCJ9"
         },
         {
@@ -25,14 +25,14 @@
       "statement": "Concurrent index rules: indexes on live tables are created with concurrently: true outside a transaction using @disable_ddl_transaction true and @disable_migration_lock true; CHECK constraints are added NOT VALID then VALIDATEd in a later migration; slow DDL sets lock_timeout/statement_timeout; the Ecto default :table_lock migration lock is kept with :pg_advisory_lock opt-in.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L93-L106",
+          "resource": "repo://CONTRIBUTING.md#L92-L105",
           "version": "repo-lines-v1:sha256:36ebe9b714c06f24c145e542377c4dd47af7695cac0658ff5a533e1ebf29091c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMjFjMmFmNWUzNGFjM2M2NWVmYTk1NGY1ZmNiMDAzODQzZThiODU2ZGU2NDI3YWZlYTI3NmEyN2Q3MTIzYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4N2MyYjg5NzMzMDRhZjM4MzBkMDkwNDI5ZTRjMTgxNzhhNTNmNGZmMjQ3YTQ3ODZhMWIxYmE3ZDA3NGJiYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MjBiNzg4NmRjY2FkYTkwMzNkMjRhMTY1YjU3MGRjZGNkYWJmZmI3N2ViNzhiMWQyNmJiYzRiNzFjMmVjMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNWMxNjk0ZWMyNmMwMGUyNzVkZDc2ZTI2MmIwYjhmM2U2MjA4NTNmMzFmZmU2N2RhZTFjNzNmMTZjZGQxNDkifQ"
         }
       ]
     },
     {
       "id": "claim_1a099db7053d4b9c872703e14f00f9a9",
-      "statement": "Existing migrations after the baseline follow the expand-step pattern: brand-new tables build indexes inside the transaction, nullable columns without defaults are catalog-only changes, and indexes on existing live tables (members directory name index, net_checkins idempotency key unique index) use concurrently: true with both disable flags; each states there is no contract step.",
+      "statement": "Most migrations after the baseline follow the expand-step pattern and state there is no contract step: brand-new tables build indexes inside the transaction, nullable columns without defaults are catalog-only changes, and indexes on existing live tables (members directory name index, net_checkins idempotency key unique index, sightings user_id index) use concurrently: true with both disable flags. The exception is record_user_on_sightings.",
       "evidence": [
         {
           "resource": "repo://priv/repo/migrations/20260903111135_add_totp_to_users.exs",
@@ -53,6 +53,10 @@
         {
           "resource": "repo://priv/repo/migrations/20260927203010_add_directory_name_index_to_members.exs",
           "version": "repo-file-v1:sha256:41b997087939894f68de0f8f57f051ad7dbaa261e08c7d766525af631a0ee0d4"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261129210510_index_sightings_user_id.exs",
+          "version": "repo-file-v1:sha256:2931902986707f1980cc6b99fe143d3de71ee57a9aaef495e5c1891903918ab0"
         }
       ]
     },
@@ -61,7 +65,7 @@
       "statement": "Production migrations run through rel/overlays/bin/migrate (eval McEmcomm.Release.migrate), which starts :ssl, loads the app, and for each repo in :ecto_repos runs Ecto.Migrator.run(:up, all: true) inside with_repo, matching {:ok,_,_} so failures raise; McEmcomm.Release.rollback/2 runs :down to a version; mix ecto.migrate must not be used on a prod box.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L105-L106",
+          "resource": "repo://CONTRIBUTING.md#L104-L105",
           "version": "repo-lines-v1:sha256:e5d55cdf573a3958a71217b4f08c3883bca1ae52222bbb5085c07540cec19fd2:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JlMzQ3ZWRhZWRhNTIwNzIxNmZhMWI5YWY1MzNjNmVkZDBkMDc1YTZjYTQ5MTc5NjYwODUwZTFkYTc5MTZkNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg3YzJiODk3MzMwNGFmMzgzMGQwOTA0MjllNGMxODE3OGE1M2Y0ZmYyNDdhNDc4NmExYjFiYTdkMDc0YmJhMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcyNzJmZjgwNjJmOTdkNzg2MTM4ZGU0MWM3OGI2MWFhYTFhZDY2ZGY2ZjE2MjYzYmM4YzcxZjIyNDFkZGJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U1YzE2OTRlYzI2YzAwZTI3NWRkNzZlMjYyYjBiOGYzZTYyMDg1M2YzMWZmZTY3ZGFlMWM3M2YxNmNkZDE0OSJ9"
         },
         {
@@ -87,7 +91,7 @@
       "statement": "The baseline migration creates the citext and postgis extensions and uses geography(Point,4326) columns, so plain Postgres cannot run the app; Fly Managed Postgres's schema_admin role cannot create postgis (not trusted) until it is enabled manually in the dashboard, while citext is trusted; McEmcomm.PostgrexTypes registers Geo.PostGIS.Extension on the Repo.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L16-L20",
+          "resource": "repo://CONTRIBUTING.md#L15-L19",
           "version": "repo-lines-v1:sha256:784f8faeb88248f60697db4b7e1a1f4a8419a443dc639fa01c6d077036715264:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjRlNGRmZDFjOWVjY2ZjMDdlMjJhMDljOTQzNWRkZTE0YTVmMmI5OTAxYWJiZDRiNzljYTI1NDk0OWI3MzcxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWVlMWU0ZmVkYTBlNWQ1ZDQ4Njg3ZTMwNDdiZjVlYjk5MGUzYjg1ODllMjcwMGY2NTk1NjFmNzMyZmU1NGUwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2YzMmIyOTc3ZGRmMmNmZTVhODYzNzQ3NjZiZGQyMzk3YjY2MTgzYTU3OGFhNzY3ZjZmM2MwMWY3ZDAyMTI4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDdmNDVhYmU1OGQxZjlmZjU3MmM4YjQxYWE3MGYzMmYwMjU3NTU3NjIyODI0NThhNTE1YWZlZWQxZjI1NDQ5OCJ9"
         },
         {
@@ -135,18 +139,66 @@
           "version": "repo-lines-v1:sha256:ea09ec938fcef91b9f51229bf5ccff55e55caa237b26c39f1b4995af8cbdcb4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMyNGNhZTgzNTUyN2YzNWZiYWU4NWQ1ZDc4YTZhY2E5YjAwZWMyOGUzNjFlMGNjN2NlMTg3NzJkNDFmNzlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWM3NjNjZjUwODUzZmZjYzQ1YWVkNDRjM2EwNGM3YmM3OTMyOGMxMzNjNTI4YmI0YzUxNDU2ZDRkM2FlZDA2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U5ZDA0NzdjZTdmYTFiZGE3NjViOGYwMDBlNjExZjIxZmU3MjhmYWZmYWMzYzZkMWEyODRlNDkzMmM1ZjlkMSJ9"
         },
         {
-          "resource": "repo://mix.exs#L180-L184",
+          "resource": "repo://mix.exs#L181-L185",
           "version": "repo-lines-v1:sha256:54f1a202e57cc330876a2b79d0ad003b3b0ba67f2a98fd8d2ecdf39f059f7369:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE1MjdkNDYwYjA2NzQ1NGY5NjFmOTY3MTg1NDM4NTU3ZmY0NmNjOTI1MDI1OWM0YzNjYzYzNjRlZDUzZjFmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRmNmNlYzhhMjgyMjIwYjE4ZmFkNzhjYzVjZjM3ZDE5ZDEzMzBlYTlmZDg1OTQ4ZjYxODFiMTc3ZDQ3MzU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2IyN2M3NDFlNDlmYzhmYTQwYThiMzcyMzIwMjM5NjBkNDM3ZGI3NTZmNTY0N2FhZDNhNWE3YTgzZjIwNGJjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMzNDYwYjU5YTRkOTExOTdlYzA1OTg3MGQ4ZjNiYzNmM2Q0ZDgwYWEwMTFjOTk1YzM1YzZjZDMzYTdlNTYwNyJ9"
         },
         {
-          "resource": "repo://mix.exs#L59-L60",
+          "resource": "repo://mix.exs#L58-L59",
           "version": "repo-lines-v1:sha256:4d29c78715bdb09d048b53e75b2e29edac20bbc14d4214b3ee76c59d70874407:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE0MjYzNjQ2YmUwMjVlN2I3N2NhMjdjYjEzNGY5YzFhNTViNmM1NGMyNzk3MGQ3ZGFlMjVhMmQ1ZTNlZDc3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThjYzBjOTA0NjU5OWM4ODMyNjA3MGZiOTI0YjZmZTlhNWUwNjUzNmQ0ZDljY2NmMzBkMWE4YjU4MTg5Y2Q1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA3OTU0OTMwMTZmMmI1NDRhYTJjMzEzYmYzY2M3NzEyZmU4Mzc3MTE2NTY1ZDJkNGUzNTNjNmRhZDI0NTM0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2EzZjlkYWE1NzQ4NmJkMzQ5MGRmYTYzMjI5OGIyMmQ0NzdhMmEwZDM5ZDRmZTQ3OWNjNjQwMTM5YThkMjYyYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e864f8bab6b466fade024be832fdada",
+      "statement": "Migration record_user_on_sightings adds a nullable sightings.user_id (references users, on_delete nilify_all) and removes the five columns filled by the dropped ua_inspector user-agent parsing (browser_name, browser_version, os_name, os_version, device_type) in one release; the raw user_agent column from the baseline is kept. Its header admits this is not expand-contract, since previous-release instances fail to write sightings during rollout, and says not to copy the pattern once a production database exists.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L13-L13",
+          "version": "repo-lines-v1:sha256:7a2ad62488263041ba12ddf5f71f92df1ccee6d80dd40b1d3917fd12c58ae196:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EyYWQ2MjQ4ODI2MzA0MWJhMTJkZGY1ZjcxZjkyZGYxY2NlZTZkODBkZDQwYjFkMzkxN2ZkMTJjNThhZTE5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2EyYWQ2MjQ4ODI2MzA0MWJhMTJkZGY1ZjcxZjkyZGYxY2NlZTZkODBkZDQwYjFkMzkxN2ZkMTJjNThhZTE5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ZjZTc5Nzk0ZmEyNTg4Y2M4MzQ0NGU2NDFjODkwNzZmYTFmMDA5MWI2NTM0OWU3YjJmYzVkNzY2MjI4Njk3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjY5NjIzOWVhYTNkODI2MDE1NDI5NDkwZDY1ZDY4ZTc0MzU0ZWFkZDBhNTg0MjZhZmYxODUwZGFmNTRmYTY4YyJ9"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20260831000000_create_initial_schema.exs#L250-L250",
+          "version": "repo-lines-v1:sha256:5b2a4398682aeeddfcdd2bfeff2c8bd548c3ba98b9a5aa640b4fc884e1fa07ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIyYTQzOTg2ODJhZWVkZGZjZGQyYmZlZmYyYzhiZDU0OGMzYmE5OGI5YTVhYTY0MGI0ZmM4ODRlMWZhMDdhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIyYTQzOTg2ODJhZWVkZGZjZGQyYmZlZmYyYzhiZDU0OGMzYmE5OGI5YTVhYTY0MGI0ZmM4ODRlMWZhMDdhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmQ1MmMwMDRiMDU5YzAxNGJiMzIyNDRjMDQ1ZWRmMzU0NDE5MzE2OGIwZTI3NWE4MjJiOWFkOTM0ZTIzNzhlOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjYzNDNlZGI1NmIzMjI4YTExNTBiMTQzMWVmMzgwNDlmNDNlMWJlMmE4MzI3OTU5ODUxMDQ1MTEzNWM4YjlhMCJ9"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs",
+          "version": "repo-file-v1:sha256:a24935991bbad65a3f3882dff386cb3361f827ecd20abdecd9af2985f099288b"
+        }
+      ]
+    },
+    {
+      "id": "claim_fb404689c4c448d6b92c1921b415fd27",
+      "statement": "index_sightings_user_id is a separate migration that creates the sightings.user_id index concurrently with @disable_ddl_transaction and @disable_migration_lock, backing the foreign key (nilify on account deletion, re-pointing on account merge).",
+      "evidence": [
+        {
+          "resource": "repo://priv/repo/migrations/20261129210510_index_sightings_user_id.exs",
+          "version": "repo-file-v1:sha256:2931902986707f1980cc6b99fe143d3de71ee57a9aaef495e5c1891903918ab0"
+        }
+      ]
+    },
+    {
+      "id": "claim_31b7502f84994c6886156cedb11a937d",
+      "statement": "create_operation_routes is an expand-only migration adding operation_routes for GPX routes: foreign keys to operations and operation_attachments with delete_all (routes vanish with their attachment), a geography(MultiLineString,4326) path, length_m, and indexes on both foreign keys.",
+      "evidence": [
+        {
+          "resource": "repo://priv/repo/migrations/20261130000030_create_operation_routes.exs",
+          "version": "repo-file-v1:sha256:957d24228047a8f3af98eafddd834e10ebfcceb44cd8b3bfb82888ac0432e819"
+        }
+      ]
+    },
+    {
+      "id": "claim_e6431cc1602d4e9ca91cff276b5ac6ab",
+      "statement": "add_tactical_call_signs is an expand step adding a nullable, unindexed citext net_checkins.tactical_call_sign and a new operation_tactical_call_signs table with unique indexes on [operation_id, member_id] and [operation_id, tactical_call_sign] (one sign per member per operation, signs unique within an operation) plus a member_id index; it has no contract step.",
+      "evidence": [
+        {
+          "resource": "repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs",
+          "version": "repo-file-v1:sha256:f53bc8bea522974c76113de0c73861eeb8f383b2032979511d65748d5eff910f"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T19:27:26.390Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

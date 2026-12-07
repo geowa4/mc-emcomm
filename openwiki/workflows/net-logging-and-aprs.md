@@ -5,7 +5,7 @@ description: Step-by-step flow of running a net in the app, from starting a sess
 tags: [workflow, net-logger, aprs, liveview, check-ins]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T20:17:33.094Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-115ebdcb14c413bd2ee3071c
     resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
@@ -23,13 +23,15 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/add_checkin.ex
   - id: openwiki-source-cfe7f6d06dfc9af5a0f266e5
     resource: repo://lib/mc_emcomm/mcp/tools/end_net.ex
+  - id: openwiki-source-38cb76ab9fa769fca68c9f56
+    resource: repo://lib/mc_emcomm/mcp/tools/set_net_tactical_call_sign.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
     resource: repo://lib/mc_emcomm/net.ex
   - id: openwiki-source-052ff78c3ce089c0be2e0a9b
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-f7e03958e519528a282273a2
     resource: repo://lib/mc_emcomm/net/net_session.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 
@@ -81,7 +83,7 @@ The diagram shows writers feeding `McEmcomm.Net`, the two PubSub topics, and the
 - **Inputs:** a name (defaults to today's date; the console computes it from the browser's `tz_offset_minutes` connect param so it is the operator's local date, while `Net.put_default_name` falls back to the UTC date), a mandatory **APRS keyword**, and an optional operation.
 - **Keyword rules** (`NetSession.aprs_keyword_changeset`): trimmed, 2–32 characters, no whitespace, and unique among *active* nets via the partial unique index `net_sessions_active_aprs_keyword_index`. The keyword is matched later as a case-insensitive substring of an APRS comment, which is why it must be a single word.
 - **Operation:** only an operation whose window contains "now" may be assigned (`Operations.active_id?/1`, surfaced as "must be in progress"). The console lists only operations active at the present time.
-- **Side effects of `Net.start_session/2`:** inserts the session with `started_by_member_id` and `started_at`; sets `net_control_member_id` to the starter; if the member has a call sign, checks them in as the first roster row (a member without a call sign can still run a net but is absent from the roster); broadcasts `{:nets_changed, :session_started}`.
+- **Side effects of `Net.start_session/2`:** inserts the session with `started_by_member_id` and `started_at`; sets `net_control_member_id` to the starter; if the member has a call sign, checks them in as the first roster row through the ordinary `check_in/2` path (so the starter also picks up any tactical call sign planned for them on the operation; a member without a call sign can still run a net but is absent from the roster); broadcasts `{:nets_changed, :session_started}`.
 - The console then navigates to `/app/net/:id`.
 
 ## 2. Checking stations in
@@ -92,10 +94,11 @@ All paths converge on `Net.check_in/2` (manual and MCP) or `Net.record_aprs_posi
 
 1. The call sign is trimmed and upper-cased by the changeset; `match_member/1` looks up a `Member` by call sign and links `member_id` if found.
 2. A **location snapshot** is stored on the row (`location_name`, `location_point`), resolved server-side from a `location_ref`: `"qth"` (default, the matched member's home point), `"none"`, `"default:ID"` (a catalog default location) or `"op:ID"` (a location of the net's own operation). Unknown ids, or operation locations belonging to a different operation, produce an empty location rather than an error.
-3. The row is inserted and `{:checkin_added, checkin}` is broadcast on `net_session:<id>`.
-4. Note that `check_in/2` itself does **not** broadcast `:nets_changed` (only start, end, update, check-out, keyword, operation and APRS changes do).
+3. A **tactical call sign** (the name a station goes by on the net, such as `SAG1`) is resolved: an explicit `tactical_call_sign` wins; otherwise the station keeps the one from its last stint on this net, or else takes the one the net's operation plans for the matched member (`Operations.planned_tactical_call_sign/2`). An explicit name already held by a *different* call sign with an open check-in on the net is refused with a changeset error; an inherited name that someone else has since taken is silently dropped instead. See [Tactical Call Signs and Nearest Stations](../concepts/tactical-call-signs-and-nearest-stations.md).
+4. The row is inserted and `{:checkin_added, checkin}` is broadcast on `net_session:<id>`.
+5. Note that `check_in/2` itself does **not** broadcast `:nets_changed` (only start, end, update, check-out, keyword, operation and APRS changes do).
 
-The MCP `add_checkin` tool adds several guards around this: the net must exist (`Net.get_session/1` returns `nil`, so the tool answers "not found" instead of crashing), it must still be on the air (an ended net returns an error telling the caller to start a new one), and its human-friendly `location` argument is mapped to a `location_ref` by case-insensitive name match against catalog locations and then the net's operation locations, with an error listing the valid names when nothing matches. Its `idempotency_key` is passed through: a retry with the same key on the same net trips the unique index `net_checkins_idempotency_key_index`, and `Net.check_in/2` then returns the originally created row with **no** broadcast. The tool is annotated idempotent for this reason.
+The MCP `add_checkin` tool adds several guards around this: the net must exist (`Net.get_session/1` returns `nil`, so the tool answers "not found" instead of crashing), it must still be on the air (an ended net returns an error telling the caller to start a new one), its optional `tactical_call_sign` is passed straight through to `Net.check_in/2`, and its human-friendly `location` argument is mapped to a `location_ref` by case-insensitive name match against catalog locations and then the net's operation locations, with an error listing the valid names when nothing matches. Its `idempotency_key` is passed through: a retry with the same key on the same net trips the unique index `net_checkins_idempotency_key_index`, and `Net.check_in/2` then returns the originally created row with **no** broadcast. The tool is annotated idempotent for this reason.
 
 ### APRS: position beacons
 
@@ -108,7 +111,7 @@ A station checks in by beaconing the net's keyword in the comment of an APRS pos
 | --- | --- | --- |
 | Open check-in whose `aprs_call_sign` equals this exact station | `:moved`, pin moves, keyword not needed | `checkin_updated` |
 | Open check-in (manual, or tracked under another SSID) and keyword present | `:tracked`, pin moves and this station becomes the tracked one | `checkin_updated` plus `nets_changed(:aprs_checkin)` |
-| No open check-in and keyword present | `:inserted`, new row with location name `"APRS"` and `aprs_call_sign` set | `checkin_added` plus `nets_changed(:aprs_checkin)` |
+| No open check-in and keyword present | `:inserted`, new row with location name `"APRS"`, `aprs_call_sign` set and an inherited or planned tactical call sign | `checkin_added` plus `nets_changed(:aprs_checkin)` |
 | Anything else (no keyword, untracked station) | ignored | none |
 
 Consequences worth knowing: a home station and a mobile beacon under different SSIDs never move each other's pin; only the SSID that sent the keyword is tracked, and its later beacons keep moving the pin without the keyword until the operator leaves or the net ends. The row lock means two app instances receiving the same packet during a blue-green deploy, or a packet racing `end_session/1`, converge on one row and never revive an ended net (the transaction rolls back with `:ended`).
@@ -124,13 +127,18 @@ Consequences worth knowing: a home station and a mobile beacon under different S
 
 - **Leave** (`Net.check_out/2`) sets `ended_at` on the open check-in, keeping its start time so the roster shows joined, left and duration. It vacates net control if applicable, broadcasts `{:checkin_updated, ...}` and `:nets_changed(:checkin)`. The Leave button only shows for open rows on a live net, and the LiveView ignores a stale click on an already-ended row.
 - **Return**: the operator simply checks in again. Each stint is its own `NetCheckin` row, so the log preserves every join and leave. Via APRS, the same happens automatically: once the old row is closed there is no open check-in, so the next keyword beacon inserts a new row.
-- **Edits** (`Net.update_checkin/3`): call sign and notes can be corrected; the member link is re-matched when the call sign changes, and a non-blank `location_ref` re-resolves the snapshot (blank keeps the existing one). It broadcasts `checkin_updated` and `nets_changed(:checkin)`.
+- **Edits** (`Net.update_checkin/3`): call sign, tactical call sign and notes can be corrected; the member link is re-matched when the call sign changes, and a non-blank `location_ref` re-resolves the snapshot (blank or absent keeps the existing one, and the edit form's `"qth"`/`"none"` values are explicit choices). A present `tactical_call_sign` renames the station, or clears it when blank, and is refused if another station on the air holds it. It broadcasts `checkin_updated` and `nets_changed(:checkin)`.
+- **Naming a station from MCP:** `Net.set_tactical_call_sign/3` (used by the `set_net_tactical_call_sign` tool) finds the call sign's open check-in and goes through `update_checkin/3`; it returns `{:error, :not_on_net}` when there is none.
 
 ## 5. Ending the net
 
 `Net.end_session/1` runs a transaction that sets the session's `ended_at` and sets the same `ended_at` on every still-open check-in, so no check-in outlives its net. Only after a successful commit does it broadcast `{:session_ended, ended}` and `{:nets_changed, :session_ended}`. Any approved member may end a net from the page or the `end_net` tool; the MCP tool is a no-op for an already-ended net so retries are safe. After ending, `NetLive.Show` hides check-in controls and the map switches from "currently on frequency" to "everyone who checked in with a known location".
 
-Other session edits: rename (`:session_renamed`, no nets broadcast), keyword change (`update_aprs_keyword/2`, uniqueness re-checked, `session_updated` plus `nets_changed(:keyword)`), and operation (re)assignment (`session_updated` plus `nets_changed(:operation)`).
+Other session edits: rename (`:session_renamed`, no nets broadcast), keyword change (`update_aprs_keyword/2`, uniqueness re-checked, `session_updated` plus `nets_changed(:keyword)`), and operation (re)assignment (`assign_operation/2`, which re-validates that the operation is in progress, then gives every station on the air that has no tactical call sign the one the operation plans for its member, skipping names already taken; broadcasts `session_updated` plus `nets_changed(:operation)`).
+
+## 5a. Nearest stations
+
+While a net is live, `NetLive.Show` offers a "Nearest to" panel. The chosen place is a ref (`default:ID` or `op:ID`, resolved by `Net.nearest_target/2` with the same rules as check-in locations) or a point picked on a map. `Net.nearest_stations/3` ranks the net's open check-ins that carry a position by `ST_Distance` (geography, meters), ties broken by call sign, counting a call sign once at its most recent open check-in, and reports an `unlocated_count` of stations with no position. The ranking is recomputed inside `assign_markers/1`, so it follows every check-in, APRS move and operation change that reaches the page; a place that stops resolving (for example its operation was unassigned) clears the choice, and an ended net shows no ranking.
 
 ## 6. PubSub fan-out
 
@@ -141,7 +149,7 @@ Two topics, both on `McEmcomm.PubSub`:
 | `net_session:<id>` | `Net.subscribe/1` | `{:checkin_added, c}`, `{:checkin_updated, c}`, `{:session_updated, s}`, `{:session_renamed, s}`, `{:session_ended, s}` | `NetLive.Show.handle_info/2` |
 | `nets` | `Net.subscribe_nets/0` | `{:nets_changed, reason}` where reason is `:session_started`, `:session_ended`, `:keyword`, `:operation`, `:checkin`, `:aprs_checkin` | `Aprs.Client` |
 
-`NetLive.Show` subscribes only when the socket is connected. Handlers append or replace the check-in in `@session.checkins` and recompute map markers (`assign_markers/1`): live nets show only open check-ins; ended nets show all; markers are de-duplicated by call sign and coordinates. Because the originating LiveView also receives its own broadcast, the `check_in` and `check_out` handlers do not update the roster assigns directly. Session-level actions (net control, keyword, operation, end) also assign the returned session in the initiating view, while other viewers refresh through the broadcast (e.g. `end_session` reloads the session locally and others get `:session_ended`).
+`NetLive.Show` subscribes only when the socket is connected. Handlers append or replace the check-in in `@session.checkins` and recompute map markers (`assign_markers/1`): live nets show only open check-ins; ended nets show all; markers are de-duplicated by call sign and coordinates, titled with the tactical call sign when the station has one, and joined by a "Nearest to" marker when a place is chosen. Because the originating LiveView also receives its own broadcast, the `check_in` and `check_out` handlers do not update the roster assigns directly. Session-level actions (net control, keyword, operation, end) also assign the returned session in the initiating view, while other viewers refresh through the broadcast (e.g. `end_session` reloads the session locally and others get `:session_ended`).
 
 ## 7. APRS filter refresh
 
@@ -180,9 +188,9 @@ The diagram shows the `Aprs.Client` connection status as driven by filter refres
 ## Extending safely
 
 - A new mutation that changes active nets, their keyword/operation, or open check-ins with APRS tracking should call `notify_nets_changed/2` (or `broadcast_nets_changed/1`) so the APRS filter follows; a change that only affects viewers needs just the per-net broadcast and a matching `handle_info/2` clause in `NetLive.Show`.
-- New transports for check-ins (like MCP) should reuse `Net.check_in/2` rather than inserting rows, to inherit member matching, location resolution and idempotency.
+- New transports for check-ins (like MCP) should reuse `Net.check_in/2` rather than inserting rows, to inherit member matching, location resolution, tactical call sign handling and idempotency.
 - Packet parsing is isolated in `Aprs.Packet`; filter string assembly is pure in `Aprs.Filter`, so both are unit-testable without sockets.
 
 ## Tests
 
-Relevant suites: `test/mc_emcomm/net_test.exs` (sessions and check-ins), `test/mc_emcomm/net_aprs_test.exs` (APRS position rules), `test/mc_emcomm/aprs/{client,filter,packet}_test.exs` (client runs against a fake server, plus pure builders and parser), `test/mc_emcomm_web/live/net_live/aprs_test.exs` and `test/mc_emcomm_web/active_net_test.exs` (LiveView behavior).
+Relevant suites: `test/mc_emcomm/net_test.exs` (sessions, check-ins, tactical call signs and nearest stations), `test/mc_emcomm/net_aprs_test.exs` (APRS position rules), `test/mc_emcomm/aprs/{client,filter,packet}_test.exs` (client runs against a fake server, plus pure builders and parser), `test/mc_emcomm_web/live/net_live/aprs_test.exs` and `test/mc_emcomm_web/active_net_test.exs` (LiveView behavior).

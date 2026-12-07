@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ad5f426ab834566647bf85f30f1315c5c9b04bda8ef6dd02af7605c54bf6fc3a",
+  "pageVersion": "sha256:b20ae531c57a730650908df6c2d25238d1970af13a1451378232f2566094b761",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
@@ -21,11 +21,11 @@
           "version": "repo-lines-v1:sha256:04246ddaa588d4009ef1a90d5020f9a0d7ede760766425554b81ae6cce777d38:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzZkNGYwNDk0M2YzY2U1YWViNWNlNGZiNTA5ZTE4NzY5NzNhYjM2MTRhOGQzMzkyNTI5M2Y0ZWFlNDVkMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyODliNDA2ZWE3OTFkN2FiYjhkMDc0MTI5YzI5Y2Q3ZDhjNGFhOTc4ZDAyNTI4NDlhOTIxMGI1ODQ2NGI4OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://mix.exs#L148-L173",
+          "resource": "repo://mix.exs#L151-L176",
           "version": "repo-lines-v1:sha256:27e39544f1ec3b74f123f19dd567a1e27a6122bc3f54c868a2909d999ffa24dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ODgwMjYxODIzM2VkZDgzZmIwZjU5OWNlNmM4MTIwM2FkYzEwZGU4YTE0YTI4NjczMmZiNDNlMWQ1NjdjOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwODIzMzVjOTY5MjZmYWUwNzYxNTZiOWZhMjQxMTc1ODQxYTJhNmM0NjM4MjVkMTFkYWVhYjU2Y2RmMjRkZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1MjRlYzY3MjZjMDg0MmZlZTZlZjNmM2U0YjQ5MzdhYTkyYWNmOWNiMjI1NThlODMwYWVkYTMxNWZiZDRiYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmMWE2NzQyMzZiYWUzZjU3NTg0NzAwYWMxMzI4NmFiOWZhZDY5MjUzYzM5NGIxYWQ1YjJkMGI5MzFkZThhY2UifQ"
         },
         {
-          "resource": "repo://mix.exs#L285-L297",
+          "resource": "repo://mix.exs#L288-L300",
           "version": "repo-lines-v1:sha256:c9e672ffa92912cf0efc3e8c4bcdd0241cf979f00611d62b76b86b052948fbfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NDc3NGYwNzVhZTNmZGQzZGNhMGRlMTk5MTAzNzJhNzY2N2FmM2RmOGRhZWM5NWJlM2YzZTlhMjY1NzQ5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiY2FhZDQ5ZGE2OTRkYWRjOTIxM2JkNGJhY2U1NDE4YWI4MGQxOTEzMTU5MTg5NzI1ZmQyMWVmMzg5MjcyZTgifQ"
         }
       ]
@@ -42,19 +42,19 @@
     },
     {
       "id": "claim_bc9688629dcf4f869113572d2a1c602c",
-      "statement": "`mix precommit` is the five-step subset (format check, unlock check, compile warnings-as-errors, credo --strict, test), while `mix prepush.ci` mirrors all CI steps including audit, sobelow, the bridge and usage_rules drift guards, ua_inspector database fetch, coverage, and dialyzer run in a MIX_ENV=dev subshell; these aliases run in the :test env.",
+      "statement": "`mix precommit` is the five-step subset (format check, unlock check, compile warnings-as-errors, credo --strict, test), while `mix prepush.ci` mirrors all CI steps including audit, sobelow, the bridge and usage_rules drift guards, coverage, and dialyzer run in a MIX_ENV=dev subshell; these aliases run in the :test env.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L138-L183",
-          "version": "repo-lines-v1:sha256:929639b4e2ad39e907fcd4dbb8e88f28e3af61efd8b2ac7351b96402f345d1a4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiMGJkOWYxNzA4ODcxM2I5NjE3YjRlZTE3NTlhYjRkMDFmOGVjZDM5N2NmN2Y3NGM0NTNiODY2MTgwMzI1ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2MjViYzExYzRkZTA2MDg0MjNjZDA1MDMyN2ExZDg5ZjgzY2E0ODIwODI5NGU4NWI5YTNiNDNlNGE4YjczODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM4MzA0MWU0NjAyNDRhOTk1MzdmYmIzMzkwOTQ4NzlmNDQ0MjU1YThiNzU4ZDYyZTYxZDUxOTJhNGJiYzZkOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxZTdhOTliZTM1ZDc1ZGFmZGJmYmE0Yzg1ODE1NzFmZWJkZmEzNTZhMTI4ZTg2MmQwOTk2NWY4NDQwMTk0NTEifQ"
+          "resource": "repo://mix.exs#L198-L222",
+          "version": "repo-lines-v1:sha256:7e9025ca239f55300c5a97306a9a2164794b0daaf0dc0d97d6da936bc63e635b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MjM1ZTlmYzNjMTk0NjllZmQxYjgxMGJjMDgwZDVlOGEzNzhiYmEwMmNmYmM2ZGQ3MzQ2ZDczZTYzZTgxZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYjQ5ZmNiYmQ2YWZkNzU5MTA2ZTRiZDk0ZGIwZjE0NzY2NzM0NmE0ODk0NDAyNGQyZmY3OGM5MDVjNWY1NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwOWFmN2UxOWMxZmM1YTBkOTFmOTY1NTIzYzI4ZjJjNDNhMTJlOWE3NzBkMjlkODEzOTg3MjRkMzhhYTY1YmUifQ"
         },
         {
-          "resource": "repo://mix.exs#L223-L255",
-          "version": "repo-lines-v1:sha256:1a6ce0b4779df9f0d0c00b9386c476ee96d215f2c19b7ef821770f9cd5d6c8b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmNDA0Mjk0MTM0ODQxOTcyYzg1YzNmYmFlZGEzYWZlMzgxZWI5OWI3N2MwZTFlODk5ZGRjYWZiOTA5ZWFkYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiZDNlOTc0MzkzZWVmOWU2YTc4MmQyMzQwODEwNTA2ZDk5YzljNTEwNmFlYzM2NDRiNDNhMTVlZjY0NWY1OWEifQ"
+          "resource": "repo://mix.exs#L262-L270",
+          "version": "repo-lines-v1:sha256:ffea12dfa19c05a85ef415fa330651103709b8cbd4974da34bf0b889f3168c09:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDgzZjNjYjkyZDNhZGZlOWUwMTk3ZmNiOTBhYjBjMGU0NWUxNzU0YzVjYWM2ZjkwYmEzZGQ1ZGE5NmY5N2U1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFjN2JlM2FjNmFiNTIwOWI3ZmE3NzJjMTc4MDAxNWZmNzhkNjExYTNmNDMyZGVhZTQ1NzgxZTFlY2RmNTVkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJkM2U5NzQzOTNlZWY5ZTZhNzgyZDIzNDA4MTA1MDZkOTljOWM1MTA2YWVjMzY0NGI0M2ExNWVmNjQ1ZjU5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjhmYjUzMTNmNmIyYzk1Y2E0NDk4NjVmMmQ2OTc1OWIxM2NiOWUzODBkNGMxNTA5OTIwZTI4YTk4M2VhZWEzNSJ9"
         },
         {
-          "resource": "repo://mix.exs#L27-L31",
-          "version": "repo-lines-v1:sha256:55d0461639bf61694f2aa18d5dd49fb4ede5960777b259aa3185e9be3b4e5fdb:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk3ZDllNWY3ZWI2NjFjYmVmNjY5ODExNzJkYzY5ZmY3MGYyMjRmMmI3MWVjOGM2NGEwODg5Yzk0MmIzNmY2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjI2NDkyODE1ODQ3NDA0ZWFmOThkYTM5NDJiZDkxOGEwNGJjZjRiNmVmMDY1ZTExNjNkOTZmNjlhODU0OWIzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWNjYzQ5OWFjZmU0NWQ0NWZjYmI3YzRkZGRkMzg0YjE4OTg3M2M4ZDg0MDQwMDhhYzhhMTM2YmIzYjU4Y2ZjZSJ9"
+          "resource": "repo://mix.exs#L27-L35",
+          "version": "repo-lines-v1:sha256:d18257f284dc4e2d0132f72ff2b71f5252228484228da6647b833487db85d4f1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk3ZDllNWY3ZWI2NjFjYmVmNjY5ODExNzJkYzY5ZmY3MGYyMjRmMmI3MWVjOGM2NGEwODg5Yzk0MmIzNmY2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRkMjQ0NTgyYjZmYjAzZDIzYjg0MTVhYmVjZDM0NmIwYzlmNDY2YjZmNzUyYjA2ODE4OWNlN2U5YTJkYzM1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjI2NDkyODE1ODQ3NDA0ZWFmOThkYTM5NDJiZDkxOGEwNGJjZjRiNmVmMDY1ZTExNjNkOTZmNjlhODU0OWIzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFjNTcwZjlkNTA2MWQyZmY3MjY5NzJjMmJkZjFmMjNhMDBiYTFmNGZhYjg2OWMzNjRjMDEwYTVhYTUwNDBmYiJ9"
         }
       ]
     },
@@ -63,7 +63,7 @@
       "statement": "`mix prepush` re-execs `prepush.ci` in a shell with `ulimit -n 10240` when the open-files soft limit is below 10,240 (macOS default 256 causes :emfile), and re-execs prepush.ci rather than prepush to avoid recursion when the hard cap blocks the raise.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L200-L255",
+          "resource": "repo://mix.exs#L203-L258",
           "version": "repo-lines-v1:sha256:5225977d970b145b150bbee24aaeef4263b521377eeb7502306ac74f04e02e12:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmNjNjg4YmZlZDJjMDUxZjA5NWQ0MDQwZDY2NDlhNmU3ZjhkNDE3OWE5MmI2MzQ5NzM3N2NhMjQyMDZlOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ZDU3ZDQ1MDM3MDVkYTNkOTFkY2RjYTRhNjFmNjk5OWMxZTZiMzAzM2E0MGVmMTE1ZGQ2OGJiZjdkM2QyNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiZDNlOTc0MzkzZWVmOWU2YTc4MmQyMzQwODEwNTA2ZDk5YzljNTEwNmFlYzM2NDRiNDNhMTVlZjY0NWY1OWEifQ"
         }
       ]
@@ -87,11 +87,11 @@
       "statement": "The `audit` alias runs hex.audit and deps.audit; nothing is acknowledged for hex.audit, and reviewed advisories are listed as GHSA ids in acknowledged_advisory_ids/0 (currently only gun from the dev-only Sprites SDK) and passed to deps.audit via --ignore-advisory-ids.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L186-L194",
+          "resource": "repo://mix.exs#L189-L197",
           "version": "repo-lines-v1:sha256:0b59d2ebf157355bc7ac94ce8161951c1915e8f166b8e0a58be0a41ee2c3a236:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzE3OGRmNmY0ZGZkZGY0OWM0OTZiNDU1MTQyN2UwYzk2ZWQ3YWI3MWRlOGE3NTAwOWE4Yjk5NDNkNDExMWQwOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODk0MTkxMTk3OTlhNTA0NWY5Zjk5OTFjZjFmOTEwYTQ4ZmNiY2U0NTgyZGUwMTc2YzgzMmE2NGFiYzdmZjM2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGMzNDYwYjU5YTRkOTExOTdlYzA1OTg3MGQ4ZjNiYzNmM2Q0ZDgwYWEwMTFjOTk1YzM1YzZjZDMzYTdlNTYwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc3N2E3OWIxYmU0MjMyYzA5YjllMjQ0Y2RhMzNmMDdkNDgzYWE1OGQyNTcxYWNkYzY5ZDNkZTA0YTE2YjY2YyJ9"
         },
         {
-          "resource": "repo://mix.exs#L298-L310",
+          "resource": "repo://mix.exs#L301-L313",
           "version": "repo-lines-v1:sha256:fb21207489cd5e241350ad014eaef727fb5db4adb59e54cafe5c2302c04378bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YzY2ODg1NGQwZDNmOWQ4OWQ2ZWQ1NGQ1YzM0MDk1M2E2NmI1N2U3MDNmN2MwZjYyYzFjM2I1OWY1NzU3NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGRhZTBmM2MzNzMzNzAwZGRhZTlkMjg5ZjdkNDM1MmY0MmQ0MjA1Njc4OTMyYzkzOGI2OWJkNWNjZGFmZDkifQ"
         }
       ]
@@ -160,41 +160,41 @@
     },
     {
       "id": "claim_675caa6165564b7790d940545f7674ba",
-      "statement": "openwiki-update.yml runs on workflow_dispatch and a daily cron, with contents: write, pull-requests: write and id-token: write permissions (the last for Workload Identity Federation with the Claude API), and is independent of the CI-to-deploy chain.",
+      "statement": "openwiki-update.yml runs on workflow_dispatch and a daily cron under a non-cancelling openwiki-update concurrency group, with contents: write (to push to trunk) and id-token: write (for Workload Identity Federation with the Claude API) but no pull-requests permission, and is independent of the CI-to-deploy chain.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L1-L13",
-          "version": "repo-lines-v1:sha256:13acf20806def2eb2fd4360d702559b0a882f08ff71862ab96a096e15b2cd028:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxZDZkYzczMDVjNmEyZGQ5ZTczYzlmNTVmNDZlMzA5ZTEyODUyMGQ3YjA4MzRhM2U5YmQ0MTQwZWYwZTU4OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYTVhZmZkODIzMWMwZTgxYmJjZDQyMTU0YTFjYzkwZTg2ZWZmNjYzNTVjMDQ4Y2U1NWIzMjM3YmRhYzNhMWQifQ"
+          "resource": "repo://.github/workflows/openwiki-update.yml#L1-L17",
+          "version": "repo-lines-v1:sha256:5e25edb383b912de5c2c521a2fd8e68bc30430d26dcba827ae85784289854b55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MDI3ODdhZjZkY2MwODM0ZGUxMjFjYmIxY2I5NWY5NDU5YjcyMWVhYjAzNDlmMTA1MDFiOTk2YzFjNzdmZmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwYjY2YzU5ZGY4YTA0MzQ0OTRhZTRmMjZmMGJjYmQ2NmEzNmY5ZDA5YTUxMGE1ZGEwNjEzNGQ5YzkyMTA2MTQifQ"
         }
       ]
     },
     {
       "id": "claim_73facc88250640f79f828303965e8e37",
-      "statement": "The update workflow checks out with fetch-depth: 0 so `openwiki code --update` can diff HEAD against its last-documented commit, starts a local federation proxy that swaps a placeholder API key for a federated bearer token, then runs `openwiki code --update --print` with continue-on-error against that proxy, using pinned openwiki@0.9.0 and the Anthropic provider.",
+      "statement": "The update workflow checks out trunk with fetch-depth: 0 so `openwiki code --update` can diff HEAD against its last-documented commit, starts a local federation proxy that swaps a placeholder API key for a federated bearer token (failing the job if the first exchange does not produce a ready file within 30 seconds), then runs `openwiki code --update --print` with continue-on-error against that proxy, using pinned openwiki@0.9.0, the Anthropic provider and model claude-sonnet-5-5, with no LangSmith configuration.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L16-L80",
-          "version": "repo-lines-v1:sha256:fed515972ec8a8f3361f796f401fdc98a9301b8a783b39c598454000371cf25c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5Y2VhZjlkNWFmMDA3MDUwOTYyN2MwZDlhMWY2NzRiYzQwMGYxN2ZiZmNkMDIyNTk4MzIyYTI4YWFiODZkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MDRkMTg0MGQ1N2Q2ZGQ5N2Y1MjMxYTg4MmI0NDIxMjFiOTFiZTFkYjQ5ZjQzNjNmYTM5NjZmMDhjNzEyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhODM5MDY3ZjQ3YmViMWNhMDhjNzEwYjcxZTU5OGIwNDAyY2MxZmQxODRmYmFmZmIwNjQxYmU5MjVlZjhhN2EifQ"
+          "resource": "repo://.github/workflows/openwiki-update.yml#L19-L76",
+          "version": "repo-lines-v1:sha256:5d4326e9432b8de8ea58f2612141448b44d924b094d6aece7d8c88a106a4ae10:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5Y2VhZjlkNWFmMDA3MDUwOTYyN2MwZDlhMWY2NzRiYzQwMGYxN2ZiZmNkMDIyNTk4MzIyYTI4YWFiODZkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MDRkMTg0MGQ1N2Q2ZGQ5N2Y1MjMxYTg4MmI0NDIxMjFiOTFiZTFkYjQ5ZjQzNjNmYTM5NjZmMDhjNzEyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhODM5MDY3ZjQ3YmViMWNhMDhjNzEwYjcxZTU5OGIwNDAyY2MxZmQxODRmYmFmZmIwNjQxYmU5MjVlZjhhN2EifQ"
         }
       ]
     },
     {
       "id": "claim_52beb8483ac44c9fa72033cd40d1a112",
-      "statement": "After generation, the workflow removes transient openwiki/.run.json and opens a pull request on the fixed branch openwiki/update via peter-evans/create-pull-request, staging only openwiki, AGENTS.md, the workflow file, and CLAUDE.md only when it exists.",
+      "statement": "After a successful generation the workflow removes transient openwiki/.run.json, stages only openwiki and AGENTS.md (plus CLAUDE.md only when it exists, never the workflow file), skips if nothing changed, otherwise commits `docs: update OpenWiki` as github-actions[bot] and pushes directly to trunk with `git push origin HEAD:trunk` and no force, so a trunk that advanced during generation makes the run fail rather than overwrite; there is no pull request or review gate.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L78-L108",
-          "version": "repo-lines-v1:sha256:6b865ab3ec2af05438a0c462ca55be600cfea50f9730cb74b27aa56d7330a325:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkOGRmNjBkNWQxYmQxNTgwNzliZTFmNGVhMmM3ZDFiODUxNGQzN2U5MWY3NmZmYmJlMDRjNDc5MjNiYjE5M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MGQxMjg5MGQxMzk5MTkyOWUxMjBkMDg0OTIwMjJiYWQ2ZTIzZTNjMGE0ZTA5NzYxZTY4ZTMyYjNmNjE3ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZmQ5NWJlMTE2NzhlOTFhZTFlNjUzY2YzOGFkODUwZTVjYzc5NWQzM2VhM2VlMDI4OWRhNzU4YTQ0OTIzMmEifQ"
+          "resource": "repo://.github/workflows/openwiki-update.yml#L78-L98",
+          "version": "repo-lines-v1:sha256:c72fb75cf3242c5546ff0d0f9ee5066a6ce962240b0b0aff5da8c71d0e57ffaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNzI0MGVhOGNkYTIyODAyZDBmNmRhZGU2ZjYxMTU0YWMzMGY2N2VjZWRhZDI5ZWViMGQ1OTg1MGQ1OGFiMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNTE1MTZhNDdjM2RiZGUxNWJlNzg3N2YyYjc5MWNjMmE2NWFhMGZiZTQ0ZTEyMmQ0OGE5OGU1ZmY1YjUxZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlYjExODQ3MjQ5YjdiYjk3Mzg0NDNhNzlkOTZmZGNkMjU5MTdkN2JjMzljMjc4NzU2NWEwYWIwMzgwYmQzNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0YTQ1ZDcyMzdkYmQ0NjVkYzc2Mjc0NTVmMzg1OWVhNjRmNzEwMjY1NDNkZDE3YmY2Nzc3ODkxOTQyZDVjYzMifQ"
         }
       ]
     },
     {
       "id": "claim_4f2c2ccbb7104d19a398ec0201aae36a",
-      "statement": "A failed OpenWiki generation still yields a PR preserving the pages completed before the failure (merging it becomes the next baseline), and a final step fails the job when the openwiki step outcome is failure.",
+      "statement": "Because the push step requires the openwiki step outcome to be success, a failed OpenWiki generation commits and pushes nothing; the transient state cleanup still runs, and a final step fails the job when the openwiki outcome is failure.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L94-L119",
-          "version": "repo-lines-v1:sha256:b4b6a28486e5daa0e9d08f7624a5442e0289c9c2ffe4367fed18045a580c20c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NzE4ZjA2N2I1ZTVjMWYwOTkxYTZlNzQ3MjZmZTJhMjNkMjY0MzQ1ZTA4ZTRlYWQwNGZhZjczYzI3ZWQ0NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4N2QzMWVlYjJhNWI3ODEzYzZiY2Q3ZTdiYzczYWVlZWM5YWYzZDNiMDBhZTBjMjhiNzUyYzc1ZjliYzZmMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/openwiki-update.yml#L78-L102",
+          "version": "repo-lines-v1:sha256:3ef6312a89aecc8f3a15005a7162e3aa261bb72712f5358fb189d0163cb1cc06:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNzI0MGVhOGNkYTIyODAyZDBmNmRhZGU2ZjYxMTU0YWMzMGY2N2VjZWRhZDI5ZWViMGQ1OTg1MGQ1OGFiMDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NzE4ZjA2N2I1ZTVjMWYwOTkxYTZlNzQ3MjZmZTJhMjNkMjY0MzQ1ZTA4ZTRlYWQwNGZhZjczYzI3ZWQ0NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlYjExODQ3MjQ5YjdiYjk3Mzg0NDNhNzlkOTZmZGNkMjU5MTdkN2JjMzljMjc4NzU2NWEwYWIwMzgwYmQzNzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -211,7 +211,7 @@
           "version": "repo-lines-v1:sha256:a682fc75ed90792dab1c119227e963c0c24383eda2669d75e5adba684dd41550:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZmQyMmU4NTJhY2NiMzVlOWI2Y2E2Y2Q3MTY4ZjZjOWQ2NmQwMWIzMjBjZjhkY2Q0OGUwNTIwOGE4ZWExNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZTNiNGY1YzQ5MWE4NWVkNWFiZGFiMzRlNjQzZDhhNmEzMzMxZjRjZmY1OWVmYzFmMzI4NzdjZGViOGFhODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://mix.exs#L312-L329",
+          "resource": "repo://mix.exs#L315-L332",
           "version": "repo-lines-v1:sha256:258f1e321be0e8a474d3c4886cecc8580bf6c45ef935e8b3a6849d929983586a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NzcwMjJjNmNlNWE2OTllODBmMmQyNTI2ODEzMDAzYzJlNTY0YTJkNDgxNjI2OTAzM2Y1MTlmN2NhYzcwNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjYTI5NDllMjA4YTEyZGQ3ZmU2ZmIxMWI4N2ViZmUzMDMwMjJhMmIxOGE2NWI3YjQxY2RhYTgxNWNmZDM0ZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -229,14 +229,56 @@
           "version": "repo-file-v1:sha256:336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
         },
         {
-          "resource": "repo://mix.exs#L255-L263",
+          "resource": "repo://mix.exs#L258-L266",
           "version": "repo-lines-v1:sha256:dbe72759490a153a4dac565db74997b60dc1c63c62699aa130ca646b93ef60cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThhNjRjMjBlZjI3YmIxOWNjOThjNjQxOTJiMDdmMDJiYTBlY2EzY2Q3ODI1MGEzNTIwMWM2MGM5ZDIzNzUzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTA5ZjEzNmFjODBmNTQ0NmI1YzRmY2Q3NzlmY2NlYmJkOWM4ZmMzMjNlMzEwZjljNTQ2YzI1MzNhODI5MGRjOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ece5fb1f1687477abcdf87d0e57419f2",
+      "statement": ".github/scripts/anthropic-wif-proxy.mjs is a dependency-free local HTTP proxy on 127.0.0.1:8787 that lets OpenWiki's static ANTHROPIC_API_KEY call the Claude API via Workload Identity Federation: it exchanges a fresh GitHub OIDC JWT at /v1/oauth/token (jwt-bearer grant), caches the access token and refreshes it 120 seconds before expiry, strips the placeholder x-api-key and authorization headers, forwards with Authorization: Bearer, retries once after a 401 with a forced re-exchange, and never writes tokens to logs or disk.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/anthropic-wif-proxy.mjs#L1-L204",
+          "version": "repo-lines-v1:sha256:4734cf33f116ab7c28f6db84b254206ca1b6ec01002d31bd8b2946a6650388a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNTljNDc4NzJiNzFmMTI1ODk5NDI4OTI0NjRlNzY0YzBkYjM1MGMyMGI3MjIyODY0NTYxNWNjMzZlMGEwNzI1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmNmY1YjQwYjE1ODQ1N2QxNzg2NGYyMTc5MDc4NmRkNWEyZWNkYjY0YjY2YTY1MWY3ODhkNGUyNWNkMzMwM2QyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0d6b3e407a904cf4aa6ff719a3e825a4",
+      "statement": "The proxy validates required environment (GitHub OIDC request URL/token and federation rule, organization and service-account ids) and performs one token exchange before listening, writing ANTHROPIC_WIF_READY_FILE only afterwards, so a misconfigured federation rule makes the workflow's proxy step fail clearly instead of failing later inside OpenWiki.",
+      "evidence": [
+        {
+          "resource": "repo://.github/scripts/anthropic-wif-proxy.mjs#L186-L204",
+          "version": "repo-lines-v1:sha256:9e0abcdba66f2d70f403c49986f919672b88f3093bce43aa9b6a21f127eaf435:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NzdkMmYwMzFlOThiNWU5MTFjNWFkNGZiOWIyMTg2YTkzMjUyMmU4ZjQ2ZWU0MGJhYmZhZTNkYTAwZmMxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiNGFhMzc4Njg5NTFlODNmYjNkNmQxNDJiYzhhMDk4YzdlNTEyOWU1MTAyYTA1YmIzYTJiZjY3YjNmYmZkMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://.github/scripts/anthropic-wif-proxy.mjs#L26-L40",
+          "version": "repo-lines-v1:sha256:b13742781168c45ed5eb4aac7300c4cdd88c4fe27b8c619cd5ebb583b4591b35:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4YTVhNDQ0OTcyOTkxOWEyMWVhYmUxNGI1YzAyYTYxMDY1OWEyMzk0NzRmYjIwZTZlNTg0MTE3OWQyYzhjYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OTNjMzk4YWRhZjU0ZTk3YTFkNDg4N2U2NDc4YjA2ZmE4N2E4ZWM0MTA0YjViODg3ZGQzZGQ5YjU2MTNkN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjOWIzNWZkZjM2MDAyNmU1MTE0NjUxMmQwNjE5YjUyYWZlNzhkMWU2OGY1OWFiZDkyMWYzZjIwOWUyZmUxMmMifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L41-L63",
+          "version": "repo-lines-v1:sha256:4ae1f6431c7ae6d34461db6758fe31d56b0a5f85194ad73a9ef4adb2292a84b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYWY1YzBmODI3YjAwMzI4NjQzNWFiMzkwNzIyMzExOTEzZTZmOThkNDY4MjQzOWY4ODMxNWIzODYxMTA2MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODdjZTRmMDJhYjRmY2Y3Y2Q4MTc2ODMxNTgzNDVjN2ZjNTI0OTc5MzEwMWMxYWVkNWM4NGMxNGViMjg3ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4MzIzOTJiMjNkM2Q1MWQ0MDNkOTY0OTlhM2VlM2IwZmEyYTNkMWU4ODUzZGNjZGRlNmEzZDUxY2U2ZmVkMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzNzY5ZDI5MmFhYTAwYzJkM2QwMjcwZGZjOTIyMzg2YTBkZTRkYTM4YzkwNzAwNTU4ZWIyMzJiOGRiMmI3YjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3335702285644087be98ec118065acc0",
+      "statement": "The Dockerfile is a two-stage build (hexpm/elixir builder running mix release, slim Debian runner running /app/bin/server as nobody) whose final stage turns the GIT_SHA build arg, passed by `flyctl deploy --build-arg`, into an image ENV, so the deployed version survives rollbacks.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/deploy.yml#L66-L66",
+          "version": "repo-lines-v1:sha256:aee314aa1914238be52b3f3c29f1dbfe72fdd06193328e426857be778481ca0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWVlMzE0YWExOTE0MjM4YmU1MmIzZjNjMjlmMWRiZmU3MmZkZDA2MTkzMzI4ZTQyNjg1N2JlNzc4NDgxY2EwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWVlMzE0YWExOTE0MjM4YmU1MmIzZjNjMjlmMWRiZmU3MmZkZDA2MTkzMzI4ZTQyNjg1N2JlNzc4NDgxY2EwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjg1NGU0MWExZDQyNjJhMzU0NjcyMDNlZTQzYmNmYjY1NTNmOTAwYjI4YzBiMTA0M2I3OTkzMDFlOTIwYjFlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://Dockerfile#L20-L113",
+          "version": "repo-lines-v1:sha256:23926b209e8b76ea827ce73254ada0f4c6f2818c33225c50f50d402f8c7f0eab:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlODBkMWE5MjMyZGUwNmI4ZmFlMmM1OGQ1ZTJlNmY0ZWEwYzlmZDJjMTAxYzQzZThjMjRiYThmZmFhZmYyYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjViYmZkMTgzYjE3YTdjM2JhZGYwYTQyOWUxOTYwMzg5NzllMjg5NGIxMmUzYjg4OGNmNTQ4Y2YzY2NjZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYzA3N2ZlMTkxMDhiMTUyMWQ1MGFhZTlkMGJkNTBiZjE5NjAxMDQwZGM4OTM2NjZiZjUyYTI5ZThhODc3NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e23902727cdcec7c46364dcd0a1a381325898d2bb48225c3d958d3c0a04903af",
+  "pageVersion": "sha256:97cd1e2c2a7e319b508814d4f502193e4dffb9eef0931345b6d5b86a62a32133",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -57,7 +57,7 @@
           "version": "repo-file-v1:sha256:e4e5ad74b2393879ce59a9073661c5c447adf13da8f8336b13f6f86ba1c04378"
         },
         {
-          "resource": "repo://lib/mc_emcomm/net.ex#L303-L325",
+          "resource": "repo://lib/mc_emcomm/net.ex#L510-L532",
           "version": "repo-lines-v1:sha256:865ad59c2d23b3722a34962eb8fd34e98e16158348941e7540c954b550d9abf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ODkwMDZmYzljMDY5Nzk3N2MyNzUxOGM3NzA2MWQ5MmIwN2UxMzIyM2IxZGYwYzQ4YjAyZWM1YmIyYjMxMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjN2U1YzkxMTc5MDI1OWZkNGFmOThmZWU2NzQwNmUzYjUxN2Q1MjczMTAzZGQ4OTIxYzFjYjJiMTY1MzRhOGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYTk1MWMzZGVlMTU5NjNjM2Y4ZTU4NjJkZjhkMDFkZmQ2OWNhZTBhMDY1ZmZlMWNlYWFkNTUyZTI3YTc3NGYifQ"
         },
         {
@@ -214,11 +214,11 @@
     },
     {
       "id": "claim_c70d26e2effc48ecaf476d22f513aa64",
-      "statement": "The About page's weekly net and repeater details (W2ARM 146.610 MHz primary and 444.450 MHz 70 cm, PL 110.9 Hz, N2MPE-to-W2ARM callsign change, Thursday 7:00 PM net, fourth-Thursday meetings except July, August, December) are leadership-confirmed and per the spec must change only via leadership.",
+      "statement": "The About page's weekly net and repeater details (W2ARM 146.610 MHz primary and 444.450 MHz 70 cm, PL 110.9 Hz, N2MPE-to-W2ARM callsign change, Thursday 7:00 PM net, fourth-Thursday meetings except July, August, December) were confirmed by leadership on 2026-09-04 and per the spec must change only on instruction from leadership.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L509-L509",
-          "version": "repo-lines-v1:sha256:6b6f38636599f0f706e873f00ecc12988934e31340a832a197f76463fe6b72c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI2ZjM4NjM2NTk5ZjBmNzA2ZTg3M2YwMGVjYzEyOTg4OTM0ZTMxMzQwYTgzMmExOTdmNzY0NjNmZTZiNzJjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmI2ZjM4NjM2NTk5ZjBmNzA2ZTg3M2YwMGVjYzEyOTg4OTM0ZTMxMzQwYTgzMmExOTdmNzY0NjNmZTZiNzJjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGU5MTQyMzkyZDYwMWJjZDMxNGI0MDIyZGQ0YTM2MTJhODdjZjUxNWE4NTcyYTY0MWVlYTA0ZDYwNTVlOWZhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ0NThkYWM5MzNkNDNjYmFhOTcwMDQ2OGI5ZGQzYWYwNzkyODRiMjBiM2Y5Y2ZmYjJmNjhhN2I0ZjdlYTJkMyJ9"
+          "resource": "repo://SPEC.md#L523-L523",
+          "version": "repo-lines-v1:sha256:7ebce707c49857e2e59f8fa26d636469e821f1b8679ceea37711f0e428b31ffd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViY2U3MDdjNDk4NTdlMmU1OWY4ZmEyNmQ2MzY0NjllODIxZjFiODY3OWNlZWEzNzcxMWYwZTQyOGIzMWZmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ViY2U3MDdjNDk4NTdlMmU1OWY4ZmEyNmQ2MzY0NjllODIxZjFiODY3OWNlZWEzNzcxMWYwZTQyOGIzMWZmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGU5MTQyMzkyZDYwMWJjZDMxNGI0MDIyZGQ0YTM2MTJhODdjZjUxNWE4NTcyYTY0MWVlYTA0ZDYwNTVlOWZhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ0NThkYWM5MzNkNDNjYmFhOTcwMDQ2OGI5ZGQzYWYwNzkyODRiMjBiM2Y5Y2ZmYjJmNjhhN2I0ZjdlYTJkMyJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L58-L86",
@@ -281,10 +281,56 @@
           "version": "repo-lines-v1:sha256:56d4193cf272f407823c289eed7d20878dfe18ee7c9ad8a8e7571970e6120feb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNjlkMmIxYmU4MzY5ZGFhZDdjZjMwNTk4MzhmMGY5NTRmZWVlMGY0NGZkOTZjYjM1ZjI2NmNmMDBiM2EzZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYzQyMjE3YTc2Y2UwY2EyYjVhYzljNjExNzZjM2E4N2RkMmI1NGJhNjE2YWY5NWI1YjBhY2VkMjQzMzNjMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNjlkOWMwYjA1MWJjYzMyNjJhOTYxNGE0ZGJjYjI2Yzk0NDY1NzcyZWE3ODQyZGRiYjMzYTA1OWZjMDYxMzkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_101cc1017a8342f9a8d206978f33e979",
+      "statement": "Default locations (global catalog rows) are distinct from operation locations (per-operation). The net check-in and edit-check-in selects offer the member's QTH, every default location (`default:<id>`), and the locations of the net's assigned operation (`op:<id>`); the APRS filter adds each active net's operation location points to the default points.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/net.ex#L510-L532",
+          "version": "repo-lines-v1:sha256:865ad59c2d23b3722a34962eb8fd34e98e16158348941e7540c954b550d9abf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ODkwMDZmYzljMDY5Nzk3N2MyNzUxOGM3NzA2MWQ5MmIwN2UxMzIyM2IxZGYwYzQ4YjAyZWM1YmIyYjMxMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNmQ2ODgzZWZhYjk0OWIxMTllMjZiOWY3NTM4NmI2ZWZiN2JlZThlZDE5ODgzYTljZmVlYjAxMzIyNjM5YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYTk1MWMzZGVlMTU5NjNjM2Y4ZTU4NjJkZjhkMDFkZmQ2OWNhZTBhMDY1ZmZlMWNlYWFkNTUyZTI3YTc3NGYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/net_live/show.ex#L766-L790",
+          "version": "repo-lines-v1:sha256:9fe8d7498dc3d153c2172103b8cc8fcf31206e7aaeb3cfc9dffc7ac050a74d7e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NmZkZjJhMDQ0MGEwODc4MmQwY2E0YWFhZGU2ZDM0NmJjNWNmMjU1MTgzNzkzY2EzZDU0NTVlYzBjODc5NDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZDhjNmJiYTk4MWU1MThhNjVjMzk5NjU3NzBlN2FmMmE2YWRiY2ZhMjIzOGE1ZjJkYWNlNTMxN2JlZjJiY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYyNTRlOTAzNWVkMTljN2Y4YTkzYWZjMTIyMDA5MjgzNzUxNGQ4NjI0ZTdhMTAxMTQ1NzE2Y2EyMGE0NzAzYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNmMTBjYWJkZGU3MzE2ODM2ZGEyYjFkNWQyOWM0ZmQyY2ZiM2Y2M2MwMzcyMTE5NTM0OGNhYWQ2MzM0ODA3OTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e9739d03eaa469db35cdb1414865444",
+      "statement": "GPX waypoints from an operation attachment are only offered as locations: `Operations.import_gpx/1` returns them with usable names and `Operations.import_waypoints/3` adds the admin-chosen ones as operation locations (not default locations), skipping names the operation already uses so re-import adds nothing.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L847-L847",
+          "version": "repo-lines-v1:sha256:1f1bc5925e0fae778315fecd0890c694dbc3917d32e4995a99b5d35a41e9de3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU0YWFjODc5OWU2OTQ1YWJiZDcxYTI4OGJhYTkwZjcyMmY2ODhlMGMxZTY4ZGI4NjA4Nzk5ZTVmMmMzMDViYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5OGEzYTBlNzNjMzRiMmE0YzIzNDY2ZDIxMzZhYWMwY2I4YTYwN2E2YTljMTM5ZDJlYzM0MDc4NGNjZjg0NCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/operations.ex#L268-L435",
+          "version": "repo-lines-v1:sha256:c7346d85dc5b9dd16317e67a6cdd575055641501f78a05ddcc04da9ed9a1c668:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxMTgwY2U3NDIwYjJjMjIzYmJkNmZhZWI4ZmE0ODAzYjYxZGNmNWY3MWI1NDE4M2ZhNmI0MzkyNWQ2ZDI2MjBkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0NTUyZDIwNGRhZTdiMzMyMTUzZWFmMDRmNjNmOTllOTg2Y2IyODRiNmJjNDI4MzkyODk0NjNkNzQxOTAxNWFhIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI4NzRmNzE5MWE4ZmU0MjRkNWYwOWQ5ZTQ1ODhjY2EyZDg5ZDY2YTU3OWUxNzI5Y2JkMzhkNWRkZjcxNWUyYTMwIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_88c3c5188a7743358816a069ec8deb4a",
+      "statement": "The MCP connector exposes catalog default locations through `list_locations`, `create_location` and `update_location` tools backed by the `Locations` context.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/create_location.ex",
+          "version": "repo-file-v1:sha256:788e5738c55384da827302f0fd476ee1259a1423fab263fa95377a8fe6edf757"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/list_locations.ex",
+          "version": "repo-file-v1:sha256:a206c462b9c6cf8e031a0c732f03a0865c04cc59b25b61ed129ddb25423449cb"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/update_location.ex",
+          "version": "repo-file-v1:sha256:12f1f89cad6ff98d874855dbfe7cc4e4eb736c61679c7792d227850866118f3a"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

@@ -5,7 +5,7 @@ description: How the MCP connector and its OAuth server are tested - the layered
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
@@ -45,11 +45,13 @@ sources:
     resource: repo://test/mc_emcomm/oauth/tokens_test.exs
   - id: openwiki-source-070ac2f98c5aae8be3f4b98c
     resource: repo://test/mc_emcomm/prom_ex_mcp_plugin_test.exs
+  - id: openwiki-source-24370ec5b84f9bd9b7499cb3
+    resource: repo://test/support/fixtures/mc_emcomm_fixtures.ex
   - id: openwiki-source-4115a0a3797247659771c633
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -137,7 +139,7 @@ The setup issues one pair for client `"c1"` and the tests assert:
 
 ## Per-tool authorization and denial tests
 
-`tools_test.exs` calls `Registry.call/3` exactly as the transport does, with a hand-built `%McEmcomm.MCP.Context{}` (`scope`, `scopes`, `client_id`, `token_id`). The local `context(user, scopes \\ nil)` helper defaults `scopes` to everything the role may hold (`Scopes.permitted_for/1`); pass an explicit list to simulate a narrow token. `call!/3` asserts `isError: false` and returns `structuredContent`; `error!/3` asserts `isError: true` and returns the text.
+`tools_test.exs` (`DataCase`, `async: true`) calls `Registry.call/3` exactly as the transport does, with a hand-built `%McEmcomm.MCP.Context{}` (`scope`, `scopes`, `client_id`, `token_id`). The local `context(user, scopes \\ nil)` helper defaults `scopes` to everything the role may hold (`Scopes.permitted_for/1`); pass an explicit list to simulate a narrow token. `call!/3` asserts `isError: false` and returns `structuredContent`; `error!/3` asserts `isError: true` and returns the text. The top-level `setup` creates an approved member (call sign `W2NET`) and an admin (without a member profile), exposed as `member_ctx` and `admin_ctx`. Data comes from `McEmcomm.McEmcommFixtures` (`member_fixture/1`, `pending_member_fixture/1`, `admin_scope_fixture/0`, `operation_fixture/2`, `operation_attachment_fixture/2`, `default_location_fixture/1`, `asset_fixture/1`, `net_session_fixture/2`, `unique_aprs_keyword/0`, and others); attachment records have no stored object, so object storage is mocked.
 
 ```mermaid
 flowchart TD
@@ -165,7 +167,11 @@ The denial tests encode these rules:
   - Every tool's `required_scope()` is in `Scopes.all()`, its role is `:member` or `:admin`, names are at most 30 characters and unique.
 - **Per-feature role checks:** members read and admins write operations, assets, catalogs, and locations; `search_members` hides non-approved statuses unless the caller is an admin *and* the token carries the membership scope (a narrow admin token gets "administrators" for `status: "pending"`); an admin without a member profile can read nets but cannot `start_net` (an "approved member profile" error) or `get_my_profile`.
 - **Argument and output validation.** Invalid arguments become tool errors naming the field (for example `aprs_keyword must be at least 2 characters`, `starts_at must be an ISO 8601`, an unrecognised property). Success paths are checked against the tool's output schema implicitly, because the Registry converts a schema violation into an `isError` result, so `call!/3` would fail.
-- **Behavioural cases.** The net logger flow (`start_net`, `add_checkin`, `list_net_checkins`, `end_net`, ending twice is idempotent, checking in after the end is refused), location name resolution, `idempotency_key` on `add_checkin`, RSVP and attendance rules, member invitation and status transitions with audit entries, and privacy projections (sighting results never include `remote_ip` or `user_agent`).
+- **Behavioural cases.** The suite is organised into `describe` blocks for operation routes and attachment downloads, the net logger, tactical call signs, pagination, operations, the member directory, membership, profile, equipment and catalogs, and scope enforcement. Highlights:
+  - *Net logger:* the `start_net` → `add_checkin` → `list_net_checkins` → `end_net` flow (ending twice is idempotent, checking in after the end is refused), location name resolution against catalog and operation locations (an unknown name lists the valid ones), `idempotency_key` on `add_checkin` (a repeated key returns the same row; `Net.check_in/2` is also tested without an MCP context), and `nearest_stations`, which ranks checked-in stations by distance from a default location, operation location or raw point, counts unlocated stations, and refuses an ambiguous (zero or two targets), foreign, unknown or ended-net target.
+  - *Tactical call signs:* naming at check-in, uniqueness among stations on the air, renaming and clearing with `set_net_tactical_call_sign`, and admin-only planning with `set_op_tactical_call_sign` (members read the plan through `get_op`; a planned name is applied when the member checks in to the operation's net; duplicates and non-approved members are refused).
+  - *Operation routes and attachments:* `list_op_routes` and `get_op_attachment_url` use GPX routes imported from `gpx_fixture/1` and a Mox `StorageMock` (`verify_on_exit!`) for the stored object and the presigned URL (300 s). An attachment belonging to another operation is not signed, and an account with no approved membership is denied.
+  - *Operations and members:* admin-only operation CRUD with date-window validation, RSVP (refused once the operation has ended) and caller-only attendance, member invitation and status transitions with audit entries, the removed `list_members` tool answering `{:error, :unknown_tool}` (replaced by `search_members`), and privacy projections (sighting results never include `remote_ip` or `user_agent`; the exact key set is asserted).
 - **Pagination.** List tools return pages of 50 with opaque `next_cursor` values (55 assets gives 50 then 5); a garbage cursor or a cursor encoded for the wrong offset is an error mentioning "cursor", while an offset past the end returns an empty page. `cursor_test.exs` covers the codec itself.
 
 When adding a tool, the sweeps pick it up automatically; add a focused describe block only for its behaviour, its argument errors and its role boundary.

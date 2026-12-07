@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -29,8 +29,12 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-fd5d37a12ba03703477dfab1
     resource: repo://test/mc_emcomm_web/live/admin_live/document_index_test.exs
+  - id: openwiki-source-2d669061c2cf3341e39e3752
+    resource: repo://test/mc_emcomm_web/live/admin_live/operation_index_test.exs
   - id: openwiki-source-506c69849b3d615820f7379c
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
+  - id: openwiki-source-b6c80bbe44e5870b3755cb2d
+    resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
   - id: openwiki-source-d87f782a2c3c0261e77cd6ac
     resource: repo://test/mc_emcomm_web/live/user_live/mail_failure_test.exs
   - id: openwiki-source-503a0140fe7203654cacb316
@@ -41,12 +45,16 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs
   - id: openwiki-source-31fbaa3e8a724cc3176174ad
     resource: repo://test/mc_emcomm/aprs/client_test.exs
+  - id: openwiki-source-0cb922f97831c3013e955e2d
+    resource: repo://test/mc_emcomm/gpx_test.exs
   - id: openwiki-source-699582266e9f83aafdca8cf2
     resource: repo://test/mc_emcomm/health/probe_failure_test.exs
   - id: openwiki-source-019303a841fe857f894818d8
     resource: repo://test/mc_emcomm/health/probe_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
+  - id: openwiki-source-9f05fb0514367a4b7893f24a
+    resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-649af6541797c2b829b8149e
     resource: repo://test/mix/tasks/sync_test.exs
   - id: openwiki-source-85642051dae70b0536e8ed98
@@ -59,13 +67,17 @@ sources:
     resource: repo://test/support/failing_mail_adapter.ex
   - id: openwiki-source-2c92136a43926b20b1fa59ce
     resource: repo://test/support/fixtures/accounts_fixtures.ex
+  - id: openwiki-source-665ac10069caf644e7c4be27
+    resource: repo://test/support/fixtures/gpx/charity_ride.gpx
+  - id: openwiki-source-8cd96065e963b9f4a3229081
+    resource: repo://test/support/fixtures/gpx/rochester_road_cycling.gpx
   - id: openwiki-source-24370ec5b84f9bd9b7499cb3
     resource: repo://test/support/fixtures/mc_emcomm_fixtures.ex
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 
@@ -123,15 +135,31 @@ Fixtures call the real context functions, never raw inserts, so they exercise pr
 
 - `McEmcomm.AccountsFixtures` (`test/support/fixtures/accounts_fixtures.ex`): `user_fixture/1` registers a user and confirms them through a real magic-link flow. `extract_user_token/1` reads the token out of the captured email body. It also has TOTP helpers (`enable_totp_fixture/1` rewinds `totp_last_used_at` so a code from the current window can be used immediately), `user_with_totp_fixture/1`, and `override_token_authenticated_at/2`.
 - `McEmcomm.McEmcommFixtures` (`test/support/fixtures/mc_emcomm_fixtures.ex`): domain fixtures for members, operations, assets, documents, positions, capabilities, courses, certifications, default locations, nets and APRS positions. `member_fixture/1` reaches `:approved` by creating an admin user and calling `Members.transition_status/3`, rather than writing the status directly. `pending_member_fixture/1` stops before approval. `admin_scope_fixture/0` and `member_scope_fixture/1` return `Scope` structs. `operation_fixture/2` creates an operation that is active now, with one 500 m geofence at Rochester, NY (`geo_point/2` builds `%Geo.Point{srid: 4326}`; note `{lng, lat}` order).
+- `operation_attachment_fixture/2` records an attachment row on an operation (default `course.gpx`, `application/gpx+xml`, a unique `operation-attachments/<n>.gpx` key) **without storing any object**, because storage is mocked. Tests that need the file's contents stub `get_object` themselves (see [GPX fixtures](#gpx-fixtures)).
 - `net_session_fixture/2` gives each net a unique `aprs_keyword` (`unique_aprs_keyword/0`). The comment explains why: the partial unique index on active nets would otherwise make one async sandbox block on another's uncommitted row.
 - Names and keys use `System.unique_integer/0`, so concurrent tests don't collide.
 - `McEmcomm.OAuthFixtures`, `McEmcommWeb.MCPHelpers` and `McEmcomm.ResendHelpers` cover the OAuth, MCP request-building and webhook-signing needs. See [MCP Testing](mcp-testing.md) for the first two.
 
 ## Mox for storage, and only storage
 
-`test/support/mocks.ex` defines `McEmcomm.StorageMock` with `Mox.defmock(..., for: McEmcomm.Storage.Client)`. The behaviour has four callbacks: `presign_upload/2`, `presign_download_url/1`, `delete_object/1` and `copy_object/2`. `McEmcomm.Storage` resolves its client with `Application.get_env(:mc_emcomm, :storage_client, McEmcomm.Storage.S3)`, so the test config swaps in the mock. The mock is defined in `test/support`, not `test_helper.exs`, so it exists at compile time for `compile --warnings-as-errors`.
+`test/support/mocks.ex` defines `McEmcomm.StorageMock` with `Mox.defmock(..., for: McEmcomm.Storage.Client)`. The behaviour has five callbacks: `presign_upload/2`, `presign_download_url/1`, `get_object/1` (returns `{:ok, binary}` or `{:error, term}`), `delete_object/1` and `copy_object/2`. `McEmcomm.Storage` is a thin facade that resolves its client on every call with `Application.get_env(:mc_emcomm, :storage_client, McEmcomm.Storage.S3)`, so the test config swaps in the mock and call sites need no changes. The mock is defined in `test/support`, not `test_helper.exs`, so it exists at compile time for `compile --warnings-as-errors`.
 
-Tests that touch storage use `import Mox`, `setup :verify_on_exit!`, and `expect/3` or `stub/3`. They sit in the document, operation-attachment, member-delete, account-merge and resources tests. A missing expected call fails the test, and an unexpected call raises. `McEmcomm.Storage.S3` (the real ReqS3 client) is never exercised and is excluded from coverage. Mox is not used anywhere else. Other external boundaries are replaced differently, as described next.
+Tests that touch storage use `import Mox`, `setup :verify_on_exit!`, and `expect/3` or `stub/3`. They sit in the document, operation-attachment, member-delete, account-merge, resources, operations (GPX import and copy), operation LiveView and MCP tools tests. A missing expected call fails the test, and an unexpected call raises.
+
+The `get_object` callback is what lets GPX import be tested without a bucket. Because `Operations.import_gpx/1` is the only production reader, tests express each outcome through the stubbed return: GPX XML for success, `{:error, {:http_status, 404}}` for an unreadable object (`{:error, :unavailable}`), and non-GPX content such as `"<html>not gpx</html>"` for `{:error, :invalid_gpx}`. `McEmcomm.Storage.S3` (the real ReqS3 client) is never exercised and is excluded from coverage. Mox is not used anywhere else. Other external boundaries are replaced differently, as described next.
+
+## GPX fixtures
+
+Real GPX documents live in `test/support/fixtures/gpx/` and are read from disk with `McEmcommFixtures.gpx_fixture/1`, which resolves the name relative to the fixtures directory (`File.read!`, so a wrong name fails loudly). `test/mc_emcomm/gpx_test.exs` reads the same directory directly for pure parser tests. See [GPX routes](../concepts/gpx-routes.md) for the behaviour being tested.
+
+| File | Shape | What tests use it for |
+| --- | --- | --- |
+| `charity_ride.gpx` | A GPX 1.1 file with a Garmin extension namespace: one `rte` ("25 Mile Loop"), a two-segment `trk` ("50 Mile Loop") and an unnamed track, plus four waypoints | The adversarial file. It contains a blank-named waypoint, an out-of-range latitude (`91.0`), a non-numeric `lat`, an empty `trkseg`, `ele`/`time` data and extensions that must be ignored. Tests assert three routes in order (the unnamed one named `course 3` after the attachment file), a segment gap that is not counted in `length_m`, and waypoints `Start / Finish`, `Rest Stop 1`, `Waypoint 3`. |
+| `rochester_road_cycling.gpx` | One long recorded `trk` with a single segment of about 190 points and no waypoints | Simplification (fewer stored points, identical first and last point, `length_m > 30_000`), replace-on-reimport, route copying, cascade delete, and the "no routes" assertions. |
+
+Where they are consumed: `operations_test.exs` (`import_gpx/1`, `copy_operation/3`), `mcp/tools_test.exs` (`list_op_routes` and attachment downloads), `admin_live/operation_index_test.exs` (upload, "Read GPX again", waypoint picker), and `operation_live/show_test.exs` and `public_show_test.exs` (members-only display). All follow one pattern: create an operation and an attachment fixture, `expect(StorageMock, :get_object, ...)` returning `{:ok, McEmcommFixtures.gpx_fixture(name)}`, then call `Operations.import_gpx/1`. Small malformed or hostile inputs (DTD entities, prefixed elements, a byte-order mark, truncated XML) are written inline in `gpx_test.exs` rather than added as files.
+
+To add a new GPX case, prefer an inline string for a one-off edge, and add a file only for realistic, larger data. Keep the `creator="mc-emcomm test fixture"` marker so it is clear the data is synthetic.
 
 ## Failing adapters and fake servers
 
@@ -218,7 +246,8 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Sightings and inventory | `sightings_test.exs`, `retention_scrubber_test.exs`, `live/sighting_live/*`, `live/inventory_live/*`, `plugs/record_sighting_test.exs` |
 | Net logger and APRS | `net_test.exs`, `net_aprs_test.exs`, `aprs/*`, `live/net_live/*`, `active_net_test.exs` |
 | Locations, content, catalogs (capabilities, courses, certifications) | `locations_test.exs`, `live/admin_live/*_index_test.exs`, `live/public_live/*` |
-| MCP and OAuth | `test/mc_emcomm/mcp/*`, `oauth/*`, `test/mc_emcomm_web/mcp/*`, `controllers/oauth_controller_test.exs`, `live/oauth_live/consent_test.exs`, `plugs/mcp_rate_limit_test.exs` (see [MCP Testing](mcp-testing.md)) |
+| GPX routes | `gpx_test.exs` (pure parser), `operations_test.exs` (`import_gpx/1`, copy), `live/admin_live/operation_index_test.exs`, `live/operation_live/show_test.exs`, `public_show_test.exs`; fixtures in `test/support/fixtures/gpx` |
+| MCP and OAuth | `test/mc_emcomm/mcp/*` (`tools_test.exs` drives tools through `Registry.call/3`), `oauth/*`, `test/mc_emcomm_web/mcp/*`, `controllers/oauth_controller_test.exs`, `live/oauth_live/consent_test.exs`, `plugs/mcp_rate_limit_test.exs` (see [MCP Testing](mcp-testing.md)) |
 | Inbound webhooks | `inbound_test.exs`, `controllers/webhook_controller_test.exs`, `plugs/cache_raw_body_test.exs` |
 | Health, metrics, telemetry, release | `health/*`, `controllers/health_controller_test.exs`, `metrics_endpoint_test.exs`, `telemetry_test.exs`, `prom_ex_mcp_plugin_test.exs`, `release_test.exs` |
 | Security headers, SEO, caching | `plugs/content_security_policy_test.exs`, `cache_control_test.exs`, `seo_controller_test.exs`, `seo_metadata_test.exs`, `plugs/trace_context_test.exs` |

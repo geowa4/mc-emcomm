@@ -5,7 +5,7 @@ description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp w
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -33,12 +33,28 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/rate_limiter.ex
   - id: openwiki-source-01012681a0a86179fa6e78e0
     resource: repo://lib/mc_emcomm/mcp/schema.ex
+  - id: openwiki-source-36fa8d2d22d24590721b4754
+    resource: repo://lib/mc_emcomm/mcp/schemas.ex
   - id: openwiki-source-ed0dcab007a2a1161210d5b8
     resource: repo://lib/mc_emcomm/mcp/tool.ex
+  - id: openwiki-source-b29fe746b14b8341f38f3b62
+    resource: repo://lib/mc_emcomm/mcp/tools/add_checkin.ex
   - id: openwiki-source-cfe7f6d06dfc9af5a0f266e5
     resource: repo://lib/mc_emcomm/mcp/tools/end_net.ex
+  - id: openwiki-source-5c6efe41ad0b66b1673f8acd
+    resource: repo://lib/mc_emcomm/mcp/tools/get_op_attachment_url.ex
+  - id: openwiki-source-f1de90c8c172f14e39eacd45
+    resource: repo://lib/mc_emcomm/mcp/tools/list_op_routes.ex
+  - id: openwiki-source-2d4871b3fc9ae78c52999792
+    resource: repo://lib/mc_emcomm/mcp/tools/nearest_stations.ex
+  - id: openwiki-source-26b458bc869f82c919ba30be
+    resource: repo://lib/mc_emcomm/mcp/tools/present.ex
   - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
     resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
+  - id: openwiki-source-38cb76ab9fa769fca68c9f56
+    resource: repo://lib/mc_emcomm/mcp/tools/set_net_tactical_call_sign.ex
+  - id: openwiki-source-44112fc7b697524c2a050bd9
+    resource: repo://lib/mc_emcomm/mcp/tools/set_op_tactical_call_sign.ex
   - id: openwiki-source-fa3677594b4fbee792f17d0b
     resource: repo://lib/mc_emcomm/mcp/tools/support.ex
   - id: openwiki-source-c054b92f71c0cd9ce3583dfb
@@ -49,14 +65,14 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # MCP Connector and Tool Catalog
 
 The app exposes a Model Context Protocol (MCP) server at `/mcp` so an AI client can act on the Monroe County ARES/RACES portal *as the signed-in member*. It implements **only** MCP revision `2026-07-28` and is written by hand: there is no MCP framework dependency, and the JSON Schema validator, rate limiter, OAuth server and cursor codec are all in-repo.
 
-Authorization (who gets a token, consent, PKCE, dynamic client registration) lives in [OAuth Authorization Server](./oauth-authorization-server.md). The tier model that decides what a user may do is in [Permissions and Tiers](../concepts/permissions-and-tiers.md). A step-by-step recipe for a new tool is in [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md); metrics are covered in [Observability and Health](../operations/observability-and-health.md).
+Authorization (who gets a token, consent, PKCE, dynamic client registration) lives in [OAuth Authorization Server](./oauth-authorization-server.md). The tier model that decides what a user may do is in [Permissions and Tiers](../concepts/permissions-and-tiers.md). A step-by-step recipe for a new tool is in [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md); the token and step-up lifecycle is traced in [MCP Authorization Flow](../workflows/mcp-authorization-flow.md); test patterns are in [MCP Testing](../testing/mcp-testing.md); metrics are covered in [Observability and Health](../operations/observability-and-health.md).
 
 ## Design rules
 
@@ -158,7 +174,14 @@ Caption: end-to-end handling of a `tools/call`; protocol failures short-circuit 
   3. Inside a `:telemetry.span([:mc_emcomm, :mcp, :tool], ...)`: `check_role` (live role; `:admin` needs `Scope.admin?`, `:member` needs an approved member or admin), then `check_arguments` against `input_schema` (message `Invalid arguments: ...`), then `module.run/2`.
   4. A `{:ok, map}` is validated against `output_schema`; success yields `content` (JSON text), `structuredContent`, `isError: false`. A schema violation, or an exception raised in `run/2`, is logged and turned into a generic `isError: true` result that tells the user to contact an administrator; exceptions never leak.
   5. `{:error, reason}` goes through `Tools.Support.format_error/1` (strings pass through, changesets become `Validation failed: field message.`, known atoms such as `:illegal_transition` get friendly text).
-- **Catalog.** About three dozen tools grouped by area: net logger (`list_active_nets`, `start_net`, `add_checkin`, `end_net`, `list_net_checkins`); operations (list/get/create/update/delete, locations, RSVPs, attendance); membership (pending list, invite, approve, transition, get); profile and directory (`get_my_profile`, `update_my_profile`, `search_members`); and equipment/catalogs/locations/documents. Reads and writes are always separate tools.
+- **Catalog.** Forty tools, in `@tools` order, grouped by area with a comment per group in `Registry`:
+  - *Net logger* (`emcomm:member`, 7): `list_active_nets`, `start_net`, `add_checkin`, `set_net_tactical_call_sign`, `end_net`, `list_net_checkins`, `nearest_stations`.
+  - *Operations* (`emcomm:operations`, 14): list/get/create/update/delete, `add_op_location`/`remove_op_location`, RSVPs, attendance, plus `list_op_routes`, `get_op_attachment_url` and `set_op_tactical_call_sign`.
+  - *Membership* (`emcomm:membership`, 5): pending list, invite, approve, transition, get.
+  - *Profile and directory* (`emcomm:member`, 3): `get_my_profile`, `update_my_profile`, `search_members`.
+  - *Equipment, catalogs, locations, documents* (11): reads need `emcomm:member`, writes `emcomm:membership`.
+
+  Reads and writes are always separate tools. See [New tools](#route-station-and-tactical-call-sign-tools) below for the newest additions.
 
 ### Scopes and role checks
 
@@ -175,9 +198,24 @@ Each tool module `use McEmcomm.MCP.Tool` and implements the `McEmcomm.MCP.Tool` 
 
 - Names are `snake_case`, at most 30 characters, unique.
 - `annotations/0` uses `Tool.read_only/0` or `Tool.write/1` (`destructive:`, `idempotent:`); `Tool.definition/1` adds the `title` annotation for `tools/list`.
-- Schemas are built with the helpers in `McEmcomm.MCP.Schemas` (`object/2`, `id/1`, `string/2`, `nullable/2`, `page/2`, `no_arguments/0`, shared shapes such as `net/0`, `operation/0`, `member/0`). Output shapes are shared with `McEmcomm.MCP.Tools.Present`, which projects structs into maps.
-- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance and profile tools), `fetch/3` (uniform "not found" or "id must be an integer"), `page/4` (cursor pagination as `{key => items, "next_cursor"}`), date/datetime/point parsers, and `format_error/1`.
+- Schemas are built with the helpers in `McEmcomm.MCP.Schemas` (`object/2`, `id/1`, `string/2`, `nullable/2`, `page/2`, `no_arguments/0`, shared record shapes such as `net/0`, `checkin/0`, `operation/0`, `operation_route/0`, `tactical_assignment/0`, `nearest_station/0`, `member/0`). `nullable/2` is expressed as `anyOf` of single-type branches rather than `type: [..., "null"]`, because several MCP clients read `type` as one string. Composite shapes (`operation`, `nearest_station`, `directory_page`, `member`) extend a base object by merging properties and appending to `required`.
+- `McEmcomm.MCP.Tools.Present` is the other half of each output schema: it projects context structs into the exact string-keyed maps those schemas describe (`net/1`, `checkin/1`, `nearest_station/1`, `operation/1`, `operation_route/2`, `tactical_assignment/1`, `directory_member/1`, ...). It is also where PII is bounded: member-tier views omit addresses, coordinates and emergency contacts, sightings use the member projection only, and the full `member/2` view is for admin tools. Output schemas use `additionalProperties: false`, so adding a field to a presenter without adding it to `Schemas` makes the call fail as a server-bug tool error.
+- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance, tactical call sign and profile tools), `fetch/3` (uniform "<noun> <id> was not found." or "<noun> id must be an integer."), `page/4` (cursor pagination as `{key => items, "next_cursor"}`; a bad cursor is a tool error asking the caller to restart, unlike `tools/list` where it is `-32602`), `parse_datetime/2`, `parse_date/2`, `to_point/1`, `take_attrs/2`, and `format_error/1` (strings pass through, changesets become one `Validation failed:` sentence, and known atoms such as `:illegal_transition`, `:not_approved`, `:operation_ended`, `:not_on_net` and `:has_started_net_sessions` get friendly text; other atoms and terms fall back to a generic "The request failed" message).
 - Idempotence is designed in where retries are likely: `end_net` on an ended net is a no-op, and `add_checkin` honours an `idempotency_key`.
+
+### Route, station, and tactical call sign tools
+
+These tools were added for GPX routes (§31), nearest-station ranking (§32) and tactical call signs (§33). All are thin adapters; the logic lives in `Net`, `Operations`, `Storage` and `TacticalCallSign`.
+
+| Tool | Scope / role | Behaviour |
+| --- | --- | --- |
+| `nearest_stations` | `emcomm:member` / member, read-only | Ranks stations currently on an on-air net by straight-line distance from a place. The place is exactly one of `location_id` (a location of the operation the net is assigned to), `default_location_id` (from `list_locations`) or `point`; zero or several is a tool error. `limit` defaults to 10, max 50. Results are `Present.nearest_station/1` check-ins plus `distance_m` and `distance_mi` (one decimal); stations with no known position are not ranked but counted in `unlocated_count`. An ended net is refused. |
+| `list_op_routes` | `emcomm:operations` / member, read-only | Pages an operation's GPX-derived routes (`name`, `length_m`, `position`, and the source attachment). The route line itself is never sent. |
+| `get_op_attachment_url` | `emcomm:operations` / member, read-only | Returns `Storage.presign_download_url/1` for an attachment of that operation, with `expires_in_seconds` from `Storage.download_url_ttl_seconds/0`. An attachment id belonging to a different operation is "no attachment". The link works for anyone holding it until it expires, so the description tells the model to fetch promptly and not share it. |
+| `set_net_tactical_call_sign` | `emcomm:member` / member, idempotent write | Sets or clears (`null`) the tactical call sign (such as `SAG1`) of a station already checked in to an on-air net, named by its own call sign; needs an approved member profile. Returns the check-in. |
+| `set_op_tactical_call_sign` | `emcomm:operations` / **admin**, idempotent write | Plans a tactical call sign for an approved member on an operation (or removes it with `null`, always allowed) and returns the operation's whole plan. The member takes it when checking in to a net assigned to the operation. |
+
+`add_checkin` also accepts an optional `tactical_call_sign`, and `Present.checkin/1` and `get_op` (`tactical_call_signs`) expose them. Uniqueness is enforced by the contexts, not the tools: a name already on the air is refused ("already in use on this net by ...") and a plan cannot give the same name twice on an operation. Tool descriptions tell the model to refer to a station by its tactical call sign first and its call sign second.
 
 ### Supported schema subset
 
@@ -227,6 +265,9 @@ Changing an existing tool's schema changes what clients cached from `tools/list`
 
 - Net lifecycle (`start_net` -> `add_checkin` -> `list_net_checkins` -> `end_net`), location name resolution, `idempotency_key`, and unknown ids reported as tool errors, not crashes.
 - Cursor pagination across 55 assets (50 + 5).
+- **§31 routes and attachments**: `import_gpx` is run with `StorageMock` (Mox) to create routes, `list_op_routes` returns the exact route map, `get_op_attachment_url` signs only attachments of that operation (expiry 300 seconds), and neither serves an account without an approved membership.
+- **§32 `nearest_stations`**: ranking by default location and by point, `unlocated_count`, and refusals for an ambiguous (zero or several targets), foreign-operation, unknown or ended target.
+- **§33 tactical call signs**: naming at check-in, duplicate refusal, rename/clear via `set_net_tactical_call_sign`, ranked output under the tactical name, "no open check-in" and "has ended" errors, and the admin-only operation plan that members read through `get_op` and that is applied when they check in to the operation's net.
 - Role splits: members read and admins write; admins without a member profile can read nets but not start them; pending members cannot search the directory.
 - **Scope enforcement:** a token with only `emcomm:member` calling `list_ops` returns `{:error, {:insufficient_scope, "emcomm:operations"}}`; every tool denies a pending member even holding all scopes; every `:admin` tool denies an approved member; every tool's scope is one the server issues, names are at most 30 characters and unique.
 

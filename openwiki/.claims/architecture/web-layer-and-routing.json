@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ac8709397fcc89857215c050dcac76978bd5ccb5a39fefd09697342886961fec",
+  "pageVersion": "sha256:0ceab952e9d25c304eb3e3de63ce5618d0b4d8c32617e4fdd479d95331e06672",
   "claims": [
     {
       "id": "claim_49a68e766e504e7facdaf6bd52d2c220",
@@ -210,7 +210,7 @@
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm_web/active_net.ex",
-          "version": "repo-file-v1:sha256:2f93d52496cc09a61ffb1425af3a95af62006a66a4c3b9ffcf1829b73a366bdd"
+          "version": "repo-file-v1:sha256:19db6ee1a86ecaed61473164ddd6c9a345879469e515461e38f179b8c1ed77ab"
         },
         {
           "resource": "repo://test/mc_emcomm_web/active_net_test.exs",
@@ -287,10 +287,30 @@
           "version": "repo-lines-v1:sha256:6a2a1b03159f0ab5c288f75fe546bd435ab9656ed2d8c0debddb458304346fff:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkMGI2ZjVlMzA5ZGY4ZmNlODgxNWY5MDhkZDY4MjFiMDQ5NmNmNDNjZDlmYjRmZjdlYTljMGNlNzQ3NzA4MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMDc3MTFkZmI1NTUwZDkyZmQ3YjYyOTEwZjhhYzJmYzY0MTk1NTg4MmMwMTc0ZmYyNTdiOGVjMDdlOGJkYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3ZjM1YWNlMDljMTZmMTQyZTdmYzFlMjcwOGZiZTM1NGRiZDU3NTliYWEwOGFkNzc5NTczZjU3NjczNDQ1NDgifQ"
         }
       ]
+    },
+    {
+      "id": "claim_8ffa8e5fac874d1fb5aeb92f1e64c1e8",
+      "statement": "ActiveNet.attach_before/3 lets a LiveView see {:nets_changed, reason} before ActiveNet halts it: it detaches the :active_net :handle_info hook, attaches the caller's hook, then re-attaches ActiveNet's hook behind it; the caller's function must return {:cont, socket} for those messages so @active_net stays current.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/active_net.ex",
+          "version": "repo-file-v1:sha256:19db6ee1a86ecaed61473164ddd6c9a345879469e515461e38f179b8c1ed77ab"
+        }
+      ]
+    },
+    {
+      "id": "claim_afed5b0eb8124c6da1f8cb2fbfab987d",
+      "statement": "OperationLive.Show uses ActiveNet.attach_before/3 in mount to register an :operation_nets hook that refreshes the operation's active nets on :session_started, :session_ended and :operation, feeding the nearest-stations ranking, and continues all other messages.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L16-L50",
+          "version": "repo-lines-v1:sha256:5375a6bcf0e35c7b45a5f326e5ded7b347ef6c4723b0c07ce6ba8f8aa668d43e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzN2Y3MDg4MjQyYzZlZDk0MmY5ZjE2MDM2ODUzNmY1MmZiYzY4MGM0MjIxYzk4ZGU1MDI3M2EyZTVlNzk4ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYTliMmUyOWNiYjY2MjM1YzYyYmVjODU5MjM5MTNiMGVmZGIwZGViN2IwOTlhMzA2ZDhiZDRjZjUxYjAyZDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjMTUxZWVkMzFjYTY5MGNhYWI1ZjYyMmZlYzM3YjliNWQ2MTQ2MzBiM2Y5Zjg5MDZiNDM3YzA4NGRiMWVkNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MTJiOWFmZmU0MzY0ZmE0OTE1ZDQyZWU1MmY5ODRiMWQ3MzM4ZDBlZGIyYjE1OGVjZGM0NTE1M2FmNTIzNzYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

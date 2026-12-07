@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a8b24cd8fe9cd837cf53b641537522c02a1ed1991e688d1f0c5dd3180beba1dc",
+  "pageVersion": "sha256:6a8b23c401c82f979bc5157d03775114063bba995ab8b8e24581668f59c8ba21",
   "claims": [
     {
       "id": "claim_5de1c7626f0548e4b37a0c161dca7fcc",
       "statement": "test/test_helper.exs starts ExUnit and puts the Repo sandbox in :manual mode, and the `test` alias runs ecto.create and ecto.migrate quietly first, so the test database is created and migrated automatically and no test touches the DB without checking out a connection.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L178-L188",
+          "resource": "repo://mix.exs#L181-L191",
           "version": "repo-lines-v1:sha256:6bc9461820a2fc1564d2e140745c321beb93d25eb836aa2685a62b800423bda2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNTI3ZDQ2MGIwNjc0NTRmOTYxZjk2NzE4NTQzODU1N2ZmNDZjYzkyNTAyNTljNGMzY2M2MzY0ZWQ1M2YxZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiMjdjNzQxZTQ5ZmM4ZmE0MGE4YjM3MjMyMDIzOTYwZDQzN2RiNzU2ZjU2NDdhYWQzYTVhN2E4M2YyMDRiY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MzBkMmMyOGYzZDEzNzM2Y2UxYmYxZTk2OTM2YWY4YTc1ZmNmYjUwZDE0MWQ3YjQxOWVlNjBmOTI4NjBjNzMifQ"
         },
         {
@@ -50,19 +50,19 @@
     },
     {
       "id": "claim_74c995485abe4f6695d1631c33587078",
-      "statement": "McEmcomm.StorageMock is defined via Mox.defmock for the McEmcomm.Storage.Client behaviour in test/support/mocks.ex (compile-time visible), and McEmcomm.Storage resolves its client from :storage_client config, which test config sets to the mock; the real McEmcomm.Storage.S3 is never exercised. Storage-touching tests use Mox expect/stub with verify_on_exit!.",
+      "statement": "McEmcomm.StorageMock is defined via Mox.defmock for the five-callback McEmcomm.Storage.Client behaviour (presign_upload, presign_download_url, get_object, delete_object, copy_object) in test/support/mocks.ex (compile-time visible); the McEmcomm.Storage facade resolves its client from :storage_client config on each call, which test config sets to the mock, so the real McEmcomm.Storage.S3 is never exercised. Storage-touching tests use Mox expect/stub with verify_on_exit!.",
       "evidence": [
         {
-          "resource": "repo://config/test.exs#L27-L29",
-          "version": "repo-lines-v1:sha256:e063cc44e76eedb22bfa64892357e5026175dc2a874f4a22e342c3f6f62d37c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODY3NTlhMDZlZWJjZTg5YWIyNmZhMDhjMjhiOWYzYjZlMTVhMzU0ZWU2NzkxN2Y4OTAzZWFjZDc0MzkzOGNlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2IxNjMzMDZhZDMwMzIwNTA4Yzg3ZTZmMGRlZDYyZmE3Y2FiMGU4Y2RhMTdhZWE0MDVmNTJiZDk3MDYyNWY4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2QzNWRjMWI3ZTc2MDE5ZTg3NTg5ZjQzY2NiMjllZWY5ZmViNjlhMDlkYjYwMDdlNjE3MDBmMjUzNDMzMmFiMCJ9"
+          "resource": "repo://config/test.exs#L33-L36",
+          "version": "repo-lines-v1:sha256:091f86f131c82668e84e569d68fadd89d6acdff03067156767a532d333e5001e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRmOWQxOGZmYmViMmMyNDBhNTdkNWJlMjg4NzhhMjNhM2I3YTE4MWFjNzZjZTQ2YzJiNjc0YzYyNDRkY2I1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFjMGViNDI5MjFkODA3ZTI1N2UzNGE2NzQ3YzhjMzljOGQ0MjVjOTgwN2Q1ZjdkNDAzN2Y2MzRiYzM1YjZhYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2QzNWRjMWI3ZTc2MDE5ZTg3NTg5ZjQzY2NiMjllZWY5ZmViNjlhMDlkYjYwMDdlNjE3MDBmMjUzNDMzMmFiMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNjYzUzMjI3MThjMThiNzE2MWVmYmUwNjQ4MDgxYjM4ODBlZWRhODFlNTcyZGU3M2U3ODU0OTVhZWU3MjFkOSJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/storage.ex#L1-L30",
-          "version": "repo-lines-v1:sha256:f7a8c78345e3a5b16cf15e6401a02a514d612e1d5501dc6f2430f250b713bc26:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODEyOWM4YmM4MDg5NjNhNDRiOTA3NjVmN2I4YzE0NGViMDc5OWZmOWJlMzNjODY2ODY3YTZmZGY5ZTllZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/storage.ex#L1-L43",
+          "version": "repo-lines-v1:sha256:873ef7d7c67827c4b24c46282ba233919d06f96aeec12addc1f7656d7297816b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljODEyOWM4YmM4MDg5NjNhNDRiOTA3NjVmN2I4YzE0NGViMDc5OWZmOWJlMzNjODY2ODY3YTZmZGY5ZTllZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/storage/client.ex",
-          "version": "repo-file-v1:sha256:ec0d286e03396a2906ca9e2390f8919d09935f90f3ad59fb89a626397d111077"
+          "resource": "repo://lib/mc_emcomm/storage/client.ex#L1-L15",
+          "version": "repo-lines-v1:sha256:922dfbc87ba7246d0a39b90bfbae12f756cf32a491a31a469fca6fa67bce8b95:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMmRiNDNjYmY4YzJlZmI3ZjM4ZWMwNjZlNDYxNzdhODIzNjY0MzIwMTFkODE0NTA2NjkyZTUxMDk1NmQzOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/live/admin_live/document_index_test.exs",
@@ -109,8 +109,8 @@
       "statement": "Tests that mutate global state must be async: false: the APRS client, the readiness flag and probe process, the mailer adapter swap, the :storage_url env, mix sync (cwd, Mix shell, git env), and MCP config toggles; they restore the original value in on_exit.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L566-L566",
-          "version": "repo-lines-v1:sha256:ad9cd613302eb768c56e39b6abf8a95aa5f74c501af6b0d42981345385661262:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ5Y2Q2MTMzMDJlYjc2OGM1NmUzOWI2YWJmOGE5NWFhNWY3NGM1MDFhZjZiMGQ0Mjk4MTM0NTM4NTY2MTI2MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ5Y2Q2MTMzMDJlYjc2OGM1NmUzOWI2YWJmOGE5NWFhNWY3NGM1MDFhZjZiMGQ0Mjk4MTM0NTM4NTY2MTI2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGU4MTBhZDRkMWQ0NjE3YzI3MzY2MTE3Y2IxNTE0ZDMyOWNiNjRlMzg2MGI5NjEwN2EwM2RjZGFiYWFjMTM3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM1YWI2ZWYwNzg3ZWI1MmE0MDdkNWYwNDc4YTBhODRlMDJhMWFkYzdkMmIzYjEyNDA5YzAyMWIyMmY3YWQzYiJ9"
+          "resource": "repo://SPEC.md#L582-L582",
+          "version": "repo-lines-v1:sha256:70653c95870a0a8fd2ef246b2c7122ecb5ff31dad09449cdb40a21c2e8f9d389:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA2NTNjOTU4NzBhMGE4ZmQyZWYyNDZiMmM3MTIyZWNiNWZmMzFkYWQwOTQ0OWNkYjQwYTIxYzJlOGY5ZDM4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA2NTNjOTU4NzBhMGE4ZmQyZWYyNDZiMmM3MTIyZWNiNWZmMzFkYWQwOTQ0OWNkYjQwYTIxYzJlOGY5ZDM4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNlM2EyMDZhMGEzZDFkMDU2ZTk5OWQyMzY5YTQ4NDQ5OWY2NzBiNzFjOGVhMmY1Y2E0YzNiNjhhZTA0NWJjZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYzZDUzZDM1NTczNDk4MTdmN2I1MWE0MjY4NGZiNGFjMDE3Y2I5ZTljYTI5YWVkOGM0YTEyYmY4YzgzMzM0NyJ9"
         },
         {
           "resource": "repo://test/mc_emcomm/aprs/client_test.exs#L1-L5",
@@ -147,8 +147,12 @@
           "version": "repo-file-v1:sha256:d8b13da021ba6fca921baf5395888b9676e57e39fa13145b149fb55477c01c90"
         },
         {
-          "resource": "repo://test/support/fixtures/mc_emcomm_fixtures.ex",
-          "version": "repo-file-v1:sha256:01c8e0d3118e1f54fbb0f6077c7331296dd8d89f839ac16a857df0bfa5a14e5b"
+          "resource": "repo://test/support/fixtures/mc_emcomm_fixtures.ex#L14-L30",
+          "version": "repo-lines-v1:sha256:d6a39777792268ea9c749df078b2a02437840ec461ab1d334ce899b932f9687a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiOTAwZGUzODc5ZTI2NzgwZTY1ZTI5MjNiZGJiYmE0MjViMDA0NmUzYjQ0Zjk5MmNlNmU0NWRlM2YxMzk1ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyZTliMzc5NDNlMzNmOGU2MTg5NDA5YzYyMTY5M2IzNjNhNjhiOTM5YmYwMmQ4MDdhZGRkYTBmN2Q4ODQ1N2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2OGY5MGE2MGMyZjYyZWNmYTJlODBlNTZjZWNjNGY3YTYzZDRlNDk5OWMxNDgzOGY4MjQzMzBmZmI0ZWUxYTQifQ"
+        },
+        {
+          "resource": "repo://test/support/fixtures/mc_emcomm_fixtures.ex#L181-L197",
+          "version": "repo-lines-v1:sha256:6070a0481be13b0c1a16db32ce669b2ad809e240964c9fcc9c714e06f8e67a71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZWZlYjJkNzM2ZGM3YWFiYmNmNTU3YjQyMzAxODUwM2YyZGI4MTc1YWRhNzYxMmY0OGJkZjMxNWEyZDBhMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhM2VlMTMxNTk0NjFmYjE2YTgwZDNlMzgxOTEyZGMyODI4ZmNmMjRjNjY3MGQyZGU5ZWEwNjNkOWRlNTRlMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjMWViNWQ0MDUxODk0N2YyZTg4NWNiNjk3YjMxM2E1OTgxZGZjYzY5NDFmODRhZjU2YTFhYTg4ODY2MmZiODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5NGI0MGE2ZDc0MjRkMTlmYzA0ZTI3Yzc3Zjc1NTljMjNiOGRjN2RkZWZiMjA4MTQ2MDQwNmQyZWZkZDY0NzkifQ"
         }
       ]
     },
@@ -171,8 +175,8 @@
           "version": "repo-lines-v1:sha256:b665f3573326b7a91d0a171b6aacd573e1d505edae1131afebeb16bd144a7193:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZTg2ZjY4N2VhMWVhMDRiYTk2Y2M4NzlmMmZmOTI5MjgwNDU4NWVmYTU4NmU3NjA3ODYwNzg4NWVjOTMwMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkODhhNTgzOGIxYWVhMGY3YzA0Y2Y3ZjMyMWJhZDY5NjA4ODA0OTgwOWU2ZTc1ZGI2MTdkNWQwMzUxNGUwOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNjI2MmJjYmI3MWI5N2UwY2MwOWRjMmIyNzFmOWE1YzEzOTcyYTQ0YzIzYTYzMTk2NDQxMGIxMThjNWY2ZTUifQ"
         },
         {
-          "resource": "repo://SPEC.md#L563-L566",
-          "version": "repo-lines-v1:sha256:19ea91c495e2ff514db5b802bb7dd2b7d6f43d9e3e4e8b928aadc156d4afa6de:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2JmZWY2ODcyMDcwOWJkZDU2ZGQzYTdkOTE4MWRmMjM3ZmFiZWJhMTY5MWJkYWJkODUyYTI3Zjc2ZTk0OGYzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWQ5Y2Q2MTMzMDJlYjc2OGM1NmUzOWI2YWJmOGE5NWFhNWY3NGM1MDFhZjZiMGQ0Mjk4MTM0NTM4NTY2MTI2MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjYyMjJkZDQzZjM3OGVkZjZkZTg1M2I0ODZlM2QyMzJlZDM0ZTY1MzkyNWM2ZGJjZGE3OTA0ZWRhNTBhZjUxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjM1YWI2ZWYwNzg3ZWI1MmE0MDdkNWYwNDc4YTBhODRlMDJhMWFkYzdkMmIzYjEyNDA5YzAyMWIyMmY3YWQzYiJ9"
+          "resource": "repo://SPEC.md#L581-L582",
+          "version": "repo-lines-v1:sha256:01b1db2850f33bd0eafe566314be207ca60b2bf33399db1b16a335fd00c46729:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEyYTM5MzllN2YxYmUxYTg1ZGNlM2E2ZGEzODZjODk4NzFmNWU1NWQ4ODNiZjE2N2I5ZGI2OTBhMzEwYmRkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA2NTNjOTU4NzBhMGE4ZmQyZWYyNDZiMmM3MTIyZWNiNWZmMzFkYWQwOTQ0OWNkYjQwYTIxYzJlOGY5ZDM4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzliNWY0ZTIwZjdiMWZkMTdhNjYyZDFiZWUxNDE2NGJkYTZhNDQzNWQ3ZDc4Y2JjMTM4Yjk4MzIyYjIwMTk5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYzZDUzZDM1NTczNDk4MTdmN2I1MWE0MjY4NGZiNGFjMDE3Y2I5ZTljYTI5YWVkOGM0YTEyYmY4YzgzMzM0NyJ9"
         },
         {
           "resource": "repo://test/mc_emcomm_web/components/core_components_test.exs",
@@ -203,7 +207,7 @@
       "statement": "Geofence and geography tests must run against real PostGIS (fixtures insert real %Geo.Point{srid: 4326} values); CI provides a postgis/postgis:17-3.5 service container and test config connects to a local Postgres with sandbox pooling.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L555-L558",
+          "resource": "repo://SPEC.md#L569-L572",
           "version": "repo-lines-v1:sha256:01d9777834f85790c150aec3151b9d74122228baa87dc4280a88cde4e4bd556d:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIwNjcxMzc0NjA5N2QyMDk0NWY1MWMxMDZmOTYyYjRhNzg2OThmODA2NmFiYmIyYzBhZWZhNDlkMDkwNGMxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTI4M2M5YTMxOTg0NDA2NDEyZDBhZDRmMTQ3MDBmNmIyZWQ0MWY2YjljZGZjNDM1MTY1ZjJjOGY4Y2Q1NDRjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTJhYThiNmRjMDdiNDE3ZGEyYWJiNzQ5NDE5YjczZDIyM2Q0NjE1ZjQwOWE2MTViMjRmMTJiYmViZWM2OGI5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzk0M2E4NDQ3ODg3MDQ1MmM4NDIzMmNlNmI5NTE3MTdiZTY2NDVmY2MwMmY1ZjY5NDJlYWRhNDJmNmI5MDdmNyJ9"
         },
         {
@@ -221,7 +225,7 @@
       "statement": "Coverage is gated at a 90% summary threshold via `mix test --cover` (CI and prepush; precommit runs plain test), with ignore_modules excluding dev tooling (Sprite, Podman, Dev.Server), McEmcomm.Release, test scaffolding modules, the real McEmcomm.Storage.S3 client, and McEmcomm.PostgrexTypes.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L195-L224",
+          "resource": "repo://mix.exs#L198-L227",
           "version": "repo-lines-v1:sha256:6fb29bd91b6a848f2039f9933700941fc30726993c406c466d747230a0cefacd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYjQ5ZmNiYmQ2YWZkNzU5MTA2ZTRiZDk0ZGIwZjE0NzY2NzM0NmE0ODk0NDAyNGQyZmY3OGM5MDVjNWY1NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNzMzYTRjM2NiZDhiZDQ4NzdhOWJlN2ZmNzIyMmNiNzY0NWY5ZDMzYzY1N2Q5NDA1ZWNmZWY0Yjk0OGQ5ZDMifQ"
         },
         {
@@ -232,15 +236,19 @@
     },
     {
       "id": "claim_0a40c62c9f4746c99ed29931133496b9",
-      "statement": "test/ mirrors lib/: contexts and OTP processes under test/mc_emcomm, web layer under test/mc_emcomm_web, mix tasks under test/mix; MCP/OAuth tests, webhook tests, health/metrics tests and component accessibility tests each have dedicated locations, and deploy_workflow_test.exs is a repository lint that forbids rename placeholders in .github/workflows/deploy.yml.",
+      "statement": "test/ mirrors lib/: contexts and OTP processes under test/mc_emcomm, web layer under test/mc_emcomm_web, mix tasks under test/mix; GPX, MCP/OAuth, webhook, health/metrics and component accessibility tests each have dedicated locations (mcp/tools_test.exs drives tools through Registry.call/3), and deploy_workflow_test.exs is a repository lint that forbids rename placeholders in .github/workflows/deploy.yml.",
       "evidence": [
         {
           "resource": "repo://test/deploy_workflow_test.exs",
           "version": "repo-file-v1:sha256:828dbdcb32b1833296f2280ebac4f40d2590da8314286222f3c5098f01a43ad7"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs",
-          "version": "repo-file-v1:sha256:ae0c2a19d1d9da2b70e2bea97e0ecbbf8d41be62209794972b8f8234bd7e3586"
+          "resource": "repo://test/mc_emcomm/gpx_test.exs",
+          "version": "repo-file-v1:sha256:a90189dee3ed70d0938ae8c9e91d6a8d63c580f6e3826a0261c0597812018d33"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1-L45",
+          "version": "repo-lines-v1:sha256:174f4e9e5acfe729c7e90db897301060de598759123a90a5ecdc69234fd7f36e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZTgzMzYyMGY2YTNiYjk0NDMzZjBkM2RlMmM1ZjIzYzc5MzVhZjFlMmZjNjFjZDNiMjdmMDgzMzNlNTA4NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3NWZlMDlkYjhlYzI4YTQ0ODMxZjYyMGExMjQwMjM3N2JlODIwYmIwZTRhYTRjMDI3Y2ZmMTQ0ODY4YjQ1Y2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkNWVkNGM4ZmVjNDA5M2I1OTVlMjkwNDNlOTQ5ZDIxZTljNDc3NzFmMzk0YWIwODM3NWU2NThlMDQxYmY1YzgifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/live_session_auth_test.exs",
@@ -251,10 +259,66 @@
           "version": "repo-file-v1:sha256:2b8420809a965dae156cfa8178f9814e344fcebc35539406b8ac6c8e8c9a1622"
         }
       ]
+    },
+    {
+      "id": "claim_f048c5813ef04264a01dc245971441df",
+      "statement": "GPX tests use two synthetic files in test/support/fixtures/gpx read via McEmcommFixtures.gpx_fixture/1: charity_ride.gpx is an adversarial file (a rte, a two-segment trk, an unnamed track, waypoints including a blank name, an out-of-range latitude, a non-numeric lat, an empty trkseg, ele/time/extension data), while rochester_road_cycling.gpx is one long single-segment recorded track used for simplification, length, copy and cascade tests. Hostile or malformed inputs (DTD entities, prefixed elements, BOM, truncated XML) are inline strings in gpx_test.exs.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/gpx_test.exs#L1-L90",
+          "version": "repo-lines-v1:sha256:c59f1d52c1100119401f36e5ca1ff294fdfd305eac589be08b4da77fd19a717e:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YTg5MjhjYzEwNDFiMDVjNDRkYmUwNTkzNzg1ZjQ0MGMzZTA1MWJlZDVlZTZkNDE2MDI3Mzg4ODIwMWNhNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/operations_test.exs#L208-L260",
+          "version": "repo-lines-v1:sha256:cfede3b6efb4fd08bc3ba0a44548a690496612ef575b5c4e4897216ebcd7c5fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYTk3YTJkZGYxYWZhZjYyYzM5ODRkMzgxMmM2OGU2ZDVkNGVmOGQ4NzkzYzg1NmU5MGQyMGFiMjAzZjFlYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNWQ1NDU2NjAyZDZiN2UwOTYyZjEwYWUzYTBiOGZjZDI1YzcwZWUzNjcxNTVhZTM0MDVjMGFhYzg3YWVmNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjN2Q2ZTU0NTY1M2UwNDk2NWMzOGEzMThhODllOWNkOTQ2Y2NlMTQ5ZDFmNDcyYzllNjc3MGYyNjViZmNmOTcifQ"
+        },
+        {
+          "resource": "repo://test/support/fixtures/gpx/charity_ride.gpx",
+          "version": "repo-file-v1:sha256:da8403a6efa1bc06575d664dc8ea9a6cafce64334e58a14e6e96b65a785983f0"
+        },
+        {
+          "resource": "repo://test/support/fixtures/gpx/rochester_road_cycling.gpx",
+          "version": "repo-file-v1:sha256:f80b62e399a9307cef498dbd755a171007ae7300884d6bc1b367b7e824c5026e"
+        },
+        {
+          "resource": "repo://test/support/fixtures/mc_emcomm_fixtures.ex#L117-L119",
+          "version": "repo-lines-v1:sha256:3c015dbe8e68a4d35fb875dd4c164bcdf8a10ebc39f9a3325e8c08e083b075d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmMzYjUyYjcwYWMwOTJlZjUxZWMzYmM3ZGJjMDM3NWYzOWRhMTQyODJkMzJlMDMwN2JmMDFiMmI1NTcwMTNkMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFjYzIzZjNiODI2NGU1MzNjYzljZWIwNDMyMWMxMzUyNTA4YTY3ZTZmMGE5ZmUwZDVmNTJmMTcwYWQyOTc0ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzZlZmQ2OTI3YzAwOTY3ZmYwNmMzN2EwOTZkYzk4ZWJjZWY0OWRkMDdkNGM3NGNiNTQxNGRjODhhN2Y1YmJjNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTRiNTUyOGM0MzU4Njk1YzEwNDM2Yjc5Njg1NTljMGVjZjQxOTg1YjljNTQ4ODllODlmNGY1YTMxMzE4MDUzYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_077a275d6f7945fd946b47c05b701838",
+      "statement": "GPX import is tested without a bucket by creating an operation and operation_attachment_fixture (a row only; no object is stored) and stubbing StorageMock.get_object: GPX XML gives success, {:error, {:http_status, 404}} gives {:error, :unavailable}, and non-GPX content gives {:error, :invalid_gpx}, with existing routes left untouched on both errors. This pattern is shared by operations, admin operation LiveView, member/public operation page and MCP tools tests.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/storage/client.ex#L1-L15",
+          "version": "repo-lines-v1:sha256:922dfbc87ba7246d0a39b90bfbae12f756cf32a491a31a469fca6fa67bce8b95:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMmRiNDNjYmY4YzJlZmI3ZjM4ZWMwNjZlNDYxNzdhODIzNjY0MzIwMTFkODE0NTA2NjkyZTUxMDk1NmQzOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L50-L65",
+          "version": "repo-lines-v1:sha256:ba88b3c626780f90747860405ab66b320e5991e1b88c6fb523de225b5efe8b80:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMWFiNjdlMDQ0NzJjYjhjMTMxYThmZThjYjkzYTQ2OGQzNGYzNjg0ODFkYjYzYjc5ZDliMDZhODE4NDNiMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjNGM3NWNmNTYyODMzYmZlMTlmN2QwZWI0YzUxNjk1OTI4NTRiMDk0YjhlMmEwNWMzOGJhNjVmZGUzNDEwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NzM1OTIzNmU1ZjAyMzczYjQ1MWVjOTcwYjVhNmVjMzFlM2M1Yzk5YzBlNTBjMjY2ZmQ2ODQ3ODY1NDJlMjYifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/operations_test.exs#L208-L324",
+          "version": "repo-lines-v1:sha256:be0616846f465fa6cca1b17b6cc14ef60c7ca262410bd7593608025b2b7c3a01:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZWE5N2EyZGRmMWFmYWY2MmMzOTg0ZDM4MTJjNjhlNmQ1ZDRlZjhkODc5M2M4NTZlOTBkMjBhYjIwM2YxZWIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNGQzODk3YTBmOWQ2OWM5ZGI4MWJjOTc3NDE1ZTQwYjcyMmE1ZDQ0ZGRlNWJkOGY3MjY0NTFiYWVkMjQ4YTQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZWIwOTNlYWQxMWRhZmU2MzNiMzQzNmYyNDI0Mzc3NGE1M2Y1M2UzZjE1YmUzOTUwZWI4N2M4NzEzMzZmOWIzIn0"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/admin_live/operation_index_test.exs#L170-L320",
+          "version": "repo-lines-v1:sha256:21c65612ea88b80634b9fde22e55b09d90cf9f14311053e7c8e52857d622b87a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZDQ1MzQyNWMzYTYyZjM0ZjgxZTA2MGJlNGRlMTU3NGFjMjdmODBmMWJjOGFhOTEzYzE5OTU3NjUyNGM2ZmIxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNGQzODk3YTBmOWQ2OWM5ZGI4MWJjOTc3NDE1ZTQwYjcyMmE1ZDQ0ZGRlNWJkOGY3MjY0NTFiYWVkMjQ4YTQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZjQ0ZWI4MDU1M2M4OTE3YTZhZTdlZTdhMTg0M2QwNDBiYTE5NDgyMDYyOTY1ZjI3YWQxMWJlNWUyMmE1N2UyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzYmI3NDcyMGM5NmJmMDNkNTZmZjJmYWJlNWYwYTExNzFjMDdlMGMzODViNjBjNjQ1YjM3YzVkNGJkZjE5YjAyIn0"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs#L20-L35",
+          "version": "repo-lines-v1:sha256:cc6af11643566c76816197184d38b6ef060afe369c57ddf4cbc4363a8d3d0381:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZGJkZjhmODQ2ZDkyYzQ3YzU0YTIzYjYzODU0ZGUzMDAzMzkzN2ExZmMxNzFkMDg2ZmJlMGE2OWIyZmJhM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2U1ZTBlNzk5M2FjOWQ3NmY4OTk4ZTAyNzAzMzk5MGM3MmVjZjQ0MmVkOWIxNjhkNTBlN2E5NDAwZWMwZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2NDYwNWZiYjJkNjdjMGZiZGNjOGU4NjJkMjRhOWQwN2ZhODg5MTI0MzBjOGNhNjg3NjEwMzYwNWQ3MGVhNDcifQ"
+        },
+        {
+          "resource": "repo://test/support/fixtures/mc_emcomm_fixtures.ex#L98-L115",
+          "version": "repo-lines-v1:sha256:b68a7c273bbf65c9db8557db8a2ea2d030115eca0272042aec6c6cac66c0a0c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwM2QxOGQ0OGRiNzYwMGM0YTg5ZDA2MDVlYzM0NmIyNzViZThjZTZkZTM4NmY2MmY3ZjZkOWVmZmVmMDQxOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMDRkZDQ2YzdiZTZjMzBkYmJkODY5YjAwZTBlMWQ1MDFiMGMzN2RjMDk4NzVkZTk3Y2U2NjBlMDVkYzgwZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxOTRkY2QwNjFmNjQ2MzNmYzUyMmRkMjJhMzlmODQ5ZDJmYjVhNzQ5MjdjNjQ4MzYzMDU5MjYxMzNiMmE4N2EifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

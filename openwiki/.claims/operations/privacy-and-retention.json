@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9dcdc31230068c3edb4ff0f2dc30f3736b8c5d61b8cc018835ae99d796efe968",
+  "pageVersion": "sha256:0d62af87a3ab19462e45670e412d520c27b1e328a7f93c73024a8941d518a0a4",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -71,7 +71,7 @@
       "statement": "Members.delete_member/1 first purges the member's Tigris objects (course evidence_key, certification task_book_key and certificate_key) via Storage.delete_object/1, then deletes the members row; it refuses with {:error, :has_started_net_sessions} when the member started a net session. Because the purge runs before and outside the row delete, a refused deletion has already removed the uploads.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L640-L695",
+          "resource": "repo://lib/mc_emcomm/members.ex#L682-L737",
           "version": "repo-lines-v1:sha256:c071028d3fb172fb8391051e9b490999f1f32cd176c057739f0aedfa264762e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YTJhM2M0YjMxZGExZGMyNmM3MWRiY2YxMGMzZjA0ZDE3MzcwNGUyZGNiNmNhZjczYTEzYWMyNjBjNjk2ZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2ZTI2MGZjMWNjMGI5NThhNzc4ODYzYTIzM2I2ZDlhZDNjNDhjM2E0M2JmMGQ5MzEwNmQ0Mzg3Yjk0NDZjYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -115,8 +115,8 @@
       "statement": "Members.list_directory/1 restricts exposure by column selection: members are structs of only id, user_id, name, call_sign, license_class, qth_point and status, the preloaded user carries only id and email, approved is the default status, and search matches name, call sign and primary email only (never additional addresses), with trimmed, length-capped input and escaped LIKE wildcards; list_directory_locations/1 returns only id, name, call_sign and qth_point for approved members with a QTH point.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L260-L395",
-          "version": "repo-lines-v1:sha256:8c0c7a933a590255888b54d5fa4ecfd8a0d37b69d874178e5c3475135f661c87:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODlmMTk3MTllODI5MjQxZTFiOGMyYjU5NWFhN2UzZjI0NjI2OWQ5ZjcyYzhmZjQ4OGRkYjdiMDEwM2MzOTQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZTBhNThiNThmYzI0YWJiMjMwMzA2MGVmNzdjMGIxNjA4NjcwZDliMzc2ZTBkNWJhYTBlZDYxZGE4NThiNWM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDg1YTY0ZjIxNjdhOGMyMmQ0MGJkZDUzMTA1NTdkM2E0MDkzZWI4YWVlYjNlZTkyMjVhNWJjYjI1M2EyODU2In0"
+          "resource": "repo://lib/mc_emcomm/members.ex#L260-L437",
+          "version": "repo-lines-v1:sha256:79124e83a91372dec97ae0a21a88196d0923c47638958453ff9d563eaae6bead:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODlmMTk3MTllODI5MjQxZTFiOGMyYjU5NWFhN2UzZjI0NjI2OWQ5ZjcyYzhmZjQ4OGRkYjdiMDEwM2MzOTQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZTBhNThiNThmYzI0YWJiMjMwMzA2MGVmNzdjMGIxNjA4NjcwZDliMzc2ZTBkNWJhYTBlZDYxZGE4NThiNWM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDg1YTY0ZjIxNjdhOGMyMmQ0MGJkZDUzMTA1NTdkM2E0MDkzZWI4YWVlYjNlZTkyMjVhNWJjYjI1M2EyODU2In0"
         },
         {
           "resource": "repo://test/mc_emcomm/members/directory_test.exs#L17-L107",
@@ -163,14 +163,72 @@
           "version": "repo-lines-v1:sha256:36a506c94c206508b0bfff6c50f089a0c1b6acb228b6a4255cbf859159f99c4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMWZkYTNhYjczN2IyOGMzMzg1YWY3M2Q0NGE4NGM4ZGNjNDEwODRlZDBlYTBmOGIwZTIyOWNjNzM2YjVjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliOTI2MzQ3MDRjZDRhNjM2NTg5ODhhNDUxNjg5YTFlNGYyYjg0MzVmOTJhM2RjMzNjNDRlZWYxYzE2ZWNkOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYWE1YjE2NTEyNjg3ODY1ZTJkMDJkZmQyMTQ0MWNlMjZjM2YxNDBiNGI5Y2YzNzZkY2Q1NDZkZmFhOTAzZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNjQyOTBkZDhjMjYxMmEzODhjNTVjZjMwZTY1YThmMDFkOTFjMjc2OTg2ZDY3Y2U2YTIyNWI2MDNhNjQwZGQifQ"
         },
         {
-          "resource": "repo://SPEC.md#L573-L577",
-          "version": "repo-lines-v1:sha256:f1e7bbf8b8c8df7ad9d712f60a1975d6f9c65fe42f0466b6613efb59f2b8e1a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVhMGYwZDdlN2QwM2MyMmIyZmIyMDYxM2Y0ZmQwNTJmNTExMTdmMWE4ZTRhNzY3YzgwMmM3MGU5NWNmOWQzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU4YWJiY2ZmNGQ0MmMxMjQ5YWI1NTg5YzQ1ZGI3MmIwYmJkNzJhZTVhODU1OTIzN2VjYTZmYTMzZjIzNzFkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDliNGQ1ODc3NzIzMjViMDgwZjcyMTdiYzQwODg1NjI0MTUyOTVmZjdhM2YwNWFmN2E4M2M1ZDUzMWQ0ZjNmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
+          "resource": "repo://SPEC.md#L588-L590",
+          "version": "repo-lines-v1:sha256:1f1844da43f46e0e7c9f1ddc286c452546ce57abbfa3bda614ef24e6a8a15e2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVhMGYwZDdlN2QwM2MyMmIyZmIyMDYxM2Y0ZmQwNTJmNTExMTdmMWE4ZTRhNzY3YzgwMmM3MGU5NWNmOWQzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUzYzRlYmViMTIyZDliOWEyM2ZmN2E2OTY5ODdlZDY1MzFmMGM5YjkzMTExZmVkZWM2ZWJkYmU2NWEwOTE5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjM1YzA5ZmY1ZTJhZTU4MmUxYzA2MzVhZWRjMGI0NzBkNzU5NGE5N2JmM2ZjMzE3MzFkODg4ZDZjNmRjOTkzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYyYTg1Njk3ZTk2OTM3NzdhMTBhNDU1ZjcwOGM4YzBmZjc4NjY0OTFjZTFmMDJmMjgxYmM4MzliMzY2NzZjMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_934510a073e649eaa981be0269168fac",
+      "statement": "Each sighting records the authenticated account: Sightings.record_visit/2 sets sightings.user_id from the logged-in User (Sighting.visit_changeset/2 does not cast it), the column is nullable with on_delete nilify_all so it is null only for pre-login-requirement rows or deleted accounts, and the admin view preloads the user while the member projection excludes it.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L166-L185",
+          "version": "repo-lines-v1:sha256:76480bb3163b238512d67dd78e2dca7b2456fb0ff3b981f53f4879ec9cac9eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0YjVmZGZhZDdmYWVjNGRiMTVkZTA2OWM2Y2FmNmZlMThjMTgxMDcyNDA4ZmI1YTNmM2VkMjNmYzk1ZTJjZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMDc4YmY5NDhkMTRjNTE5YmFjMjM5YjFhZDMxNmVlYThhMTEyNzY1ZWZkZjdkYTYwOThjMTJhNzg5ZmU3ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L31-L40",
+          "version": "repo-lines-v1:sha256:d277475d0b4ef3b2e8bab162d5b0cc4cc42ddf0df4d0e072a388ec8f156c022c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhOTg2ZTBkZTcwMTM4MTU4ZTI3M2JlMmJkNjZjYzE1MjRhYjBhYjY5ZGRkOGFmMWM1NDU0MDI4NDA2ZGFmNTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkZjliNWY1Mjc3MjgxZTdmOGRhMDNmOTI4M2JhNTY5YjA3MTk1ODliY2VkNmI3YzQ0NTdiODViYTFiMGU5MmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZTA1ZjMyYjg5YTVjNDA2ZjQ2M2IxMzRmZDhjZDY4OGEyODVlYTllZTM1MmEwZThlNmVlNjhlMGVlZGExMDEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L44-L75",
+          "version": "repo-lines-v1:sha256:c38794d8afa97120bc9e2ab5c7d4ff306c375906f3e4a940fe0e465fe565317f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2ZDhiZjg5MDU5ZDMzMWRiMzUyZWNhNWEzZjU2ZTExYzdiZDYyNmRhZTJmMzMwY2UxYmU0ZTgwZDEzN2IyNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlNWZiODlkMDFmOTU5MTEzNjg5MGNmNGE2NTBiZGI5N2NmMmQ4ZTEwM2RiNWFlY2U2YjI2MWZlOTgwYTg1YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZDk4NDQ0YzMzZThmODZkYzE3ZmZkNDgzMWNiNDBkNWE3ZDI5ODJhZTQ1Y2MxNTcwMTY0YTJiMTRkZGZlYjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3MDkxYzg3YjMwMTBkYTMzNDQ2ODdhMTBmYzQ1ZTg0NDJmZTMxNTEzNTgzYzgxYTFjZjIyM2ExN2E0M2RhZDUifQ"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs#L1-L25",
+          "version": "repo-lines-v1:sha256:f648a02d0e16d2f58d2bd59fc6dcd72bc285411fa5aef5c0b6cfc8441deeb06c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NWM4MjYzZDBjNGE3MmQ2MGVkMjZjM2E2NTk2NDZjNWI2Y2QxMjc4Zjc4YTY5NzM1OGUwNmY2NDcxYzkwZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NWIyMDUxZGRjM2VmZjAyYWNiMmQyYzgwNzhlY2NlOTkxODM2ZDZhNGI1NTEwNGU1MjBmN2Y5N2UxNjJjMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjdhOWI1N2E4MzNkNDlhZjNjNDgwMGZhOTdhNzAxNzFhMmRiMzc3NTIxZDA2ZDQwZWJlYzdjMWE4MjE2M2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_56508ee84689486da95d0303ddadf8a4",
+      "statement": "Sighting user agent and sec-ch-ua client hints are stored raw and are never parsed: the Sighting schema has no derived browser/OS/device columns, the migration dropped them, and SPEC states there is no user-agent parsing dependency or crawler detection.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L207-L207",
+          "version": "repo-lines-v1:sha256:38238b2296ce5db282723fde9ae0858d2b6b1b54d651a07c7750e5157eb8d395:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgyMzhiMjI5NmNlNWRiMjgyNzIzZmRlOWFlMDg1OGQyYjZiMWI1NGQ2NTFhMDdjNzc1MGU1MTU3ZWI4ZDM5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgyMzhiMjI5NmNlNWRiMjgyNzIzZmRlOWFlMDg1OGQyYjZiMWI1NGQ2NTFhMDdjNzc1MGU1MTU3ZWI4ZDM5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDA3N2UxMGRmNTQyNDMyYTQwNWYzYzM4MjczYmY3OWZlZDBkMGVmZjNiZTczNmRkOWM2MTM2ZjkzZTUzN2Q0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzI3ZjVhMTE0M2ZhNDZlNjdhZjZkZmM3ZmY1Mjk2ODFhMDFhZjU0MDNhZDBkMzQ3NDNkYTU4YmQ0MjcwNzBjYyJ9"
+        },
+        {
+          "resource": "repo://SPEC.md#L411-L411",
+          "version": "repo-lines-v1:sha256:44310f958d54e028ddc9e9d0394583e2488de2580742f68b85f5db5116fb20ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQzMTBmOTU4ZDU0ZTAyOGRkYzllOWQwMzk0NTgzZTI0ODhkZTI1ODA3NDJmNjhiODVmNWRiNTExNmZiMjBlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQzMTBmOTU4ZDU0ZTAyOGRkYzllOWQwMzk0NTgzZTI0ODhkZTI1ODA3NDJmNjhiODVmNWRiNTExNmZiMjBlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2NhMDBhODYyY2U4NGU5MDUxNGMzMTA1ZDMzMTk0MzUzZTBkOWZlMzAzY2ZjNWNkNjU4NDliZWExODlkY2Q3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzYzMTZjNTU2YzUxODRlZDNkN2UyOWM4NDgyZGRiNzY3ZDc1ZjNlMjVkZDkwYzdjNjJhY2U1MTFkZGI1MmJkNCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L1-L20",
+          "version": "repo-lines-v1:sha256:f015e7cc63ada387a1bb2cf483c5715965d1db54f258b5bf76856e76a75a766f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxYTUyY2Q4NTk1YWM5MWY1ZDA5YmMwNTA0NTVlODM1MmEyOGM2ZWFlNDNkM2Q0OGMxZGMzMjRhOTYyYjIzYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjODhjYmFjZDI4ODRmNzQ1NTRlZjQyMThiZWYxNGI1MWQ4MDU5YjUyMzY4ZmMyMjgwM2UxZTg1YjVmMjU0MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4YTQxOGNkM2Y0NDIxOGI5MzQ3MDc2NmNjZjdhNTE1N2VlYWFjZTJjY2YzODBiMmE1MGNkMDlmYzUwMmY3OGYifQ"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs#L1-L25",
+          "version": "repo-lines-v1:sha256:f648a02d0e16d2f58d2bd59fc6dcd72bc285411fa5aef5c0b6cfc8441deeb06c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NWM4MjYzZDBjNGE3MmQ2MGVkMjZjM2E2NTk2NDZjNWI2Y2QxMjc4Zjc4YTY5NzM1OGUwNmY2NDcxYzkwZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5NWIyMDUxZGRjM2VmZjAyYWNiMmQyYzgwNzhlY2NlOTkxODM2ZDZhNGI1NTEwNGU1MjBmN2Y5N2UxNjJjMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMjdhOWI1N2E4MzNkNDlhZjNjNDgwMGZhOTdhNzAxNzFhMmRiMzc3NTIxZDA2ZDQwZWJlYzdjMWE4MjE2M2YifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_afab9f7a80d54c7699989198e77c99d9",
+      "statement": "Member deletion also removes the member's planned operation_tactical_call_signs (FK delete_all) and keeps net check-in call_sign and tactical_call_sign text while nulling member_id; SPEC §20 specifies this alongside the other cascades.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L590-L592",
+          "version": "repo-lines-v1:sha256:439427fcba5fc69c7a85db3adb916aeffbf6c1c13663df10dd7021dc21a357e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmUzYzRlYmViMTIyZDliOWEyM2ZmN2E2OTY5ODdlZDY1MzFmMGM5YjkzMTExZmVkZWM2ZWJkYmU2NWEwOTE5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI5MWZhZTlhZGMwOTM3N2ZhOGQzYWU5M2ViZDJhNGUwZTgwNzU4NjVmNDg1ZWIwMzM1ZmUxYjc0NmY3ZTc3ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs#L12-L32",
+          "version": "repo-lines-v1:sha256:b9007bb8537ee69810f72de00aa7bcf144a58a5c6b9d23cd1f6d7076da551102:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZjljYmU4YmFjZDJhYjM1ZTNkMWIxMjJhNjhiMmMzNzI4MTc1ZDBhNzZiZmUzZWI1MGMxNWM3ZGQwYmRiYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZTQ2MjE5ZTU4NDM2Y2ExZDk4OTc4ZGI1MjhlMGE1Y2E3MzI0NWY1YTk2NWMyOGE3OTdlMjNmMjIxNjBhMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "at": "2026-12-07T17:44:06.843Z"
   }
 }

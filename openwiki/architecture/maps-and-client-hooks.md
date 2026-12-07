@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: Maps and Client-Side Hooks
-description: How Leaflet maps (static_map and map_picker), server-side coordinate validation, JS and colocated LiveView hooks, the OSM tile and CSP policy, and keyboard/screen-reader coordinate-form equivalents fit together.
+description: How Leaflet maps (static_map markers and GPX route lines, map_picker), MapHelpers payload and coordinate validation, JS and colocated LiveView hooks, the OSM tile and CSP policy, and keyboard/screen-reader coordinate-form equivalents fit together.
 tags: [maps, leaflet, liveview-hooks, accessibility, osm, csp, geolocation]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-01eba2bb730584b725b997f1
     resource: repo://assets/css/app.css
@@ -35,6 +35,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/app_live/directory.ex
   - id: openwiki-source-c9827791916554caceac2b93
     resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
+  - id: openwiki-source-23b10bb375ab1f820f00d366
+    resource: repo://lib/mc_emcomm_web/live/inventory_live/show.ex
   - id: openwiki-source-5072876b4fb64b20f7a51c19
     resource: repo://lib/mc_emcomm_web/live/map_helpers.ex
   - id: openwiki-source-112ae89c7ab640ca9e77d8c0
@@ -53,7 +55,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Maps and Client-Side Hooks
@@ -65,8 +67,8 @@ The app draws maps with Leaflet 1.9.4, driven by small Phoenix LiveView JS hooks
 | Piece | Role |
 |---|---|
 | `McEmcommWeb.MapComponents` (`lib/mc_emcomm_web/components/map_components.ex`) | Function components `static_map/1` and `map_picker/1` that emit the hook-bearing DOM. |
-| `McEmcommWeb.MapHelpers` (`lib/mc_emcomm_web/live/map_helpers.ex`) | Server helpers: tile URL, `%Geo.Point{}` construction, coordinate parsing, `picker:set_point` push, and marker JSON encoding. |
-| `assets/js/hooks/leaflet_map.js` (`LeafletMap`) | Read-only marker and radius-circle renderer. |
+| `McEmcommWeb.MapHelpers` (`lib/mc_emcomm_web/live/map_helpers.ex`) | Server helpers: tile URL, `%Geo.Point{}` construction, coordinate parsing, `picker:set_point` push, marker JSON encoding, and route color pairing and JSON encoding (`colored_routes/1`, `routes_json/1`). |
+| `assets/js/hooks/leaflet_map.js` (`LeafletMap`) | Read-only renderer for markers, geofence radius circles and GPX route polylines. |
 | `assets/js/hooks/leaflet_picker.js` (`LeafletPicker`) | Single draggable pin plus click-to-place. |
 | `assets/js/hooks/leaflet.js` | Wrapper that imports vendored Leaflet and pins the marker icon path. |
 | `assets/js/hooks/sighting_client.js` (`SightingClient`) | Reports client environment and Geolocation for sighting pages. |
@@ -92,30 +94,33 @@ Other `app.js` behavior that affects client code:
 
 ## `static_map`: read-only marker map
 
-`static_map/1` renders a `div` with `phx-hook="LeafletMap"`, `phx-update="ignore"`, `role="region"`, a required `aria-label`, and `data-markers` (JSON) and optional `data-tile-url`. The module doc expects the page to list the same places in text nearby. Examples are the directory's coordinate list under `#directory-map` and the net roster beside `#net-map`.
+`static_map/1` renders a `div` with `phx-hook="LeafletMap"`, `phx-update="ignore"`, `role="region"`, a required `aria-label`, `data-markers` (JSON, required), `data-routes` (JSON, default `"[]"`) and optional `data-tile-url`. The module doc expects the page to list the same places and routes in text nearby. Examples are the directory's coordinate list under `#directory-map`, the net roster beside `#net-map`, and the operation page's locations and routes lists beside `#operation-map`.
 
-`LeafletMap` mounts a Leaflet map on the element, adds the tile layer, and keeps all markers in a `layerGroup`. `render()` runs on `mounted` and on `updated`. It clears the group, parses `data-markers` (an array of `{lat, lng, title, radius_m}`) and draws these:
+`LeafletMap` mounts a Leaflet map on the element, adds the tile layer, and keeps everything it draws in a `layerGroup`. `render()` runs on `mounted` and on `updated`. It clears the group, parses `data-markers` (an array of `{lat, lng, title, radius_m}`) and `data-routes` (an array of `{name, color, lines}`, each line a list of `[lat, lng]` pairs), and draws in this order:
 
+- one polyline per route (weight 4, opacity 0.85, in the route's color) with a popup of the route name, drawn first so markers and circles sit on top; see [GPX Routes](../concepts/gpx-routes.md) for how routes are parsed and stored;
 - one marker per item, with `alt` set to the title (default "Marker") and a popup when a title is present;
 - an orange circle of `radius_m` meters when a radius is given (operation geofences);
-- a view fit to the bounds with 24px padding, or zoom 15 for a single marker.
+- a view fit to the combined bounds of all route points and markers with 24px padding, or zoom 15 when there is exactly one point.
 
-With no markers it centers on a hard-coded default (43.1566, -77.6088, the Rochester, NY area) at zoom 10. `destroyed()` removes the map.
+Popups are built as DOM text nodes (`popupText`), never HTML strings, because titles and route names come from member-entered text and uploaded GPX files. With no markers or routes it centers on a hard-coded default (43.1566, -77.6088, the Monroe County / Rochester, NY area) at zoom 10. `destroyed()` removes the map.
 
-Because the element is `phx-update="ignore"`, LiveView does not re-render its children. The hook redraws from the refreshed `data-markers` attribute. The server therefore updates the map by reassigning the JSON string. The design assumes that LiveView still merges the changed `data-` attributes and fires `updated()` for ignored elements.
+Because the element is `phx-update="ignore"`, LiveView does not re-render its children. The hook redraws from the refreshed `data-markers` attribute. The server therefore updates the map by reassigning the JSON strings. The design assumes that LiveView still merges the changed `data-` attributes and fires `updated()` for ignored elements.
 
 Callers (all pass `tile_url: MapHelpers.tile_url()` into assigns):
 
-- `OperationLive.Show`: operation locations with geofence radius.
-- `InventoryLive.Show`: asset sighting map with a "since" filter.
-- `NetLive.Show`: `#net-map`.
+- `OperationLive.Show`: `#operation-map` with location markers plus geofence radius and, via `routes_json`, the operation's GPX routes. The map renders when the operation has locations or routes. Beside it, the Routes list uses `MapHelpers.colored_routes/1`, so each route name and length appears in text next to a swatch of its map color.
+- `InventoryLive.Show`: asset sighting map with a "since" filter (markers only).
+- `NetLive.Show`: `#net-map` (markers only, no routes).
 - `AppLive.Directory`: member home locations.
 
-The net map shows only open check-ins while the net is live, and every check-in after it ends. Markers are de-duplicated by `{call_sign, coordinates}` (see `assign_markers/1`).
+The net map shows only open check-ins while the net is live, and every check-in after it ends. Markers are de-duplicated by `{call_sign, coordinates}` and titled with the station label (tactical call sign leading, then call sign) plus the location name (see `assign_markers/1`). When a "Nearest to" target is chosen, an extra marker titled "Nearest to: <name>" is appended to the same payload. See [Net Logger](../concepts/net-logger.md).
 
-### Marker payload
+### Marker and route payloads
 
 `MapHelpers.markers_json/1` takes a list of maps with `:point`, and optionally `:title` and `:radius_m`. It drops items whose `:point` is not a `%Geo.Point{}`, so entries with unknown location never reach the browser. It then encodes `{lat, lng, title, radius_m}` with Jason. Note PostGIS/Geo stores `{lng, lat}` order in `coordinates`. `MapHelpers.lat/1` and `lng/1` unpack that and return `nil` for a non-point.
+
+`MapHelpers.routes_json/1` takes `OperationRoute` structs and encodes `{name, color, lines}`. `colored_routes/1` zips routes with a cycling six-color Okabe-Ito palette (`#0072B2`, `#D55E00`, `#009E73`, `#CC79A7`, `#E69F00`, `#56B4E9`), chosen to remain distinguishable under common color-vision deficiencies. The same pairing drives both the map and the text list, so color is never the only cue. `lines` come from a `%Geo.MultiLineString{}` path; each `{lng, lat}` coordinate is flipped to `[lat, lng]` and rounded to 5 decimals (about a meter). Any other path value yields no lines. `distance_label/1` formats meters as miles (for example `"24.9 mi"`) for the route and nearest-station lists.
 
 ## `map_picker`: single point selection
 
@@ -164,12 +169,14 @@ Current pickers and their events:
 | Member profile (QTH) | `qth-map` | `point_selected` saves the point immediately via `save_qth_point/2` | `set_qth_point` |
 | Admin operation locations | `location-map` | `point_selected` stores `pending_point` until "add location" | `set_point` |
 | Admin default locations | `default-location-map` | `point_selected` stores `pending_point` until the form is saved | `set_point` |
+| Net console "Nearest to" (only while "Point on map…" is chosen) | `nearest-map` | `point_selected` calls `set_nearest_point/2` immediately | `nearest_set_point` |
 
 Since each page chooses its own submit event, new picker pages must handle both `point_selected` and their `on_submit` event, and call `push_point/3` with the same DOM id as the component.
 
 ## Tile policy, configuration and CSP
 
 - `MC_EMCOMM_MAP_TILE_URL` defaults to `https://tile.openstreetmap.org/{z}/{x}/{y}.png` in `config/runtime.exs` and is exposed as `:mc_emcomm, :map_tile_url`. `MapHelpers.tile_url/0` reads it and LiveViews pass it down as `tile_url`. Both hooks use `data-tile-url` and fall back to the same OSM URL if it is absent. Tiles use `maxZoom: 19` and the attribution "© OpenStreetMap contributors".
+- Both maps open on the same Monroe County default view (43.1566, -77.6088, zoom 10) when there is nothing to show.
 - SPEC §12 requires compliance with the OSM Tile Usage Policy: identifying User-Agent, visible attribution, and never bulk-downloading or offline-caching tiles. The hooks implement the attribution; the browser fetches tiles directly, so the User-Agent is the browser's own. Nominatim geocoding is documented as unused, so nothing queries it. Map click and typed coordinates are the primary input.
 - `McEmcommWeb.Plugs.ContentSecurityPolicy` builds the policy per request and adds the tile origin (scheme, host, non-default port, taken from the configured URL) to `img-src`. A changed tile server needs no code change, but the origin must be absolute for the CSP to include it. `style-src` keeps `'unsafe-inline'` because Leaflet writes style attributes. `script-src` is nonce-only. A test in `test/mc_emcomm_web/plugs/content_security_policy_test.exs` checks the tile host appears in the policy.
 

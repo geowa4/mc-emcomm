@@ -5,7 +5,7 @@ description: End-to-end checklist for an agent or contributor changing this repo
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
@@ -25,7 +25,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Making a Change: Checklist
@@ -85,7 +85,7 @@ Notes that affect how you write the test (see [Test Strategy](../testing/test-st
 
 ## 3. Follow conventions while editing
 
-- The Elixir, OTP, Ecto, HEEx and LiveView rules live in the **usage_rules managed section** at the bottom of `AGENTS.md`, between `<!-- usage-rules-start -->` and `<!-- usage-rules-end -->`. They are generated, so do not hand-edit them. Consult them before writing code. Look up version-accurate docs with `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.
+- The Elixir, OTP, Ecto, HEEx and LiveView rules live in the **usage_rules managed section** at the bottom of `AGENTS.md`, between `<!-- usage-rules-start -->` and `<!-- usage-rules-end -->`. They are generated, so do not hand-edit them. The separate `<!-- OPENWIKI:START -->` block after the managed section is owned by the OpenWiki workflow, not by `usage_rules`. Consult them before writing code. Look up version-accurate docs with `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.
 - Create migrations with `mix ecto.gen.migration name_with_underscores`, so the timestamp and conventions are right.
 - Release-time operator commands belong in `McEmcomm.Release`. Do not run `mix ecto.migrate` on a prod box.
 - Any absolute URL (emails, canonical links, sitemap, QR codes) must derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, not from the request.
@@ -99,7 +99,7 @@ Notes that affect how you write the test (see [Test Strategy](../testing/test-st
 - After **any** dependency change, run `mix usage_rules.sync` and commit the resulting `AGENTS.md` diff.
 - `mix usage_rules.sync --check` reports drift without writing. CI and `mix prepush` run it and fail on drift, so a forgotten sync passes `precommit` but fails later.
 - Also remove stale lock entries. `mix deps.unlock --check-unused` is part of `precommit`.
-- Dependencies listed under `ignore_advisories` in `mix.exs` were acknowledged after review. `mix audit` (`hex.audit` plus `deps.audit`) fails on any other retired package or advisory. Each acknowledged advisory carries a comment explaining why it has no exercised code path, so add the same justification, and remove entries once a fix ships.
+- Advisories listed in `acknowledged_advisory_ids/0` in `mix.exs` (GHSA ids passed to `deps.audit --ignore-advisory-ids`) were acknowledged after review. `mix audit` (`hex.audit` plus `deps.audit`) fails on any other retired package or advisory. The in-file comment explains why the acknowledged advisory has no exercised code path, so add the same kind of justification for any new entry, and remove entries once a fix ships.
 
 ## 5. The quality gate: `mix precommit`
 
@@ -148,7 +148,7 @@ Consequences: `precommit` does not check this. Never put agent instructions into
 
 | If you change… | Update |
 |---|---|
-| Behaviour that `SPEC.md` specifies (tiers, routes, data rules, MCP/OAuth) | `SPEC.md`. It is normative (RFC 2119 keywords), and code comments and tests cite it by section number such as `§28`. Keep existing section numbers stable and add new material in new sections. Appendix C lists the DOM ids, client events and PubSub messages that tests treat as a contract, so update it when you change them |
+| Behaviour that `SPEC.md` specifies (tiers, routes, data rules, MCP/OAuth) | `SPEC.md`. It is normative (RFC 2119 keywords), and code comments and tests cite it by section number such as `§28`. Keep existing section numbers stable (§1–§22 are the original numbering, §23–§33 were added later) and add new material in new sections after §33. Appendix C lists the DOM ids, client events and PubSub messages that tests treat as a contract, so update it when you change them |
 | Setup, commands, testing stack, DB rules, webhooks, MCP how-to, observability, config variables, sprites | `CONTRIBUTING.md`. Its configuration table lists the application-specific environment variables, so add new ones there and in `config/runtime.exs` |
 | An always-on agent rule (a "never do X") | The hand-written part of `AGENTS.md`, above the managed block. Keep it short and put detail in `CONTRIBUTING.md` |
 | Dependencies | The managed block of `AGENTS.md`, via `mix usage_rules.sync` only |

@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+    at: 2026-12-07T17:44:06.843Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -23,7 +23,9 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
+generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
 ---
 
 # Quickstart
@@ -52,6 +54,7 @@ mix dev.server        # one command: podman containers, DB create/migrate/seed,
 ```
 
 - `mix dev.server` is the everyday entry point. Pieces by hand: `mix podman.up` / `mix podman.down` (PostGIS + S3Mock containers; `down` also deletes the local DB volume), `mix setup`, `mix ecto.setup`, `mix ecto.reset`, `mix phx.server`.
+- The `mix.exs` aliases: `setup` = `deps.get`, `ecto.setup`, `assets.setup`, `assets.build`; `ecto.setup` = `ecto.create`, `ecto.migrate`, run `priv/repo/seeds.exs`; `ecto.reset` = `ecto.drop` then `ecto.setup`; `mix test` first creates and migrates the test DB; `assets.build` / `assets.deploy` run Tailwind and esbuild (deploy minifies and runs `phx.digest`); `audit` runs `hex.audit` then `deps.audit`.
 - **Plain Postgres will not work.** The first migration creates the `postgis` extension and the app uses `geography(Point,4326)` columns with `ST_DWithin`/`ST_Distance`.
 - Uploads presign only when `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` and `BUCKET_NAME` are set; `mix dev.server` points them at S3Mock.
 - Seeds (`priv/repo/seeds.exs`, idempotent) print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
@@ -64,7 +67,7 @@ Full setup, containers, Sprites cloud VM: [Dev Environment](operations/dev-envir
 1. **Narrowest test first.** Reproduce with `mix test path/to/test.exs:42` (also `mix test path/to/test.exs`, `mix test --failed`).
 2. **Then run `mix precommit`** and fix everything it reports. The alias runs `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, then `test`.
 3. **Dialyzer is CI-only** (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` mirrors all of CI locally (dependency audits, sobelow, drift guards, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
-4. Coverage threshold is 90% (`mix test --cover`, enforced in CI).
+4. Coverage threshold is 90% (`mix test --cover`, enforced in CI). `test_coverage` in `mix.exs` ignores dev tooling (`mix sprite.*`, `mix podman.*`, `dev.server`), the release migrator, test-support modules, the real `McEmcomm.Storage.S3` client (tests use `McEmcomm.StorageMock`) and the generated `PostgrexTypes`.
 5. After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift.
 
 Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable global state is shared), `Phoenix.LiveViewTest`, PhoenixTest and Mox. Assert on element IDs you added to templates (`element/2`, `has_element?/2`), never raw HTML. See [Test Strategy](testing/test-strategy.md).
@@ -108,6 +111,8 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 | **Debug a net** (check-ins, PubSub, APRS) | [Net Logger](concepts/net-logger.md), [Running a Net](workflows/net-logging-and-aprs.md), [APRS-IS Integration](integrations/aprs-is.md) |
 | Debug a QR scan or attendance | [Geofencing and Sightings](concepts/geofencing-and-sightings.md), [QR Sighting Flow](workflows/qr-sighting-flow.md) |
 | Work on operations, RSVPs, locations | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
+| **GPX routes**: a `.gpx` operation attachment becoming map lines and waypoint suggestions, `list_op_routes` | [GPX Routes on Operations](concepts/gpx-routes.md), then [Storage and Uploads](architecture/storage-and-uploads.md) and [Maps and Client Hooks](architecture/maps-and-client-hooks.md) |
+| **Tactical call signs or "nearest to" stations** (net page, operation page, `nearest_stations` MCP tool) | [Tactical Call Signs and Nearest Stations](concepts/tactical-call-signs-and-nearest-stations.md), then [Net Logger](concepts/net-logger.md) |
 | Edit catalogs, documents, public copy, SEO | [Catalogs and Content](concepts/catalogs-and-content.md) |
 | Registration, approval, invites | [Member Onboarding](workflows/member-onboarding-and-approval.md) |
 | Maps, Leaflet, JS hooks | [Maps and Client Hooks](architecture/maps-and-client-hooks.md) |
@@ -121,4 +126,4 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 
 ## Source-of-truth documents
 
-`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29); `CONTRIBUTING.md` holds setup, testing, migrations, configuration and Sprites detail; `DEPLOY.md` is the operator reference; `AGENTS.md` carries the always-loaded agent rules plus the `usage_rules` sections synced from dependencies. Source and tests are authoritative when they disagree with prose. For dependency API docs use `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.
+`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup, testing, migrations, configuration and Sprites detail; `DEPLOY.md` is the operator reference; `AGENTS.md` carries the always-loaded agent rules plus the `usage_rules` sections synced from dependencies. Source and tests are authoritative when they disagree with prose. For dependency API docs use `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.
