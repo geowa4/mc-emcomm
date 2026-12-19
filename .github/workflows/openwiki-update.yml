@@ -18,7 +18,40 @@ permissions:
   id-token: write
 
 jobs:
+  check:
+    # Decides whether OpenWiki has anything to do. Its own docs commits move
+    # trunk's HEAD every day, so HEAD alone is not a signal: only changes to
+    # files outside the generated output count.
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: trunk
+          fetch-depth: 0
+
+      - name: Compare source changes with the last documented commit
+        id: changes
+        run: |
+          last=$(jq -r '.gitHead // empty' openwiki/.last-update.json 2>/dev/null || true)
+          if [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null; then
+            echo "No usable last-documented commit; running OpenWiki."
+            changed=true
+          elif [ -n "$(git diff --name-only "$last" HEAD -- . ':(exclude)openwiki' ':(exclude)docs' | head -n 1)" ]; then
+            echo "Source changes since $last:"
+            git diff --name-only "$last" HEAD -- . ':(exclude)openwiki' ':(exclude)docs' | head -n 50
+            changed=true
+          else
+            echo "No source changes since $last; skipping OpenWiki."
+            changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
   update:
+    needs: check
+    if: ${{ needs.check.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
