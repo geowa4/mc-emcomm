@@ -8,7 +8,7 @@ Where this specification is silent, CONTRIBUTING.md (contributor reference), DEP
 
 ## 1. Overview
 
-`mc_emcomm` runs the online presence and member-management workflow for Monroe County EmComm. It serves three audiences: the general public, who see an informational website; approved members, who use a private portal for training records, operations, equipment tracking, and net logging; and administrators, who manage membership, leadership positions, and catalogs. It consolidated a static website and spreadsheet-based processes into one system, built with Phoenix LiveView and hosted on a Sprite stage behind Cloudflare Tunnel.
+`mc_emcomm` runs the online presence and member-management workflow for Monroe County EmComm. It serves three audiences: the general public, who see an informational website; approved members, who use a private portal for training records, operations, equipment tracking, and net logging; and administrators, who manage membership, leadership positions, and catalogs. It consolidated a static website and spreadsheet-based processes into one system, built with Phoenix LiveView and hosted on a DigitalOcean droplet stage behind Cloudflare Tunnel.
 
 Concretely, it is a server-rendered Phoenix LiveView app providing:
 1. a public marketing/information site with search and link-preview metadata;
@@ -25,7 +25,7 @@ Concretely, it is a server-rendered Phoenix LiveView app providing:
 
 ## 2. Goals / Non-goals
 
-**Goals.** The app MUST replace all former Hugo pages at content parity; MUST keep all member PII (call signs, addresses, QTH points, emergency contacts) out of public view, with one exception: the names and call signs of approved leadership position holders are published on About (§15); MUST run on a Sprite stage with PostgreSQL + PostGIS and a private S3-compatible bucket; MUST be operable without a pointer and with a screen reader (§23); MUST be usable on a phone (§25); SHOULD minimize third-party dependencies; and SHOULD be discoverable by search engines on its public pages while keeping the sighting page out of every index (§26).
+**Goals.** The app MUST replace all former Hugo pages at content parity; MUST keep all member PII (call signs, addresses, QTH points, emergency contacts) out of public view, with one exception: the names and call signs of approved leadership position holders are published on About (§15); MUST run on a DigitalOcean droplet stage with managed PostgreSQL + PostGIS and a private S3-compatible bucket (DO Spaces); MUST be operable without a pointer and with a screen reader (§23); MUST be usable on a phone (§25); SHOULD minimize third-party dependencies; and SHOULD be discoverable by search engines on its public pages while keeping the sighting page out of every index (§26).
 
 **Non-goals.** No paid membership/billing; no public exposure of member locations or contact data; no offline/downloaded map tiles (prohibited by the OSM tile policy); no background job framework (Oban) — periodic work MUST use a supervised OTP task/GenServer with a timer; no Node.js toolchain (esbuild and Tailwind run from Hex packages, Leaflet is vendored); no LiveView long-polling transport (§24); no third-party OAuth/OIDC *login* (Assent is documented as a possible add-on in CONTRIBUTING.md § Add-ons, not installed) — the app does host its own minimal OAuth 2.1 authorization server, but solely to issue tokens for the MCP connector (§28); no MCP or OAuth framework dependency; no computed quadrants — member location is a point, and county rally points are an admin catalog (§7.21).
 
@@ -86,7 +86,7 @@ The project was bootstrapped from the `geowa4/base-phoenix` template (Appendix A
 Documentation is split by audience and MUST stay that way:
 - `README.md` — the pitch: what the project is, who it serves, and where the detail lives.
 - `SPEC.md` (this file) — the technical specification.
-- `CONTRIBUTING.md` — Setup, Testing, Database & migrations, Inbound webhooks, MCP connector, Observability & health, Deployment (what a contributor must respect), Configuration, Privacy & retention, Sprites, Add-ons.
+- `CONTRIBUTING.md` — Setup, Testing, Database & migrations, Inbound webhooks, MCP connector, Observability & health, Deployment (what a contributor must respect), Configuration, Privacy & retention, Add-ons.
 - `DEPLOY.md` — the operator reference: first deploy, custom domain, continuous deployment, MCP connector, runbook (first administrator, resetting two-factor, rotating the database credential).
 - `AGENTS.md` — conventions for humans and coding agents plus the managed `usage_rules` block; `CLAUDE.md` and `GEMINI.md` each contain the single line `@AGENTS.md`; CI and `mix prepush` verify both bridges.
 - `openwiki/` — a generated evidence index, optional context for agents; never hand-edited (§17, AGENTS.md § OpenWiki).
@@ -524,7 +524,7 @@ Content parity with the former site is required. Home (controller-rendered: hero
 
 ## 16. Deployment
 
-Stage runs on a Sprite; env prefix `MC_EMCOMM_`. Full operator procedures (provisioning, git delivery, post-receive deploy, systemd units, Cloudflare Tunnel and DNS) are in DEPLOY.md; the following are requirements.
+Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator procedures (provisioning, git delivery, deploy, systemd units, Cloudflare Tunnel and DNS) are in DEPLOY.md; the following are requirements.
 
 **Database.** PostgreSQL 17 with PostGIS on the stage host (matching CI). `DATABASE_URL` points at it. Credential rotation MUST use a `schema_admin` role (DEPLOY.md § Runbook).
 
@@ -701,7 +701,7 @@ Accessibility is a first-class requirement, not a polish step. The rules below a
 - **Authentication**: Argon2id with `no_user_verify` on misses; identical responses for known and unknown emails; magic links single-use, 15 minutes, bound to the address they were sent to; two-factor parking with expiry and lockout; sudo mode for account changes; an account merge needs the emailed link *and* the session of the account that asked for it, and never absorbs an account protected by two-factor authentication (§29).
 - **Inbound webhook**: Svix-style verification implemented manually (HMAC-SHA256 over `id.timestamp.body`, `whsec_` key, ±300 s, constant-time compare, only `v1` signatures considered), raw body captured only for `/webhooks/*` and forwarded as `{:more, …}` so oversized bodies 413 instead of truncating; deliveries deduplicated on `svix-id`; processing asynchronous under `McEmcomm.TaskSupervisor`.
 - **MCP connector** (§28): `/mcp` is an OAuth 2.1 resource server — bearer tokens are hashed before lookup, checked for expiry and revocation, and accepted only when their audience equals `MC_EMCOMM_MCP_RESOURCE_URL` exactly; no token is ever forwarded anywhere. The authorization server accepts PKCE S256 only, requires the RFC 8707 `resource`, binds every code to its client, redirect URI, challenge, resource, and scopes, redeems codes once under `FOR UPDATE`, rotates refresh tokens and revokes a family on reuse, and never redirects to an unregistered URI. Every request and tool call re-derives the caller's live role; a token never carries a scope the role does not permit. The `Origin` header, when present, must be the app, Claude, or loopback; CORS never echoes a wildcard. Raw tokens, codes, and secrets appear in no log line and no error message; the consent screen is the only browser-session route and is CSRF-protected by LiveView.
-- **Supply chain**: `mix audit` (hex.audit + mix_audit) and `sobelow --config` (`exit: "low"`) run in CI and `mix prepush`; the one acknowledged advisory (gun via the dev-only Sprites SDK) and sobelow findings (`Config.CSP`, `DOS.BinToAtom`, `Config.CSRFRoute`, `XSS.Raw`) are recorded with rationale in `mix.exs` and `.sobelow-conf` and MUST be revisited when the app grows a new `raw/1`, an unprotected route, or another interpolated atom. The `Config.CSRFRoute` acknowledgement now also covers the MCP and OAuth `POST` routes, which are authenticated by bearer token or client credentials rather than by session.
+- **Supply chain**: `mix audit` (hex.audit + mix_audit) and `sobelow --config` (`exit: "low"`) run in CI and `mix prepush`; sobelow findings (`Config.CSP`, `DOS.BinToAtom`, `Config.CSRFRoute`, `XSS.Raw`) are recorded with rationale in `mix.exs` and `.sobelow-conf` and MUST be revisited when the app grows a new `raw/1`, an unprotected route, or another interpolated atom. The `Config.CSRFRoute` acknowledgement now also covers the MCP and OAuth `POST` routes, which are authenticated by bearer token or client credentials rather than by session.
 - **Secrets**: never committed; all production secrets come from the environment in `config/runtime.exs`; database connection strings MUST be treated as tainted and rotated per DEPLOY.md.
 
 ## 25. Layout, navigation & theming

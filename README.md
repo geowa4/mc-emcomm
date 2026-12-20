@@ -49,7 +49,7 @@ retention period.
 - Elixir and Phoenix LiveView on PostgreSQL with PostGIS for geofencing
 - Leaflet and OpenStreetMap tiles for maps
 - Resend for email, S3-compatible object storage for files
-- Deployed manually to a Sprite stage behind Cloudflare Tunnel (see DEPLOY.md)
+- Deployed manually to a DigitalOcean droplet (managed PostgreSQL, Spaces) behind Cloudflare Tunnel (see DEPLOY.md)
 
 ## Documentation
 

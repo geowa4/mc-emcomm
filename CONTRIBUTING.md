@@ -70,8 +70,7 @@ live in AGENTS.md; this file holds the detail those rules point to.
   `git config core.hooksPath .githooks`
 - Catch up with origin: `mix sync` fetches and rebases the current branch onto
   origin's default branch (in `dev/`, dev/test only). A conflicting rebase is
-  left in progress for you to resolve and the task fails. `mix sprite.sync`
-  does the same inside the app's sprite.
+  left in progress for you to resolve and the task fails.
 - Agent instruction sync: `mix usage_rules.sync` after every dependency change;
   `mix usage_rules.sync --check` reports drift without writing.
 - Tidewave MCP for coding agents (dev only): `claude mcp add --transport http tidewave http://127.0.0.1:4000/tidewave/mcp`
@@ -242,7 +241,7 @@ which the authorization server accepts on any port.
 ## Deployment
 
 Standing up and operating a stage instance is documented in DEPLOY.md
-(the stage deployment, custom domain, and the runbook for
+(the DigitalOcean stage deployment and the runbook for
 promoting the first administrator, resetting two-factor authentication, and
 rotating the database credential). What a contributor needs to know:
 
@@ -252,7 +251,9 @@ rotating the database credential). What a contributor needs to know:
   migrations" above requires expand-contract.
 - Runtime configuration is read from environment variables in
   `config/runtime.exs`. Secrets (set in the stage environment, see DEPLOY.md): `SECRET_KEY_BASE`,
-  `DATABASE_URL`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM`
+  `DATABASE_URL` (with `DATABASE_CA_CERT_FILE` for DigitalOcean managed
+  PostgreSQL), `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (a Spaces key;
+  also `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, `BUCKET_NAME`), `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM`
   (sender for account emails; must be on a domain verified in Resend), and
   optionally `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS`.
   `PHX_HOST` and `MC_EMCOMM_QR_BASE_URL` name the public origin; anything
@@ -263,7 +264,7 @@ rotating the database credential). What a contributor needs to know:
   background GenServers (health probe, PromEx, schedulers).
 - No CI workflow deploys. Stage deploys are manual only (DEPLOY.md).
 - Operator commands live in `McEmcomm.Release` and run from the release with
-  `/app/bin/mc_emcomm eval '...'` on the host; add new ones there.
+  `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '...'` on the droplet; add new ones there.
 
 ## Configuration
 
@@ -302,79 +303,6 @@ unchanged from the template; see the same file.
 - A supervised `McEmcomm.RetentionScrubber` GenServer (no Oban — see the
   spec's non-goals) periodically nulls raw sighting telemetry older than
   `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS`.
-
-## Sprites (cloud dev VM)
-
-A [Sprite](https://sprites.dev) is a small Linux VM with Claude Code
-preinstalled. The `mix sprite.*` tasks (in `dev/`, compiled only in dev/test)
-provision one as a complete copy of this development environment via the
-[sprites-ex](https://github.com/superfly/sprites-ex) SDK. This is the developer
-sprite only; the stage deployment on a Sprite is documented in DEPLOY.md and
-is separate (manual, via `deploy/sprite/`).
-
-- Prerequisites: the `sprite` CLI, logged in (for `mix sprite.connect`), and an
-  API token from https://sprites.dev/account exported as `SPRITES_TOKEN`. The
-  CLI's own token is stored encrypted, so the SDK cannot reuse it.
-- Create and provision: `mix sprite.up [--name NAME] [--ssh-key PATH]`.
-  It creates the sprite (default name: the repository name), installs
-  PostgreSQL 17 with PostGIS from the PGDG apt repository (the major
-  production Postgres runs, matching CI and local dev; the first migration's
-  `CREATE EXTENSION postgis` needs the extension packages) and runs it as the
-  `postgres` service (`postgres`/`postgres` on `localhost:5432`), downloads
-  the checksum-pinned S3Mock standalone jar — the same app as the
-  `adobe/s3mock` container in Setup above — and runs it as the `s3mock`
-  service on `localhost:9090` with a persistent store under
-  `~/.local/share/s3mock`, installs the Elixir pinned in `mise.toml`,
-  generates a key pair in the sprite and registers it as a write-enabled
-  deploy key on the GitHub repo with `gh` (or copies `--ssh-key PATH`;
-  required for non-GitHub remotes), copies your git identity, clones the
-  current branch into `/home/sprite/<repo>`, runs `mix setup`, runs
-  `mix phx.server` as the `phoenix` service routed to the sprite's URL — with
-  `AWS_*`/`BUCKET_NAME` pointed at S3Mock so presigned uploads round-trip —
-  and takes a checkpoint of the running app. Every step is idempotent; re-run
-  it to resume after a failure or to restart the services (a checkpoint is
-  only taken when none with the same comment exists yet). Services are only
-  created, never redefined: a sprite provisioned before the `s3mock` service
-  existed keeps its old `phoenix` definition until you
-  `sprite-env services delete phoenix` from a console and re-run
-  `mix sprite.up` (or recreate the sprite).
-- Open a session: `mix sprite.connect` starts a login shell in the repository
-  directory; `mix sprite.connect -- claude` (or any command) runs that instead.
-  It hands the terminal to `sprite exec --tty`, so Ctrl-\ detaches and
-  `sprite sessions` / `sprite attach` manage sessions. When the session ends
-  the task offers to take a checkpoint (`--no-checkpoint` to skip).
-- Claude Code is preinstalled but not signed in: `mix sprite.connect -- claude`,
-  then `/login`. Take a checkpoint afterwards if you want to keep it.
-- Update to the latest code: `mix sprite.sync [--no-checkpoint]` fetches
-  `origin`, rebases the sprite's checked-out branch onto origin's default branch
-  (a conflicting rebase is aborted and the task fails; the working tree must be
-  clean), and when the `phoenix` service is running restarts it after
-  `mix deps.get`, `mix assets.setup`, `mix compile`, and `mix ecto.migrate`,
-  waiting for `/healthz/ready`. It then takes a checkpoint named after the new
-  commit. Nothing happens when the sprite is already up to date.
-- Stop the services: `mix sprite.stop` (the sprite pauses on its own when idle).
-- Destroy it: `mix sprite.down [--yes]` deletes the sprite with its checkpoints
-  and removes its deploy key from the GitHub repository.
-- Checkpoints: `mix sprite.checkpoint create [--comment TEXT]`,
-  `mix sprite.checkpoint list`, `mix sprite.checkpoint restore ID`. Checkpoints
-  capture the filesystem only; restoring restarts the environment and brings the
-  services back from their definitions.
-- Known differences from local: PostgreSQL 17 and PostGIS come from PGDG apt
-  packages rather than the `postgis/postgis:17-3.6` container (same majors),
-  and the sprite runs the exact Erlang/OTP 29.2 and Elixir 1.20.5-otp-29
-  pinned in `mise.toml`. S3Mock runs as the standalone jar behind the
-  `adobe/s3mock` image — its known local limits (no signature validation, no
-  POST policy enforcement) apply in the sprite too, but its store is
-  persistent instead of tmpdir-backed. Containers themselves don't work in a
-  sprite (verified empirically): rootless podman is blocked from `/dev/fuse`
-  and `/dev/net/tun`, and rootful podman fails intermittently on cgroup
-  controller delegation. The sprite's URL is reachable by
-  org members only until `sprite url update --auth public -s NAME`. A copied
-  `--ssh-key` must not have a passphrase (nothing can enter it in the sprite).
-  Destroying a sprite any other way than `mix sprite.down` leaves its deploy
-  key on GitHub.
-- Inspect services and logs from a console: `sprite-env services list`,
-  `tail -f /.sprite/logs/services/phoenix.log`.
 
 ## Add-ons (documented, not installed)
 

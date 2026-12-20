@@ -1,51 +1,132 @@
 # DEPLOY.md
 
 Operator reference: how to stand up, configure, and look after the stage
-instance of this application on a Sprite, and how to operate it. Nothing here
-is needed to contribute code; that reference is CONTRIBUTING.md, whose
+instance of this application on DigitalOcean, and how to operate it. Nothing
+here is needed to contribute code; that reference is CONTRIBUTING.md, whose
 Deployment section lists the environment variables and the blue-green
 constraints the code must respect.
 
-## Stage deployment (Sprite)
+This document names environment variables and files but never their values.
+Keep keys, tokens, passwords, and credentialed connection strings out of the
+repository, out of this file, and out of shared logs.
 
-The stage instance runs on a [Sprite](https://sprites.dev) (a small Linux VM)
-at **https://stage.monroecountyemcomm.org**. Deployment is **manual only**:
-nothing deploys on push or on a schedule. An operator pushes the commit to the
-Sprite's bare Git repository, which deploys it on receipt (see "Delivering a
-release" below).
+## Stage deployment (DigitalOcean)
+
+The stage instance runs on a DigitalOcean droplet at
+**https://stage.monroecountyemcomm.org**, with managed PostgreSQL, a Spaces
+bucket for files, Resend for email, and a Cloudflare Tunnel as the only way in.
+Deployment is **manual only**: nothing deploys on push or on a schedule. An
+operator pushes the commit to the droplet's bare Git repository, which builds
+and deploys it on receipt (see "Delivering a release").
+
+| Resource | Spec |
+| --- | --- |
+| Droplet | `mc-emcomm-stage`, `s-1vcpu-1gb`, 25 GB disk, Ubuntu 24.04, region `nyc3`, tags `mc-emcomm`, `stage` |
+| Managed PostgreSQL | `mc-emcomm-stage-db`, PostgreSQL 17, `db-s-1vcpu-1gb`, 10 GiB, 1 node, same region and VPC |
+| Database / user | database `mc_emcomm_prod`, application user `mc_emcomm` (owner of the database) |
+| Extensions | `citext`, `postgis` (enabled in `mc_emcomm_prod`) |
+| Spaces | private bucket `mc-emcomm-stage` in `nyc3`, endpoint `https://nyc3.digitaloceanspaces.com`, one read/write key scoped to that bucket |
+| Cloud firewall | `mc-emcomm-stage-fw`: inbound SSH only; all outbound |
+| Email | Resend, sending domain `monroecountyemcomm.org` |
+| Ingress | Cloudflare Tunnel `mc-emcomm-stage` → `http://localhost:4000` |
+
+Exact IDs and the record of what was created live outside the repository
+(`doctl compute droplet list`, `doctl databases list`, `doctl spaces keys list`
+show them).
 
 | Piece | Where it lives |
 | --- | --- |
-| Provisioning | `deploy/sprite/provision.sh` |
-| Git delivery | `deploy/sprite/git-push.sh` (creates the bare repo, installs the hook) |
-| Deploy | `deploy/sprite/deploy.sh`, run by the post-receive hook as root |
-| App unit | `deploy/sprite/app.service` → `app.service` |
-| Tunnel unit | `deploy/sprite/cloudflared-stage.service` → `cloudflared-stage.service` |
-| Database | PostgreSQL 17 + PostGIS, the packaged `postgresql.service` |
+| Provisioning (operator machine, `doctl`) | `deploy/do/provision.sh` |
+| Droplet bootstrap (runs on the droplet over SSH) | `deploy/do/bootstrap.sh`, called by `provision.sh` |
+| Git delivery | `deploy/do/git-push.sh HOST` (creates the bare repo, installs the hook) |
+| Deploy | `deploy/do/deploy.sh`, run by the post-receive hook as root |
+| App unit | `deploy/do/app.service` → `app.service` |
+| Tunnel unit | `deploy/do/cloudflared-stage.service` → `cloudflared-stage.service` |
+
+On the droplet: app environment `/etc/mc-emcomm/app.env` (root, `0600`),
+database CA certificate `/etc/mc-emcomm/ca-certificate.crt`, tunnel token
+`/etc/cloudflared/stage.env` (root, `0600`), code in `/opt/mc-emcomm`, bare
+repository `/root/mc-emcomm.git`.
 
 ### Provisioning
 
-Requirements on the operator machine: the `sprite` CLI, logged in, and
-`git`. From the repository root:
+Requirements on the operator machine: `doctl` (authenticated with a token that
+can manage droplets, databases, firewalls and Spaces keys), `jq`, the `aws` CLI
+(only to create the Space through its S3 API, since `doctl` cannot create
+buckets), `ssh`, and `git`. The droplet is created with an SSH key already
+registered in your account (`doctl compute ssh-key list`). From the repository
+root:
 
 ```sh
-deploy/sprite/provision.sh mc-emcomm-stage     # default name; SPRITE_NAME also works
+SSH_KEY=<ssh-key fingerprint or id> deploy/do/provision.sh [NAME]   # default mc-emcomm-stage
 ```
 
-The script is idempotent; re-run it after a failure. It creates the Sprite if
-it does not exist, then, as root over `sprite exec`:
+Optional environment variables (set them in your shell; names only here):
+`DO_REGION` (default `nyc3`), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER`
+(default `NAME-db`), `TUNNEL_TOKEN`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`,
+`MAIL_FROM`. If a value is unset it is simply not written, so you can add it to
+`app.env` afterwards.
 
-1. Installs PostgreSQL 17 and PostGIS from the PGDG apt repository and enables
-   `postgresql.service` under systemd. The first migration runs
-   `CREATE EXTENSION postgis`, which needs the PostGIS packages.
-2. Generates a random password for the `postgres` role into
-   `/etc/mc-emcomm/postgres-password` (root-only, `0600`) and sets it. The app
-   connects over TCP to `localhost` with SCRAM authentication.
-3. Installs Erlang and Elixir through mise as system installs under
-   `/usr/local/share/mise`, and points `/etc/mise/config.toml` at them.
+The script is idempotent: resources are found by name and reused, and an
+existing `/etc/mc-emcomm/app.env` is never overwritten. It:
 
-The production database `mc_emcomm_prod` is created by `deploy.sh` on its first
-run, if it does not exist.
+1. Creates the droplet (`s-1vcpu-1gb`, `ubuntu-24-04-x64`, monitoring on) and a
+   cloud firewall that allows inbound SSH only. The tunnel is outbound, so the
+   droplet needs no public web port.
+2. Creates the managed PostgreSQL 17 cluster (`db-s-1vcpu-1gb`, 10240 MiB, one
+   node) and waits for it.
+3. Sets the database's **trusted sources** to the droplet alone
+   (`doctl databases firewalls replace ... --rule droplet:<id>`). Nothing else,
+   including your workstation, can connect.
+4. Creates database `mc_emcomm_prod` and user `mc_emcomm`.
+5. Bootstraps the droplet (`bootstrap.sh`): 2 GB swap (the droplet has 1 GB of
+   RAM and builds the release itself), build tools, the PostgreSQL client
+   (`psql`), the pinned Erlang/Elixir, and `cloudflared`.
+6. On a first run (no `app.env` yet): creates the private Space with a
+   short-lived full-access key that it then deletes, and creates a separate key
+   scoped read/write to that one bucket for the app.
+7. Over SSH from the droplet (the only trusted source), enables the
+   `citext` and `postgis` extensions in `mc_emcomm_prod`, makes `mc_emcomm` the
+   database owner, and installs the cluster CA certificate. The admin
+   connection string travels over SSH stdin, never as a command-line argument.
+8. Writes `/etc/mc-emcomm/app.env` with `DATABASE_URL` (the private-network
+   host, as the `mc_emcomm` user), `DATABASE_CA_CERT_FILE`, `BUCKET_NAME`,
+   `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`,
+   `AWS_ENDPOINT_URL_S3`, and any of `RESEND_API_KEY`,
+   `RESEND_WEBHOOK_SECRET`, `MAIL_FROM` you exported. Secrets are piped over
+   SSH and are not printed or stored locally.
+9. If `TUNNEL_TOKEN` is set, writes `/etc/cloudflared/stage.env`.
+
+It ends by printing the next command, `deploy/do/git-push.sh <host>`.
+
+To create the same things by hand, the equivalent `doctl` calls are
+`doctl compute droplet create`, `doctl databases create ... --engine pg
+--version 17 --size db-s-1vcpu-1gb --num-nodes 1 --storage-size-mib 10240`,
+`doctl databases firewalls replace`, `doctl databases db create`,
+`doctl databases user create`, `doctl spaces keys create`, and
+`CREATE EXTENSION citext; CREATE EXTENSION postgis;` as the admin user.
+
+### Database access and TLS
+
+DigitalOcean managed PostgreSQL requires TLS and listens on port 25060. The
+app reads two variables in `config/runtime.exs`:
+
+- `DATABASE_URL`: `ecto://USER:PASSWORD@PRIVATE_HOST:25060/mc_emcomm_prod`,
+  with no `?sslmode=` (Ecto ignores it). Use the cluster's **private** host,
+  reachable inside the VPC; the public host is not needed.
+- `DATABASE_CA_CERT_FILE`: path to the cluster CA certificate
+  (`/etc/mc-emcomm/ca-certificate.crt`). With it set, the app verifies the
+  server certificate (`verify_peer`). `DATABASE_SSL=true` enables TLS without a
+  CA file and is only a fallback.
+
+Fetch the CA with `doctl databases get-ca <cluster-id> --format Certificate
+--no-header`. Trusted sources are the network control: only the droplet is
+listed. If you rebuild the droplet, update them
+(`doctl databases firewalls replace <cluster-id> --rule droplet:<new-id>`).
+
+The extensions are enabled by `provision.sh` as the admin user (`doadmin`),
+because the application user is not a superuser on a managed cluster. The
+migrations then find them already present.
 
 ### Toolchain pins
 
@@ -53,62 +134,58 @@ The versions are pinned in two places that must agree:
 
 - `mise.toml`: `erlang = "29.2"`, `elixir = "1.20.5-otp-29"`. This is what CI
   and local development use.
-- `deploy/sprite/provision.sh`: `ERLANG_VERSION` and `ELIXIR_VERSION`
-  (overridable by environment variable). It installs exactly those versions and
-  rewrites the Sprite's `/etc/mise/config.toml` to match.
+- `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh`: `ERLANG_VERSION` and
+  `ELIXIR_VERSION` (overridable by environment variable). Bootstrap installs
+  exactly those prebuilt versions and `deploy.sh` puts them first on `PATH`.
 
-`deploy/sprite/deploy.sh` puts those mise install directories first on `PATH`,
-so the build never resolves a different Elixir through a shim. When you bump
-the pin, change both files in the same commit, then re-run `provision.sh`.
+When you bump the pin, change `mise.toml` and the scripts in the same commit,
+then re-run `bootstrap.sh` on the droplet (`ssh root@HOST bash -s <
+deploy/do/bootstrap.sh`).
 
-### Git delivery to the bare repo
+### Delivering a release
 
 `git-push.sh` is the only delivery path:
 
 ```sh
-deploy/sprite/git-push.sh mc-emcomm-stage <org> [REF]
+deploy/do/git-push.sh HOST [REF]
 ```
 
-- `<org>` is the Sprite organisation (the SSH host is
-  `<sprite>--default--<org>@sprites.dev`).
-- `REF` defaults to `HEAD`. It is pushed to the branch named by
-  `DEPLOY_BRANCH` (default `trunk`); set `DEPLOY_BRANCH` in the environment to
-  deploy another branch. The hook is installed for that one branch, so only a
-  push to it deploys.
-- The script creates `/home/sprite/mc-emcomm.git` (bare) and `/opt/mc-emcomm`
-  on the first run, installs the post-receive hook, and adds a Git remote named
-  `sprite-<sprite>` to your local clone.
+- `HOST` is the droplet's address
+  (`doctl compute droplet get mc-emcomm-stage --format PublicIPv4 --no-header`).
+  You need root SSH access (`DEPLOY_USER` overrides the user).
+- `REF` defaults to `HEAD`. It is pushed to the branch named by `DEPLOY_BRANCH`
+  (default `trunk`); set `DEPLOY_BRANCH` to deploy another branch. The hook is
+  installed for that one branch, so only a push to it deploys. Pushing any
+  other branch stores it without deploying.
+- On first run the script creates `/root/mc-emcomm.git` (bare) and
+  `/opt/mc-emcomm`, installs the post-receive hook, and adds a Git remote named
+  `do-stage` to your local clone.
 
-Pushing a different branch to the bare repo stores it but does not deploy.
+The hook checks the pushed commit out into `/opt/mc-emcomm` and runs
+`deploy/do/deploy.sh` as root with `GIT_SHA` set. `deploy.sh` is idempotent and
+does, in order:
 
-### Post-receive deploy
-
-The hook in `/home/sprite/mc-emcomm.git/hooks/post-receive` runs for each
-ref update. When the updated ref is `refs/heads/$DEPLOY_BRANCH` it:
-
-1. Checks the new commit out into `/opt/mc-emcomm` with `git checkout -f`
-   (as root, via `sudo`, with `safe.directory='*'`).
-2. Runs `/opt/mc-emcomm/deploy/sprite/deploy.sh` as root.
-
-`deploy.sh` is idempotent and does, in order:
-
-- Creates the `mc_emcomm_prod` database if it is missing.
-- On first run only, writes `/etc/mc-emcomm/app.env` (mode `0600`) with a fresh
-  `SECRET_KEY_BASE`, `PHX_HOST=stage.monroecountyemcomm.org`,
-  `MC_EMCOMM_QR_BASE_URL` for the same host, and a `DATABASE_URL` that uses the
-  password from `/etc/mc-emcomm/postgres-password`. Placeholders (`re_placeholder`,
-  `whsec_placeholder`, `MAIL_FROM`, `BUCKET_NAME`) must be replaced by hand.
+- Appends missing defaults to `/etc/mc-emcomm/app.env` without overwriting any
+  existing value: `MIX_ENV=prod`, `PHX_SERVER=true`,
+  `PHX_HOST=stage.monroecountyemcomm.org`, `PORT=4000`, a generated
+  `SECRET_KEY_BASE`, `MC_EMCOMM_QR_BASE_URL`, and placeholders for
+  `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `MAIL_FROM`. Placeholders must be
+  replaced by hand (see Resend). It records `GIT_SHA` for `/healthz/version`.
+- Refuses to continue if `DATABASE_URL`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`,
+  `AWS_SECRET_ACCESS_KEY` or `AWS_ENDPOINT_URL_S3` is missing (run
+  `provision.sh`).
 - Builds the release: `mix deps.get --only prod`, `mix compile`,
   `mix assets.deploy`, `mix release --overwrite`.
 - Runs the migrator, `_build/prod/rel/mc_emcomm/bin/migrate`.
-- Installs `app.service`, runs `systemctl daemon-reload`, enables it, and
-  restarts it.
+- Installs `app.service`, reloads systemd, enables and restarts it. If
+  `/etc/cloudflared/stage.env` exists it also installs, enables and restarts
+  `cloudflared-stage.service`.
 
 If the build or migration fails, `deploy.sh` exits non-zero and the running
-service is not restarted. Check the output of `git push` and fix the cause, then
+service is not restarted. Read the output of `git push`, fix the cause, and
 push again.
 
-To confirm a deploy on the Sprite:
+Confirm a deploy:
 
 ```sh
 curl -s https://stage.monroecountyemcomm.org/healthz/version   # => {"version":"<sha>"}
@@ -119,70 +196,84 @@ curl -s https://stage.monroecountyemcomm.org/healthz/ready     # => ready
 
 | Unit | Source | Purpose |
 | --- | --- | --- |
-| `app.service` | `deploy/sprite/app.service` | Runs the release (`bin/server`) as root from `/opt/mc-emcomm`, env from `/etc/mc-emcomm/app.env`. Restarts on failure, starts on boot. Installed by `deploy.sh`. |
-| `cloudflared-stage.service` | `deploy/sprite/cloudflared-stage.service` | Runs `cloudflared tunnel run` with a tunnel token from `/etc/cloudflared/stage.env`. Restarts on failure, starts on boot. |
-| `postgresql.service` | Packaged by PGDG | PostgreSQL 17 cluster. Enabled by `provision.sh`. |
+| `app.service` | `deploy/do/app.service` | Runs the release (`bin/server`) as root from `/opt/mc-emcomm`, env from `/etc/mc-emcomm/app.env`. Restarts on failure, starts on boot. Installed by `deploy.sh`. |
+| `cloudflared-stage.service` | `deploy/do/cloudflared-stage.service` | Runs `cloudflared tunnel run` with `TUNNEL_TOKEN` from `/etc/cloudflared/stage.env`. Restarts on failure, starts on boot. Installed by `deploy.sh` once the token file exists. |
 
-`app.service` orders itself after `postgresql.service`. The tunnel unit orders
-itself after `app.service`.
-
-Install the tunnel unit once (it is not installed by `deploy.sh`):
-
-```sh
-sprite exec -s mc-emcomm-stage -- sudo sh -c '
-  install -m 0644 /opt/mc-emcomm/deploy/sprite/cloudflared-stage.service /etc/systemd/system/ &&
-  systemctl daemon-reload && systemctl enable --now cloudflared-stage.service'
-```
-
-Create `/etc/cloudflared/stage.env` (root, `0600`) containing
-`TUNNEL_TOKEN=<token>` before enabling it. The token comes from the tunnel
-created in step 1 below. Never commit it.
-
-Inspect the services with `systemctl status app cloudflared-stage postgresql`
-and `journalctl -u app -n 200 --no-pager`.
+There is no local PostgreSQL service: the database is the managed cluster.
+Inspect with `systemctl status app cloudflared-stage` and
+`journalctl -u app -n 200 --no-pager`.
 
 ### Cloudflare Tunnel and DNS
 
-The stage host is served through a Cloudflare Tunnel from the Sprite, so the
-Sprite needs no public inbound port.
+The stage host is served through a Cloudflare Tunnel, so the droplet exposes no
+public web port (the firewall allows SSH only).
 
-1. In the Cloudflare dashboard (Zero Trust → Networks → Tunnels), create a
-   tunnel named `mc-emcomm-stage` (connector type `cloudflared`). Copy its token
-   into `/etc/cloudflared/stage.env` on the Sprite as above.
-2. Add a public hostname to the tunnel: subdomain `stage`, domain
-   `monroecountyemcomm.org`, service `http://localhost:4000`. This is the
-   ingress for `app.service`'s `PORT=4000`. Configure it on the tunnel, not
-   in a local config file, because the unit runs with `--token`.
-3. Create the DNS record. Adding the public hostname in step 2 normally creates
-   it as a proxied CNAME to `<tunnel-id>.cfargotunnel.com`. If it is missing,
-   create it by hand: type `CNAME`, name `stage`, target
-   `<tunnel-id>.cfargotunnel.com`, proxied. Do not add an A record: the tunnel
-   is the origin.
-4. Confirm the tunnel shows as healthy in the dashboard and that
+1. In Cloudflare (Zero Trust → Networks → Tunnels) create, or reuse, a tunnel
+   named `mc-emcomm-stage` (connector `cloudflared`). Put its token on the
+   droplet as `TUNNEL_TOKEN=<token>` in `/etc/cloudflared/stage.env` (root,
+   `0600`), either by exporting `TUNNEL_TOKEN` when running `provision.sh` or by
+   writing the file over SSH. Never commit it.
+2. Give the tunnel a public hostname: subdomain `stage`, domain
+   `monroecountyemcomm.org`, service `http://localhost:4000` (the app's `PORT`).
+   Configure ingress on the tunnel, not in a local config file, because the
+   unit runs with a token.
+3. DNS: adding the public hostname normally creates a proxied CNAME from
+   `stage` to `<tunnel-id>.cfargotunnel.com`. If it is missing, create it by
+   hand. Do not add an A record to the droplet: the tunnel is the origin.
+4. Run `deploy/do/deploy.sh` (or push a release) so the unit is installed and
+   started, then confirm the tunnel is healthy in the dashboard and
    `curl -sI https://stage.monroecountyemcomm.org/` returns the site.
 
-Canonical URLs, sitemap, and account-email links are built from `PHX_HOST`,
-which `deploy.sh` writes as `stage.monroecountyemcomm.org`. Keep it and
-`MC_EMCOMM_QR_BASE_URL` in step if the host ever changes.
+If you move the tunnel from another host, stop the old connector first.
+
+Canonical URLs, the sitemap and account-email links are built from `PHX_HOST`
+and `MC_EMCOMM_QR_BASE_URL`; keep them in step if the host ever changes.
+
+### Spaces (file storage)
+
+Uploads go to the private Space named by `BUCKET_NAME`, through the S3-compatible
+API: `AWS_ENDPOINT_URL_S3` (`https://nyc3.digitaloceanspaces.com`),
+`AWS_REGION` (`nyc3`), `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. The key is
+scoped read/write to that one bucket; the bucket is private and is never served
+directly. Rotate by creating a new key
+(`doctl spaces keys create mc-emcomm-stage-app --grants
+"bucket=mc-emcomm-stage;permission=readwrite"`), updating the two variables in
+`app.env`, restarting `app`, and deleting the old key
+(`doctl spaces keys delete <access-key-id>`).
+
+### Resend (email)
+
+Outbound mail and the inbound webhook use these `app.env` variables:
+
+- `RESEND_API_KEY`: API key with sending access.
+- `MAIL_FROM`: sender address, which must be on the verified domain
+  `monroecountyemcomm.org` (for example a `noreply@` address there).
+- `RESEND_WEBHOOK_SECRET`: the signing secret (`whsec_...`) of the webhook that
+  points at `https://stage.monroecountyemcomm.org/webhooks/resend`
+  (CONTRIBUTING.md § Inbound webhooks).
+
+The domain's DNS records (SPF, DKIM, optional DMARC) are published in
+Cloudflare and must show as verified in the Resend dashboard before mail
+leaves. After editing the values run `systemctl restart app`.
 
 ### Operating the stage instance
 
-- Deploy: run `deploy/sprite/git-push.sh` by hand, as above. Nothing else
-  deploys.
+- Deploy: run `deploy/do/git-push.sh HOST` by hand. Nothing else deploys.
 - Roll back: push an earlier commit to the deploy branch with
-  `git push <remote> <sha>:refs/heads/trunk` (this is a manual, operator-chosen
-  action).
-- Secrets: edit `/etc/mc-emcomm/app.env` on the Sprite, then
-  `sprite exec -s mc-emcomm-stage -- sudo systemctl restart app`.
+  `git push do-stage <sha>:refs/heads/trunk` (a manual, operator-chosen
+  action; mind migrations, which are not reversed).
+- Secrets: edit `/etc/mc-emcomm/app.env` on the droplet, then
+  `ssh root@HOST systemctl restart app`.
+- Console: `doctl compute ssh mc-emcomm-stage`.
 
 ## Runbook
 
-The commands below run on the Sprite as root. Use this prefix, which loads the
-app's environment before calling the release:
+The commands below run on the droplet as root (`ssh root@HOST`). Use this
+prefix, which loads the app's environment before calling the release:
 
 ```sh
-sprite exec -s mc-emcomm-stage -- sudo sh -c \
-  'set -a; . /etc/mc-emcomm/app.env; set +a; /opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '\''<EXPR>'\'''
+set -a; . /etc/mc-emcomm/app.env; set +a
+/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '<EXPR>'
 ```
 
 ### Database
@@ -192,18 +283,34 @@ release migrator, `bin/migrate`). Keep the expand-contract rules in
 CONTRIBUTING.md § Database & migrations: the old app keeps running against the
 new schema until the deploy finishes.
 
+Open a SQL shell from the droplet (the only trusted source), without putting
+the password on a command line:
+
+```sh
+set -a; . /etc/mc-emcomm/app.env; set +a
+psql "${DATABASE_URL/ecto:/postgres:}?sslmode=verify-full&sslrootcert=$DATABASE_CA_CERT_FILE"
+```
+
 ### First administrator
 
 Nothing in the deploy path seeds an admin: migrations only create schema, and
-`priv/repo/seeds.exs` is dev-only. On a fresh database, register an account
-through the site as usual, then make it an admin from the release with
-`McEmcomm.Release.promote_admin("you@example.org")`.
+`priv/repo/seeds.exs` is dev-only. The first administrator for stage is
+**k4gwa@monroecountyemcomm.org**. Register that address through the site as
+usual (the sign-up page at https://stage.monroecountyemcomm.org), confirm it
+by the emailed link, then promote it from the release:
+
+```sh
+set -a; . /etc/mc-emcomm/app.env; set +a
+/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval \
+  'McEmcomm.Release.promote_admin("k4gwa@monroecountyemcomm.org")'
+```
 
 The call is idempotent. Administrators are approved members, so it also
 approves the account's member profile (writing an audit row, sending no email)
 and refuses an account that has no profile. Deactivating or rejecting a member
 removes the flag. An admin promoted before this rule may still be unapproved;
-run the command again to approve them.
+run the command again to approve them. Use the same call with another address
+for later administrators.
 
 ### Resetting two-factor authentication
 
@@ -211,28 +318,68 @@ Users can turn on TOTP two-factor authentication under Account → Manage
 two-factor authentication, and receive eight single-use recovery codes when
 they do. A member who has lost both their authenticator and every recovery
 code cannot log in; verify who you are talking to out of band, then clear
-their second factor with `McEmcomm.Release.disable_totp("you@example.org")`.
+their second factor with `McEmcomm.Release.disable_totp("you@example.org")`
+(through the `eval` prefix above).
 
 The call is idempotent. It forgets the TOTP secret and deletes the recovery
 codes but leaves existing sessions alone; the member logs in with their
 password or a magic link and can re-enroll from settings.
 
-### Rotating the database password
+### Rotating the database credential
 
-The `postgres` role's password lives in `/etc/mc-emcomm/postgres-password` and
-in `DATABASE_URL` inside `/etc/mc-emcomm/app.env`. To rotate:
+The application's database password lives only in `DATABASE_URL` inside
+`/etc/mc-emcomm/app.env`. To rotate, reset the `mc_emcomm` user's password in
+DigitalOcean and put the new connection string in the file:
 
 ```sh
-sprite exec -s mc-emcomm-stage -- sudo sh -c '
-  pw=$(openssl rand -hex 24) &&
-  (umask 077 && printf %s "$pw" > /etc/mc-emcomm/postgres-password) &&
-  runuser -u postgres -- psql -v ON_ERROR_STOP=1 -qc "ALTER USER postgres PASSWORD '\''$pw'\''" &&
-  sed -i "s|^DATABASE_URL=.*|DATABASE_URL=ecto://postgres:$pw@localhost/mc_emcomm_prod|" /etc/mc-emcomm/app.env &&
-  systemctl restart app'
+# On the operator machine (doctl authenticated); prints the new URI to your
+# terminal only. Do not paste it into a shared log.
+doctl databases user reset <cluster-id> mc_emcomm
+doctl databases connection <cluster-id> --private --user mc_emcomm \
+  --database mc_emcomm_prod --show --format URI --no-header
 ```
 
-Then confirm `curl -s https://stage.monroecountyemcomm.org/healthz/ready`
-returns `ready`. Do not print the password to a shared log or transcript.
+On the droplet, edit `DATABASE_URL` in `/etc/mc-emcomm/app.env` to
+`ecto://mc_emcomm:<new password>@<private host>:25060/mc_emcomm_prod` (drop any
+`?sslmode=` suffix), then `systemctl restart app`. The app is down for the
+database from the reset until the restart, so do both back to back. Confirm
+`curl -s https://stage.monroecountyemcomm.org/healthz/ready` returns `ready`.
+The CA certificate changes only if the cluster is rebuilt; refresh it with
+`doctl databases get-ca <cluster-id> --format Certificate --no-header` into
+`/etc/mc-emcomm/ca-certificate.crt`. To rotate the admin (`doadmin`)
+credential, use `doctl databases user reset <cluster-id> doadmin`; the app does
+not use it.
+
+### Backups and restore
+
+DigitalOcean takes automatic daily backups of the managed cluster and keeps
+them for seven days, with point-in-time recovery inside that window. Nothing
+in this repository schedules backups. Inspect and restore:
+
+```sh
+doctl databases backups <cluster-id>                 # available restore points
+doctl databases create mc-emcomm-stage-db-restore --engine pg --version 17 \
+  --region nyc3 --size db-s-1vcpu-1gb --num-nodes 1 \
+  --restore-from-cluster-name mc-emcomm-stage-db \
+  --restore-from-timestamp <RFC3339 time>             # new cluster; the original is untouched
+```
+
+A restore always makes a **new** cluster. To cut over: add the droplet to its
+trusted sources, check `citext` and `postgis` are present, point `DATABASE_URL`
+and the CA file at it as in the rotation steps, restart `app`, and delete the
+old cluster only when you are sure. For an off-platform copy, run `pg_dump`
+from the droplet using the `psql` connection settings above and store the dump
+outside the repository; it contains member PII. Spaces objects are not backed
+up by DigitalOcean; versioning or a copy to another bucket is a manual choice.
+
+### Rebuilding the droplet
+
+The droplet holds no data that is not elsewhere (database and Spaces are
+managed). To replace it: create a new one with `provision.sh NEWNAME`
+(a new name, since an existing droplet name is reused), update the database trusted sources, copy
+`/etc/mc-emcomm/app.env` and the tunnel token from the old host (or re-create
+them), and run `git-push.sh`. Stop the old tunnel connector before the new one
+starts.
 
 ## MCP connector
 
@@ -257,7 +404,7 @@ The connector is off until `MC_EMCOMM_MCP_ENABLED=true` is set in
 #   MC_EMCOMM_MCP_STATIC_CLIENT_ID=<openssl rand -hex 16>
 #   MC_EMCOMM_MCP_STATIC_CLIENT_SECRET=<openssl rand -base64 32>
 
-sprite exec -s mc-emcomm-stage -- sudo systemctl restart app
+systemctl restart app   # on the droplet
 
 # Verify.
 curl -s https://stage.monroecountyemcomm.org/.well-known/oauth-protected-resource | jq .resource
@@ -277,7 +424,9 @@ membership (their tokens lose every scope on the next refresh and every tool
 call re-checks the live role) or, immediately, from the release:
 
 ```sh
-sprite exec -s mc-emcomm-stage -- sudo sh -c 'set -a; . /etc/mc-emcomm/app.env; set +a; /opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '\''McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])'\'''
+set -a; . /etc/mc-emcomm/app.env; set +a
+/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval \
+  'McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])'
 ```
 
 which revokes every connector token for every member (each reconnects through
