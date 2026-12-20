@@ -8,10 +8,10 @@
 # no edits from the rename task and the template can deploy its own
 # reference instance.
 name: Deploy
+# Automatic deploys are disabled: the workflow_run trigger on CI was removed so
+# nothing deploys to dev.monroecountyemcomm.org on push. Deploy manually with
+# workflow_dispatch.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
   workflow_dispatch:
 
 # The token only reads the repository; deployment authority comes from
