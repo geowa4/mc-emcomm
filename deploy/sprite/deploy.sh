@@ -43,6 +43,7 @@ mix assets.deploy
 mix release --overwrite
 
 _build/prod/rel/mc_emcomm/bin/migrate
+install -m 0644 /opt/mc-emcomm/deploy/sprite/app.service /etc/systemd/system/app.service
 systemctl daemon-reload
 systemctl enable app.service
 systemctl restart app.service
