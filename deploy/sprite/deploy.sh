@@ -5,10 +5,10 @@ set -euo pipefail
 
 APP_DIR=/opt/mc-emcomm
 ENV_FILE=/etc/mc-emcomm/app.env
-TOOLCHAIN_FILE=/etc/mc-emcomm/toolchain.env   # PATH for the pinned Erlang/Elixir
+# mise shims carry the Erlang/Elixir pinned for the image (root's sudo PATH lacks them).
+export PATH="/usr/local/share/mise/shims:$PATH"
 
 [ "$(id -u)" -eq 0 ] || { echo "deploy.sh must run as root" >&2; exit 1; }
-[ -f "$TOOLCHAIN_FILE" ] && . "$TOOLCHAIN_FILE"
 
 # First run: create the env file with a fresh SECRET_KEY_BASE and defaults.
 # Replace the RESEND/MAIL/BUCKET placeholders with real values (see DEPLOY.md).
