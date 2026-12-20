@@ -15,7 +15,4 @@ defmodule McEmcomm.PromEx do
       McEmcomm.PromEx.MCPPlugin
     ]
   end
-
-  @impl true
-  def dashboards, do: []
 end

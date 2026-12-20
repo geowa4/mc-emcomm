@@ -34,8 +34,6 @@ defmodule McEmcomm.Members do
     "inactive" => ["approved"]
   }
 
-  @reason_required_statuses ["rejected", "inactive"]
-
   @invitation_types %{email: :string, name: :string, call_sign: :string}
   @invitation_reason "Invited by an administrator"
 
@@ -745,8 +743,6 @@ defmodule McEmcomm.Members do
       set: [is_admin: false]
     )
   end
-
-  def reason_required?(to_status), do: to_string(to_status) in @reason_required_statuses
 
   def list_audit_for_member(member_id) do
     MembershipAudit
