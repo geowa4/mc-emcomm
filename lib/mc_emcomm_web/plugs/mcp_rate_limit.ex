@@ -41,7 +41,7 @@ defmodule McEmcommWeb.Plugs.MCPRateLimit do
     do: {:token, token_id}
 
   defp key(conn, _ip) do
-    # Fly terminates TLS and forwards the visitor's address in Fly-Client-IP;
+    # The reverse proxy forwards the visitor's address in Fly-Client-IP (the header RecordSighting reads);
     # conn.remote_ip is the proxy otherwise (mirrors McEmcommWeb.Plugs.RecordSighting).
     case get_req_header(conn, "fly-client-ip") do
       [ip | _] -> {:ip, ip}

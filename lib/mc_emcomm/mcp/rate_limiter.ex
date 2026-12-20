@@ -5,9 +5,9 @@ defmodule McEmcomm.MCP.RateLimiter do
   on `/mcp` and a client IP on the OAuth endpoints. The table is owned by
   this process, which also sweeps counters from past windows once a minute.
 
-  The counter is node-local by design — each Fly machine enforces the limit
-  for the traffic it sees — so the ceiling scales with the machine count
-  during a blue-green overlap. That is acceptable for an abuse brake; it is
+  The counter is node-local by design — each app node enforces the limit
+  for the traffic it sees — so the ceiling scales with the node count
+  during an overlap of old and new instances. That is acceptable for an abuse brake; it is
   not a quota.
   """
   use GenServer
