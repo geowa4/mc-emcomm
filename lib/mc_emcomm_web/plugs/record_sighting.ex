@@ -44,7 +44,7 @@ defmodule McEmcommWeb.Plugs.RecordSighting do
             asset_id: asset.id,
             session_token: session_token,
             visited_at: DateTime.utc_now(),
-            remote_ip: remote_ip(conn),
+            remote_ip: McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true),
             fly_region: get_req_header_value(conn, "fly-region"),
             user_agent: get_req_header_value(conn, "user-agent"),
             sec_ch_ua: get_req_header_value(conn, "sec-ch-ua"),
@@ -66,23 +66,6 @@ defmodule McEmcommWeb.Plugs.RecordSighting do
     conn
     |> delete_session(:sighting_id)
     |> delete_session(:sighting_session_token)
-  end
-
-  defp remote_ip(conn) do
-    case get_req_header_value(conn, "fly-client-ip") || first_forwarded_for(conn) do
-      nil ->
-        conn.remote_ip |> :inet.ntoa() |> to_string()
-
-      ip ->
-        ip
-    end
-  end
-
-  defp first_forwarded_for(conn) do
-    case get_req_header_value(conn, "x-forwarded-for") do
-      nil -> nil
-      value -> value |> String.split(",") |> List.first() |> String.trim()
-    end
   end
 
   defp get_req_header_value(conn, header) do
