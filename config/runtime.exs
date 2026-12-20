@@ -136,8 +136,48 @@ if config_env() == :prod do
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
+  # ## Database TLS (DigitalOcean Managed PostgreSQL)
+  #
+  # DigitalOcean's managed PostgreSQL only accepts TLS connections. Ecto
+  # ignores `?sslmode=` in the URL, so TLS is switched on here:
+  #
+  #   * DATABASE_CA_CERT_FILE: path to the cluster CA certificate
+  #     (`doctl databases get-ca`). The server certificate is then verified
+  #     against it and the host name in DATABASE_URL.
+  #   * DATABASE_SSL=true without a CA file: TLS, verified against the OS
+  #     trust store.
+  #   * neither: plain TCP (a local PostgreSQL).
+  db_ca_file = System.get_env("DATABASE_CA_CERT_FILE")
+  db_host = URI.parse(database_url).host
+
+  db_ssl =
+    cond do
+      db_ca_file not in [nil, ""] ->
+        [
+          verify: :verify_peer,
+          cacertfile: db_ca_file,
+          server_name_indication: String.to_charlist(db_host || ""),
+          customize_hostname_check: [
+            match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
+          ]
+        ]
+
+      System.get_env("DATABASE_SSL") in ~w(true 1) ->
+        [
+          verify: :verify_peer,
+          cacerts: :public_key.cacerts_get(),
+          server_name_indication: String.to_charlist(db_host || ""),
+          customize_hostname_check: [
+            match_fun: :public_key.pkix_verify_hostname_match_fun(:https)
+          ]
+        ]
+
+      true ->
+        false
+    end
+
   config :mc_emcomm, McEmcomm.Repo,
-    # ssl: true,
+    ssl: db_ssl,
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     # For machines with several cores, consider starting multiple pools of `pool_size`
@@ -214,9 +254,11 @@ if config_env() == :prod do
 
   # ## Object storage
   #
-  # The private S3-compatible bucket (Tigris). AWS_ACCESS_KEY_ID,
-  # AWS_SECRET_ACCESS_KEY, AWS_REGION, AWS_ENDPOINT_URL_S3 drive ReqS3 itself
-  # and are read directly from the environment by req_s3 (§11).
+  # The private S3-compatible bucket (DigitalOcean Spaces). AWS_ACCESS_KEY_ID,
+  # AWS_SECRET_ACCESS_KEY (a Spaces key), AWS_REGION (e.g. nyc3) and
+  # AWS_ENDPOINT_URL_S3 (https://REGION.digitaloceanspaces.com) drive ReqS3
+  # itself and are read directly from the environment by req_s3 (§11).
+  # BUCKET_NAME is the Space name.
   config :mc_emcomm, s3_bucket: System.fetch_env!("BUCKET_NAME")
 
   # ## Metrics
