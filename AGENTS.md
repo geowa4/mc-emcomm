@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Production-shaped Elixir + Phoenix LiveView application deployed to Fly.io.
+Production-shaped Elixir + Phoenix LiveView application; stage deploys are manual (DEPLOY.md).
 Setup commands and operational reference live in CONTRIBUTING.md; read the
 section referenced below before working in that area.
 

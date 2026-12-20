@@ -101,7 +101,7 @@ live in AGENTS.md; this file holds the detail those rules point to.
 - Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
 - The Ecto `migration_lock` default (`:table_lock`) is kept; `:pg_advisory_lock`
   is an opt-in for teams that need it (`config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`).
-- Migrations run in prod via `McEmcomm.Release.migrate/0` (the Fly release command),
+- Migrations run in prod via `McEmcomm.Release.migrate/0` (the release command),
   never `mix ecto.migrate` on a prod box.
 
 ## Inbound webhooks
@@ -233,7 +233,7 @@ which the authorization server accepts on any port.
   from the `GIT_SHA` build arg (`unknown` when not passed, e.g. locally). The
   same value is the OpenTelemetry `service.version` resource attribute.
 - Prometheus metrics are served on private port 9091 (`METRICS_PORT`) and
-  scraped by Fly; the port is never exposed as a public service.
+  scraped over the private network; the port is never exposed as a public service.
 - OpenTelemetry is wired for Phoenix (incl. LiveView), Bandit, and Ecto;
   `trace_id`/`span_id` appear in the JSON logs. Tracing exports over OTLP when
   `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
@@ -241,16 +241,17 @@ which the authorization server accepts on any port.
 
 ## Deployment
 
-Standing up and operating a production instance is documented in DEPLOY.md
-(first deploy, custom domain, continuous deployment, and the runbook for
+Standing up and operating a stage instance is documented in DEPLOY.md
+(the stage deployment, custom domain, and the runbook for
 promoting the first administrator, resetting two-factor authentication, and
 rotating the database credential). What a contributor needs to know:
 
-- Fly.io, blue-green (`fly.toml`), migrations via the release command. Blue
-  and green run side by side during a deploy, which is why "Database &
+- Deploys are manual (DEPLOY.md). The release runs its migrations via
+  `McEmcomm.Release.migrate/0`. Old and new code can run side by side during a
+  rolling restart or a second instance, which is why "Database &
   migrations" above requires expand-contract.
 - Runtime configuration is read from environment variables in
-  `config/runtime.exs`. Secrets (`fly secrets set ...`): `SECRET_KEY_BASE`,
+  `config/runtime.exs`. Secrets (set in the stage environment, see DEPLOY.md): `SECRET_KEY_BASE`,
   `DATABASE_URL`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM`
   (sender for account emails; must be on a domain verified in Resend), and
   optionally `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS`.
@@ -258,13 +259,11 @@ rotating the database credential). What a contributor needs to know:
   that builds an absolute URL (emails, canonical links, the sitemap, QR
   codes) must derive from them rather than from the request. The
   application-specific variables are tabulated under "Configuration" below.
-- `min_machines_running = 1` is mandatory: `auto_stop_machines` would otherwise
-  stop the background GenServers (health probe, PromEx, schedulers).
-- Every successful CI run on the default branch deploys through
-  `.github/workflows/deploy.yml`; merging to trunk ships. Configuring the
-  workflow is covered in DEPLOY.md § Continuous deployment.
+- The application must keep running continuously: nothing may stop the
+  background GenServers (health probe, PromEx, schedulers).
+- No CI workflow deploys. Stage deploys are manual only (DEPLOY.md).
 - Operator commands live in `McEmcomm.Release` and run from the release with
-  `fly ssh console -C "/app/bin/mc_emcomm eval '...'"`; add new ones there.
+  `/app/bin/mc_emcomm eval '...'` on the host; add new ones there.
 
 ## Configuration
 
@@ -292,7 +291,7 @@ unchanged from the template; see the same file.
 | `MC_EMCOMM_MCP_AUTH_CODE_TTL` | Authorization code lifetime, seconds | `60` |
 | `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute per token on `/mcp` and per IP on the OAuth endpoints | `120` |
 | `MC_EMCOMM_MCP_STATIC_CLIENT_ID`, `MC_EMCOMM_MCP_STATIC_CLIENT_SECRET` | Optional pre-registered OAuth client for Claude's Advanced settings | unset |
-| `BUCKET_NAME`, `AWS_*` | Tigris/S3 bucket + credentials (`ReqS3`) | — |
+| `BUCKET_NAME`, `AWS_*` | S3-compatible bucket + credentials (`ReqS3`) | — |
 | `PGPORT` | Local/CI Postgres port | `5432` |
 
 ## Privacy & retention
@@ -386,7 +385,7 @@ is separate (manual, via `deploy/sprite/`).
   is hand-rolled by design.)
 - **Cachex** (`4.1.x`) — add when a real caching need appears.
 - **logger_json** — other formatters (`GoogleCloud`, `Datadog`, `Elastic`) for
-  non-Fly log sinks.
+  non-cloud log sinks.
 - Community agent skills/plugins (`claude-code-elixir`, `claude-elixir-phoenix`,
   `bmad-elixir`, HexDocs MCP, ElixirLS MCP) are references only; skills are
   executable instructions — review before adopting.
