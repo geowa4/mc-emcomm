@@ -11,8 +11,6 @@ defmodule Mix.Tasks.Sync do
   (`git status` shows the conflicted files; finish with `git rebase --continue`
   or give up with `git rebase --abort`) and the task fails. Uncommitted changes
   make git refuse to start the rebase, which fails the task as well.
-
-  The same for the app's Sprite is `mix sprite.sync`.
   """
   use Mix.Task
 

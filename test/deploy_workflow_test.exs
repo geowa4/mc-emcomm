@@ -1,6 +1,6 @@
 defmodule McEmcomm.DeployWorkflowTest do
   # A repository lint rather than a unit test. The Fly.io deployment is gone:
-  # stage deploys to the Sprite are manual (DEPLOY.md § Sprite stage). This
+  # stage deploys to the DigitalOcean droplet are manual (DEPLOY.md). This
   # guards against a workflow quietly reintroducing a Fly deploy, a Fly
   # variable or secret, or an automatic deploy trigger.
   use ExUnit.Case, async: true

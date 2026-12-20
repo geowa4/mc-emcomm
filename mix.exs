@@ -36,8 +36,7 @@ defmodule McEmcomm.MixProject do
   end
 
   # Specifies which paths to compile per environment. `dev/` holds developer
-  # tooling (the `mix sprite.*` tasks) whose dependencies are dev-only, so it
-  # is never compiled into a release.
+  # tooling (the `mix podman.*` tasks) that is never compiled into a release.
   defp elixirc_paths(:test), do: ["lib", "dev", "test/support"]
   defp elixirc_paths(:dev), do: ["lib", "dev"]
   defp elixirc_paths(_), do: ["lib"]
@@ -48,9 +47,6 @@ defmodule McEmcomm.MixProject do
     [
       summary: [threshold: 90],
       ignore_modules: [
-        # dev/ tooling: exercised only against a real sprite (CONTRIBUTING.md § Sprites).
-        Mix.Sprite,
-        ~r/^Mix\.Tasks\.Sprite\./,
         # dev/ tooling: exercised only against a real podman (CONTRIBUTING.md § Setup).
         Mix.Podman,
         ~r/^Mix\.Tasks\.Podman\./,
@@ -163,7 +159,6 @@ defmodule McEmcomm.MixProject do
       {:igniter, "~> 0.8", only: [:dev, :test]},
       {:usage_rules, "~> 1.2", only: [:dev, :test]},
       {:tidewave, "~> 0.9", only: :dev},
-      {:sprites, "~> 0.2.1", only: [:dev, :test]},
       {:phoenix_test, "~> 0.12.1", only: :test, runtime: false},
       {:mox, "~> 1.2", only: :test},
       {:stream_data, "~> 1.0", only: [:dev, :test]}
@@ -189,12 +184,10 @@ defmodule McEmcomm.MixProject do
         "esbuild mc_emcomm --minify",
         "phx.digest"
       ],
-      # Both dependency audits in one step. Nothing is acknowledged for
-      # hex.audit; deps.audit skips the ids in acknowledged_advisory_ids/0.
-      audit: [
-        "hex.audit",
-        "deps.audit --ignore-advisory-ids #{Enum.join(acknowledged_advisory_ids(), ",")}"
-      ],
+      # Both dependency audits in one step. No advisories are acknowledged;
+      # if one must be, add `--ignore-advisory-ids GHSA-...` with a reviewed
+      # justification here.
+      audit: ["hex.audit", "deps.audit"],
       precommit: [
         "format --check-formatted",
         "deps.unlock --check-unused",
@@ -298,18 +291,6 @@ defmodule McEmcomm.MixProject do
       plt_local_path: "priv/plts/project.plt",
       plt_add_apps: [:mix, :ex_unit]
     ]
-  end
-
-  # Advisories acknowledged after review, for `mix deps.audit` (GHSA ids).
-  # Remove each entry once the fix is released and the dependency updated.
-  #
-  # gun comes in through the dev-only Sprites SDK, which uses it purely as
-  # an HTTP/WebSocket client against api.sprites.dev with fixed headers.
-  # The advisory is a response-splitting issue that requires
-  # attacker-controlled header values, which the `mix sprite.*` tasks
-  # never send. Affected: gun 2.8.0 (latest as of 2026-11).
-  defp acknowledged_advisory_ids do
-    ~w(GHSA-w4f7-4cxr-rv3c)
   end
 
   # usage_rules keeps the dependency usage rules in AGENTS.md's managed section
