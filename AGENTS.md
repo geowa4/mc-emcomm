@@ -101,7 +101,7 @@ section referenced below before working in that area.
   starts them, `mix podman.down` removes them and the database volume;
   `mix dev.server` runs everything (containers, db setup, server). Tasks live
   in `dev/` (dev/test only). Details: CONTRIBUTING.md § Setup.
-- Cloud dev VM on Fly Sprites: `mix sprite.up`, `mix sprite.connect`,
+- Cloud dev VM on a Sprite (stage host, see DEPLOY.md): `mix sprite.up`, `mix sprite.connect`,
   `mix sprite.sync`, `mix sprite.stop`, `mix sprite.checkpoint`,
   `mix sprite.down`; tasks live in
   `dev/` (dev/test only). Details: CONTRIBUTING.md § Sprites.
