@@ -4,8 +4,8 @@ title: Security Hardening and Invariants
 description: Cross-cutting security rules of the Phoenix app - per-request nonce CSP, no-store caching, Secure/SameSite cookies, mass-assignment and event-param narrowing, auth and 2FA invariants, manual Svix webhook verification, secrets handling, and CI supply-chain audits (Sobelow, mix audit).
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
@@ -17,6 +17,8 @@ sources:
     resource: repo://config/prod.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-284e686492738056ea4790fc
+    resource: repo://lib/mc_emcomm_web/client_ip.ex
   - id: openwiki-source-dd8f2a5b6db98b770fc0a0b9
     resource: repo://lib/mc_emcomm_web/controllers/webhook_controller.ex
   - id: openwiki-source-35e7648cdfb7262dbe3eb892
@@ -29,6 +31,10 @@ sources:
     resource: repo://lib/mc_emcomm_web/plugs/cache_raw_body.ex
   - id: openwiki-source-abcd2dbcc077255d582ffb87
     resource: repo://lib/mc_emcomm_web/plugs/content_security_policy.ex
+  - id: openwiki-source-67afb5ab36621375b4149af7
+    resource: repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex
+  - id: openwiki-source-787fce8939160df205e10e29
+    resource: repo://lib/mc_emcomm_web/plugs/record_sighting.ex
   - id: openwiki-source-e1522e7f5c0f152963846091
     resource: repo://lib/mc_emcomm_web/plugs/verify_resend_signature.ex
   - id: openwiki-source-c440261b7012131fce595b92
@@ -43,9 +49,11 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-fdcd98b7bf333b61a42c0e65
     resource: repo://test/mc_emcomm_web/cache_control_test.exs
+  - id: openwiki-source-85324b57f72b42dbe9809e6e
+    resource: repo://test/mc_emcomm_web/client_ip_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Security Hardening and Invariants
@@ -142,6 +150,17 @@ flowchart LR
 - The signature header can hold several space-separated values; only `v1,`-tagged ones count, and any constant-time (`Plug.Crypto.secure_compare/2`) match passes. Other schemes are ignored, not treated as bare v1.
 - Missing or duplicate headers, non-integer timestamps, stale/future timestamps (±300 s) and mismatches all yield a uniform `401` and halt.
 - After verification, `WebhookController` records the `svix-id` for dedupe (duplicates still get 200), then handles the event in a supervised task. Only the id and type are persisted; email metadata is not stored.
+
+## Client IP resolution
+
+`McEmcommWeb.ClientIP.from_conn/2` is the single place a visitor's address is derived. It feeds the sightings record (`RecordSighting`, with `forwarded_for?: true`) and the IP-keyed MCP/OAuth rate limiter (`MCPRateLimit`, default options). The order is:
+
+1. `CF-Connecting-IP`, but only when the socket peer is loopback (`127.0.0.0/8` or `::1`, see `ClientIP.loopback?/1`). On the stage host the Cloudflare Tunnel daemon (`cloudflared`) connects to the app over localhost, so a remote client, whose peer address is never loopback, cannot spoof this header.
+2. `Fly-Client-IP`, from any peer (kept for compatibility; nothing on the Sprite stage sets it, and behind the tunnel step 1 wins).
+3. The first `X-Forwarded-For` address, only when the caller passes `forwarded_for?: true`. The rate limiter does not, so a client cannot choose its own rate-limit bucket with that header.
+4. The socket peer (`conn.remote_ip`).
+
+Blank header values fall through to the next source. `test/mc_emcomm_web/client_ip_test.exs` pins each step, including that a remote peer's `CF-Connecting-IP` is ignored. Do not trust a new proxy header without the same peer check.
 
 ## Secrets and configuration
 

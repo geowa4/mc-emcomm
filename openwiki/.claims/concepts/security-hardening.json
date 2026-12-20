@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2c19bbd229f132ff0a6d4f82345a2e505989fefae16ca7ee717416222fe7599e",
+  "pageVersion": "sha256:161fbfa095e62a021e66b458a3496344b285f5b2ff68db38ac594363ffef7f4b",
   "claims": [
     {
       "id": "claim_65bcc78dbd974c2ea95788d1a32d45a3",
@@ -71,7 +71,7 @@
       "statement": "ParamHelpers.id/1 coerces event params to an integer or nil instead of raising, and known_id/2 only accepts ids present in records the socket rendered, which bounds per-record upload atom creation in AppLive.Profile.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L448-L489",
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L413-L454",
           "version": "repo-lines-v1:sha256:284134885414e7c5d73cf431d6554d35c3c5c5abf086d1747796f274afbcbfef:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOTA5NzMzZjJmYjFmMmNjZmM0MDAxNzc0NjlhODA1MjE4ODU5OTFhNDNkY2MzZDE3OGRmMWNjYWMwNDJjZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MDlmMDA2ZjRhY2Q5ODRjNjgxZGUxMjY0M2YxN2Y4NTZlYjMyMGU5OTAzOTA5MzQ0ZTlkY2QzNmQ4ZWI3YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YzllOGE5ZTk2MTNiNGJlNWZiZDhkNjkwNjlmM2NlYzUwNDY2NmFlMzExYjdiNzBkN2MzYjIyMGZlOTdmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMDVkOWE0NDNlNzRjYjdmYjg0NWE1YThmZDFjMGI2ZDViYzMyMmEyNmUwYjJmODg5YWY4ZDNkYmEzNzUwMzYifQ"
         },
         {
@@ -89,7 +89,7 @@
           "version": "repo-lines-v1:sha256:b6548c611746aeafab487794dbdf3df0c52304ecd48713c3c1e631b3521df6a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODRjYjEzZThiNGI1YTQ4OGQzNDg4NzBlZTEwMDRlNDIzYTRjOTBiMDc3NGQ5YzMwMTFkYWEyNjQxYTM2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MzI2ZGEwZDU5ODNjNGZmZmQ0OTU3ZjRmZjJlZTViYjhmMDE3YzAzMmFkMmQ4ZjY5YWYwNmM2ZjI2NTYzYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmZDAxMWNjMDBiYWQ3MTYxN2FjMTA0MDgwYWMwYTVjM2JkMDAxM2Y4ZjUyYjhmZjczYzE2YjFhYjZlZTA0MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2Y2FjNWI3ZTU0NWUzMmY2NGI1YThhNWM2OWE2ZWM2MGQ3NTE4NGM0MjA5ODQyNjAyOTFlZDRhMmRmODZlNzIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L162-L163",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L158-L159",
           "version": "repo-lines-v1:sha256:ef5b7fee2a1da65819735a4976ba6930f0a3ae2c983c96b2008136bdf8a543df:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVkZjEyNDFjYWEyMTdlZmJiY2JiZTcxZDYyYTQ0MmZhMTRhZGE2MWQ4ZDhmNzI2OGMzYTQzMjU1NDJkMzY0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJmYWI5YjRjMGViZWEzYjJlYzRkZmE2NzI1MWI4NTliYzM4MTY4MGU3MThmZDYyM2Y5ZDE1NGUzZTQ0NTc2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVmOGIwYjlhZDNlNGY4NWRlZTFhMmFhODU0ODVhNjZmYzMxMGYyNzZmZmNhNTYzNmFiODdhZTBlZDhjMGU3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmM1ZGMyYjZhODI2ZTBjMTJiNjg5ODI4YzNkNWRmNGExMmNiY2M3M2YxYjBiZTczNDc3MjcwNzQ1MDUzMmQ1MiJ9"
         },
         {
@@ -203,11 +203,11 @@
       "statement": "mix audit runs hex.audit with nothing acknowledged and deps.audit with an explicit acknowledged-advisory list whose only entry is gun from the dev-only Sprites SDK; audits plus sobelow --config run in mix prepush (CI mirror) but not in the mix precommit subset.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L186-L225",
+          "resource": "repo://mix.exs#L189-L228",
           "version": "repo-lines-v1:sha256:07e4e9535ef1a9651a3d06ac71eab0f0e0b71f08b872bd8200ac678bd7e88a97:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNzhkZjZmNGRmZGRmNDljNDk2YjQ1NTE0MjdlMGM5NmVkN2FiNzFkZThhNzUwMDlhOGI5OTQzZDQxMTFkMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjMzQ2MGI1OWE0ZDkxMTk3ZWMwNTk4NzBkOGYzYmMzZjNkNGQ4MGFhMDExYzk5NWMzNWM2Y2QzM2E3ZTU2MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZWU0YTYwNTM4ZDVkM2YwNGRkNWNjZjI3MWE5MjVkYzkxYzYyMmYzOGQwNzI1YmQ3M2E0NzM0N2IwZGEwODYifQ"
         },
         {
-          "resource": "repo://mix.exs#L298-L310",
+          "resource": "repo://mix.exs#L301-L313",
           "version": "repo-lines-v1:sha256:fb21207489cd5e241350ad014eaef727fb5db4adb59e54cafe5c2302c04378bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YzY2ODg1NGQwZDNmOWQ4OWQ2ZWQ1NGQ1YzM0MDk1M2E2NmI1N2U3MDNmN2MwZjYyYzFjM2I1OWY1NzU3NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGRhZTBmM2MzNzMzNzAwZGRhZTlkMjg5ZjdkNDM1MmY0MmQ0MjA1Njc4OTMyYzkzOGI2OWJkNWNjZGFmZDkifQ"
         }
       ]
@@ -225,10 +225,38 @@
           "version": "repo-lines-v1:sha256:b279a7548aa94c467178edef3db4b0b6279b8f664013b07a8571d1796e3b2dcc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg4NGNiMTNlOGI0YjVhNDg4ZDM0ODg3MGVlMTAwNGU0MjNhNGM5MGIwNzc0ZDljMzAxMWRhYTI2NDFhMzYyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEzMTMwMzcyMTEzM2FlOWE3OGYzZTc1NDAyN2UwYzg3ZTBmNTVjNTgwMzQwNjllNmM5NGI2NmE2MzBlN2E2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWZkMDExY2MwMGJhZDcxNjE3YWMxMDQwODBhYzBhNWMzYmQwMDEzZjhmNTJiOGZmNzNjMTZiMWFiNmVlMDQwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk5MDQ2NTg2NTIzOTJlNmRmMGZiZWJiMGQxMGM1NTM5ZmIxOTMzMWE3MTI4ZjlkNzJhZThhN2M3ZDIxMmRhYyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_1712135b38f749f6a00959f2f62e2897",
+      "statement": "McEmcommWeb.ClientIP trusts CF-Connecting-IP only when the socket peer is loopback (IPv4 127/8 or IPv6 ::1), so a remote client cannot spoof it; otherwise it falls back to Fly-Client-IP, then the first X-Forwarded-For address only when forwarded_for? is true, then the socket peer, skipping blank values.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/client_ip.ex#L1-L56",
+          "version": "repo-lines-v1:sha256:04869bfcabb39f442da6e02789dcb595d129076f24946dfe98e6d9e1742aaf98:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYTI4Y2RiYzVjMDgzMzBlYjMzYzIzZWNhNzAzOWFhNmU3ZDBkZDcxZjA5ZjllOTM4NGUyMTJhMzYxNTljMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/client_ip_test.exs#L14-L71",
+          "version": "repo-lines-v1:sha256:a795007abad0162f1f64c0ca517c2f3b04141ff5ec22632b5af068428bef084f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmODk3MWRhZTRlY2JmODVlMmZmMzE2YTYwZjhmNzgxNTk5MWE1ZmE1YjQ1ZmMzYWQ2NGJmNDYwMDUxNzE3ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YjI3YTEwNjQyNzVmYTA5OWM1NjFkMGQ2YmU1ZjRmYmY0OTVmOTY1ZjAxODM1MzU5MTAxNzJhMmU3OWNhYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f2f0123fdabe4d2d84c2b4e82286daf6",
+      "statement": "The MCP IP-keyed rate limiter calls ClientIP.from_conn/1 without forwarded_for?, so X-Forwarded-For cannot select the rate-limit bucket, while RecordSighting opts into the X-Forwarded-For fallback.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex#L43-L43",
+          "version": "repo-lines-v1:sha256:f10fc84de9cf7ed7e0e1bba34512ce251a1840eb48ec92262225e50034ca0372:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEwZmM4NGRlOWNmN2VkN2UwZTFiYmEzNDUxMmNlMjUxYTE4NDBlYjQ4ZWM5MjI2MjIyNWU1MDAzNGNhMDM3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEwZmM4NGRlOWNmN2VkN2UwZTFiYmEzNDUxMmNlMjUxYTE4NDBlYjQ4ZWM5MjI2MjIyNWU1MDAzNGNhMDM3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzFhYjAwZTkyZjUyY2QzMzY1MTJlMGRhZTk0MWQ0MWEyODBhZjc5NDc5Nzk4ZTgwNGYzNDY1MzI5NjllNThkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex#L47-L47",
+          "version": "repo-lines-v1:sha256:8f8b959378c1f01b71ae5874d7469b9b1b53457c60f1d58afe0a6caeb4d695d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY4Yjk1OTM3OGMxZjAxYjcxYWU1ODc0ZDc0NjliOWIxYjUzNDU3YzYwZjFkNThhZmUwYTZjYWViNGQ2OTVkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY4Yjk1OTM3OGMxZjAxYjcxYWU1ODc0ZDc0NjliOWIxYjUzNDU3YzYwZjFkNThhZmUwYTZjYWViNGQ2OTVkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGI2NmZmYWJkZDkyN2RmOTE3ZmYxN2Y5M2VhNjA1NWU1YTAxYjQ5NTRkMDJlYzM2NWYyMjdhNDU3YmFjNTAxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGE1MTFhOTg5MDRhZTMwMTE2YzA3Nzg1NGJjODAxODg3MGFhYzQ1Mjk3OWMyNmI4NTIyZGM4NjI5NTkwNjcwYyJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

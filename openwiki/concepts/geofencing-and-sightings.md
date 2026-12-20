@@ -4,11 +4,13 @@ title: Asset Inventory, QR Sightings and Geofence Attendance
 description: How a QR scan of an inventory asset becomes a sighting row across three update points, how login and session binding record who made the scan, how member and admin views differ at the query layer, how PostGIS geofence matching turns a sighting into operation attendance, and how raw telemetry is scrubbed.
 tags: [sightings, assets, qr, geofence, postgis, attendance, retention, privacy]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
+  - id: openwiki-source-284e686492738056ea4790fc
+    resource: repo://lib/mc_emcomm_web/client_ip.ex
   - id: openwiki-source-23b10bb375ab1f820f00d366
     resource: repo://lib/mc_emcomm_web/live/inventory_live/show.ex
   - id: openwiki-source-53790c3b52da7483031fb550
@@ -29,7 +31,7 @@ sources:
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Asset Inventory, QR Sightings and Geofence Attendance
@@ -80,7 +82,7 @@ Each point has its own changeset in `McEmcomm.Sightings.Sighting` (`visit_change
 
 The `:sighting` router pipeline runs, in order, `put_noindex_header` (an `x-robots-tag: noindex, nofollow` response header), `require_authenticated_user`, and `RecordSighting`, for the sighting route only. An anonymous scan therefore records nothing: it is redirected to `/users/log-in` with the path stored in `:user_return_to`, and the visit is recorded when the visitor returns logged in. Any logged-in account qualifies; membership is not required.
 
-The plug reads the client IP from `fly-client-ip`, then the first `x-forwarded-for` entry, then `conn.remote_ip`. It writes **no row** and drops any sighting left in the session in two cases:
+The plug reads the client IP through `McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true)`: `cf-connecting-ip` only when the socket peer is loopback (the Cloudflare Tunnel's `cloudflared` on the stage host), then `fly-client-ip`, then the first `x-forwarded-for` entry, then `conn.remote_ip`. The `fly_region` column is still filled from the `fly-region` header, which is simply absent behind the tunnel. It writes **no row** and drops any sighting left in the session in two cases:
 
 - the `public_id` matches no asset;
 - the asset is inactive.

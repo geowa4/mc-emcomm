@@ -4,8 +4,8 @@ title: Test Strategy and Support
 description: How the mc_emcomm test suite is organized and run, including the Ecto SQL sandbox, Mox storage mock, Swoosh test adapter, disabled config-gated processes, LiveView and PhoenixTest conventions, and the precommit and prepush quality gates.
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -77,7 +77,7 @@ sources:
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 
@@ -187,7 +187,7 @@ Rules of thumb that follow from the code:
 
 - Any test that does `Application.put_env` must be `async: false` and restore the original value in `on_exit`. The CSP test restores via `fetch_env`, deleting the key if it was previously unset.
 - Any test that starts a process needing the database must either be `async: false` (shared sandbox) or explicitly allow it.
-- `Mix.Tasks.Sync` tests use `@moduletag :tmp_dir`, build bare-origin plus clone git repos, isolate git config via `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_NOSYSTEM`, and swap in `Mix.Shell.Process`. They `cd` into the repo, which is why they cannot run concurrently.
+- `Mix.Tasks.Sync` tests use `@moduletag :tmp_dir`, build bare-origin plus clone git repos, isolate git config via `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_NOSYSTEM`, unset `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_COMMON_DIR` and `GIT_PREFIX` (a git hook such as `pre-push` exports them, and inherited they would point every fixture command at the developer's own repository), restore all of these in `on_exit`, and swap in `Mix.Shell.Process`. They `cd` into the repo, which is why they cannot run concurrently.
 - Everything else, including most LiveView, context and plug tests, is `async: true`. Uniqueness helpers (`System.unique_integer`, `unique_aprs_keyword/0`) exist so that it can be.
 
 ## Assertion style: element IDs and semantic selectors
@@ -254,7 +254,7 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Components and layouts (accessibility) | `components/core_components_test.exs`, `components/layouts_test.exs` |
 | Dev tooling and repo lint | `test/mix/tasks/sync_test.exs`, `test/mix/sprite_test.exs`, `test/deploy_workflow_test.exs` |
 
-`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. It reads `.github/workflows/deploy.yml` and fails if any rename placeholder (`McEmcommWeb`, `McEmcomm`, `mc_emcomm`, `mc-emcomm`) is hard-coded, because `mix mc_emcomm.rename` would silently leave it behind.
+`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. The Fly.io deployment is gone and stage deploys are manual, so it scans every `.github/workflows/*.yml` and fails if any mentions `flyctl`, `FLY_APP`, `FLY_API_TOKEN`, `fly.toml`, `fly.dev` or `dev.monroecountyemcomm.org`, and fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
 
 ## Adding a test: checklist
 

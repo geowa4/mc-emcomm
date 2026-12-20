@@ -4,8 +4,8 @@ title: "Making a Change: Checklist"
 description: End-to-end checklist for an agent or contributor changing this repository. It covers reproducing with the narrowest test, following conventions, running mix precommit, syncing usage_rules, the precommit vs prepush vs CI differences, the CLAUDE.md/GEMINI.md bridge check, commit rules, and which docs to keep in sync.
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
@@ -19,13 +19,17 @@ sources:
     resource: repo://CLAUDE.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+  - id: openwiki-source-92963c5f6983e09757957fff
+    resource: repo://test/deploy_workflow_test.exs
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Making a Change: Checklist
@@ -59,7 +63,7 @@ flowchart TD
   - Do not weaken login-required-at-confirmation, TOTP verification living only in `UserSessionController.verify_two_factor/2`, or the account-merge protections.
   - Never list programmatically set fields such as `user_id` in `cast/3`.
   - Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`.
-- Schema or migration change? Stop and follow [Database Migrations](database-migrations.md). Blue-green deployment makes expand-contract mandatory.
+- Schema or migration change? Stop and follow [Database Migrations](database-migrations.md). Old and new code share the database during a deploy (the stage `deploy.sh` migrates before it restarts the running release), which makes expand-contract mandatory.
 - New page or route? Follow [Adding a LiveView or Route](adding-a-liveview-or-route.md).
 
 ## 2. Reproduce with the narrowest test
@@ -130,8 +134,8 @@ Key differences:
 - Hooks are **opt-in**: run `git config core.hooksPath .githooks` once per clone. Without it nothing runs automatically.
 - `precommit` runs tests but skips the audits, sobelow, both drift guards, coverage enforcement and dialyzer. `prepush` adds them, so it is the full local CI mirror.
 - The `prepush` entry point re-executes `prepush.ci` under `ulimit -n 10240` when the shell's open-file limit is lower. macOS defaults to 256 and the combined run would fail with `:emfile`. Run `mix prepush`, never `mix prepush.ci` directly.
-- `prepush.ci` is hand-maintained to mirror `.github/workflows/ci.yml`. `mix.exs` says "Keep in sync with the workflow", so if you add, remove or reorder a CI step, edit both. See [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md) for the workflow, the deploy gate and coverage configuration.
-- Every successful CI run on the default branch deploys through `.github/workflows/deploy.yml`, so merging to trunk ships.
+- `prepush.ci` is hand-maintained to mirror `.github/workflows/ci.yml`. `mix.exs` says "Keep in sync with the workflow", so if you add, remove or reorder a CI step, edit both. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md) for the workflow, the deployment lint and coverage configuration.
+- Merging to trunk does **not** ship. No workflow deploys; the stage Sprite is updated only when an operator runs `deploy/sprite/git-push.sh` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a workflow that deploys on `push`, `workflow_run` or `schedule`, or that mentions Fly: `test/deploy_workflow_test.exs` fails on either.
 
 ## 7. The CLAUDE.md / GEMINI.md bridge check
 
@@ -153,7 +157,7 @@ Consequences: `precommit` does not check this. Never put agent instructions into
 | An always-on agent rule (a "never do X") | The hand-written part of `AGENTS.md`, above the managed block. Keep it short and put detail in `CONTRIBUTING.md` |
 | Dependencies | The managed block of `AGENTS.md`, via `mix usage_rules.sync` only |
 | The CI workflow | `.github/workflows/ci.yml` **and** `prepush.ci` in `mix.exs`, plus the `precommit`/`prepush` mentions in `AGENTS.md` and `CONTRIBUTING.md` if the gate's meaning changes |
-| Deploy, first-admin promotion, 2FA reset, credential rotation | `DEPLOY.md` (operator runbook) and the matching `McEmcomm.Release` function |
+| Stage deploy (`deploy/sprite/`), first-admin promotion, 2FA reset, DB password rotation | `DEPLOY.md` (operator runbook) and the matching `McEmcomm.Release` function |
 | User-facing description | `README.md` |
 
 `AGENTS.md` and `CONTRIBUTING.md` split responsibility. The former holds the short always-loaded rules and points at sections. The latter holds the how-to. `SPEC.md` states that where it is silent, those two (and `DEPLOY.md`) govern. Do not duplicate detail between them. Cite by section instead.
@@ -164,7 +168,7 @@ The generated `openwiki/` pages are not hand-edited. Source and docs are updated
 
 - Make focused, imperative commits. Never commit generated artifacts, `_build`, `deps`, or secrets.
 - The one generated file you **do** commit after a dependency change is `AGENTS.md` (from `usage_rules.sync`).
-- `mix sync` fetches and rebases the current branch onto origin's default branch. It lives in `dev/` and is dev/test only. A conflicting rebase is left in progress for you to resolve, and the task fails. `mix sprite.sync` does the same inside a Fly Sprite, but aborts a conflicting rebase.
+- `mix sync` fetches and rebases the current branch onto origin's default branch. It lives in `dev/` and is dev/test only. A conflicting rebase is left in progress for you to resolve, and the task fails. `mix sprite.sync` does the same inside the developer Sprite, but aborts a conflicting rebase.
 - Pushing with hooks enabled runs the full `mix prepush`, which includes the dialyzer run and so can be slow. It is the best predictor of CI.
 
 ## 10. Quick pre-push checklist
@@ -181,7 +185,7 @@ The generated `openwiki/` pages are not hand-edited. Source and docs are updated
 
 ## Related pages
 
-- [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md)
+- [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md)
 - [Test Strategy](../testing/test-strategy.md)
 - [Adding a LiveView or Route](adding-a-liveview-or-route.md)
 - [Database Migrations](database-migrations.md)

@@ -1,11 +1,11 @@
 ---
 type: operations guide
 title: Local and Cloud Dev Environment
-description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync) or in a Fly.io Sprite cloud VM via the dev/ mix tasks.
+description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync) or in a Sprite cloud VM via the dev/ mix tasks (separate from the manually deployed stage Sprite).
 tags: [dev-environment, podman, mise, sprites, seeds, mix-tasks, postgis, s3mock]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-91b4cf076019f5e7fc6dbce5
     resource: repo://config/dev.exs
@@ -35,7 +35,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-dd5be40e8a7ee0b8660334b5
     resource: repo://priv/repo/seeds.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Local and Cloud Dev Environment
@@ -44,7 +44,7 @@ This page covers how a contributor gets a working copy of the app running: the p
 
 ## Toolchain
 
-`mise.toml` pins Erlang `28.3.3` and Elixir `1.20.3-otp-28`; `mise install` provisions them ([mise.toml](../../mise.toml)). `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
+`mise.toml` pins Erlang `29.2` and Elixir `1.20.5-otp-29` (plus the `cloudflare-cf` CLI at `latest`); `mise install` provisions them. CI, the Dockerfile and the stage provisioning script use the same versions ([mise.toml](../../mise.toml)). `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
 
 ## Dev-only tooling in `dev/`
 
@@ -127,7 +127,7 @@ The script ends by printing the admin login and member count. That login is also
 
 ## Sprites: cloud dev VM
 
-A [Fly.io Sprite](https://sprites.dev) is a Linux VM that can hold a complete dev copy of the app. The `mix sprite.*` tasks drive it through the `sprites-ex` SDK. They need an API token in `SPRITES_TOKEN` (the `org/org-id/token-id/token-value` form from sprites.dev/account, not a Fly `FlyV1` token; a 401 produces an explicit error), plus the `sprite` CLI for interactive sessions and `gh` for deploy keys. The sprite name defaults to the repository name from the git `origin` URL, overridable with `--name` ([dev/mix/sprite.ex](../../dev/mix/sprite.ex)).
+A [Sprite](https://sprites.dev) is a Linux VM that can hold a complete dev copy of the app. This developer Sprite is distinct from the stage Sprite, which is provisioned and deployed by the scripts in `deploy/sprite/` (see [Deployment and Configuration](deployment-and-configuration.md)). The `mix sprite.*` tasks drive it through the `sprites-ex` SDK. They need an API token in `SPRITES_TOKEN` (the `org/org-id/token-id/token-value` form from sprites.dev/account, not a Fly CLI `FlyV1` token; a 401 produces an explicit error), plus the `sprite` CLI for interactive sessions and `gh` for deploy keys. The sprite name defaults to the repository name from the git `origin` URL, overridable with `--name` ([dev/mix/sprite.ex](../../dev/mix/sprite.ex)).
 
 Containers do not work inside a sprite (rootless podman is blocked from `/dev/fuse` and `/dev/net/tun`, rootful has unreliable cgroup delegation), so the same dependencies run as native Sprite services:
 
@@ -152,5 +152,5 @@ Containers do not work inside a sprite (rootless podman is blocked from `/dev/fu
 - **Services are created, never redefined.** `ensure_service!` creates a missing service, starts a non-running one, and leaves a running one alone. A sprite created before the `s3mock` service existed keeps an old `phoenix` definition lacking the storage environment; fix it with `sprite-env services delete phoenix` from a console and re-run `mix sprite.up`, or recreate the sprite.
 - **`mix setup` runs once.** After the first build, the running `phoenix` service owns `_build` and port 4000, so later dependency changes are applied by running `mix setup` from a console.
 - **Remote scripts run under non-login `bash -c`** because a login shell's `~/.bash_logout` fails without a tty and would turn `exit 0` into status 1 under `set -e`. Long steps stream output with a 15 minute idle timeout; short commands default to 2 minutes.
-- **Version drift from local.** The sprite uses its own Erlang/OTP 28.x build rather than the patch pinned in `mise.toml`, and Postgres comes from apt rather than the container image (same major 17). S3Mock limits apply there too.
+- **Version drift from local.** `sprite.up` installs only the Elixir version parsed from `mise.toml` (via `elixir-version`) and prints the OTP release of the sprite's own Erlang build; it does not install the pinned Erlang. CONTRIBUTING.md § Sprites says the sprite runs exactly Erlang/OTP 29.2, so check the printed OTP line if that matters. Postgres comes from apt rather than the container image (same major 17). S3Mock limits apply there too.
 - **Access.** The sprite URL is visible to org members only until `sprite url update --auth public -s NAME`. Debug with `sprite-env services list` and `tail -f /.sprite/logs/services/phoenix.log`.

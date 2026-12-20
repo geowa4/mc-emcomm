@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:921b52c27e2e2bd7bfd79f55168dd50826277447fd0d7471ea45cc3b422c69a7",
+  "pageVersion": "sha256:87688cf165a23ac209c49c1b9a6086643615e5eaf90fa69cdde29d9d69030740",
   "claims": [
     {
       "id": "claim_772c47797b7b4ac88f2bb070be3dab14",
@@ -180,15 +180,19 @@
     },
     {
       "id": "claim_90d64bc00f9d4f04841f394dd55a3ae9",
-      "statement": "Aprs.Client swallows database errors during filter rebuilds and per-packet handling failures, and reconnects after socket loss, send failure, or 120 s of silence with exponential backoff from 1 s to 60 s; the client is not started in test by default.",
+      "statement": "Aprs.Client swallows database errors during filter rebuilds and per-packet handling failures, and reconnects after socket loss, send failure, or 120 s of silence with exponential backoff from 1 s to 60 s; the client is not started when :start_aprs_client is false, as in test.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/application.ex",
-          "version": "repo-file-v1:sha256:1dad618b9522b9ffdd0ae81a9e6c0dca7f15263c7ceafa1b6e03401ea98cf48e"
+          "resource": "repo://lib/mc_emcomm/application.ex#L73-L79",
+          "version": "repo-lines-v1:sha256:b93f3f68e5f80db5166f7995434470461f3871b563ae11776710a17979e2d4a8:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWY5NDVlZTdiNTQ1OTRmNzJjM2ZmNTI0MTNiMDBiYTQzNGM0YmU4MTIzYWZlNjQ1ZWVhYmQ3ZjcxNjQ4ZDJjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTU2MDZmMjRkYzI0Y2M5OGFjZDg2ODE0ZDg4MDE5OTE2ODIwNTg0OGU1ZGM5YWExZTkyMmU0Y2I4NzNhMTIyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWMzZjRlODU0YmY2NWU0ZGViZmRhMzZmNGJlY2FjNDYwMWZkNmI0ZDAwZDU1MjY1YTc1ZGVlZGNhNGZkOWNiNyJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/aprs/client.ex",
-          "version": "repo-file-v1:sha256:dc0db3c4a11d6b9e5316dd76381de6eac486c719c5656f831db977a1b6e0cdd4"
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex#L160-L270",
+          "version": "repo-lines-v1:sha256:14442c0400f45ef1c17b3eb40e4f8008a48b1cb7a2ef87e5b27413a1c6e19303:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjODgzYzgzNDUyZGI3MzhkZTliNzg5ZTIxY2QxN2IwOGM0NTVjM2MzYTE0N2Q4OTM1NjUyZTZiNjZhNmQzNzk3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MiwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjYjIyMjcxOTFkODFmNDBhOWY5NGM4NTIzNDAzNDdmMTAyNGMxOTk5YTE1OTdkNDcyMjQxNjJmZjEyZjY0NThiIn0"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex#L29-L31",
+          "version": "repo-lines-v1:sha256:d8e9f9777b6c5a6e0dc2f472301ba980e888d78d44536b831b47c8b2bfbf774f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTMzY2ZlMDEyNzMzZjIzNWQyYzNkYTc4ODExM2NmOWM3NzY5Nzk3OWMyNTAwY2I5ZWQ1NTliMzNjODZiMTlhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTBhOTRhNDJiMDlkNDhmMGQ3ZmIyNmQ2YTc4YjYwNjQ4ZWM1YjhjOGM5NzIzMGFhZDRhMmM1NmYzMWViMDE5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjgxZDVjZmUzYWQyYzI1ZjkyYjIyMTRiOGVmNzk3YzRkZmFlOGUxMGZlZjNiMDk5MTE2NzU0MjRjZjAxZThkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWZlNTQ4Mzg3MTkyZmRiNjY3MjI3MGJhMDhiODhiMDk0NDA5OTYyZmFkNjNmZmRmNTBmMDE3NGRjYzJlMTExNiJ9"
         }
       ]
     },
@@ -262,7 +266,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

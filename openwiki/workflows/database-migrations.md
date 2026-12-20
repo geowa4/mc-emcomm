@@ -1,24 +1,22 @@
 ---
 type: workflow
 title: Database Schema Changes and Migrations
-description: How to change the Postgres schema safely in this Fly blue-green deployment - expand-contract sequencing, concurrent index and CHECK constraint rules, the McEmcomm.Release migrator, PostGIS/citext prerequisites, and which files to update alongside a migration.
-tags: [migrations, database, ecto, expand-contract, blue-green, postgis, citext, release, fly, workflow]
+description: How to change the Postgres schema safely when old and new code share one database during a deploy - expand-contract sequencing, concurrent index and CHECK constraint rules, the McEmcomm.Release migrator, PostGIS/citext prerequisites, and which files to update alongside a migration.
+tags: [migrations, database, ecto, expand-contract, postgis, citext, release, sprite, workflow]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
-  - id: openwiki-source-623d21656e31ebf3d3869697
-    resource: repo://config/runtime.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
-  - id: openwiki-source-1a6effb048d19cdd34576d31
-    resource: repo://DEPLOY.md
-  - id: openwiki-source-50b78d4ee333d20a569d0118
-    resource: repo://fly.toml
+  - id: openwiki-source-a4e36883d05dd1a46ff286dd
+    resource: repo://deploy/sprite/deploy.sh
+  - id: openwiki-source-57036ba12a921b0af8553e12
+    resource: repo://deploy/sprite/provision.sh
   - id: openwiki-source-5e796e8ebe1b89cb6dfd1e41
     resource: repo://lib/mc_emcomm/postgrex_types.ex
   - id: openwiki-source-a21487de0348af808875a97c
@@ -47,22 +45,20 @@ sources:
     resource: repo://priv/repo/migrations/20261130000030_create_operation_routes.exs
   - id: openwiki-source-e6927223de2c28ec0bfbe2c9
     resource: repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs
-  - id: openwiki-source-2949338bbb27e5d4a8437877
-    resource: repo://rel/env.sh.eex
   - id: openwiki-source-357f2e9c83f416a33a7423bb
     resource: repo://rel/overlays/bin/migrate
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Database Schema Changes and Migrations
 
-**Before any schema or migration change, read `CONTRIBUTING.md` § Database & migrations.** `AGENTS.md` (§ Database changes) says the same: blue-green deployment makes expand-contract mandatory, and that section defines the sequence, the concurrent-index rules, and the release migrator. This page summarizes and connects those rules to the code; if it disagrees with `CONTRIBUTING.md`, the contributor guide wins.
+**Before any schema or migration change, read `CONTRIBUTING.md` § Database & migrations.** `AGENTS.md` (§ Database changes) says the same: blue-green deployment (its term for old and new code sharing one database) makes expand-contract mandatory, and that section defines the sequence, the concurrent-index rules, and the release migrator. This page summarizes and connects those rules to the code; if it disagrees with `CONTRIBUTING.md`, the contributor guide wins.
 
 For the schema itself see [Data Model and Persistence](../architecture/data-model-and-persistence.md); for the deploy pipeline see [Deployment and Configuration](../operations/deployment-and-configuration.md); for the general change process see [Making a Change: Checklist](change-checklist.md).
 
 ## Why the rules exist
 
-`fly.toml` sets `[deploy] strategy = "bluegreen"` and `release_command = "/app/bin/migrate"`. During a deploy the migration runs first, against the database the old version is still serving, and then old (blue) and new (green) machines run side by side against that one database until the new version passes `/healthz/ready`. So at every moment either the old code must tolerate the new schema, or the new code must tolerate the old schema. `CONTRIBUTING.md` § Deployment states that this overlap is the reason expand-contract is required.
+On the Sprite stage, `deploy/sprite/deploy.sh` builds the new release, runs `bin/migrate` against the database the old release is still serving, and only then restarts `app.service`. So the old code always runs for a while on the new schema, and a failed restart (or a code rollback by pushing an earlier commit) leaves old code on the new schema indefinitely. `CONTRIBUTING.md` § Deployment adds that old and new code can also run side by side during a rolling restart or with a second instance. At every moment either the old code must tolerate the new schema, or the new code must tolerate the old schema; that overlap is the reason expand-contract is required.
 
 ```mermaid
 sequenceDiagram
@@ -89,11 +85,11 @@ sequenceDiagram
 3. **CHECK constraints.** Add them `NOT VALID` first, then `VALIDATE CONSTRAINT` in a later migration.
 4. **Slow DDL.** Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
 5. **Migration lock.** The Ecto default `migration_lock: :table_lock` is kept. `:pg_advisory_lock` is opt-in via `config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`; nothing in `config/` sets it today.
-6. **Production runs go through the release.** Migrations run in prod via `McEmcomm.Release.migrate/0` (the Fly release command), never `mix ecto.migrate` on a prod box.
+6. **Production runs go through the release.** Migrations run in prod via `McEmcomm.Release.migrate/0` (the release command, called by `deploy.sh`), never `mix ecto.migrate` on a prod box.
 
 ### How the existing migrations apply them
 
-Almost every migration after the baseline carries a header comment explaining why it is safe for the blue-green overlap, and most state "There is no contract step for this feature". The one deliberate exception is `record_user_on_sightings` (see below). The common pattern worth copying:
+Almost every migration after the baseline carries a header comment explaining why it is safe for the old/new code overlap (written when deploys were blue-green on Fly), and most state "There is no contract step for this feature". The one deliberate exception is `record_user_on_sightings` (see below). The common pattern worth copying:
 
 | Situation | Treatment | Example |
 |---|---|---|
@@ -127,29 +123,29 @@ Note that the existing migrations contain no `NOT VALID` constraints or explicit
 
 ```mermaid
 flowchart TD
-    A["fly deploy"] --> B["release_command: /app/bin/migrate"]
+    A["deploy/sprite/deploy.sh after mix release"] --> B["_build/prod/rel/mc_emcomm/bin/migrate"]
     B --> C["rel/overlays/bin/migrate: eval McEmcomm.Release.migrate"]
     C --> D["load_app: start ssl, load app"]
     D --> E["for each repo in ecto_repos"]
     E --> F["Ecto.Migrator.run :up, all: true"]
-    F --> G["Blue-green rollout continues"]
+    F --> G["deploy.sh restarts app.service"]
 ```
 
-*Production migration path; a failed migration fails the release command before new machines take traffic.*
+*Production migration path; a failed migration makes `deploy.sh` exit before the restart, so the old release keeps serving.*
 
-- `rel/overlays/bin/migrate` runs `./mc_emcomm eval McEmcomm.Release.migrate` with `set -eu`, and `fly.toml` points `release_command` at it.
+- `rel/overlays/bin/migrate` runs `./mc_emcomm eval McEmcomm.Release.migrate` with `set -eu`; `deploy.sh` (itself `set -euo pipefail`) calls it from the freshly built release.
 - `McEmcomm.Release.migrate/0` ensures `:ssl` is started (many platforms require SSL to the database), loads the app, and for every repo in `:ecto_repos` (only `McEmcomm.Repo`, from `config/config.exs`) runs `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It pattern-matches `{:ok, _, _}`, so a migration error raises and fails the release.
 - `McEmcomm.Release.rollback(repo, version)` runs `:down` to a version. It is an emergency tool: rolling back an expand step is only safe if no running code uses it.
-- The same module holds operator commands (`promote_admin/1`, `disable_totp/1`), run with `fly ssh console -C "/app/bin/mc_emcomm eval '...'"`. New operator commands belong there. Migrations only create schema; nothing in the deploy path seeds an admin.
+- The same module holds operator commands (`promote_admin/1`, `disable_totp/1`), run on the stage host with `bin/mc_emcomm eval '...'` after loading `/etc/mc-emcomm/app.env` (`DEPLOY.md` § Runbook). New operator commands belong there. Migrations only create schema; nothing in the deploy path seeds an admin.
 - `McEmcomm.Release` is excluded from coverage in `mix.exs` because it runs outside the SQL sandbox, so there is no unit test for it; verify migrations by running them.
-- `rel/env.sh.eex` exports `ECTO_IPV6=true` (plus IPv6 distribution and DNS clustering) only when `FLY_APP_NAME` is set; `config/runtime.exs` reads `ECTO_IPV6` to add `:inet6` to the database socket options. `DATABASE_URL` is a Fly secret.
-- Database credentials matter for migrations: on Fly Managed Postgres the role must be `schema_admin`, because a `writer` user cannot `ALTER TABLE` or take the migrator's lock on `schema_migrations` (`DEPLOY.md`, rotating the database credential).
+- `config/runtime.exs` adds `:inet6` to the database socket options only when `ECTO_IPV6` is `true` or `1`. The Fly-only `rel/env.sh.eex` that used to set it is gone, and the stage connects over IPv4 to `localhost`. `DATABASE_URL` lives in `/etc/mc-emcomm/app.env` on the stage host.
+- Database credentials matter for migrations: the role must own the tables and be able to `ALTER TABLE` and lock `schema_migrations`. On the stage host the app (and so the migrator) connects as the `postgres` superuser, so this holds. `SPEC.md` §16 still requires a `schema_admin` role for credential rotation, a leftover from the removed managed-Postgres setup.
 
 ## PostGIS and citext prerequisites
 
 - The baseline migration `20260831000000_create_initial_schema.exs` runs `CREATE EXTENSION IF NOT EXISTS citext` and `CREATE EXTENSION IF NOT EXISTS postgis` (reversal is a no-op). Plain Postgres will not run the app: it stores `geography(Point,4326)` columns (e.g. `members.qth_point`) and geofence-matches with `ST_DWithin`/`ST_Distance`.
 - Dev and CI use PostGIS-enabled PostgreSQL 17 (`mix podman.up`; CI uses `postgis/postgis:17-3.5`). The `postgis/postgis` image has no arm64 build, so the podman task pins `linux/amd64`. Sprites install PostgreSQL 17 with PostGIS for the same reason.
-- Production on Fly Managed Postgres: the app connects as `schema_admin`, which is not a superuser, and PostGIS is not a trusted extension, so `CREATE EXTENSION postgis` fails with "permission denied" on a fresh database until PostGIS is enabled by hand for the app's database in the cluster dashboard (`DEPLOY.md`). `citext` is trusted and needs nothing. This only affects the first deploy; later migrations rely on the extensions already existing.
+- Stage: `deploy/sprite/provision.sh` installs the PGDG `postgresql-17-postgis-3` package, and the app connects as the `postgres` superuser, so the baseline's `CREATE EXTENSION postgis` succeeds on a fresh `mc_emcomm_prod` database with no manual step. If the app ever connects as a non-superuser, PostGIS (not a trusted extension) would have to be created by a superuser first; `citext` is trusted.
 - Application-side, `McEmcomm.PostgrexTypes` (`Geo.PostGIS.Extension` plus the Ecto Postgres extensions) is configured on `McEmcomm.Repo` so `geography` values load as `%Geo.Point{}`. Adding a new PostGIS column type usually needs no change there, but new custom Postgres types would.
 
 ## What to update alongside a schema change
@@ -165,7 +161,7 @@ flowchart TD
 
 ## Pitfalls
 
-- Combining a column rename or drop with the code that stops using it breaks the still-running blue machines mid-deploy; split it into expand and contract.
+- Combining a column rename or drop with the code that stops using it breaks the still-running old release between the migration and the restart (and after any rollback); split it into expand and contract.
 - An index created without `concurrently: true` on a live table blocks writes while it builds; with `concurrently: true` but without `@disable_ddl_transaction true` Postgres refuses the statement.
-- Running `mix ecto.migrate` on a production machine bypasses the release path and the release command's guarantee that migration happens once per deploy.
+- Running `mix ecto.migrate` on a production machine bypasses the release path that `deploy.sh` runs exactly once per deploy, before the restart.
 - Deleting the old database user during credential rotation before the old machines are gone breaks readiness; see `DEPLOY.md`.

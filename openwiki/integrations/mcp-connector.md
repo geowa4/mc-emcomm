@@ -4,8 +4,8 @@ title: MCP Connector and Tool Catalog
 description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp works - plug pipeline, protocol/header rules, JSON-RPC error codes, the Registry tools/call pipeline, schema subset, OAuth scopes, rate limiting, telemetry, and how to add or change a tool.
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -65,7 +65,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # MCP Connector and Tool Catalog
@@ -225,7 +225,7 @@ These tools were added for GPX routes (§31), nearest-station ranking (§32) and
 
 `McEmcomm.MCP.RateLimiter` is a fixed-window counter on a public named `:ets` table, one counter per `{key, current_minute}`, started in the application supervision tree. `check/3` returns `:ok` while the count is at most the limit, else `{:error, retry_after_seconds}`. A GenServer sweeps past-window counters each minute.
 
-`McEmcommWeb.Plugs.MCPRateLimit` applies it twice on `/mcp`: first per client IP before authentication (uses `Fly-Client-IP` if present, else `conn.remote_ip`), then per token id after authentication so one credential can't spend another's budget. Over limit returns HTTP 429 `rate_limited` with `Retry-After`. The OAuth endpoints use the IP key. The limit is `MC_EMCOMM_MCP_RATE_LIMIT` requests per minute (default 120; effectively unlimited in test). Counters are node-local, so with several machines the ceiling scales with machine count - an abuse brake, not a quota.
+`McEmcommWeb.Plugs.MCPRateLimit` applies it twice on `/mcp`: first per client IP before authentication (the address from `McEmcommWeb.ClientIP.from_conn/1`: `CF-Connecting-IP` from a loopback peer such as the stage's `cloudflared`, else `Fly-Client-IP`, else `conn.remote_ip`; `X-Forwarded-For` is never consulted here), then per token id after authentication so one credential can't spend another's budget. Over limit returns HTTP 429 `rate_limited` with `Retry-After`. The OAuth endpoints use the IP key. The limit is `MC_EMCOMM_MCP_RATE_LIMIT` requests per minute (default 120; effectively unlimited in test). Counters are node-local, so with several app nodes (or old and new instances overlapping) the ceiling scales with the node count - an abuse brake, not a quota.
 
 ## Telemetry and tracing
 

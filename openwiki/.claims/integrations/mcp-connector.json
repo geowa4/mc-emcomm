@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:da216ffa4f76c3c201be36d6b07213bb583fed9c0399081a50c28ad59f9eacb6",
+  "pageVersion": "sha256:0ec190acc61857c16f8f5f1a27636ae2b97637f35f6c4f2d224b1555063f3978",
   "claims": [
     {
       "id": "claim_121b70f01d514cb89ef7cf8091c5b766",
@@ -228,19 +228,19 @@
     },
     {
       "id": "claim_30fceaa19f914c45ab30a6a460e19484",
-      "statement": "RateLimiter is a node-local fixed-window (one-minute) counter on a public ETS table with a per-minute sweep; MCPRateLimit applies it per IP (Fly-Client-IP or remote_ip) before authentication and per token id after, returning 429 with Retry-After, with the limit set by MC_EMCOMM_MCP_RATE_LIMIT (default 120) and not shared across machines.",
+      "statement": "RateLimiter is a node-local fixed-window (one-minute) counter on a public ETS table with a per-minute sweep; MCPRateLimit applies it per client IP (resolved by McEmcommWeb.ClientIP.from_conn/1) before authentication and per token id after, returning 429 with Retry-After, with the limit set by MC_EMCOMM_MCP_RATE_LIMIT (default 120) and not shared across app nodes.",
       "evidence": [
         {
           "resource": "repo://config/runtime.exs#L49-L90",
           "version": "repo-lines-v1:sha256:d3bc30778d81e4c89499db14ddf775e9da85cb80e841f5de9639465a8abae695:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjY2M1YmMwNzgwOWY4ZmQ1Y2ViYTE0MmU0YjE4MGZiY2Y3NGY3MWNjNDY0MjNlYzJlNzkxYTUxZGE1MTg0OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTI2MjI2ZmM1YThlYzFkMWRkZjMyZmZiOGZiOGEyYWJiYjZkYzQ1NWM5OTJlZjIyZDE2OGY1NjdhZjM3YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1MDMyNjBkMDk3ZjBjOTNlZWZmMWNiMGZmYjUwZGIwOTYzNWYzOGFhNjk1MGU3OTI0YjlhY2MwODQ4YWUwYmUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex",
-          "version": "repo-file-v1:sha256:cf82413c5ed501a24d1957b8ed07bb2b0b188d1a466f1a580d00f00c48d987b1"
+          "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex#L1-L12",
+          "version": "repo-lines-v1:sha256:cc2a7a65d268ec56031d1af26a1aa664b02d49bd45fa77c2bf3f87b1eb371241:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZTQ5NTczMmU0NGU0ZGQ2N2U2OWIyMDJlNjY2M2YzZDhiNTU0ZjQ2OTg2ZjBlMjVmMTQwMGMxMjUxYTdiOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZjFiNjAyN2RiZDhjMDMzNjgzYWUxZTllOTRmZjg5YTRlZjczNGU4NGZhNzUwMjFlMzhlMGU5OGVkMTlkNDIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex",
-          "version": "repo-file-v1:sha256:6f97839df4db222cb693c53ecd515bcde64622fde0bacd970d0bb2981240cc9f"
+          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex#L1-L44",
+          "version": "repo-lines-v1:sha256:693528840d0906e62bf807e4099ce4c98e22040ea0cd2a4191e1d11ac6419a58:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhYjQ4Y2ZhNzRmMWRkZGY1YTMwYWE3YzVkNGJiZTdmNjc4MmZhODg5MGYzNjNhMGU5MzNjZmIxNjQ3ZDJkN2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -414,7 +414,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

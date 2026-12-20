@@ -4,8 +4,8 @@ title: "Workflow: Registration to Approved Member"
 description: End-to-end trace of how a visitor registers, confirms their email through a magic link, triggers a leadership notice, is approved or invited by an admin, receives the approval email, and first reaches the /app member portal.
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -39,6 +39,8 @@ sources:
     resource: repo://lib/mc_emcomm/members/member_notifier.ex
   - id: openwiki-source-416e4e1b5d6f34566438bd3e
     resource: repo://lib/mc_emcomm/members/member.ex
+  - id: openwiki-source-796369250c8bc504dea5e782
+    resource: repo://lib/mc_emcomm/members/membership_audit.ex
   - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-e8e7bc06b6ca32c016c55dcc

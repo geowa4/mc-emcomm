@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0904d08560dc800b543bce10a720e70facbf5c7725e87cd1d1915ea4a2b9e7f8",
+  "pageVersion": "sha256:e237d94f50d7a29a35d1d812d409f98b0659b1df9c8ed9b60acf7747d996b30b",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
-      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job uses a postgis/postgis:17-3.5 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md/GEMINI.md @AGENTS.md bridge check, usage_rules.sync --check, and mix test --cover.",
+      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2, uses a postgis/postgis:17-3.5 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md/GEMINI.md @AGENTS.md bridge check, usage_rules.sync --check, and mix test --cover.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml#L1-L58",
-          "version": "repo-lines-v1:sha256:141592875ef744ede37a6cb603271481c76b944e6be16f0410bbebd95c2224b5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
+          "version": "repo-lines-v1:sha256:680b33ebb814c3addeb4d97830b57ccaf24b7d0296a6fb31cafd26e8698d2b73:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
         }
       ]
     },
@@ -17,8 +17,8 @@
       "statement": "A separate dialyzer CI job runs in MIX_ENV=dev, caches priv/plts keyed on mix.lock, and runs `mix dialyzer --format github`; dialyzer is not part of `mix precommit`, only CI and `mix prepush`.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L63-L79",
-          "version": "repo-lines-v1:sha256:04246ddaa588d4009ef1a90d5020f9a0d7ede760766425554b81ae6cce777d38:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzZkNGYwNDk0M2YzY2U1YWViNWNlNGZiNTA5ZTE4NzY5NzNhYjM2MTRhOGQzMzkyNTI5M2Y0ZWFlNDVkMDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEyODliNDA2ZWE3OTFkN2FiYjhkMDc0MTI5YzI5Y2Q3ZDhjNGFhOTc4ZDAyNTI4NDlhOTIxMGI1ODQ2NGI4OGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L60-L79",
+          "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmQyZWI2OGM3NDM3OTYyZTU0NjQxOTE3MzQ1OTFhOGM5ZmJiMGRiMDM2ZDkxNDNhN2ZlNjExZTdlNTBkNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://mix.exs#L151-L176",
@@ -26,7 +26,7 @@
         },
         {
           "resource": "repo://mix.exs#L288-L300",
-          "version": "repo-lines-v1:sha256:c9e672ffa92912cf0efc3e8c4bcdd0241cf979f00611d62b76b86b052948fbfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NDc3NGYwNzVhZTNmZGQzZGNhMGRlMTk5MTAzNzJhNzY2N2FmM2RmOGRhZWM5NWJlM2YzZTlhMjY1NzQ5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiY2FhZDQ5ZGE2OTRkYWRjOTIxM2JkNGJhY2U1NDE4YWI4MGQxOTEzMTU5MTg5NzI1ZmQyMWVmMzg5MjcyZTgifQ"
+          "version": "repo-lines-v1:sha256:c9e672ffa92912cf0efc3e8c4bcdd0241cf979f00611d62b76b86b052948fbfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NDc3NGYwNzVhZTNmZGQzZGNhMGRlMTk5MTAzNzJhNzY2N2FmM2RmOGRhZWM5NWJlM2YzZTlhMjY1NzQ5M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMmQ5MTc5MTYxYTMyYzFhNTRjM2ZiMzNkNzhjZGU5MmExMmZkNjNhMWYxOWFmY2I0ZTdhMDFkZmVhMDdiZDUifQ"
         }
       ]
     },
@@ -111,50 +111,6 @@
         {
           "resource": "repo://.github/workflows/ci.yml#L43-L43",
           "version": "repo-lines-v1:sha256:2d69f64789e28823a23d008a5b44deb2e615aebcbd01b18240088fe654180317:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ2OWY2NDc4OWUyODgyM2EyM2QwMDhhNWI0NGRlYjJlNjE1YWViY2JkMDFiMTgyNDAwODhmZTY1NDE4MDMxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ2OWY2NDc4OWUyODgyM2EyM2QwMDhhNWI0NGRlYjJlNjE1YWViY2JkMDFiMTgyNDAwODhmZTY1NDE4MDMxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDZmODM5NGEzMTc0NGViZmM4NWU5YWQ4OGM2YzRmNzFlOTJjOTk2ODNiMDEzNzFjODE3ZDA4YWUxY2MyYjBjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI4NzQyYmU3MTNjMzEzNTQ5YTQwOGUyNjViMzNkN2Y0NjcyN2NlMzg0YmFiNmFjM2M3NzA4YmQ5ZjExMTg5MyJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_2eaa27eefa574bf790ac780700083ac0",
-      "statement": "The Deploy workflow triggers on workflow_run completion of CI or workflow_dispatch, and the deploy job only runs when vars.FLY_APP is set and either dispatched manually or the CI run was a successful push event from this same repository on the default branch, which excludes pull requests and forks.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/deploy.yml#L9-L44",
-          "version": "repo-lines-v1:sha256:547c57ca1be2d6ed954fc6e62159817b68524665769e96bc414c4001633c4059:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxZTRiMDk5NjY2YTk4OTc0NzQ5Y2Q2ZmIzNjc5YmNjNjY1YjUxYWVlNzI3Y2U4NjBlYmYyMDZlYjI4ODA5MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZTljNTU4ZDk4ODIyYmY2MmQ0OTIzYWJhZTQzY2ZmMzBmNDUzMWRlM2ZjZjQzMDBiNTYwMjk0Nzg4ZmIxMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ODY0YTcxMTcwNDg0MGUwZWQwYzc5YjA1YWE2ZDUzMmUyNDg5ODRlNThhMWI2YzdhMzZhZmU4ZGY0MTJmOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZWZlZjcyODVjNzc1YzdkZWUxNjk1YzcxNmU3OGNlNjM1MzNmNmZiNDE0ZDYyZTJmNTExYmViZmNlODA2NWQifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_02da05a7cd6c4344a530ce6791b74af4",
-      "statement": "The deploy job runs in the `production` environment, fails fast if FLY_API_TOKEN is missing, checks out the exact commit CI verified (workflow_run.head_sha || github.sha), and runs `flyctl deploy --remote-only` with a GIT_SHA build arg using a SHA-pinned setup-flyctl action.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/deploy.yml#L45-L66",
-          "version": "repo-lines-v1:sha256:bdf64c874ccd7c772efe0eb6c7dd9fe5bef8d852cdeada962f098231a72ed795:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2N2YyOGEwNDdhMGQwNjZmYzJkYzAyZmVmN2M1ZDk2YTE5MDgyOWM2N2EwYzU2OGU0YmExMjE2YjU2YmEzYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZTMxNGFhMTkxNDIzOGJlNTJiM2YzYzI5ZjFkYmZlNzJmZGQwNjE5MzMyOGU0MjY4NTdiZTc3ODQ4MWNhMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjMjFlMjk5ZTFiZTQ2OGJjMzBkMWU1ZmExYzMxNDNmMDZlMzY2YTVkYzY5M2E3YzQxY2Y4NTI2OWM2OWU2ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_f75a4d1206d542149a3abf2def28355b",
-      "statement": "Deploys are serialized by concurrency group fly-deploy with cancel-in-progress false, so queued deploys wait rather than interrupt a running blue-green rollout; the workflow token is contents: read only and deployment authority comes from FLY_API_TOKEN.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/deploy.yml#L18-L28",
-          "version": "repo-lines-v1:sha256:415f181d3ec784a7140e626b86fd0fd2836c22ae7372c905e508b49f385bbdd1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3OTIwYTA4MGVhMGQ3MmY4NDkyZmQzN2Q5YWVmMTEwMjhlN2ViZGFkMTY5NzRkMmNkZTRjMWMxY2Y2MmJiNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmOTk5ZjI0OTk3YjVlYWY3MTM5YzJjYTg3YTZiYjYwZGQ0ZjlhMDIxNDIxNjUxNzM3ZmZlYWI1MzQ0ZmQwNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhOGNmZTdjZmI5OTQ4OTQzMmRiOGJhZGE3YjQ4YWQxYWE1ZjUyZTQzOWRlYWExMTY2NDRhNzMyZWViYzE5ZTQifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_77d1193940dc417e86e928d5eacc0af1",
-      "statement": "test/deploy_workflow_test.exs lints deploy.yml to ensure it contains none of the rename placeholders (McEmcommWeb, McEmcomm, mc_emcomm, mc-emcomm), so the app name must come from the FLY_APP repository variable and the rename task does not need to edit the workflow.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/deploy.yml#L1-L9",
-          "version": "repo-lines-v1:sha256:927d936796e68b91995140820e3d2aa4247fc5084096bf05b79fb56e593e90ba:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFkODBiMGFlODVhMmUzZjM5ZjUwNTk1Mzc4MjljOGE2NTI1OTAwMGE5NTI4M2JiYTRmMDUwY2U3Zjc0MWVkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFlNGIwOTk2NjZhOTg5NzQ3NDljZDZmYjM2NzliY2M2NjViNTFhZWU3MjdjZTg2MGViZjIwNmViMjg4MDkwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzY1OGY0YTlkZTMyYzBhNDk0ODIzYjA0ZmY0MTY1ZjEwYjViNTRmYTljZTExZmExODExY2JiZmNmNjY1ZGQ1YiJ9"
-        },
-        {
-          "resource": "repo://test/deploy_workflow_test.exs",
-          "version": "repo-file-v1:sha256:828dbdcb32b1833296f2280ebac4f40d2590da8314286222f3c5098f01a43ad7"
         }
       ]
     },
@@ -263,20 +219,6 @@
       ]
     },
     {
-      "id": "claim_3335702285644087be98ec118065acc0",
-      "statement": "The Dockerfile is a two-stage build (hexpm/elixir builder running mix release, slim Debian runner running /app/bin/server as nobody) whose final stage turns the GIT_SHA build arg, passed by `flyctl deploy --build-arg`, into an image ENV, so the deployed version survives rollbacks.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/deploy.yml#L66-L66",
-          "version": "repo-lines-v1:sha256:aee314aa1914238be52b3f3c29f1dbfe72fdd06193328e426857be778481ca0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWVlMzE0YWExOTE0MjM4YmU1MmIzZjNjMjlmMWRiZmU3MmZkZDA2MTkzMzI4ZTQyNjg1N2JlNzc4NDgxY2EwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWVlMzE0YWExOTE0MjM4YmU1MmIzZjNjMjlmMWRiZmU3MmZkZDA2MTkzMzI4ZTQyNjg1N2JlNzc4NDgxY2EwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjg1NGU0MWExZDQyNjJhMzU0NjcyMDNlZTQzYmNmYjY1NTNmOTAwYjI4YzBiMTA0M2I3OTkzMDFlOTIwYjFlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        },
-        {
-          "resource": "repo://Dockerfile#L20-L113",
-          "version": "repo-lines-v1:sha256:23926b209e8b76ea827ce73254ada0f4c6f2818c33225c50f50d402f8c7f0eab:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlODBkMWE5MjMyZGUwNmI4ZmFlMmM1OGQ1ZTJlNmY0ZWEwYzlmZDJjMTAxYzQzZThjMjRiYThmZmFhZmYyYTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwMjViYmZkMTgzYjE3YTdjM2JhZGYwYTQyOWUxOTYwMzg5NzllMjg5NGIxMmUzYjg4OGNmNTQ4Y2YzY2NjZGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyYzA3N2ZlMTkxMDhiMTUyMWQ1MGFhZTlkMGJkNTBiZjE5NjAxMDQwZGM4OTM2NjZiZjUyYTI5ZThhODc3NDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_7898a1740b7841e9b19b1915bf071476",
       "statement": "After generation the workflow exports the wiki with `openwiki visualize openwiki --export docs`, adds docs/.nojekyll so Pages serves files without Jekyll, and restores the committed docs/graph.json when only its generatedAt stamp changed, so quiet days produce no commit.",
       "evidence": [
@@ -319,10 +261,34 @@
           "version": "repo-lines-v1:sha256:31d50dd15eb8b4db35fb46a8b2bed9e75f50dec757af72e986cc39ec861d4dea:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YzQ4OGIyMTFlNDZhZWE4YjMyNDU1OGYwZTRiMjViMWNkZTk1MjMyMDg4NDI1MTg0NTI2OWZmYjFkNzAwOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYWE3NDE3MGFiOWJiZDM5OWFjNTk0MjQ1YTdhYzU2YzEzN2ExYjFjOTIzMjQ1ZDZjN2NjZmE2OGQ0NjMwYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MDRkMTg0MGQ1N2Q2ZGQ5N2Y1MjMxYTg4MmI0NDIxMjFiOTFiZTFkYjQ5ZjQzNjNmYTM5NjZmMDhjNzEyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzIzOTJiMjNkM2Q1MWQ0MDNkOTY0OTlhM2VlM2IwZmEyYTNkMWU4ODUzZGNjZGRlNmEzZDUxY2U2ZmVkMTEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_30cfa3d211a94c8da038e501a283d0e6",
+      "statement": "There is no deploy workflow; test/deploy_workflow_test.exs fails if any .github/workflows/*.yml contains flyctl, FLY_APP, FLY_API_TOKEN, fly.toml, fly.dev or dev.monroecountyemcomm.org, or if a deploy*.yml workflow triggers on push, workflow_run or schedule.",
+      "evidence": [
+        {
+          "resource": "repo://test/deploy_workflow_test.exs#L1-L27",
+          "version": "repo-lines-v1:sha256:9493e8fa30f048014769e006915ca5c62bd966c48d9583d3b1bbdd0d6d101769:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNTE4NzIzYzA5ZWEwY2RlNWI3YTNkMDRjNTk1ZDYyNmZjOWJmMjU0ZGViZGRmNGZkYTk3MTFiMjExNjU3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7f19127d3fc742b98d03abf1266e8767",
+      "statement": "Stage deploys are manual only: an operator pushes a commit to the Sprite's bare repository with deploy/sprite/git-push.sh, and no CI workflow deploys.",
+      "evidence": [
+        {
+          "resource": "repo://DEPLOY.md#L9-L15",
+          "version": "repo-lines-v1:sha256:db45e8cd8fed496e54aa8b5b0d3c5767661c2291d7d8f344e073402140958432:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM3NTkyMGMxZWRkYTY4NGVjNWU3ZjY5YWM3ZWIxNGQxNDRhYjIzOGUyODQwYjAzMGZmZTc5YmU5ZDI4ZmRjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYxOWFiYzcxZmM1YzBhYmExZGIyYTQ5Nzk1YTNiZGFhZmYxZTIyNmJhZTlhMWM4Y2RjYzliOWFkYTU2NjY1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM0YTAzYjJmOTFkNzMzNjQyNDkzN2NhNzBiZjY2ZjliZmIzNTVlZjU4MzliODE4ZWZkYjdlNWM1NmM2YTAwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJmOWFiZDE1MzgyYjRlYTFkZjExMTBlMmFjNTc4M2JkN2MyZTljNmYzNjhkYTY2Yzc2MDlmY2Q4YmUxYzFkOSJ9"
+        },
+        {
+          "resource": "repo://deploy/sprite/git-push.sh#L1-L32",
+          "version": "repo-lines-v1:sha256:a65802aba4eab3544b6fa407bed79c96138bb1a5b936d919ad37dc75de091188:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjFjYjY0NjllZjdiZjdjMjdjNzEwOTc0M2U0YWE1YTQ1YTc3YWFmZTMyMTJkMTc1ZTZiNTgzNWViNmVlOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-20T14:12:00.793Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

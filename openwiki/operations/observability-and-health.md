@@ -4,8 +4,8 @@ title: Observability and Health
 description: How McEmcomm exposes liveness/readiness/version endpoints, the cached database Health.Probe, Prometheus metrics via PromEx on a private listener, Telemetry metrics, OpenTelemetry tracing, JSON logs, the MCP telemetry plugin, and the dev/admin diagnostic tools.
 tags: [observability, health, prometheus, promex, telemetry, opentelemetry, logging, mcp, operations]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -13,8 +13,10 @@ sources:
     resource: repo://config/prod.exs
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
-  - id: openwiki-source-50b78d4ee333d20a569d0118
-    resource: repo://fly.toml
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
+  - id: openwiki-source-350ce89cd15e58571e522afa
+    resource: repo://deploy/sprite/app.service
   - id: openwiki-source-19a2c4985d1527fe2ed36c0f
     resource: repo://lib/mc_emcomm_web/controllers/health_controller.ex
   - id: openwiki-source-38ca375f9331df4d8322eba6
@@ -45,12 +47,12 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Observability and Health
 
-McEmcomm's observability has five layers: health endpoints for the platform, a Prometheus scrape surface on a private port, `:telemetry` metric definitions for LiveDashboard, OpenTelemetry traces, and structured JSON logs correlated to those traces. Deployment values (Fly, env vars) are covered in [Deployment and Configuration](deployment-and-configuration.md); the overall process tree is in [System Overview](../architecture/system-overview.md); the MCP connector that emits most custom events is in [MCP Connector](../integrations/mcp-connector.md).
+McEmcomm's observability has five layers: health endpoints for the platform, a Prometheus scrape surface on a private port, `:telemetry` metric definitions for LiveDashboard, OpenTelemetry traces, and structured JSON logs correlated to those traces. Deployment values (the Sprite stage, env vars) are covered in [Deployment and Configuration](deployment-and-configuration.md); the overall process tree is in [System Overview](../architecture/system-overview.md); the MCP connector that emits most custom events is in [MCP Connector](../integrations/mcp-connector.md).
 
 ## Health endpoints
 
@@ -64,7 +66,7 @@ Routes live in an unauthenticated `/healthz` scope in `lib/mc_emcomm_web/router.
 
 All three responses carry `cache-control: no-store`, so a CDN or proxy cannot replay a stale 200 and mask an unready instance. The git SHA comes from the `GIT_SHA` env var (baked into the release image by the Dockerfile; defaults to `"unknown"`) in `config/runtime.exs`, and is also used as the OpenTelemetry `service.version`.
 
-In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/healthz/ready` because Fly's checks arrive over plain HTTP on the private network. `/healthz/version` is not excluded.
+In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/healthz/ready` so probes over plain HTTP from the private network or from the host itself (the excluded hosts `localhost` and `127.0.0.1`) are not redirected to HTTPS. `/healthz/version` is not excluded.
 
 ### Health.Probe
 
@@ -77,13 +79,13 @@ In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/h
 
 `McEmcomm.Application` starts the probe only when `:start_health_probe` is truthy (default true; disabled in `config/test.exs`, because the boot-time query would collide with the SQL sandbox being switched to manual mode). Tests that need it start their own (see `test/mc_emcomm/health/probe_test.exs`, `probe_failure_test.exs`, and `test/mc_emcomm_web/controllers/health_controller_test.exs`, which also asserts the no-store header on all three paths).
 
-### Fly wiring
+### Stage wiring
 
-`fly.toml` uses `/healthz/ready` as the `http_service` check (gates blue-green routing, 10s interval, 2s timeout) and `/healthz/live` as an independent `[checks.live]` check on port 8080. `min_machines_running = 1` is mandatory because stopping machines would stop the probe and PromEx.
+Since the Fly.io deployment was removed, no platform polls these endpoints or gates routing on them. On the Sprite stage, systemd keeps the release up (`app.service` has `Restart=always` and is enabled at boot), the Cloudflare Tunnel routes every request to `localhost:4000` regardless of readiness, and the operator checks a deploy by hand: `curl -s https://stage.monroecountyemcomm.org/healthz/version` should return the pushed SHA (which `deploy.sh` writes into `GIT_SHA`) and `/healthz/ready` should return `ready` (`DEPLOY.md`). The app must still run continuously, because the probe and PromEx are in-process.
 
 ## Prometheus metrics (PromEx + private listener)
 
-`McEmcomm.PromEx` declares the plugins: `PromEx.Plugins.Application`, `Beam`, `Phoenix` (bound to `McEmcommWeb.Router` and `McEmcommWeb.Endpoint`), `Ecto`, and the custom `McEmcomm.PromEx.MCPPlugin`. Bundled Grafana dashboards are empty (`dashboards/0` returns `[]`).
+`McEmcomm.PromEx` declares the plugins: `PromEx.Plugins.Application`, `Beam`, `Phoenix` (bound to `McEmcommWeb.Router` and `McEmcommWeb.Endpoint`), `Ecto`, and the custom `McEmcomm.PromEx.MCPPlugin`. The module does not override `dashboards/0`, so PromEx's default of no bundled Grafana dashboards applies.
 
 PromEx's own Cowboy metrics server and Grafana integration are disabled in `config/config.exs` (`metrics_server: :disabled`, `grafana: :disabled`). Instead, `McEmcomm.Application` starts a dedicated Bandit listener as the last supervision child, after `McEmcommWeb.Endpoint`:
 
@@ -91,7 +93,7 @@ PromEx's own Cowboy metrics server and Grafana integration are disabled in `conf
 {Bandit, plug: McEmcommWeb.MetricsEndpoint, port: Application.fetch_env!(:mc_emcomm, :metrics_port)}
 ```
 
-`McEmcommWeb.MetricsEndpoint` is a minimal `Plug.Builder` pipeline: `PromEx.Plug` serves `GET /metrics` (Prometheus text), and everything else gets a 404. The port defaults to 9091 (`METRICS_PORT` in prod runtime config). It is never exposed as a public Fly service; `fly.toml`'s `[metrics]` block has Fly scrape `:9091/metrics` over the private network every 15s. `test/mc_emcomm_web/metrics_endpoint_test.exs` checks the text/plain 200 and the 404 fallthrough.
+`McEmcommWeb.MetricsEndpoint` is a minimal `Plug.Builder` pipeline: `PromEx.Plug` serves `GET /metrics` (Prometheus text), and everything else gets a 404. The port defaults to 9091 (`METRICS_PORT` in prod runtime config). It is never exposed publicly: the stage tunnel routes only port 4000, and no scraper is configured in the repository, so collecting these metrics means pointing a Prometheus at the private port yourself. `test/mc_emcomm_web/metrics_endpoint_test.exs` checks the text/plain 200 and the 404 fallthrough.
 
 `McEmcomm.PromEx` is the first child in the supervision tree, ahead of `McEmcommWeb.Telemetry` and the Repo.
 

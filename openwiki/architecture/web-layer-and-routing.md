@@ -4,8 +4,8 @@ title: Web Layer, Router Pipelines and live_sessions
 description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -17,6 +17,8 @@ sources:
     resource: repo://assets/js/hooks/sighting_client.js
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
+  - id: openwiki-source-284e686492738056ea4790fc
+    resource: repo://lib/mc_emcomm_web/client_ip.ex
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
   - id: openwiki-source-1a849a585fd2f4f7fbbce26c
@@ -53,7 +55,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -114,11 +116,11 @@ The Prometheus listener is separate: [`MetricsEndpoint`](../../lib/mc_emcomm_web
 
 ### `:sighting`
 
-Update point 0 of the sighting-first QR flow. The page is behind login so every sighting records the account that made it: `require_authenticated_user` sends an anonymous scan to `/users/log-in` with the path stored for the return trip, and nothing is recorded until the visitor comes back logged in. `RecordSighting` then runs on the *disconnected* HTTP request, before the LiveView plug, so a `sightings` row exists even if the WebSocket never connects. It stores `sighting_id` and `sighting_session_token` in the session so both the disconnected and connected mounts of `SightingLive.Show` find the same row. The row carries the logged-in user's id. No row is written for unknown assets or retired (`active: false`) assets, and any earlier sighting is dropped from the session so it cannot be reused for another asset. The pipeline sets `X-Robots-Tag: noindex, nofollow` first, so the header also goes out on the login redirect. There is no user-agent crawler detection: a crawler has no session and never gets past the redirect. The client IP is taken from `fly-client-ip`, then `x-forwarded-for`, then `conn.remote_ip`.
+Update point 0 of the sighting-first QR flow. The page is behind login so every sighting records the account that made it: `require_authenticated_user` sends an anonymous scan to `/users/log-in` with the path stored for the return trip, and nothing is recorded until the visitor comes back logged in. `RecordSighting` then runs on the *disconnected* HTTP request, before the LiveView plug, so a `sightings` row exists even if the WebSocket never connects. It stores `sighting_id` and `sighting_session_token` in the session so both the disconnected and connected mounts of `SightingLive.Show` find the same row. The row carries the logged-in user's id. No row is written for unknown assets or retired (`active: false`) assets, and any earlier sighting is dropped from the session so it cannot be reused for another asset. The pipeline sets `X-Robots-Tag: noindex, nofollow` first, so the header also goes out on the login redirect. There is no user-agent crawler detection: a crawler has no session and never gets past the redirect. The client IP comes from `McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true)`: `CF-Connecting-IP` (trusted only when the socket peer is loopback, which is how `cloudflared` reaches the app on the stage host), then `Fly-Client-IP`, then the first `X-Forwarded-For` address, then `conn.remote_ip`.
 
 ### MCP pipelines
 
-`:mcp_api` answers 404 on every route while `MC_EMCOMM_MCP_ENABLED` is off, so a deployment that has not opted in exposes none of the surface. `MCPCors` and an IP-keyed `MCPRateLimit` (429 with `Retry-After`) follow. `MCPAuth` then verifies a hashed bearer token whose audience must equal the configured resource URL, assigns an `McEmcomm.MCP.Context` as `:mcp_context`, and answers 401/403 with a `WWW-Authenticate` challenge that points at protected-resource metadata so clients can discover the OAuth server. Only `POST /mcp` goes through `:mcp_auth`; `GET`/`DELETE`/`OPTIONS /mcp` use `:mcp_api` alone (405 or CORS preflight). The OAuth metadata, `register`, `token` and `revoke` endpoints are also in `:mcp_api`. The consent screen is the single browser-session, CSRF-protected piece (see table).
+`:mcp_api` answers 404 on every route while `MC_EMCOMM_MCP_ENABLED` is off, so a deployment that has not opted in exposes none of the surface. `MCPCors` and an IP-keyed `MCPRateLimit` (429 with `Retry-After`) follow; the IP key is `McEmcommWeb.ClientIP.from_conn/1`, the same resolver the sighting plug uses but without the `X-Forwarded-For` fallback, so a client cannot pick its own rate-limit bucket by sending that header. `MCPAuth` then verifies a hashed bearer token whose audience must equal the configured resource URL, assigns an `McEmcomm.MCP.Context` as `:mcp_context`, and answers 401/403 with a `WWW-Authenticate` challenge that points at protected-resource metadata so clients can discover the OAuth server. Only `POST /mcp` goes through `:mcp_auth`; `GET`/`DELETE`/`OPTIONS /mcp` use `:mcp_api` alone (405 or CORS preflight). The OAuth metadata, `register`, `token` and `revoke` endpoints are also in `:mcp_api`. The consent screen is the single browser-session, CSRF-protected piece (see table).
 
 ### Resend webhook
 

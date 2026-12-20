@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:278f5215a7b340025d21d0b1d12953a130e1be31423f4e0c64911b32c15c8289",
+  "pageVersion": "sha256:a2bd7804204aca41cb3a7dafc2e2e388dd9a84bc4f72ac609d2479fea3450bd1",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
-      "statement": "mise.toml pins Erlang 28.3.3 and Elixir 1.20.3-otp-28 as the project toolchain.",
+      "statement": "mise.toml pins Erlang 29.2 and Elixir 1.20.5-otp-29 as the project toolchain, plus the cloudflare-cf CLI.",
       "evidence": [
         {
-          "resource": "repo://mise.toml#L1-L3",
-          "version": "repo-lines-v1:sha256:902277bed1c64fc1b0baede5696cd41a0e9c807291b769f58d7d411f0327d777:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNmJlYTA1ZmU1MGE3M2E2NDVkOGZiMTJkYzI4MmYyNTM2MzQ0MzI2NmQ5MDE3MzcyZWFmODg0NTk0NjM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGNhMzdiNGVhYWZiZjg4OTQyNTZkMTc5MTBjOWYyNGY2ODY4YzUzNzdjNmFkYjhjOTc3Y2ExMTVlZTYwODcyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://mise.toml#L1-L4",
+          "version": "repo-lines-v1:sha256:1b356a794e56ec47d305bd40e701adc454cd1ae756ef154b0baacaced201d1b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNmJlYTA1ZmU1MGE3M2E2NDVkOGZiMTJkYzI4MmYyNTM2MzQ0MzI2NmQ5MDE3MzcyZWFmODg0NTk0NjM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg0ODlmYWM0MzVlNDQzZmIyYjFjMTZmOGVlMWFiOGMxMDM5NzQ1MjExNDQxZDRhMjlmMDE5NTkzNjQ5M2I2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThiMDYxYmY2OTk1YjgxNjQ5MDlkOWFiMGE3YjgzZWQ3OWYwMTAxNTQ5NWViOThiYTA2YTgzZDFhMGNiYjI2NCJ9"
         }
       ]
     },
@@ -17,7 +17,7 @@
       "statement": "The dev/ directory is added to elixirc_paths only in :dev and :test (and the sprites SDK is a dev/test-only dependency), so podman, dev.server, sync and sprite tasks are never compiled into releases; their modules are excluded from the 90% coverage threshold.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L163-L163",
+          "resource": "repo://mix.exs#L166-L166",
           "version": "repo-lines-v1:sha256:5678b2ffac60d013bd1d7519f4c7e44be781308a4da2f2e02e17629629a8869d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY3OGIyZmZhYzYwZDAxM2JkMWQ3NTE5ZjRjN2U0NGJlNzgxMzA4YTRkYTJmMmUwMmUxNzYyOTYyOWE4ODY5ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY3OGIyZmZhYzYwZDAxM2JkMWQ3NTE5ZjRjN2U0NGJlNzgxMzA4YTRkYTJmMmUwMmUxNzYyOTYyOWE4ODY5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQ4NjdmYTRiMjY1MTMyYWI3Y2MxY2M2NjNhMGY5NjIyYmIwN2EzZTYwOTgzMWQ4NTI1YTgwNjg5YzgxZjkxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODE3NTMzYzM3ZjMxNTRkN2JkYTE1YzZiM2JiZjUwOTIwZjgxNWEwZmM2MGFhMjI0MGE2NjJkYWMyODU4ODBlMCJ9"
         },
         {
@@ -85,7 +85,7 @@
       "statement": "The mix setup alias runs deps.get, ecto.setup, assets.setup and assets.build, and ecto.setup creates, migrates and runs priv/repo/seeds.exs; ecto.reset drops then runs ecto.setup.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L176-L184",
+          "resource": "repo://mix.exs#L179-L187",
           "version": "repo-lines-v1:sha256:513ec2d6e920dfbfbdb97248f2bcbc3f148d26fe0a36407cd14b4efcafd1b7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ2NjliZWNiY2FlOWQwY2NjMzI1NjJlMTQwMDk5OWFjYzljZDgwZDAwYTg3M2ZlYjU0YzkwNTQwNWQ4NDcwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMxZmUzNDU2ZjJiM2ZkZWE1ZTFjZjBmMWQxN2MwYzcxZmQ0OWI4MjNmODk4MzY4NzA1Yzk2ZGRiNjNhYTA2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE2ZGY2N2NiYTg5YjVmNGNiNDI4OWZiNzM3ZmI3NmRmOTM2MzYzMTI2YjkzM2Y5MWFkYjRiZjhlOTY0YjMxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzUyNjc1MzZjYWMwZWQ3ZTI1NjgzNGYxMzE3NTQ0YTYxM2M5N2U5NTVkMWM4N2RlYTQ0MmZmMzhkMjhkOTU0MiJ9"
         }
       ]
@@ -102,11 +102,11 @@
     },
     {
       "id": "claim_8375c0d18bbb4d868002655f78976ba2",
-      "statement": "The mix sprite.* tasks authenticate with SPRITES_TOKEN (a Sprites API token, not a Fly token), derive the sprite name from the git origin repository name unless --name is given, and run remote scripts under non-login bash -c with streamed output and an idle timeout.",
+      "statement": "The mix sprite.* tasks authenticate with SPRITES_TOKEN (a Sprites API token, not a Fly CLI FlyV1 token), derive the sprite name from the git origin repository name unless --name is given, and run remote scripts under non-login bash -c with streamed output and an idle timeout.",
       "evidence": [
         {
           "resource": "repo://dev/mix/sprite.ex#L1-L120",
-          "version": "repo-lines-v1:sha256:ccb34c131119dc730f132aa3f22ccb177ca269ffb18f3c7c874392d3ac83904b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMDUyMmRjMjlkOGRlMmExN2MwYTFjZmExYTJjYWEzY2ZhY2JkNjgxMjI2OWUyODllOTM5YWM3YWIwMDc2MDdlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZjU5NWRmYjE4M2JjNjg1NDRlNDY1Y2ZjNTRkMjk2MDA0YzBhZTZkOWU2NWQ3OTVhZWY5OThkNDRmYTM1MDUxIn0"
+          "version": "repo-lines-v1:sha256:1cf813699603523d92207a06f7acf2b1c078ad0a70fcd48e8267fafaf0093c4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMDUyMmRjMjlkOGRlMmExN2MwYTFjZmExYTJjYWEzY2ZhY2JkNjgxMjI2OWUyODllOTM5YWM3YWIwMDc2MDdlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZjU5NWRmYjE4M2JjNjg1NDRlNDY1Y2ZjNTRkMjk2MDA0YzBhZTZkOWU2NWQ3OTVhZWY5OThkNDRmYTM1MDUxIn0"
         },
         {
           "resource": "repo://dev/mix/sprite.ex#L205-L250",
@@ -120,7 +120,7 @@
       "evidence": [
         {
           "resource": "repo://dev/mix/tasks/sprite.up.ex#L1-L120",
-          "version": "repo-lines-v1:sha256:49eec0846d425fcd018026bea402a245162f1b70e0980113535403a9be6b834d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNGEzNzZhZWZkODM4ZGIzOWUyNDIwN2RjYTBmY2Q2OGY5Y2ViNjc4YmZhOTZkYTVhZWYzYmExMWYwZDA2YWJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNjNjMmQwZGIzMGE0OGIyMzk1OTc3OGM1NjFiYmE1NGIzYTVkMTI0NDY4M2NhZGMzYWE2ZGZhNmZmYTEzODJiIn0"
+          "version": "repo-lines-v1:sha256:f0ff50a53bfcc314969674c60363af46b0c0293c4031c1f8a598a42bfc767e54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxNGEzNzZhZWZkODM4ZGIzOWUyNDIwN2RjYTBmY2Q2OGY5Y2ViNjc4YmZhOTZkYTVhZWYzYmExMWYwZDA2YWJmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjNjNjMmQwZGIzMGE0OGIyMzk1OTc3OGM1NjFiYmE1NGIzYTVkMTI0NDY4M2NhZGMzYWE2ZGZhNmZmYTEzODJiIn0"
         },
         {
           "resource": "repo://dev/mix/tasks/sprite.up.ex#L151-L464",
@@ -165,10 +165,24 @@
           "version": "repo-lines-v1:sha256:1504134ee7e510de0ea48d17d2c62d2ef28bd862813d030d8ae476a0e773f6c3:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwNjhmNDk2MGYwZGNhYTg5ZTBhZGFmMzNkZmFkZGY3OWM2MzFlNTBjZmU3NmVmMjc1OWUwNDlhN2ZiYzRkYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ce098b5a406940d9a22f5ecfb0ae81d7",
+      "statement": "mix sprite.up installs only the Elixir version parsed from mise.toml via elixir-version and reports the sprite's own Erlang/OTP build rather than installing the pinned Erlang.",
+      "evidence": [
+        {
+          "resource": "repo://dev/mix/sprite.ex#L208-L210",
+          "version": "repo-lines-v1:sha256:f19f994279fa4e039791ec7b568773380f711fd0cdcfe73cfc580c2b847bdf3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJlODVhN2NhZWY1ODJjOTA4YTA1MjYwNmY3ZWU5NTM5ZmYyYTgwYjAwMmRlYmZlNDU0MGEwMDc2Y2Y1M2RmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjk4MjBhNWViMWY1ZjQ5NmRjMGVmYjVjMTlmMjdjNDlhM2I3MTljZTAyNTQ1YTQyNzMyNDRlOTQ1Y2MwMzZhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjAyZjNjYTgxM2E0YmY2ZTY4M2M0MDBhNjkzNzkwMDMzN2ZiODBjMDgyNGY1MzkwNWUwN2EzOGU5OWQ0ZjliNyJ9"
+        },
+        {
+          "resource": "repo://dev/mix/tasks/sprite.up.ex#L268-L280",
+          "version": "repo-lines-v1:sha256:5f938804ea4ccbcc9000d8f0e68332d7f79f0e7c891befa7305896604576e1e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzNDg5NGJiNzA2OGI0YjViNzY5YjY3OTA1ZGE5MjkyYzgzOTUzYjcyM2EzMjA4OWJiYWY4N2VlMzY4MjcxNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyOGNiOWM4M2JhMTUyMWI1YjgzMjFlMGMyYmIyZTEwM2Y2YTEwNmRmMmJhYzNmNGNlNDNkNTMzMTg3Zjg0MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmZjNkMDM0NmM3MTBmNTk1NWNiNmJmMDg1Mjk0MWUxMDQ0Njg3NDZhODg1ZWMwNTc0MGQ0NjZmNGRkMzdhODQifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-11-29T21:28:57.497Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

@@ -4,8 +4,8 @@ title: Membership, Accounts, Two-Factor and Account Merge
 description: How McEmcomm models users versus members, the audited membership state machine, leadership positions, registration and invitation, magic-link/password/TOTP login, sudo mode, multiple emails with account merge, the member directory, and member deletion.
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -49,7 +49,7 @@ sources:
     resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-850a1c73d2ccd98a22ae6e83
     resource: repo://test/mc_emcomm/members_delete_test.exs
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -77,7 +77,7 @@ Key properties of `Members.transition_status/4`:
 
 - **Admin-only, audited, atomic.** The status update, the `MembershipAudit` insert (`from_status`, `to_status`, `actor_user_id`, `reason`, `inserted_at`) and the position vacating run in one `Ecto.Multi`. Callers are the admin members page (`AdminLive.MemberIndex`) and the MCP tools `approve_member` and `transition_member`; the function trusts its caller to have checked admin rights.
 - **Illegal edges** return `{:error, :illegal_transition}`. The admin LiveView passes the target as a string so it is validated against the transition map before it is ever turned into an atom.
-- **Reason required** when moving to `rejected` or `inactive`: enforced by `MembershipAudit.changeset/2` (the failure surfaces as a changeset error). `Members.reason_required?/1` lets UIs ask up front.
+- **Reason required** when moving to `rejected` or `inactive`: enforced by `MembershipAudit.changeset/2` (the failure surfaces as a changeset error). There is no separate up-front predicate (the former `Members.reason_required?/1` was removed as unused); the audit changeset is the single place the rule lives.
 - **Leaving `approved` clears `users.is_admin`** in the same transaction (`revoke_admin_unless_approved/3`), because administrators are approved members. Position-derived admin access lapses on the same edge.
 - **Leaving `approved` vacates every position** the member holds, in the same transaction, which also removes any position-derived admin access.
 - **Approval email.** Reaching `approved` (first approval and reactivation alike) sends `MemberNotifier.deliver_membership_approved/2` from a task under `McEmcomm.TaskSupervisor` after commit, so a mail outage never fails the transition.

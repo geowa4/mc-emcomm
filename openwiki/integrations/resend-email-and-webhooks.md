@@ -4,8 +4,8 @@ title: Resend Email and Inbound Webhooks
 description: How McEmcomm sends mail through Swoosh and Resend (account and membership notifiers, async delivery under TaskSupervisor, failure handling) and how it receives Resend webhooks (manual Svix-style HMAC verification, raw body caching, svix-id dedupe, Inbound.handle_event).
 tags: [resend, swoosh, email, webhooks, svix, inbound, security]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs

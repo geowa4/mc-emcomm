@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9ddf043a9c49ce07c7f436c9aff97af87bf3e6fa271c961f3fd12df24797d68d",
+  "pageVersion": "sha256:575b411628c37a87d448f14fc2030a4eb73190088507ed620679477a3106a1ff",
   "claims": [
     {
       "id": "claim_7ae2438c5b204feaa9ba047ca15710aa",
       "statement": "`mix precommit` is defined by the `precommit` alias in mix.exs (AGENTS.md defers to it rather than listing steps) and runs format --check-formatted, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, then test; Dialyzer is not part of it and runs as a separate CI job, while `mix prepush` (the prepush.ci alias) mirrors all of CI (audits, sobelow, bridge and usage_rules drift guards, coverage, dialyzer).",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml",
-          "version": "repo-file-v1:sha256:c099ecd078b673001eddd3b84a1a9a4de373759587505b0687c6e8f2f21e9d13"
+          "resource": "repo://.github/workflows/ci.yml#L60-L79",
+          "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmQyZWI2OGM3NDM3OTYyZTU0NjQxOTE3MzQ1OTFhOGM5ZmJiMGRiMDM2ZDkxNDNhN2ZlNjExZTdlNTBkNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://AGENTS.md#L13-L17",
@@ -29,12 +29,12 @@
       "statement": "Test coverage is enforced at a 90% threshold via `mix test --cover`, ignoring dev tooling, release migrator, test support and S3 client modules.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
+          "resource": "repo://CONTRIBUTING.md#L85-L85",
+          "version": "repo-lines-v1:sha256:1a5677b369d86823a571784ed9695956a1df58cc7feb54d96707b3a18091297d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE1Njc3YjM2OWQ4NjgyM2E1NzE3ODRlZDk2OTU5NTZhMWRmNThjYzdmZWI1NGQ5NjcwN2IzYTE4MDkxMjk3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE1Njc3YjM2OWQ4NjgyM2E1NzE3ODRlZDk2OTU5NTZhMWRmNThjYzdmZWI1NGQ5NjcwN2IzYTE4MDkxMjk3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg0N2E2Yjg5ODY4N2EyMmUxMDFjYjQzMTM2NjZhZTc2YjBmN2I0MjEwYzE3Yjg3MTliMDQ0ZDFmMTliNTI4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDg3NmY3YmU1NTllYzljZjVmODhkNDI0NTI4NWJlZDhhYmFkYzk4YTc2YmY4MDhhYjE3YTU1ZjhiNjkwMGY2NyJ9"
         },
         {
-          "resource": "repo://mix.exs",
-          "version": "repo-file-v1:sha256:7bc646346ce38e378c27d4bf19aecf862963284c714e3fd829296483d9659e55"
+          "resource": "repo://mix.exs#L47-L70",
+          "version": "repo-lines-v1:sha256:09fb0953208bb6f2cb154322ae71dba46b004bec784468529f65f3bf29f4a1e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMjI3ZThmOWM5MjM4NTgyOWRkMTU3NTQ5OGI1OWRjN2QyZGJmMWRlNjJhMjM1YjBiMGI3NWE3NzY3ODUxZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MTBiZTZjODg4Zjc1MTRhYzlhZTQ4NjJkMDY3OTQyMjIyNjA1MzE1OTUwMDY3OWNkYjFkMmU3N2IwMDM4ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MTQ4YzRjZTRlYzg0ZGE0NGI0MTQzZjFhYzE5OTUzMWZmMTNmNTFjYjY1NzE0ZDI3OTY5Y2M1MjQzYzlmOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1NDljZDUzYWNmMzI1ODg2OTNjNTFhMzdlMjUxYmZhNjViNDI0MTI3Yzc4NjJhMjBjODU3YmEwOTgzOThkODMifQ"
         }
       ]
     },
@@ -43,26 +43,30 @@
       "statement": "Local development requires PostGIS-enabled PostgreSQL 17 (the first migration creates the postgis extension and the app uses geography(Point,4326) with ST_DWithin/ST_Distance); `mix dev.server` starts podman containers (PostGIS + S3Mock), creates/migrates/seeds the DB and runs the server with S3Mock storage env; AGENTS.md summarizes podman.up/down and dev.server and points to CONTRIBUTING.md § Setup.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L88-L110",
-          "version": "repo-lines-v1:sha256:78c7afb5d694b06b479531f51af97c4e6cce3128703927c66374944410229adf:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNjQyNGQzNzFhNmE0NDZkMzYyZGEzYzgyMjRhNGY1YmVlZDMyODczMWZiYWE3MTM0Y2Q0NmNjYmY2ODk4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhZjA1NjJiOGYxMDNjZDYwZjM2NDIyOGQ2ODNiNmIwNDMzOGY0NjBiNzM0NjJlNDdlYmZmNjBlYWI3MzhhYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ZTdkMzQzZjU4OWM4MzY3MDcyZDU5MGFiOWIwOTllNGQzOWJiMjJlYTZkNDVkNjI1ZjFiOGJiMTU4YTg2MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwN2IzMWYxMzI2YmM3MWZjYTI2MzIyYTliNDc4YTNhMGQyNjY2NTc0OTE0Y2VlMWYwNTllYTE5ZDFjYmJhYTcifQ"
+          "resource": "repo://AGENTS.md#L100-L103",
+          "version": "repo-lines-v1:sha256:299ec835a4724f69afd6e3a33d8bd3dfe8982222b4387c7d5bc26afc111e8107:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTgyYzI0N2UyMmM5N2RmZGY1MDk5MWRkODUyMjM0MzVhNDMxZDdlZTM5NjEzMDljYzU2YTUzMjZlNDU5NWZlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM2MmY1ZmNmYjRhYmI0NzgwYWUzMmIzYTI1MjFkNDg0MjIxZGNkYTNmNDBiNWY3NjRhMDQzMjI3MzEyZmM1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjlmN2YyYTdkZjQ4Y2FjZGNjZDg1Y2FlNjQyZjk5NjZiZDAxYTAwZTZhYjkyZGQzM2VhYTE5NjQxMGU0NTcyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmQxZDUyZWNiZGMzZGVhNGQ5NGRhZjQ1ZTAxZDY1MjAwM2I1YzJlNjVjNGJmMmFjNWJmZGRjMzgwZmJjNjIxYiJ9"
         },
         {
           "resource": "repo://CONTRIBUTING.md#L1-L45",
-          "version": "repo-lines-v1:sha256:26d980a1bc0a48b1b04eda62e5810fe0c47666bfd7ff43bf8209387ad052e0b4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNWU3OTQyMGJlNDYyNWEwNzM2NjYxZTRmOGY1MGU2ZWE0NmNkYWExODJkMmZkOGY1MjdmYWVlMzUxNWIwNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YmY2ZmIzMjRhMjQ0NjFkYzQ1OWEyYjJiY2JiYjkzNjg3OGZjNGY0MWUxMzZhNDE5NzQyY2RmYjA2YTcxODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiOGIzNjJlNjQzYWMwZjBlMDRjY2FiNzcwNzZjMzRkZWEyYzhkYWNmMzM3NDQzYzZjYTdlZDUwMDE4YWFkZDkifQ"
+          "version": "repo-lines-v1:sha256:55ae1615454aac8fa575df39f4e24622e66f9e20ca4397c8afb7456930a46969:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNWU3OTQyMGJlNDYyNWEwNzM2NjYxZTRmOGY1MGU2ZWE0NmNkYWExODJkMmZkOGY1MjdmYWVlMzUxNWIwNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YmY2ZmIzMjRhMjQ0NjFkYzQ1OWEyYjJiY2JiYjkzNjg3OGZjNGY0MWUxMzZhNDE5NzQyY2RmYjA2YTcxODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiOGIzNjJlNjQzYWMwZjBlMDRjY2FiNzcwNzZjMzRkZWEyYzhkYWNmMzM3NDQzYzZjYTdlZDUwMDE4YWFkZDkifQ"
         }
       ]
     },
     {
       "id": "claim_a0d4d7d5ae0940c1b25dfb229a83d9a0",
-      "statement": "Blue-green deployment runs old and new code against one database, so schema changes must follow expand-contract (additive migration, code rollout, later contracting migration), with concurrent indexes outside a transaction, NOT VALID check constraints, and production migrations only via McEmcomm.Release.migrate/0; AGENTS.md makes reading CONTRIBUTING.md § Database & migrations mandatory before any schema change.",
+      "statement": "Old and new code run against one database during a deploy, so schema changes must follow expand-contract (additive migration, code rollout, later contracting migration), with concurrent indexes outside a transaction, NOT VALID check constraints, and production migrations only via McEmcomm.Release.migrate/0; AGENTS.md makes reading CONTRIBUTING.md § Database & migrations mandatory before any schema change.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md#L29-L34",
           "version": "repo-lines-v1:sha256:c849333116b3ba9252e273f8a1fb205dc4f194e5a2b06fa22a96bbbf1896ed4e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMyNGNhZTgzNTUyN2YzNWZiYWU4NWQ1ZDc4YTZhY2E5YjAwZWMyOGUzNjFlMGNjN2NlMTg3NzJkNDFmNzlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZiNjBjYjVlMDRlMGM3NDFkNDYyODZiYzcyMDU2YmU4YzllMTRjOGQ0MTk2MTVhYzlkOTAwOTRjZDJhMGM5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWM3NjNjZjUwODUzZmZjYzQ1YWVkNDRjM2EwNGM3YmM3OTMyOGMxMzNjNTI4YmI0YzUxNDU2ZDRkM2FlZDA2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzIzYTRjMjZhMTYyOTBjYjVlYTNiMzdmM2ZmYjRkZmQ1ZjYwMGM2YTlkNjA3ZThjMmExNDg0OTBhNzllZjhlNiJ9"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L96-L113",
-          "version": "repo-lines-v1:sha256:18621bc1e8e83b5070e5499e6f33eb0117cd08d83870526318ebaff547ed870b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MjQ3ODU4NzVkYTZjNGU4MDZlOGU0OWE0ZDQwZDIyNmYzMDg0YTAzNzMzMTkzMzcwYmNhOGI3ZTdiNTQxNWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2YTI0YTEwYmIxNDQwNDk5ODdlNzBmNGU3ZTcyOTk1ZGUxYzZlZWRlZmI1MWY5NDNiYmE0NDA2ZDU0YWY5ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkNGYyZmFlZWUyYzkzM2Y4N2E3Y2VkOTdmZGM3NzNlZGI1NjU3ZDg0ZTYzMDJkNWIzMjAzNmJmNmQxYTYzOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2NzYwMTdhZjQ1NmY3NzBjMmYyMTE1YzlkYzEyN2JhNzJkMDEwM2Q2ZGM1YjJkYTc0M2JlNDAxNjU4NmYyOTMifQ"
+          "resource": "repo://CONTRIBUTING.md#L92-L105",
+          "version": "repo-lines-v1:sha256:30ec0295ff15183f0d2293395558d0245ff6210273b85e61ff90ddf85165a9a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMjFjMmFmNWUzNGFjM2M2NWVmYTk1NGY1ZmNiMDAzODQzZThiODU2ZGU2NDI3YWZlYTI3NmEyN2Q3MTIzYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4N2MyYjg5NzMzMDRhZjM4MzBkMDkwNDI5ZTRjMTgxNzhhNTNmNGZmMjQ3YTQ3ODZhMWIxYmE3ZDA3NGJiYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MjBiNzg4NmRjY2FkYTkwMzNkMjRhMTY1YjU3MGRjZGNkYWJmZmI3N2ViNzhiMWQyNmJiYzRiNzFjMmVjMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlNWMxNjk0ZWMyNmMwMGUyNzVkZDc2ZTI2MmIwYjhmM2U2MjA4NTNmMzFmZmU2N2RhZTFjNzNmMTZjZGQxNDkifQ"
+        },
+        {
+          "resource": "repo://deploy/sprite/deploy.sh#L58-L64",
+          "version": "repo-lines-v1:sha256:5f77985854cefa2b657c9d095ca9eb82212923e6866cdf6d16856605c02f7d26:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Y0NTAxNWY4OGE0NDUyODhlN2FjZjM3YzE0YjVjZTlkNjczOTViOWI5OWVlNDFmMDA4NDU5YTIwNTUyMTY4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjI5NDBjYzU1Y2ZjNDNjNDVhN2ExNWFkZDg5YjE0MzIxZDJkM2JhZDI2ODhhMDFmODIxMWI1OWE2YTIzY2YyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNjNGUxNjQzODU4YTlmN2QwYjYwMTdiZGE0ZjYzNGIyMzYyYTE4MTY1ZDA0ZTUzY2FhM2VkNTJmYWE5YzlmZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -71,8 +75,8 @@
       "statement": "McEmcomm.Application starts a one_for_one supervisor with PromEx, telemetry, Repo, DNSCluster, PubSub, TaskSupervisor, the MCP RateLimiter, then Health.Probe, RetentionScrubber and Aprs.Client gated by config flags (start_health_probe, start_retention_scrubber, start_aprs_client, disabled in test), followed by the Endpoint and a private Bandit Prometheus metrics listener.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/application.ex",
-          "version": "repo-file-v1:sha256:1dad618b9522b9ffdd0ae81a9e6c0dca7f15263c7ceafa1b6e03401ea98cf48e"
+          "resource": "repo://lib/mc_emcomm/application.ex#L9-L79",
+          "version": "repo-lines-v1:sha256:9b108d9b3b41ec43b4384fedd64bb0b693d5f65cf18e337bfb6358e80e6cbe5c:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMjBhMjg0NjJhZjg2M2FkNGZmMDBjNGJlMmZjZDA1YWNlZTA1YmIxZjRiYWFlMTYwNjAzODY1NjRhNGFlYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4M2VhNGZhYzM5M2IxOTM1NmRlODViY2QxZThhZTU3YWIwNDdkNjdlOWI2MjljMWRiOTcxZTMyYjkzZjNlYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjM2Y0ZTg1NGJmNjVlNGRlYmZkYTM2ZjRiZWNhYzQ2MDFmZDZiNGQwMGQ1NTI2NWE3NWRlZWRjYTRmZDljYjcifQ"
         }
       ]
     },
@@ -109,12 +113,12 @@
       "statement": "The sighting route /a/:public_id/s goes through the :sighting pipeline, which sets x-robots-tag noindex, requires an authenticated user, and then runs the RecordSighting plug before the LiveView so a logged-in visit is recorded from the disconnected request with the account that made it.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex",
-          "version": "repo-file-v1:sha256:ebc49e3e0244b3c2640cd506e767f23a883dc5fe01b8a1b564af6dd7086560c2"
+          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex#L1-L11",
+          "version": "repo-lines-v1:sha256:0a1d4232cce4346841a010553575a07069d610c261e80b9547ece37cc822f139:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2NDY2Zjg1YTMzODY4MmU2YjdlNTNhN2YyMzg2YTc3NmE3MzU4YzEzYzM3MTE2ZGU5ODIxZTE0MzJiZWNmNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4YmI2MWJlMTk2OGY4OGNiNmVhNTI4OWRiNGQ3MjU1NTRkYjZkYTljMGEyMjY4ZWRkZjc3ODJhZTU2Y2UyNTIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex",
-          "version": "repo-file-v1:sha256:6af00be13175314037150f7ac9d147c8bc796cb80740df7f0fff745c367e40fb"
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L53-L70",
+          "version": "repo-lines-v1:sha256:56d4193cf272f407823c289eed7d20878dfe18ee7c9ad8a8e7571970e6120feb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNjlkMmIxYmU4MzY5ZGFhZDdjZjMwNTk4MzhmMGY5NTRmZWVlMGY0NGZkOTZjYjM1ZjI2NmNmMDBiM2EzZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYzQyMjE3YTc2Y2UwY2EyYjVhYzljNjExNzZjM2E4N2RkMmI1NGJhNjE2YWY5NWI1YjBhY2VkMjQzMzNjMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNjlkOWMwYjA1MWJjYzMyNjJhOTYxNGE0ZGJjYjI2Yzk0NDY1NzcyZWE3ODQyZGRiYjMzYTA1OWZjMDYxMzkifQ"
         }
       ]
     },
@@ -147,26 +151,20 @@
       ]
     },
     {
-      "id": "claim_b3d2bad9e84042e7b0e2df178cdd9a3e",
-      "statement": "Fly deployment requires min_machines_running = 1 so background GenServers are not stopped, and every successful CI run on the default branch deploys through deploy.yml.",
-      "evidence": [
-        {
-          "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
-        }
-      ]
-    },
-    {
       "id": "claim_96dfce4eeb544b89957f65980850af83",
       "statement": "Member PII never renders on public routes; raw sighting telemetry is admin-only, gated at query and template layers, and nulled by the supervised RetentionScrubber after MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS (default 90).",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md",
-          "version": "repo-file-v1:sha256:7393d994c8ffbe8efce10b7f93aa438927186f93521382485938ce7187a09e1d"
+          "resource": "repo://CONTRIBUTING.md#L278-L278",
+          "version": "repo-lines-v1:sha256:9ddd0e6c66af3f374e0dd62a6896fb18812461198e5bd3e066801ff5155dd8a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRkZDBlNmM2NmFmM2YzNzRlMGRkNjJhNjg5NmZiMTg4MTI0NjExOThlNWJkM2UwNjY4MDFmZjUxNTVkZDhhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRkZDBlNmM2NmFmM2YzNzRlMGRkNjJhNjg5NmZiMTg4MTI0NjExOThlNWJkM2UwNjY4MDFmZjUxNTVkZDhhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFkZTc1ZjA4NjE1M2EwNDY5NDAzMjVjOWVmM2NiNzI1ZGQ5OWU4YzYxYjk4Zjk4YWU0MjUzZjRiMDRjZjdlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOThlNTVjYjNkMzFhYmExNjUyYjQ1M2Y3NGRjODY3ZTQ0MDNjZjM4YWM0MTczNzYwMzlmODQxYWY2YTQwMDZjNCJ9"
         },
         {
-          "resource": "repo://README.md",
-          "version": "repo-file-v1:sha256:663a7c5c361d5d90150390f1a92f8a27125684acc57daf8e8eeb6bf873686e8b"
+          "resource": "repo://CONTRIBUTING.md#L297-L305",
+          "version": "repo-lines-v1:sha256:b2c7fe05cf31cd749f6bfbd6cadefc97f5a775bd1f15123ce0b5da745f6dae92:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDIxZmRhM2FiNzM3YjI4YzMzODVhZjczZDQ0YTg0YzhkY2M0MTA4NGVkMGVhMGY4YjBlMjI5Y2M3MzZiNWNlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDAxNjdjY2Q2YjJhNWNjNDM1YjMyZmViZDdlYTYyNjQ0MDhhNDBkNTVmNjYxYjlmY2RjYTU1M2FkNTY2ZDE1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGY0YTc5YzA3Y2FkNzQwM2Y0NWEyNjFhZTNjZjU3NjFiZTQxM2EwZDc1NzhiOGNmNzE3YmVhZDQ4NmViOTk4OSJ9"
+        },
+        {
+          "resource": "repo://README.md#L40-L45",
+          "version": "repo-lines-v1:sha256:f48bdb1c0483da12f8157b998ab1fc237b5388a1bf9b04e768816a12e16b7d02:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5ZTlmNDU3YWI4Mzc0MjgzNmYzNWYxNWQyNmViYjlhYWMzMTg0ZmUzZDQ0MWY4MWVjNjViZTkxYmMxNjA3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTNkMjdhMzdlYzQxNjU4NTkwOWUwNWEzMTY3NjY1YmM0NDFkMDYyMTg4MDI0YTM0ZGUyZmY3ZDYyYWYxYTkwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgzMzk2OGU0YzIzMTA1ZTFjNjVlYjEyZGE0OTVhZmUwY2UyMDJjYWZjOGIyMWRhMGJjZDgwMDBiYTVjYzZiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTUzNzBiYTIzOTUzMTAwZWE3Y2M1NmNkYzE2MTk0NmIyY2ZjNDg0Nzk1YzE2ODc1NTNmMDJiYTUzYjBiZTg5ZSJ9"
         }
       ]
     },
@@ -189,10 +187,24 @@
           "version": "repo-lines-v1:sha256:5c1ce96f727d066f6f3a61ac21d158c3e24c593f33409c1a1950ae2989426179:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwM2JlMzgyM2FiZjI2MTliMTA0ZmY1MTE0NmI0NDUzYzA4OTA1NDI1ZTJjZGNlNTg2OGY4MzljMmViNTUxY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZTIwY2NlM2QzNDRiYjY5ZjIwOGVhMTg4ZGZlODllNWQ2ODExOWZjY2VmMGUzN2IwYTM4NTlhZmQxMjk2NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNDIyNTQzYjc5MjBmZmI3YWU2ODhhMjdjOTUyYTk0ZWJkZDQ3NzFhMWYwMTNhNGY5YmJhOWJiMWRmMDAzNjUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_98bef12fbf474a6eb8ec6d190f270a9c",
+      "statement": "Deploys are manual: merging to trunk deploys nothing, the stage Sprite is updated by an operator running deploy/sprite/git-push.sh, and test/deploy_workflow_test.exs forbids Fly references and automatic deploy triggers in workflows.",
+      "evidence": [
+        {
+          "resource": "repo://DEPLOY.md#L9-L15",
+          "version": "repo-lines-v1:sha256:db45e8cd8fed496e54aa8b5b0d3c5767661c2291d7d8f344e073402140958432:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWM3NTkyMGMxZWRkYTY4NGVjNWU3ZjY5YWM3ZWIxNGQxNDRhYjIzOGUyODQwYjAzMGZmZTc5YmU5ZDI4ZmRjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYxOWFiYzcxZmM1YzBhYmExZGIyYTQ5Nzk1YTNiZGFhZmYxZTIyNmJhZTlhMWM4Y2RjYzliOWFkYTU2NjY1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGM0YTAzYjJmOTFkNzMzNjQyNDkzN2NhNzBiZjY2ZjliZmIzNTVlZjU4MzliODE4ZWZkYjdlNWM1NmM2YTAwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGJmOWFiZDE1MzgyYjRlYTFkZjExMTBlMmFjNTc4M2JkN2MyZTljNmYzNjhkYTY2Yzc2MDlmY2Q4YmUxYzFkOSJ9"
+        },
+        {
+          "resource": "repo://test/deploy_workflow_test.exs#L1-L27",
+          "version": "repo-lines-v1:sha256:9493e8fa30f048014769e006915ca5c62bd966c48d9583d3b1bbdd0d6d101769:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNTE4NzIzYzA5ZWEwY2RlNWI3YTNkMDRjNTk1ZDYyNmZjOWJmMjU0ZGViZGRmNGZkYTk3MTFiMjExNjU3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-20T14:12:00.793Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

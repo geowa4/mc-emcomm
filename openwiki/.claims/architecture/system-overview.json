@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:206248ae6a912976535454e2bd29ec1ac1157b771b2eb2830027608f82215644",
+  "pageVersion": "sha256:c91786f062d59298ad6320d6a6d8e5677277a6870a07529d109dfbe7a010bed8",
   "claims": [
     {
       "id": "claim_6113aee6e0e342f6a7f492621f6ab571",
       "statement": "McEmcomm.Application starts a :one_for_one supervisor (McEmcomm.Supervisor) whose ordered children are PromEx, McEmcommWeb.Telemetry, Repo, DNSCluster, Phoenix.PubSub (McEmcomm.PubSub), Task.Supervisor (McEmcomm.TaskSupervisor), MCP.RateLimiter, then the config-gated singletons, then McEmcommWeb.Endpoint and a second Bandit listener serving McEmcommWeb.MetricsEndpoint on :metrics_port.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/application.ex#L9-L40",
-          "version": "repo-lines-v1:sha256:1c709b54c613731d4d867354770278be0eb1f2d0dc2a0fa9129a4f82dd72334e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMjBhMjg0NjJhZjg2M2FkNGZmMDBjNGJlMmZjZDA1YWNlZTA1YmIxZjRiYWFlMTYwNjAzODY1NjRhNGFlYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4M2VhNGZhYzM5M2IxOTM1NmRlODViY2QxZThhZTU3YWIwNDdkNjdlOWI2MjljMWRiOTcxZTMyYjkzZjNlYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmMDlhNjI3ZjU5NTkyMTI2NmU4MmJiNGRiZTk5NTg3YzlkMDE0MmY4ZjgzYjBiMjE4YmE2OGFkMDI3YzJlMTkifQ"
+          "resource": "repo://lib/mc_emcomm/application.ex#L9-L39",
+          "version": "repo-lines-v1:sha256:0ccc80a582766c73bf1c5a658bde22ddf518f56005e8db1a1b18a210ac921044:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMjBhMjg0NjJhZjg2M2FkNGZmMDBjNGJlMmZjZDA1YWNlZTA1YmIxZjRiYWFlMTYwNjAzODY1NjRhNGFlYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4M2VhNGZhYzM5M2IxOTM1NmRlODViY2QxZThhZTU3YWIwNDdkNjdlOWI2MjljMWRiOTcxZTMyYjkzZjNlYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2ZGViNTI4MzRhZDQ1NDgyODg3MGZjZmE3MTJkNWUxYmQxNTcwZTdlMDQyMGEwYWY4ZWY3NmRmZGUzMzllYTMifQ"
         }
       ]
     },
@@ -105,7 +105,7 @@
       "statement": "Side effects that must not fail the triggering request (approval, invitation and new-member emails, and Resend webhook persistence) are run under McEmcomm.TaskSupervisor.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L94-L115",
+          "resource": "repo://lib/mc_emcomm/members.ex#L92-L113",
           "version": "repo-lines-v1:sha256:373069e0d0fe8ee29648c7f0366bcc86432443fa984e9e37d82413b7595c8d66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlYzlhNDNmZTY1NGViMjkyNTljYWQ2OTNiODE1M2Y4NzgzN2I3Yzk5MDBhOGM4OGVlYjU4NTcyOGI3MTI4OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZjU1YjUzMTFiNjg0M2RmMmIyZTgxNWNjM2U3ZDEyN2FjNDhhODA2NTQwN2IxZTlkNTRhMTU1ZDBlZWEzM2UifQ"
         },
         {
@@ -116,15 +116,15 @@
     },
     {
       "id": "claim_01baf64bd6bb4d8b8fc99309f77f5ead",
-      "statement": "MCP.RateLimiter is a supervised GenServer that owns a node-local public ETS table of fixed-window per-minute counters (keyed by token id on /mcp and client IP on OAuth endpoints); being node-local, the effective limit scales with machine count during a blue-green overlap.",
+      "statement": "MCP.RateLimiter is a supervised GenServer that owns a node-local public ETS table of fixed-window per-minute counters (keyed by token id on /mcp and client IP on OAuth endpoints); being node-local, the effective limit scales with the number of app nodes while old and new instances overlap.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/application.ex#L20-L22",
-          "version": "repo-lines-v1:sha256:47285a4fd43b4b4a8beb2e6ca5bf43a3d4153be7e9f33370ec75dcfbb27ec12a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNiNzc4NGQzNWFkMTZiY2NiY2VkOWQyMDc4MTNlNjk4NmU3ZDVmM2U2NzViMTg4ZGFiZmQ3M2Q3ZjlmZjZmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E3YmFkNDVkODFkMjhmMzAwZTMyY2NiNGUyOWMxZDIxMGQ2YjkzM2YxZGZhNjZmZDQ0YzJkYjFjZmU0OGYxMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM1NDFmMzhlNmVhM2FmZTI3ZjI2NmUzM2Y4NTU4NzYxZDk3MzgyMmY3MzNhOTg1MDVkODNmNmIxMzJmMWYzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzAyYzgwYjcyYWZkNmRmMzRlNWFkZmU4OTQyNmEzMDlmZGE3MTNhNWE3ZjEwYmUxNzI2MmViZDJiYWUwZGUzMiJ9"
+          "resource": "repo://lib/mc_emcomm/application.ex#L20-L21",
+          "version": "repo-lines-v1:sha256:3d0ab2191d4e3d7f718c7ccf3abeebcc7bff4c201b8225487b69b15ad9a56dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNiNzc4NGQzNWFkMTZiY2NiY2VkOWQyMDc4MTNlNjk4NmU3ZDVmM2U2NzViMTg4ZGFiZmQ3M2Q3ZjlmZjZmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NkNjNkYjg1NjRlMjIzNjgyODk2NjA0OWFmYWUzOGRmNjhkZmY4MDcyMGJjYzgyMzZkOWMwODI3ZWNkY2VmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM1NDFmMzhlNmVhM2FmZTI3ZjI2NmUzM2Y4NTU4NzYxZDk3MzgyMmY3MzNhOTg1MDVkODNmNmIxMzJmMWYzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTMzYzM4NzRkMGFjYjEyMWVjNGEyMjAzN2I5YjhiZjVmOTQyZmM5NTQ5Yjc4MzcxMDUzYmRjMjhhNGRmODA3NiJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex#L1-L55",
-          "version": "repo-lines-v1:sha256:5dd99fd676042025e28b8ff3af7f3af157df014d625959678d5a6e2d33bdb455:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZTQ5NTczMmU0NGU0ZGQ2N2U2OWIyMDJlNjY2M2YzZDhiNTU0ZjQ2OTg2ZjBlMjVmMTQwMGMxMjUxYTdiOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYTlhOWY4ZTRkNjg4OTdmYmIxYzExZGUzNWI0N2NkODIwYWUwM2JhNDZlMmJiNDljNjZkOGEzYjVhMDMzZGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkYjQ0NjQzM2M1MjAyY2IxMTFlZmNiMmViMmViNmRmZGRhN2Q4ZDIwMTU5NTE0Y2I3Mzc5MWJmNjk5ZWM4ZGYifQ"
+          "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex#L1-L12",
+          "version": "repo-lines-v1:sha256:cc2a7a65d268ec56031d1af26a1aa664b02d49bd45fa77c2bf3f87b1eb371241:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZTQ5NTczMmU0NGU0ZGQ2N2U2OWIyMDJlNjY2M2YzZDhiNTU0ZjQ2OTg2ZjBlMjVmMTQwMGMxMjUxYTdiOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZjFiNjAyN2RiZDhjMDMzNjgzYWUxZTllOTRmZjg5YTRlZjczNGU4NGZhNzUwMjFlMzhlMGU5OGVkMTlkNDIifQ"
         }
       ]
     },
@@ -189,12 +189,12 @@
       "statement": "Technology constraints: Bandit is the only web server (wired via Bandit.PhoenixAdapter), Req is the only HTTP client (httpoison, tesla and httpc forbidden; Swoosh uses the Req API client), there is no Oban or other background job framework (periodic work is supervised GenServers on timers), and there is no Node toolchain (esbuild and Tailwind run from Hex packages). hackney is not a direct dependency in mix.exs; it appears in mix.lock only as an optional dependency of Swoosh.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L7-L11",
-          "version": "repo-lines-v1:sha256:0d6f0d94cd166aaaa335bf4ed752129c8c53d02ab1c47b48f6fc143f8ae7a423:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI1OGM0MDVmM2NkNzBlYTAxOTMxZDBhOTIzNzQ0NDg1Y2E1YmYwOGI5NWI1YjNhMzg2OTk5NWIxYmFhMjk2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWIxY2FmZTg5Y2JjNzgyMTgxZTE5YTAxZTNiZmNhMGMwMjdlNjJmNGFmMDQyYWY3MzA2NGIwODA0MWVjY2E1NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg2NjA4M2U2OWMzNDk1MWIxYmU4NDJjNTRmYmI2NTU4NmU0NTQyYjQwZTIyYWZhMTFkOWRiYWFhMWE0MjY4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTBlYjU1Yzc2Y2RjMjc3MDcyMjYyOWFjODRmYjk2MWQ4MWIyNThmNGFlYzM1OGUzODVlMjRmZTBkMGNjZWE0YiJ9"
+          "resource": "repo://AGENTS.md#L7-L10",
+          "version": "repo-lines-v1:sha256:05067040322b5634d0c71167f47dfaea2199242fc6f8bb1b2175a810dc05f4db:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI1OGM0MDVmM2NkNzBlYTAxOTMxZDBhOTIzNzQ0NDg1Y2E1YmYwOGI5NWI1YjNhMzg2OTk5NWIxYmFhMjk2OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTc2NDFhMzU5NWI1OTY2YzI5NGNiNmI2OTA5NmFhY2Y0ODg5YmMyMTMwOWQwMGUxM2E0NjA3MjExNjdkYmYwYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjg2NjA4M2U2OWMzNDk1MWIxYmU4NDJjNTRmYmI2NTU4NmU0NTQyYjQwZTIyYWZhMTFkOWRiYWFhMWE0MjY4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTBiYmFmNDBkMzQyOGY3YWExOWY0ZTAyYzI0Y2NiMzRiNDRjOWNjYWZiYzZkMjg3ZGU2ZTlkOTFkNjgzZTNkNCJ9"
         },
         {
           "resource": "repo://SPEC.md#L30-L30",
-          "version": "repo-lines-v1:sha256:6e8e6de1efc9b31fac544af5cf58f4a98a2d097aba4e0da76ea8d2eeed2320da:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU4ZTZkZTFlZmM5YjMxZmFjNTQ0YWY1Y2Y1OGY0YTk4YTJkMDk3YWJhNGUwZGE3NmVhOGQyZWVlZDIzMjBkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU4ZTZkZTFlZmM5YjMxZmFjNTQ0YWY1Y2Y1OGY0YTk4YTJkMDk3YWJhNGUwZGE3NmVhOGQyZWVlZDIzMjBkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2YwNmU0MjY2MTZlYWMyMzM5NDViMTQzYTFiNmZlNzI1ZGNlMTA4YzM3MzMyZGRmYTkwY2ZlNzQyMmE1NTQ1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjVlYWRlZjdhYTM0NWRiZWNmNmJjZTc0MDZmOTZiOGYwY2IwNzVhNGYwYzdjY2M0MGY3ZjZjMDBmNjM1MGNjNSJ9"
+          "version": "repo-lines-v1:sha256:6e8e6de1efc9b31fac544af5cf58f4a98a2d097aba4e0da76ea8d2eeed2320da:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU4ZTZkZTFlZmM5YjMxZmFjNTQ0YWY1Y2Y1OGY0YTk4YTJkMDk3YWJhNGUwZGE3NmVhOGQyZWVlZDIzMjBkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmU4ZTZkZTFlZmM5YjMxZmFjNTQ0YWY1Y2Y1OGY0YTk4YTJkMDk3YWJhNGUwZGE3NmVhOGQyZWVlZDIzMjBkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWZkN2I0ZmVmNDM2MDIzMDRkYjAxOGEyNzFmYWEzZmRkNDNhMGNmNjg5MDRmNTJmMGVkYWJiMDllY2Y2NTE2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjVlYWRlZjdhYTM0NWRiZWNmNmJjZTc0MDZmOTZiOGYwY2IwNzVhNGYwYzdjY2M0MGY3ZjZjMDBmNjM1MGNjNSJ9"
         },
         {
           "resource": "repo://config/config.exs#L26-L32",
@@ -367,10 +367,32 @@
           "version": "repo-lines-v1:sha256:9f961b85330c0472699ba2bc2a717d9f898707bab509c841b0530caa436b2f40:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ODkwMDZmYzljMDY5Nzk3N2MyNzUxOGM3NzA2MWQ5MmIwN2UxMzIyM2IxZGYwYzQ4YjAyZWM1YmIyYjMxMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMThmM2Q4ZDNhNWRjYzM3NzIwMGY0YzllNjcwZjEzZjM5ZDBjMzRjZGYwODMyZDM5MTMzOWJlNTJmMzNhM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNmQ2ODgzZWZhYjk0OWIxMTllMjZiOWY3NTM4NmI2ZWZiN2JlZThlZDE5ODgzYTljZmVlYjAxMzIyNjM5YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYwMzY2Mzk4ZDM3MzBkNGViZjJhOTFmNDdlYzRkMjBkNDNiMjhmZTJkZDRlOWQ5YTk1OGMyYmZkN2IyMWQ3ZTMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ba3642e09c204e83bf9102ce9e808f8a",
+      "statement": "The toolchain is pinned to Elixir 1.20.5 and Erlang/OTP 29.2 in mise.toml, and CI, the Dockerfile and the Sprite provisioning script use the same versions.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L30-L34",
+          "version": "repo-lines-v1:sha256:6aa65ea367a660c319a97bde6e02304735b55686f58075aea82bbdbd9d89dc66:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWNhY2Y0OWJhNjBkZGU3ZDU1MTU0MmJlOTY1YTVlNzcwYWNiNDVmOWMyNzVjMWUwNmZiMjgwZDVkYzc2MTIwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNmYzM0Mjg2YjcyYTI5NWMzNDZmZGFiZmI3MTJiMTYwOGU2MjhmNWY5ZThlNzFlZmIwZTQ1NjY1YTk1N2E1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJmOTA0YjA1YmNlY2U1OTFkOWMyNGEwZjA3Y2JkY2E2NzBkYTgyNDdkN2M5OWYzYzQ4YmM1NDI0ZTU0MDMzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc0MGU3ZTMwNGU4MTgzOWQ1ODAwOTRlNzU5MTljMTA1ZGMzNzkzYTQyYmNiODgzMTcxZDQ0ZjEzNTY5MWQ5NiJ9"
+        },
+        {
+          "resource": "repo://Dockerfile#L20-L21",
+          "version": "repo-lines-v1:sha256:8735b09f9b3bec940af2e7ac70b5cd422d0785e404ea714a56243c18ea3c449e:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRjY2Q4MDE2Mjk4ZmU5ZTUwYzBjMTk2NjgzM2Y2YjRlOTRjOWM5ZDg1MDY1OWMxMDkyYjY5YTRiYjdjYjMzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjUyYTk3ZDhmZDg5ZGFkZjkxNGIxMDJiMjkwYWU1NzYyMzM3ZmI5YzM3OGZmZDA3ZDgzMGQ4YWJkYjNkYmZkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjJjMDc3ZmUxOTEwOGIxNTIxZDUwYWFlOWQwYmQ1MGJmMTk2MDEwNDBkYzg5MzY2NmJmNTJhMjllOGE4Nzc0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2MzYWNlNDA4NDJmYjZkNjBjNDYzMzUxY2I4YWE2YWMwNjZhZWUxOTEzM2UyOThjZWU0N2M0NGUzNWUwZGQ3YSJ9"
+        },
+        {
+          "resource": "repo://deploy/sprite/provision.sh#L12-L14",
+          "version": "repo-lines-v1:sha256:3e5897a50cae871f72620d9c447a53f6d79974c543c26e8ac783a9bb25223cd6:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE2MDdhMmFhZDYxNGUyYjA1MDQ4OTg1NjI0N2I4YTdhNjE2M2Y3YzdiZGUwNmEwOTAwNDkzMDczN2VmN2U4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWUxODNmODM1Mzk4NDZiOGU1MzlmYjc1MGViMzQ5YmE0MmM4OTZmMjg3MDM5MjIxMGMxMTY4MDg3YzFlMWI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWY1NzFhMTRiYzc3OTZmYjMzYzU1ODkzOTQzMmZhZWNlYTE1NzkyNTNkNWM0MGVjMTM4ODRiNWViYzZkNjFhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2IxODI1NjEyYmQ3MGRjMjYzNTc1YmIwOWE4NWVkYzFjYzQwYTUwZjA1ZWYzMmY3YzhlZGI5MWQ5OTU4MjAxNyJ9"
+        },
+        {
+          "resource": "repo://mise.toml#L1-L4",
+          "version": "repo-lines-v1:sha256:1b356a794e56ec47d305bd40e701adc454cd1ae756ef154b0baacaced201d1b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNmJlYTA1ZmU1MGE3M2E2NDVkOGZiMTJkYzI4MmYyNTM2MzQ0MzI2NmQ5MDE3MzcyZWFmODg0NTk0NjM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg0ODlmYWM0MzVlNDQzZmIyYjFjMTZmOGVlMWFiOGMxMDM5NzQ1MjExNDQxZDRhMjlmMDE5NTkzNjQ5M2I2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThiMDYxYmY2OTk1YjgxNjQ5MDlkOWFiMGE3YjgzZWQ3OWYwMTAxNTQ5NWViOThiYTA2YTgzZDFhMGNiYjI2NCJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

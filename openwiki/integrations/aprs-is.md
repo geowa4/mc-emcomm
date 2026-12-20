@@ -4,15 +4,15 @@ title: APRS-IS Integration
 description: How McEmcomm keeps one receive-only APRS-IS TCP connection, including env-var configuration, idle versus connected behavior, debounced filter updates, reconnect backoff, and how to test it against a fake server.
 tags: [aprs, aprs-is, tcp, genserver, net-logger, configuration, reconnect, testing]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
-  - id: openwiki-source-50b78d4ee333d20a569d0118
-    resource: repo://fly.toml
+  - id: openwiki-source-350ce89cd15e58571e522afa
+    resource: repo://deploy/sprite/app.service
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
   - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
@@ -31,11 +31,13 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
   - id: openwiki-source-31fbaa3e8a724cc3176174ad
     resource: repo://test/mc_emcomm/aprs/client_test.exs
   - id: openwiki-source-c445b1cac273290deae40632
     resource: repo://test/mc_emcomm/net_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # APRS-IS Integration
@@ -73,11 +75,11 @@ generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
 - `start_link/1` options override the config (`:host`, `:port`, `:call_sign`, `:passcode`, `:radius_km`, plus `:refresh_ms`, `:connect_timeout_ms`, `:idle_timeout_ms`, and `:name`). This is what the tests use. Note that the option is `:host` while the config key is `:server`.
 - Other deployment settings are covered in [Deployment and configuration](../operations/deployment-and-configuration.md).
 
-### Single always-on machine
+### Single always-on instance
 
-The client is started by the supervision tree in `lib/mc_emcomm/application.ex`, unless `:start_aprs_client` is false (`config/test.exs` sets it false). It runs as an ordinary in-process child, so the app must stay running on an always-on machine. `fly.toml` sets `min_machines_running = 1` and a comment there notes that auto-stop would otherwise stop background work. If the machine were stopped, no packets would arrive and no check-ins or pin moves could be recorded.
+The client is started by the supervision tree in `lib/mc_emcomm/application.ex`, unless `:start_aprs_client` is false (`config/test.exs` sets it false). It runs as an ordinary in-process child, so the app must stay running continuously (`SPEC.md` §16 lists the APRS client among the background processes that require it). On the Sprite stage the release runs as the systemd unit `app.service` with `Restart=always`, enabled at boot. If the app were stopped, no packets would arrive and no check-ins or pin moves could be recorded.
 
-Deploys are blue-green (`strategy = "bluegreen"`), so two instances briefly run and both receive the same packets. `record_aprs_position/1` is idempotent: it handles each net in its own transaction under a row lock on the session. Two instances, or a packet racing `end_session/1`, converge on one row and never revive an ended net.
+If two instances ever run at once (the module doc still describes a blue-green overlap; the single-node stage deploy instead restarts in place), both receive the same packets. `record_aprs_position/1` is idempotent: it handles each net in its own transaction under a row lock on the session. Two instances, or a packet racing `end_session/1`, converge on one row and never revive an ended net.
 
 ## What the filter contains
 

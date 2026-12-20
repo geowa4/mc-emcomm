@@ -4,11 +4,13 @@ title: "Workflow: QR Scan to Attendance"
 description: End-to-end trace of a QR scan on /a/:public_id/s through the login requirement, the RecordSighting plug, the SightingLive.Show mount, the SightingClient JS hook, form submit, geofence matching and automatic operation attendance.
 tags: [sightings, qr, geofencing, attendance, liveview, workflow]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-29T21:28:57.497Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js
+  - id: openwiki-source-284e686492738056ea4790fc
+    resource: repo://lib/mc_emcomm_web/client_ip.ex
   - id: openwiki-source-53790c3b52da7483031fb550
     resource: repo://lib/mc_emcomm_web/live/sighting_live/show.ex
   - id: openwiki-source-787fce8939160df205e10e29
@@ -25,7 +27,7 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-11-29T21:28:57.497Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 # Workflow: QR Scan to Attendance
@@ -84,7 +86,7 @@ The route `live "/a/:public_id/s", SightingLive.Show` sits in its own scope. Tha
 2. If the asset is missing or retired (`active: false`), it writes no row. It also deletes `sighting_id` and `sighting_session_token` from the session. This stops the LiveView falling back to a sighting left over from a previous scan.
 3. Otherwise it generates a 24-byte random `session_token` and calls `Sightings.record_visit/2` with the logged-in user. The row stores:
    - `user_id`, set on the struct from that user and never cast from attributes;
-   - `remote_ip`, taken from `fly-client-ip`, then the first `x-forwarded-for` entry, then `conn.remote_ip`;
+   - `remote_ip`, from `McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true)`: `cf-connecting-ip` only when the socket peer is loopback (the stage's Cloudflare Tunnel daemon), then `fly-client-ip`, then the first `x-forwarded-for` entry, then `conn.remote_ip`;
    - `fly-region`;
    - `user-agent`, the `sec-ch-ua*` client hints, `accept-language` and `referer`, all stored raw. Nothing parses the user agent and there are no browser, OS or device columns.
 4. It stores `sighting_id` and `sighting_session_token` in the plug session. Both the disconnected and the connected LiveView mounts receive that session.

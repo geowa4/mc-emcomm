@@ -1,11 +1,11 @@
 ---
 type: operations guide
-title: CI and Continuous Deployment
-description: How the GitHub Actions CI workflow (test and dialyzer jobs), the Fly.io deploy workflow and its trigger guards, the scheduled OpenWiki update workflow that commits regenerated docs and a static docs/ export straight to trunk through a Workload Identity Federation proxy for the Claude API and then asks GitHub Pages to rebuild, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
-tags: [ci, github-actions, deployment, fly-io, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
+title: CI and Deployment Guards
+description: How the GitHub Actions CI workflow (test and dialyzer jobs), the repository lint that forbids any automatic or Fly.io deploy workflow (stage deploys are manual), the scheduled OpenWiki update workflow that commits regenerated docs and a static docs/ export straight to trunk through a Workload Identity Federation proxy for the Claude API and then asks GitHub Pages to rebuild, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
+tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-20T14:12:00.793Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -19,8 +19,6 @@ sources:
     resource: repo://.github/scripts/anthropic-wif-proxy.mjs
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
-  - id: openwiki-source-6766b7a0c14857435d2077c9
-    resource: repo://.github/workflows/deploy.yml
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
   - id: openwiki-source-e119253b3c3737247dc63f2a
@@ -29,35 +27,38 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-a2371d6362e5db4bc834ad03
     resource: repo://CLAUDE.md
-  - id: openwiki-source-bb1ebe868e35e9e500714501
-    resource: repo://Dockerfile
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
+  - id: openwiki-source-0b46acb4867edef7e9e93db4
+    resource: repo://deploy/sprite/git-push.sh
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-20T14:12:00.793Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
-# CI and Continuous Deployment
+# CI and Deployment Guards
 
-The pipeline has three layers that are intentionally kept in sync, plus an independent documentation workflow:
+The pipeline has these layers, plus an independent documentation workflow:
 
 1. **`.github/workflows/ci.yml`**: the authoritative gate, with a `test` job and a `dialyzer` job.
 2. **`mix precommit` / `mix prepush`** (defined in `mix.exs`): local mirrors of CI, wired to optional git hooks in `.githooks/`.
-3. **`.github/workflows/deploy.yml`**: a Fly.io deploy that runs only after CI succeeds on the default branch (or by manual dispatch).
-4. **`.github/workflows/openwiki-update.yml`**: a scheduled workflow (a `check` job gates an `update` job) that regenerates the `openwiki/` docs, exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. It is not part of the CI-to-deploy chain. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
+3. **No deploy workflow.** The former Fly.io `deploy.yml` was removed. Stage deploys to the Sprite are manual (an operator runs `deploy/sprite/git-push.sh`), and `test/deploy_workflow_test.exs` fails CI if a workflow reintroduces Fly or an automatic deploy trigger. See [Deployment and Configuration](deployment-and-configuration.md).
+4. **`.github/workflows/openwiki-update.yml`**: a scheduled workflow (a `check` job gates an `update` job) that regenerates the `openwiki/` docs, exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
 
-For runtime configuration and Fly specifics, see [Deployment and Configuration](deployment-and-configuration.md). For the test suite itself, see [Test Strategy](../testing/test-strategy.md). For a contributor-facing "what to run before a change" list, see [Change Checklist](../workflows/change-checklist.md).
+For runtime configuration and the stage host, see [Deployment and Configuration](deployment-and-configuration.md). For the test suite itself, see [Test Strategy](../testing/test-strategy.md). For a contributor-facing "what to run before a change" list, see [Change Checklist](../workflows/change-checklist.md).
 
 ```mermaid
 flowchart LR
   Push[push to main/trunk or PR] --> CI[CI workflow]
   CI --> Test[test job]
   CI --> Dia[dialyzer job]
-  CI -->|workflow_run completed| Deploy[Deploy workflow]
-  Manual[workflow_dispatch] --> Deploy
-  Deploy -->|guards pass| Fly[flyctl deploy --remote-only]
+  Operator[operator runs git-push.sh] --> Hook[Sprite post-receive hook]
+  Hook --> DeploySh[deploy/sprite/deploy.sh]
 ```
+
+CI and the stage deploy are not connected: a green CI run deploys nothing, and nothing checks that a pushed commit passed CI. The operator chooses what to push.
 
 ## CI workflow (`ci.yml`)
 
@@ -65,7 +66,7 @@ flowchart LR
 
 ### `test` job
 
-The job runs on `ubuntu-latest` with `MIX_ENV=test` and a `DATABASE_URL` pointing at a service container. The container is `postgis/postgis:17-3.5`, so geofence tests run against real PostGIS, not a mock. Toolchain is pinned through `erlef/setup-beam` (Elixir 1.20.3, OTP 28.3), and `deps` and `_build` are cached keyed on `mix.lock`.
+The job runs on `ubuntu-latest` with `MIX_ENV=test` and a `DATABASE_URL` pointing at a service container. The container is `postgis/postgis:17-3.5`, so geofence tests run against real PostGIS, not a mock. Toolchain is pinned through `erlef/setup-beam` (Elixir 1.20.5, OTP 29.2, matching `mise.toml`), and `deps` and `_build` are cached keyed on `mix.lock`.
 
 Steps run in this order, and any failure fails the job:
 
@@ -128,43 +129,18 @@ Hooks live in `.githooks/` and are opt-in. Enable them with `git config core.hoo
 
 Both use `set -e`, so the first failing command aborts the commit or push.
 
-## Deploy workflow (`deploy.yml`)
+## Deployment guard (`test/deploy_workflow_test.exs`)
 
-Continuous deployment to Fly.io is **inert until the repository is configured**. It needs a repository variable `FLY_APP` (the app name) and a secret `FLY_API_TOKEN` (a deploy token scoped to that app). The details are in `DEPLOY.md` under "Continuous deployment". The app name comes from the variable, not from `fly.toml`, so the rename task does not need to edit the workflow.
+There is no deploy workflow in `.github/workflows/`. The Fly.io deployment (`deploy.yml`, `fly.toml`, `rel/env.sh.eex`) was removed when the stage moved to a Sprite, and CI keeps it from coming back. `test/deploy_workflow_test.exs` is a repository lint rather than a unit test, run as part of `mix test`:
 
-### Triggers
+- **No Fly references.** Every `.github/workflows/*.yml` file (and there must be at least one) is refuted to contain any of `flyctl`, `FLY_APP`, `FLY_API_TOKEN`, `fly.toml`, `fly.dev`, or `dev.monroecountyemcomm.org`. Comments count, because the test scans the whole file contents.
+- **No automatic deploys.** Any workflow whose file name matches `deploy*.yml` must not list `push`, `workflow_run`, or `schedule` as a trigger under its `on:` block. A future deploy workflow may therefore only be `workflow_dispatch` (manual).
 
-- `workflow_run` on workflow `CI` with type `completed`.
-- `workflow_dispatch` for manual deploys.
-
-### Guard condition on the `deploy` job
-
-The job's `if:` requires `vars.FLY_APP != ''` and then one of:
-
-- `workflow_dispatch` (any selected ref, bounded by the `production` environment's deployment branch policy), or
-- a `workflow_run` where all four hold: the CI event was `push`, the head repository is this repository, the conclusion was `success`, and `head_branch` equals the repository default branch.
-
-The comments explain the reasoning. `workflow_run` runs with this repository's secrets whatever triggered CI, and a fork's pull request reports the fork's branch name, which could be anything. So `head_branch` alone is insufficient. Requiring a push event from the same repository rules forks out. A CI run for a pull request therefore never deploys.
-
-### Execution
-
-1. The job runs in the `production` environment with URL `https://<FLY_APP>.fly.dev`. `FLY_APP` and `FLY_API_TOKEN` are exposed as env vars.
-2. The `Require FLY_API_TOKEN` step fails fast with an error annotation if `FLY_APP` is set but the token is missing.
-3. `actions/checkout` uses `ref: ${{ github.event.workflow_run.head_sha || github.sha }}`. `workflow_run` would otherwise check out the default branch, and this makes it deploy the exact commit CI verified.
-4. flyctl is installed via `superfly/flyctl-actions/setup-flyctl`, pinned to a commit SHA rather than a tag.
-5. `flyctl deploy --remote-only --app "$FLY_APP" --build-arg GIT_SHA="$(git rev-parse HEAD)"` builds on Fly's remote builder and passes the commit SHA into the image build. The `Dockerfile` declares `ARG GIT_SHA=unknown` in its final stage and bakes it into `ENV GIT_SHA`, so the version stays correct across rollbacks; the app exposes it at `/healthz/version` and as the OpenTelemetry `service.version`. The image is a two-stage build (a `hexpm/elixir` builder that runs `mix release`, then a slim Debian runner that runs `/app/bin/server` as `nobody`).
-
-### Concurrency and permissions
-
-`concurrency.group: fly-deploy` with `cancel-in-progress: false` serializes deploys. A queued deploy waits instead of cancelling the running one, because interrupting a blue-green rollout leaves both colours up. The workflow token has `contents: read` only. Deploy authority comes from `FLY_API_TOKEN`.
-
-### Rename-safety test
-
-`test/deploy_workflow_test.exs` is a repository lint rather than a unit test. It reads `.github/workflows/deploy.yml` and refutes that it contains any rename placeholder (`McEmcommWeb`, `McEmcomm`, `mc_emcomm`, `mc-emcomm`). The reason is that `mix mc_emcomm.rename` would silently leave a hard-coded placeholder behind. If you need an app-specific value in the deploy workflow, take it from a repository variable or secret, as with `FLY_APP`. Note that comments count, because the test scans the whole file contents.
+The test replaced the earlier rename-placeholder lint that guarded `deploy.yml`.
 
 ## OpenWiki update workflow (`openwiki-update.yml`)
 
-This workflow keeps the generated `openwiki/` wiki current without a human running the CLI. It is independent of `ci.yml` and `deploy.yml`: it does not trigger on pushes, and it does not deploy itself.
+This workflow keeps the generated `openwiki/` wiki current without a human running the CLI. It is independent of `ci.yml`: it does not trigger on pushes, and it deploys nothing.
 
 **Triggers, permissions and concurrency.** It runs on `workflow_dispatch` and on a daily cron (`0 8 * * *`). The `openwiki-update` concurrency group has `cancel-in-progress: false`, so overlapping runs queue instead of cancelling each other. Unlike the other workflows, the token has `contents: write`, because the job commits and pushes to `trunk` directly (there is no `pull-requests` permission any more), `pages: write`, so the job can ask GitHub Pages to rebuild after it pushes, and `id-token: write`, so the job can request a GitHub OIDC token that the Claude API exchanges for a short-lived access token (Workload Identity Federation). The permissions are declared at workflow level, so both jobs below get them.
 
@@ -235,12 +211,12 @@ OpenWiki accepts only a static `ANTHROPIC_API_KEY`, while the Claude API is reac
 - The `mix usage_rules.sync --check` drift guard in `ci.yml` (and in `prepush.ci`) compares the usage_rules-managed section as configured by `usage_rules/0` in `mix.exs`. It targets `AGENTS.md` with `usage_rules:all`, `phoenix:all` and `~r/^phoenix_/`. After a dependency change, run `mix usage_rules.sync` and commit the result; do not edit inside the managed markers by hand.
 - The bridge check requires `CLAUDE.md` and `GEMINI.md` to each contain a line that is exactly `@AGENTS.md`. `CLAUDE.md` currently consists of just that line, which is why the update workflow stages `CLAUDE.md` when present (an OpenWiki run may touch it) and why a run that rewrites it must keep the bridge line.
 
-Since the workflow now pushes straight to `trunk`, the bridge and drift checks do not gate its commits ahead of time (there is no pull request to run `ci.yml` against). A bad `AGENTS.md` or `CLAUDE.md` rewrite would surface only afterwards, so keep the generated block outside the usage_rules markers and the bridge line intact. Note also that pushes made with the default `GITHUB_TOKEN` do not start new workflow runs under GitHub's rules, so such a commit would not by itself trigger CI, the CI-chained deploy or a Pages build. That is why the workflow requests the Pages build explicitly.
+Since the workflow now pushes straight to `trunk`, the bridge and drift checks do not gate its commits ahead of time (there is no pull request to run `ci.yml` against). A bad `AGENTS.md` or `CLAUDE.md` rewrite would surface only afterwards, so keep the generated block outside the usage_rules markers and the bridge line intact. Note also that pushes made with the default `GITHUB_TOKEN` do not start new workflow runs under GitHub's rules, so such a commit would not by itself trigger CI or a Pages build. That is why the workflow requests the Pages build explicitly.
 
 ## Operational notes and failure modes
 
-- **Deploy did not start.** Check, in order: `FLY_APP` is unset, CI was triggered by a pull request or a fork, CI concluded with something other than `success`, or the branch is not the default branch. Each makes the job skip silently, not fail.
-- **Deploy fails immediately with a missing-token error.** `FLY_APP` is set but the `FLY_API_TOKEN` secret is not.
+- **Merged to trunk but stage did not change.** Expected: nothing deploys automatically. Push the commit to the Sprite with `deploy/sprite/git-push.sh` (see [Deployment and Configuration](deployment-and-configuration.md)).
+- **`McEmcomm.DeployWorkflowTest` fails.** A workflow mentions a forbidden Fly token, or a `deploy*.yml` workflow gained a `push`, `workflow_run` or `schedule` trigger. Remove it; deploys stay manual.
 - **CI passes locally but fails remotely.** The likely causes are that `prepush.ci` has drifted from `ci.yml`, or that you ran only `precommit`, which skips audit, sobelow, usage_rules, coverage and dialyzer.
 - **CI-only failures after dependency changes.** Run `mix usage_rules.sync` and commit the result, and `mix deps.unlock --unused` for lock cleanup.
 - **OpenWiki run red or no docs commit.** If the proxy step fails, check that the four `ANTHROPIC_*` repository variables are set and match a federation rule in the Claude Console (there is no `ANTHROPIC_API_KEY` secret to check). A failed generation pushes nothing, so rerun the workflow. A rejected `git push` means `trunk` advanced during generation; rerun rather than force-push. "No OpenWiki changes" in the log is a normal success. If the `update` job shows as skipped, the `check` job found no changes outside `openwiki/` and `docs/` since the commit recorded in `openwiki/.last-update.json`; this is also normal. If the site looks stale after a green run, check that GitHub Pages is enabled (otherwise the rebuild step is skipped) and rerun, since the rebuild request is made even when nothing was pushed.

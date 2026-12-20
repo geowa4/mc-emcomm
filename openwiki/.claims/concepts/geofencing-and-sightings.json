@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:33c6bb7b869b5ca61afe46aca2422bbd58662eef1bd2766890aab9ba7b605915",
+  "pageVersion": "sha256:3a3b05120693e7c7e4e64d59f246d5063bd041fdbbba06d426d6af34f45eba32",
   "claims": [
     {
       "id": "claim_6e2bf84b179c468283a4b823ef32d986",
@@ -25,8 +25,8 @@
       "statement": "RecordSighting runs only for a logged-in user and writes no sighting row, clearing any sighting from the session, when the asset is unknown or inactive; otherwise it creates the row for that user with a random 24-byte session token and stores sighting id and token in the plug session.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex#L20-L69",
-          "version": "repo-lines-v1:sha256:83fac79a55a9091b6ca73a9c239ab9a92116cfc96a335bd2961ec68a6d74b24f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZWQzM2NlMzM0Mzg4MTE2OWRjZTEyYTg4MDllNjVkYTAzZmNhZDAzMjRkZTQxNGE1NTM2NzIxYjhkMTQ1OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxMzAzMWM0ZWNhZWQ3YjMwYjJjMWNmMDBjNzc3NjEyZjRmYWIyZjk5OTdlZDc5OGIwYjU0OTUyMmM1Y2RjODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MDZjOTIwOWVlZTAyNWM1YTZhYmQ2ZTQwMjUwZDI3MjMxYWJhYjVmNzU2Y2U3OTI0MTFlMDk2MDI1ODBmMTEifQ"
+          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex#L22-L68",
+          "version": "repo-lines-v1:sha256:bdf0dce3c6388a84b75532d8f9ef8024bda217b8a011c7dcb7cfe4b411aa9bf3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmMGYyZjIxZGJhZDI2OTAzNjUzYThmOWYyZGVhYzBjZGU5MTJiYjg1MWJlODUxZWIyZWViNjIzNmMzNzg1YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZmFmZGY4NWEwNGNhMzEwYzM2MDc1ZjA0ZjU3M2VmMTlmMzc4Nzk2MDc0NjM2ZjVhNzU0ZWY3NDEwMzE1MzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczMDVmNDBlZDcyMTZmZWQ3YTk3MDYwNzA4ODEyMWI5M2NiMTNjZTBlZTU4OTQzNDIwMjM5NTJhZWYwODJhMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhM2E0ZDNiYmVhNDIyNDk1OTRkNGY5MzIwYzVlYjJjYmNjYmUyNDY4ZWNhYTU2YjllZmMxNzFjNzI3YWJjMDkifQ"
         }
       ]
     },
@@ -113,7 +113,7 @@
       "statement": "Admin-only sighting columns (the visiting account, identity/visit, client env, geolocation) are excluded at the query layer: list_for_asset_member_view selects a fixed field list and only submitted sightings, while list_for_asset_admin_view returns full rows with user and member preloaded; InventoryLive.Show chooses the projection by admin scope and only admins get map markers.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L166-L185",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L162-L181",
           "version": "repo-lines-v1:sha256:76480bb3163b238512d67dd78e2dca7b2456fb0ff3b981f53f4879ec9cac9eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0YjVmZGZhZDdmYWVjNGRiMTVkZTA2OWM2Y2FmNmZlMThjMTgxMDcyNDA4ZmI1YTNmM2VkMjNmYzk1ZTJjZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMDc4YmY5NDhkMTRjNTE5YmFjMjM5YjFhZDMxNmVlYThhMTEyNzY1ZWZkZjdkYTYwOThjMTJhNzg5ZmU3ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
         },
         {
@@ -131,7 +131,7 @@
       "statement": "Admin map data comes from list_located_for_asset (only sightings with a point, newest first, with mutually exclusive limit or since options) and last_seen_on, which the inventory page uses as the default map day.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L192-L225",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L188-L221",
           "version": "repo-lines-v1:sha256:b65b4607ca18a1caa2456ed0cf0b883b6138e314820f1a1dce27b053b8d20c29:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlYmZjY2U4NzdhN2I1ZDNkMmQzZThhNTU0MDlhNjYwYzg3ODc0MjdmMDhkOTg0N2VlZGE0M2M0NjdmNjc4M2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOGRlNzA5N2I5N2U2MmVkOTNhNTA4N2UzZDYzNDYyNjE1NGQyYzgyYTRkYTZhMmRiMWI2NjM1N2ZlODRiNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxMTdjN2NlNTM2YzlhNTg2ZDkyOGNlYzA4MGE1YjRhZmEzYjE0YWY5OWI3ZjMyYTlkYzMyZmRlZmU2ZjYxN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMTMwYjgyYWQ2OWYwNzA5NDVmMmY4YjQzYzAxYTU0NmYwZjA2NjY5M2U0YjBhZDNiNDU5OWNhNjk1OWViYTIifQ"
         },
         {
@@ -173,7 +173,7 @@
       "statement": "scrub_before nulls raw IP, user-agent, client-hint, language, referer headers and geolocation point/accuracy/altitude/heading/speed and stamps scrubbed_at, only for unscrubbed rows older than the cutoff, while submission fields (call sign, note, member and operation links) survive.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L225-L236",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L221-L232",
           "version": "repo-lines-v1:sha256:f36a00c20553ec8e8d38d747cab35177ce9afd45c7f75c0d0b51b9aecf437649:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOGRlNzA5N2I5N2U2MmVkOTNhNTA4N2UzZDYzNDYyNjE1NGQyYzgyYTRkYTZhMmRiMWI2NjM1N2ZlODRiNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -203,10 +203,24 @@
           "version": "repo-lines-v1:sha256:963ad487ae0dbae792f28590673daf9bcd2e6f27f9d273846fd32f0bd0673f30:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyYTIxNDllNjZlNTI5YzgyODk0YjdiZDJjY2I5Yzc4ZjJhZmM4ZGY2YmM2NTMzMGY4ZTEwNmEwOTYxZjFiOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0N2I4OWMxYWUyNzg1MTZmODQzMDk5NjI1ZjZiZjFlNjA4MDVlMjk2NDA2MWNmNzJjNGQwMjNkOGZkYjUzMjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1NzI1YzJhODY2NmQ5OGNjYWNkMTI4OTg5NmZkZjkxNTlmMzliMTUyNzBlN2RiM2MwMTU4M2UzNmE0NzBiMjcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_1e1cce18a7c2404b8c7ae76754a08c02",
+      "statement": "The sighting's remote_ip is resolved by McEmcommWeb.ClientIP.from_conn/2 with forwarded_for?: true, which trusts CF-Connecting-IP only from a loopback peer, then Fly-Client-IP, then the first X-Forwarded-For address, then the socket peer.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/client_ip.ex#L1-L31",
+          "version": "repo-lines-v1:sha256:dc8b68071dd098a51ec63fb344b147cd3a68451909aeec2b5c32c5cff9c2c857:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYTI4Y2RiYzVjMDgzMzBlYjMzYzIzZWNhNzAzOWFhNmU3ZDBkZDcxZjA5ZjllOTM4NGUyMTJhMzYxNTljMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1NDQ3NTliYzQyZGZiNGJkM2U1OTM3ZTU4NmM0NjJmZDI3OGZhYjUyODBlNTBhZTk5NWRjNmZiN2VhYzM3MDMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/record_sighting.ex#L47-L47",
+          "version": "repo-lines-v1:sha256:8f8b959378c1f01b71ae5874d7469b9b1b53457c60f1d58afe0a6caeb4d695d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY4Yjk1OTM3OGMxZjAxYjcxYWU1ODc0ZDc0NjliOWIxYjUzNDU3YzYwZjFkNThhZmUwYTZjYWViNGQ2OTVkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY4Yjk1OTM3OGMxZjAxYjcxYWU1ODc0ZDc0NjliOWIxYjUzNDU3YzYwZjFkNThhZmUwYTZjYWViNGQ2OTVkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGI2NmZmYWJkZDkyN2RmOTE3ZmYxN2Y5M2VhNjA1NWU1YTAxYjQ5NTRkMDJlYzM2NWYyMjdhNDU3YmFjNTAxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGE1MTFhOTg5MDRhZTMwMTE2YzA3Nzg1NGJjODAxODg3MGFhYzQ1Mjk3OWMyNmI4NTIyZGM4NjI5NTkwNjcwYyJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }

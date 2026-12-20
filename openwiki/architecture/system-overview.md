@@ -4,9 +4,11 @@ title: System Overview
 description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView app behind the Monroe County EmComm site. Covers the McEmcomm and McEmcommWeb namespaces, domain contexts and their dependencies (including GPX routes, tactical call signs, the net logger and account merge), web pipelines, the supervision tree with its config-gated singletons, and the enforced technology constraints and dependency choices.
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T22:36:13.717Z
 sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
@@ -15,6 +17,10 @@ sources:
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
+  - id: openwiki-source-57036ba12a921b0af8553e12
+    resource: repo://deploy/sprite/provision.sh
+  - id: openwiki-source-bb1ebe868e35e9e500714501
+    resource: repo://Dockerfile
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
   - id: openwiki-source-19a2c4985d1527fe2ed36c0f
@@ -53,13 +59,15 @@ sources:
     resource: repo://lib/mc_emcomm/sightings.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
+  - id: openwiki-source-72b5d686f860ea86c8592080
+    resource: repo://mise.toml
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-e45b8da2bba7af03f3b278d6
     resource: repo://mix.lock
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 ---
 
 
@@ -177,12 +185,12 @@ Caption: children of `McEmcomm.Supervisor` in start order. Dashed edges are conf
 
 - **`PromEx`** and **`McEmcommWeb.Telemetry`** provide metrics. Telemetry is itself a small supervisor around `:telemetry_poller` that polls every 10 seconds.
 - **`Repo`** is Ecto/Postgrex with the `geo_postgis` types registered through `McEmcomm.PostgrexTypes`.
-- **`DNSCluster`** takes `:dns_cluster_query` from the environment and is `:ignore` when unset.
+- **`DNSCluster`** takes `:dns_cluster_query` (`DNS_CLUSTER_QUERY`) from the environment and is `:ignore` when unset. Nothing in the single-node Sprite stage sets it since `rel/env.sh.eex` (the Fly clustering hook) was removed.
 - **`Phoenix.PubSub`** is named `McEmcomm.PubSub`. It carries net-session broadcasts and the global nets-changed topic, and the endpoint's `pubsub_server` points at it.
 - **`Task.Supervisor`** is named `McEmcomm.TaskSupervisor`. It runs fire-and-forget work such as emails and webhook persistence.
-- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. It sweeps counters from past windows each minute. Because it is node-local, the effective ceiling scales with machine count during a blue-green overlap.
+- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. It sweeps counters from past windows each minute. Because it is node-local, the effective ceiling scales with the number of app nodes while old and new instances overlap.
 - **`McEmcommWeb.Endpoint`** is the public server. Bandit is wired in through `adapter: Bandit.PhoenixAdapter`.
-- A **second Bandit listener** serves `McEmcommWeb.MetricsEndpoint` (`GET /metrics` via `PromEx.Plug`, everything else 404) on `:metrics_port` (default 9091). It is never exposed as a public Fly service. PromEx's own Cowboy metrics server and Grafana integration are disabled in config.
+- A **second Bandit listener** serves `McEmcommWeb.MetricsEndpoint` (`GET /metrics` via `PromEx.Plug`, everything else 404) on `:metrics_port` (default 9091). It is never exposed publicly; on the Sprite stage only port 4000 is reachable, through the Cloudflare Tunnel. PromEx's own Cowboy metrics server and Grafana integration are disabled in config.
 
 ### Config-gated children
 
@@ -196,13 +204,13 @@ Three singletons are included only when an application-env flag is truthy. Each 
 
 Because the tree is `:one_for_one`, a crash in one child restarts only that child. One consequence is that `Aprs.Client` and the retention scrubber are plain supervised GenServers rather than a job queue, so they hold no durable job state.
 
-`Aprs.Client` does not hold state about nets itself. It rebuilds its filter from the database on every refresh. Two instances overlap during a blue-green deploy and both receive the same packets, so `Net.record_aprs_position/1` is idempotent.
+`Aprs.Client` does not hold state about nets itself. It rebuilds its filter from the database on every refresh. If two instances ever overlap (a second node, or old and new code side by side) both receive the same packets, so `Net.record_aprs_position/1` is idempotent.
 
 ## Technology constraints
 
 These are deliberate and enforced by `mix.exs`, `AGENTS.md` and `SPEC.md` §2. Respect them when changing the system.
 
-- **Stack:** Elixir 1.20 / OTP 28 (pinned in `mise.toml`, with CI and the Dockerfile on the same majors), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 17 with PostGIS and citext. `geo` and `geo_postgis` supply geography types.
+- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI, the Dockerfile, and `deploy/sprite/provision.sh` on the same versions), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 17 with PostGIS and citext. `geo` and `geo_postgis` supply geography types.
 - **One web server, one HTTP client:** Bandit is the only web server, and the same dependency is used for the private metrics listener. `Req` is the only HTTP client. `:httpoison`, `:tesla` and `:httpc` are forbidden. Swoosh uses `Swoosh.ApiClient.Req`, and `req_s3` builds on Req for Tigris presigning. `hackney` is not a direct dependency. It appears in `mix.lock` only as an optional dependency of Swoosh.
 - **Parsing dependencies are single-purpose:** `saxy` was added for GPX uploads and `McEmcomm.Gpx` is its only caller. It is a SAX parser with no DTD or external entity processing and no atoms created from element names, which matters because the file is an untrusted upload. `aprs` is used only by `McEmcomm.Aprs.Packet`. `ua_inspector` (and with it `hackney` and its advisories) was removed along with user-agent parsing: the sighting page now requires login and records the account instead.
 - **No background job framework:** there is no Oban. Periodic work must be a supervised GenServer or task on a timer, as `RetentionScrubber`, `Health.Probe` and `Aprs.Client` are.
@@ -211,7 +219,7 @@ These are deliberate and enforced by `mix.exs`, `AGENTS.md` and `SPEC.md` §2. R
 - **Dependency license rule:** new dependencies must be MIT, Apache-2.0 or BSD (`AGENTS.md`). Webhook signature verification is likewise manual by design, with no `svix` dependency, and minimizing third-party dependencies is a stated goal.
 - **WebSocket-only LiveView:** long polling is disabled on the endpoint, and the client configures no long-poll fallback.
 - **No third-party login:** the OAuth server exists solely to issue tokens for the MCP connector. There is no OAuth/OIDC login provider.
-- **Releases:** `opentelemetry_exporter` is marked `:permanent` and `opentelemetry` `:temporary`, so the exporter outlives the SDK on shutdown. Migrations run in production only through `McEmcomm.Release.migrate/0`, under the expand-contract rules in CONTRIBUTING.md, because blue-green deploys run old and new code against one database.
+- **Releases:** `opentelemetry_exporter` is marked `:permanent` and `opentelemetry` `:temporary`, so the exporter outlives the SDK on shutdown. Migrations run in production only through `McEmcomm.Release.migrate/0`, under the expand-contract rules in CONTRIBUTING.md, because old and new code run against one database during a deploy (the stage `deploy.sh` migrates before restarting the running release).
 
 ## Configuration surface
 

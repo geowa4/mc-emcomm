@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a02432f05045146efab256d5f4dc32a4666427965d82ce2c7cab9ee3dbe2411f",
+  "pageVersion": "sha256:1a590b48946ac35fa3e6c82c3e8ca2bc4526631756d0c8124cf1591aa17582a6",
   "claims": [
     {
       "id": "claim_fad87c47554f4986a274796656b25256",
@@ -36,15 +36,19 @@
     },
     {
       "id": "claim_b13e710ade4c4c419ef2c89b6099b319",
-      "statement": "The client must run on a single always-on machine: fly.toml sets min_machines_running = 1, and blue-green deploys briefly run two instances that both receive the same packets, which is safe because Net.record_aprs_position/1 is idempotent (per-net transaction under a session row lock).",
+      "statement": "The client runs in-process, so the app must stay running continuously (on the stage host, app.service with Restart=always, enabled at boot); if two instances ever overlap both receive the same packets, which is safe because Net.record_aprs_position/1 is idempotent (per-net transaction under a session row lock).",
       "evidence": [
         {
-          "resource": "repo://fly.toml#L11-L28",
-          "version": "repo-lines-v1:sha256:6664536b1b4710c140f0c86ac3b7bf59840992054bf44e971d238aef1f7bb538:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM3YWI3OGFmZWQ0Mjk5NmViNGRmODZkYTRmNDk5ODI4NTI5MTBjYThmNGYyMDc5YWNlOTI2M2E5ZTQxYzI0MmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZmIxYjUxNzc0ODBlYTEwYjA4YWRjOWI5NjQ1MTYwNWJhOGJjYjA3ZmZkNDQ4NDUwNDBmNmViZTYzNDQ0ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiZDliN2QzYmI4YjhkYTYyMDZmYTU0NWY0ODYxODRmZWI2YjFhMjEzYjcwY2M1YjIyNzU0YWQxYTIzNjQ0ZGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZTViNDczMDE1ZmZiMWI1MjBmMGE5MjFiYWU4ZjhlMjNiNjc1NzBmMGFhOTVhMzAxMzNjNDQyZTNhODZiYWEifQ"
+          "resource": "repo://SPEC.md#L535-L535",
+          "version": "repo-lines-v1:sha256:8ce4593cf7c9a4912a753f8df779135d29e63e1a2a4805734b8d5fcf4ddaef6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNlNDU5M2NmN2M5YTQ5MTJhNzUzZjhkZjc3OTEzNWQyOWU2M2UxYTJhNDgwNTczNGI4ZDVmY2Y0ZGRhZWY2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGNlNDU5M2NmN2M5YTQ5MTJhNzUzZjhkZjc3OTEzNWQyOWU2M2UxYTJhNDgwNTczNGI4ZDVmY2Y0ZGRhZWY2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODA3MTJiNDVjYzNjN2IxOTNmZjA1ZjlhYjQyNTdkYTRkZTUzYzIyZDkwYjdkNTExNDE0YzgwYjJjZTBkZTM4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI2NzdkOGM2NmFiNWE2YTdjYjE0MjgyNDVhY2NmMWFlODBiMWZlNTVkNDE5NDBhY2NkNjA3NmE3MTAyOWEzYyJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/aprs/client.ex#L1-L20",
-          "version": "repo-lines-v1:sha256:2b80389c83ec614153906eddb5f1b175241020d610eecd84a2260588c2c6e724:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYTFiYTg1ODVkN2VkOTc4ZWYxMzJhOTliNWY0MWFmMjk3OGE3ZWNmNjYxYjU3ZjIyNDNkNTQzYTcwNjNjNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwODFmMzU4ZWZmYzBhM2UxNmI3ZGQxMzI4NGExYmUxZTEyOTY5MTgzZDYxN2RkMjE4YzY3MTE3ZjI0NGNjZjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiZGE4ZmYwMzk4OWM0ODQ0MjQ4NzI3OGQ1OWY0OWEzNmNiMGEwOTVhZjU3NDYyZDIzODA3MmMwYmYxODhhOTgifQ"
+          "resource": "repo://deploy/sprite/app.service#L10-L20",
+          "version": "repo-lines-v1:sha256:970fe10dc1e68e70ba5312c5c86dcb1d5bc5ec00f4259b64a7ddeba73e59dc0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZDhiYWFhYmFjODVhZDhhYzVhMmVjNDBkZDA2NWI0ZWEwZmI0N2MyNWNlM2RkYWQ0YzI5MGQyMjUwM2M5MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzQ5YzMxYmI3ZGMzODEwMmQxZmZjZGE1MjZlNWU1ZTZmNjZjYjk1ZGMzZDE4NzI3YWE4NDM4ZWUxYTJiNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZmQ1MzY4NTIyN2M2M2E5Zjk4OGM3NDc5ZjE4ZjhlOWY0ZTE5OTk4N2JlMmQ4NDYxOGE1ZGYyYjRkYTQzMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/aprs/client.ex#L1-L16",
+          "version": "repo-lines-v1:sha256:465d85d40f3821e6ae21502281a40ac1e0c550c9e1c0d7301e172cc0d3971d8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYTFiYTg1ODVkN2VkOTc4ZWYxMzJhOTliNWY0MWFmMjk3OGE3ZWNmNjYxYjU3ZjIyNDNkNTQzYTcwNjNjNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkYmMzNmIwNTIzNmZlYzJmNzMzNTgxZWI1ZDgxMWEwMDQ0ZjdkNTY0MjA1NTQ2Y2M2OWJkNmFlNjRlNzg4YTkifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/net.ex#L568-L585",
@@ -256,7 +260,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T22:36:13.717Z"
   }
 }
