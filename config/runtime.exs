@@ -10,7 +10,7 @@ import Config
 # ## Build identity
 #
 # GIT_SHA is baked into the release image by the Dockerfile (`--build-arg
-# GIT_SHA=...`, see CONTRIBUTING.md § Deployment). It is served at
+# GIT_SHA=...`); a release built without it reports `unknown`. It is served at
 # /healthz/version and attached to every trace as service.version.
 git_sha = System.get_env("GIT_SHA", "unknown")
 config :mc_emcomm, git_sha: git_sha
@@ -214,14 +214,14 @@ if config_env() == :prod do
 
   # ## Object storage
   #
-  # The private Tigris bucket (`fly storage create`). AWS_ACCESS_KEY_ID,
+  # The private S3-compatible bucket (Tigris). AWS_ACCESS_KEY_ID,
   # AWS_SECRET_ACCESS_KEY, AWS_REGION, AWS_ENDPOINT_URL_S3 drive ReqS3 itself
   # and are read directly from the environment by req_s3 (§11).
   config :mc_emcomm, s3_bucket: System.fetch_env!("BUCKET_NAME")
 
   # ## Metrics
   #
-  # Private Prometheus listener; scraped by Fly over the private network.
+  # Private Prometheus listener; scraped over the private network only.
   config :mc_emcomm, :metrics_port, String.to_integer(System.get_env("METRICS_PORT") || "9091")
 
   # ## OpenTelemetry

@@ -26,7 +26,7 @@ defmodule McEmcomm.Application do
         [
           # Start to serve requests, typically the last entry
           McEmcommWeb.Endpoint,
-          # Private Prometheus listener (never exposed as a public Fly service).
+          # Private Prometheus listener (never exposed publicly).
           {Bandit,
            plug: McEmcommWeb.MetricsEndpoint,
            port: Application.fetch_env!(:mc_emcomm, :metrics_port)}

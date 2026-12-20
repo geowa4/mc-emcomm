@@ -23,9 +23,7 @@ defmodule McEmcomm.Release do
 
   Nothing in the deploy path seeds an administrator, so the first admin on a
   fresh production database is created by registering normally and then
-  running this from the release:
-
-      fly ssh console -C "/app/bin/mc_emcomm eval 'McEmcomm.Release.promote_admin(\"you@example.org\")'"
+  running this from the release on the stage host (DEPLOY.md § Runbook):
 
   Administrators are approved members, so this also approves the account's
   member profile. Returns `{:ok, user}`, `{:error, :not_found}` when no user
@@ -73,9 +71,7 @@ defmodule McEmcomm.Release do
 
   The escape hatch for a member who has lost both their authenticator and all
   of their recovery codes. Verify who you are talking to out of band before
-  running it:
-
-      fly ssh console -C "/app/bin/mc_emcomm eval 'McEmcomm.Release.disable_totp(\"you@example.org\")'"
+  running it from the release on the stage host (DEPLOY.md § Runbook).
 
   Idempotent. Forgets the TOTP secret and deletes every recovery code; existing
   sessions are left alone. Returns `{:ok, user}`, or `{:error, :not_found}`
