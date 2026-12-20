@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+    at: 2026-12-20T14:12:00.793Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -63,7 +63,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T14:12:00.793Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -136,7 +136,9 @@ sequenceDiagram
   V->>DB: list_documents(active_only, members_only_allowed: can_download?)
   V->>V: click Download
   V->>DB: get_document!(id)
-  alt members_only and not can_download?
+  alt not active
+    V-->>V: flash "That file is no longer available."
+  else members_only and not can_download?
     V-->>V: flash "Log in as an approved member"
   else allowed
     V->>Store: presign_download_url(key), redirect
@@ -145,9 +147,11 @@ sequenceDiagram
 
 **Admin side.** `AdminLive.DocumentIndex` takes one file per upload, with the key under `documents`. It creates the record using the client filename and content type. The "Members only" checkbox is checked by default. The admin list uses `members_only_allowed: true` and shows inactive documents too. Admins can toggle `active` or delete a record. Neither action visibly touches the stored object.
 
-**Public side.** `PublicLive.Resources` computes `can_download?` as approved member or admin. Anonymous visitors do not receive members-only documents in the list at all, because titles and filenames are treated as operational detail. They see `#members-only-note` pointing to login instead. The `download` event **re-checks the gate server-side** before redirecting to a presigned URL (`Storage.presign_download_url/1`). A forged event for an unlisted members-only document gets an error flash rather than a link, and so does an event for a deactivated document ("That file is no longer available."). The page also carries a fixed link to the shared Google Drive folder (`#drive-folder-link`), which holds most operational material outside the app.
+**Public side.** `PublicLive.Resources` computes `can_download?` once in `mount/3` as approved member or admin, and lists documents with `active_only: true` and `members_only_allowed: can_download?`. Visitors without that right do not receive members-only documents in the list at all, because titles and filenames are treated as operational detail. They see `#members-only-note` pointing to login instead; the note disappears for approved members and admins. Members-only documents carry a "Members only" badge for those who can see them.
 
-Tests in `test/mc_emcomm_web/live/public_live/resources_test.exs` cover the hidden titles, the member view and the refused forged download. `document_index_test.exs` covers the admin side.
+The `download` event **re-checks the gate server-side** after loading the document with `Content.get_document!/1`. The checks run in order: a deactivated document gets the error flash "That file is no longer available."; a members-only document when `can_download?` is false gets "Log in as an approved member to download this file."; otherwise the LiveView redirects externally to a presigned URL from `Storage.presign_download_url/1`. A forged event for an unlisted members-only or deactivated document therefore gets an error flash rather than a link. The page also carries a fixed link to the shared Google Drive folder (`#drive-folder-link`), which holds most operational material outside the app.
+
+Tests in `test/mc_emcomm_web/live/public_live/resources_test.exs` cover the Drive link, hidden titles for anonymous visitors, the member view without the note, the refused anonymous forged download, an approved member's presigned redirect (with a mocked `StorageMock.presign_download_url/1`) and the deactivated-document refusal. `document_index_test.exs` covers the admin side.
 
 ## Fixed public page copy
 

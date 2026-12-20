@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+    at: 2026-12-20T14:12:00.793Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -25,7 +25,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T14:12:00.793Z" }
 ---
 
 # Quickstart
@@ -65,8 +65,8 @@ Full setup, containers, Sprites cloud VM: [Dev Environment](operations/dev-envir
 ## Test and gate
 
 1. **Narrowest test first.** Reproduce with `mix test path/to/test.exs:42` (also `mix test path/to/test.exs`, `mix test --failed`).
-2. **Then run `mix precommit`** and fix everything it reports. The alias runs `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, then `test`.
-3. **Dialyzer is CI-only** (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` mirrors all of CI locally (dependency audits, sobelow, drift guards, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
+2. **Then run `mix precommit`** and fix everything it reports. `AGENTS.md` deliberately does not list the steps; the `precommit` alias in `mix.exs` is the definition: `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, then `test`.
+3. **Dialyzer is CI-only** as far as `AGENTS.md` is concerned (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` (the `prepush.ci` alias in `mix.exs`, per `CONTRIBUTING.md`) mirrors all of CI locally (dependency audits, sobelow, the `CLAUDE.md`/`GEMINI.md` bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
 4. Coverage threshold is 90% (`mix test --cover`, enforced in CI). `test_coverage` in `mix.exs` ignores dev tooling (`mix sprite.*`, `mix podman.*`, `dev.server`), the release migrator, test-support modules, the real `McEmcomm.Storage.S3` client (tests use `McEmcomm.StorageMock`) and the generated `PostgrexTypes`.
 5. After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift.
 
@@ -83,7 +83,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 - **Secrets never get committed.** Runtime config comes from env vars in `config/runtime.exs`. Absolute URLs (emails, canonical links, sitemap, QR codes) derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, never the request.
 - **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period.
 - **Fly constraint:** `min_machines_running = 1` is mandatory, or auto-stop would kill the background GenServers.
-- Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets.
+- Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets. `mix sync` rebases the current branch onto origin's default branch and leaves a conflicting rebase in progress for you to resolve.
 
 ## How the app is wired (30-second model)
 
@@ -126,4 +126,12 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 
 ## Source-of-truth documents
 
-`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup, testing, migrations, configuration and Sprites detail; `DEPLOY.md` is the operator reference; `AGENTS.md` carries the always-loaded agent rules plus the `usage_rules` sections synced from dependencies. Source and tests are authoritative when they disagree with prose. For dependency API docs use `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.
+`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup, testing, migrations, inbound webhooks, MCP, configuration and Sprites detail; `DEPLOY.md` is the operator reference.
+
+`AGENTS.md` is the always-loaded agent file and has three parts:
+
+1. **Hand-written rules** (project overview, quality gate, testing, database changes, security and secrets, MCP connector, conventions). Most sections are short and point to a `CONTRIBUTING.md` section for detail, for example "Database & migrations" before any schema change and "Inbound webhooks" before touching signature verification.
+2. **A `usage_rules` managed section** between `<!-- usage-rules-start -->` and `<!-- usage-rules-end -->` (Elixir, OTP, Ecto, HEEx, LiveView and Phoenix rules). It is synced from the installed dependencies by `mix usage_rules.sync`, so do not hand-edit it.
+3. **An OpenWiki block** between `<!-- OPENWIKI:START -->` and `<!-- OPENWIKI:END -->` after the managed section. It makes the wiki optional just-in-time context: use `openwiki_search` / `openwiki_read` when available, otherwise read this page and follow its links. Source and tests stay authoritative.
+
+Source and tests are authoritative when they disagree with prose. `AGENTS.md` itself warns that it may lag reality, so re-verify tool and dependency versions at bootstrap. For dependency API docs use `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.

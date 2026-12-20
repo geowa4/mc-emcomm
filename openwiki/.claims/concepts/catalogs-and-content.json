@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0c97c28405d8d1b9f5d000f4127d257108072eba77e072582e9fd3690735878b",
+  "pageVersion": "sha256:67bd0f3e25cfa45e06a05720b309c39e2fba7fe351646563c26918fdf790f6ac",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -186,10 +186,10 @@
     },
     {
       "id": "claim_d3aa4c32df484327951678741b811851",
-      "statement": "The public Resources page hides members-only documents entirely (titles and filenames) from visitors who are not approved members or admins, and the `download` event re-checks the gate server-side before redirecting to a presigned download URL: it refuses deactivated documents and forged requests for members-only documents with an error flash.",
+      "statement": "The public Resources page computes `can_download?` (approved member or admin) at mount and hides members-only documents entirely (titles and filenames) from other visitors. The `download` event re-checks server-side, in order: a deactivated document gets an error flash, a members-only document without `can_download?` gets a login error flash, and otherwise the view redirects externally to a presigned download URL from `Storage.presign_download_url/1`.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/public_live/resources.ex#L108-L127",
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/resources.ex#L107-L126",
           "version": "repo-lines-v1:sha256:d6602275c9bdd9d43867fb0d72da2ac2605c7b8dbc2dc30b86d59f688f9d79de:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2YTcxNTI1NzJlZTg0ZjEwOTA2Yzc0YjlmMmE5MjQzNGRkYWIwZTNjNDI4MTNiMDRlNTk3ZWZjZWM5NTFiMjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyMjcwMjZlYjMwNzUyNGNkYjIxMjdjZTU1NDBjZjI3Y2E3MDkzYzA5NjdiMzEwYjZiZjlhYzliYzEyNzAxMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         },
         {
@@ -335,6 +335,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "at": "2026-12-20T14:12:00.793Z"
   }
 }

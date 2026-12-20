@@ -5,7 +5,7 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the Fl
 tags: [ci, github-actions, deployment, fly-io, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-07T18:26:40.254Z
+    at: 2026-12-20T14:12:00.793Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -35,7 +35,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-20T14:12:00.793Z" }
 ---
 
 # CI and Continuous Deployment
@@ -45,7 +45,7 @@ The pipeline has three layers that are intentionally kept in sync, plus an indep
 1. **`.github/workflows/ci.yml`**: the authoritative gate, with a `test` job and a `dialyzer` job.
 2. **`mix precommit` / `mix prepush`** (defined in `mix.exs`): local mirrors of CI, wired to optional git hooks in `.githooks/`.
 3. **`.github/workflows/deploy.yml`**: a Fly.io deploy that runs only after CI succeeds on the default branch (or by manual dispatch).
-4. **`.github/workflows/openwiki-update.yml`**: a scheduled job that regenerates the `openwiki/` docs, exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. It is not part of the CI-to-deploy chain. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
+4. **`.github/workflows/openwiki-update.yml`**: a scheduled workflow (a `check` job gates an `update` job) that regenerates the `openwiki/` docs, exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. It is not part of the CI-to-deploy chain. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
 
 For runtime configuration and Fly specifics, see [Deployment and Configuration](deployment-and-configuration.md). For the test suite itself, see [Test Strategy](../testing/test-strategy.md). For a contributor-facing "what to run before a change" list, see [Change Checklist](../workflows/change-checklist.md).
 
@@ -166,7 +166,19 @@ The comments explain the reasoning. `workflow_run` runs with this repository's s
 
 This workflow keeps the generated `openwiki/` wiki current without a human running the CLI. It is independent of `ci.yml` and `deploy.yml`: it does not trigger on pushes, and it does not deploy itself.
 
-**Triggers, permissions and concurrency.** It runs on `workflow_dispatch` and on a daily cron (`0 8 * * *`). The `openwiki-update` concurrency group has `cancel-in-progress: false`, so overlapping runs queue instead of cancelling each other. Unlike the other workflows, the token has `contents: write`, because the job commits and pushes to `trunk` directly (there is no `pull-requests` permission any more), `pages: write`, so the job can ask GitHub Pages to rebuild after it pushes, and `id-token: write`, so the job can request a GitHub OIDC token that the Claude API exchanges for a short-lived access token (Workload Identity Federation).
+**Triggers, permissions and concurrency.** It runs on `workflow_dispatch` and on a daily cron (`0 8 * * *`). The `openwiki-update` concurrency group has `cancel-in-progress: false`, so overlapping runs queue instead of cancelling each other. Unlike the other workflows, the token has `contents: write`, because the job commits and pushes to `trunk` directly (there is no `pull-requests` permission any more), `pages: write`, so the job can ask GitHub Pages to rebuild after it pushes, and `id-token: write`, so the job can request a GitHub OIDC token that the Claude API exchanges for a short-lived access token (Workload Identity Federation). The permissions are declared at workflow level, so both jobs below get them.
+
+**Two jobs.** A cheap `check` job decides whether OpenWiki has anything to do, and the `update` job (`needs: check`, gated by `if: needs.check.outputs.changed == 'true'`) does the work. The split exists because OpenWiki's own docs commits move `trunk`'s `HEAD` every day, so `HEAD` alone is not a signal that the code changed.
+
+### `check` job: last-update comparison
+
+1. `actions/checkout` pinned to `ref: trunk` with `fetch-depth: 0`, so the last-documented commit is reachable.
+2. The `Compare source changes with the last documented commit` step (id `changes`) reads `.gitHead` from `openwiki/.last-update.json` with `jq`. It sets the job output `changed` as follows:
+   - `true` if the file or field is missing, or the recorded commit no longer exists locally (`git cat-file -e`). The log says "No usable last-documented commit; running OpenWiki."
+   - `true` if `git diff --name-only "$last" HEAD -- . ':(exclude)openwiki' ':(exclude)docs'` lists any file. The first 50 paths are printed.
+   - `false` otherwise ("No source changes ... skipping OpenWiki.").
+
+Only `openwiki/` and `docs/` are excluded from the comparison. A change to anything else since the last documented commit, including `AGENTS.md` or `CLAUDE.md` or the workflow file itself, counts as a source change and triggers a run. When `changed` is `false` the `update` job is skipped entirely: no model call, no proxy, no export and no Pages rebuild request.
 
 ```mermaid
 sequenceDiagram
@@ -183,16 +195,16 @@ sequenceDiagram
   Proxy->>API: same request with Authorization Bearer
 ```
 
-**Steps, in order:**
+### `update` job steps, in order
 
-1. `actions/checkout` pinned to `ref: trunk` with `fetch-depth: 0`. The full history is required so `openwiki code --update` can diff `HEAD` against the commit it last documented. A shallow clone hides that commit and the update would run against an empty change summary.
+1. `actions/checkout` pinned to `ref: trunk` with `fetch-depth: 0` (a second checkout, since jobs do not share a workspace). The full history is required so `openwiki code --update` can diff `HEAD` against the commit it last documented. A shallow clone hides that commit and the update would run against an empty change summary.
 2. Node.js 22, then a global `npm install` of pinned `openwiki@0.9.0` plus optional `mermaid@11.16.0` and `jsdom@29.1.1`, which add high-fidelity validation of Mermaid diagrams.
 3. The federation proxy (`.github/scripts/anthropic-wif-proxy.mjs`, see below) is started in the background with `nohup`. The step polls up to 30 seconds for the ready file and fails the job, with an error annotation pointing at the Claude Console authentication history, if the proxy dies or the first token exchange fails. The rule, organization, service-account and workspace ids come from repository variables (`ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID`, `ANTHROPIC_SERVICE_ACCOUNT_ID`, `ANTHROPIC_WORKSPACE_ID`). No Anthropic API key is stored as a secret.
 4. `openwiki code --update --print` (step id `openwiki`, `continue-on-error: true`) with `OPENWIKI_PROVIDER=anthropic`, `OPENWIKI_MODEL_ID` set to `claude-sonnet-5-5`, `ANTHROPIC_BASE_URL=http://127.0.0.1:8787` (the local proxy) and `ANTHROPIC_API_KEY=wif-proxy-placeholder`. The key is not a credential; OpenWiki only requires the variable to be set, and the proxy strips it. The workflow no longer passes any LangSmith variables, so the run is not traced to LangSmith.
 5. `rm -f -- openwiki/.run.json` removes transient run state so it never gets committed. It runs under `!cancelled()`, so it also runs after a failed generation.
-6. `Export static site to docs/` runs only when generation succeeded. `openwiki visualize openwiki --export docs` writes the static site, and `touch docs/.nojekyll` makes Pages serve the files as-is without a Jekyll build. The export stamps `docs/graph.json` with a `generatedAt` time, so if that file is already committed and differs only in that line (`git diff --quiet -I'"generatedAt":'`), the step restores the committed copy with `git checkout`. This keeps quiet days from producing a commit.
+6. `Export static site to docs/` runs only when generation succeeded. `openwiki visualize openwiki --export docs` writes the static site, and `touch docs/.nojekyll` makes Pages serve the files as-is without a Jekyll build. The export stamps `docs/graph.json` with a `generatedAt` time, so if that file is already committed and differs only in that line (`git diff --quiet -I'"generatedAt":'`), the step restores the committed copy with `git checkout`. This keeps a run that regenerated nothing meaningful from producing a commit.
 7. `Push OpenWiki updates to trunk` runs only when the `openwiki` step succeeded. It configures the `github-actions[bot]` identity and stages documentation only: `git add -- openwiki docs AGENTS.md`, plus `CLAUDE.md` only if that file exists (adding a missing path would fail). The workflow file itself is deliberately not staged, so OpenWiki can never rewrite its own workflow. If `git diff --cached --quiet` shows nothing staged, the step prints "No OpenWiki changes" and exits 0. Otherwise it commits `docs: update OpenWiki` and runs `git push origin HEAD:trunk`. There is no force-push: if `trunk` advanced during generation the push is rejected and the run fails, to be rerun.
-8. `Rebuild GitHub Pages` also requires a successful generation, with `GH_TOKEN` set to the job's `github.token`. Pushes made with `GITHUB_TOKEN` do not start a Pages build, so the step calls the API itself: if `gh api repos/$GITHUB_REPOSITORY/pages` succeeds it POSTs to `repos/$GITHUB_REPOSITORY/pages/builds`, otherwise it prints that Pages is not enabled and skips. It runs even when nothing was pushed, so a rerun repairs a failed Pages build.
+8. `Rebuild GitHub Pages` also requires a successful generation, with `GH_TOKEN` set to the job's `github.token`. Pushes made with `GITHUB_TOKEN` do not start a Pages build, so the step calls the API itself: if `gh api repos/$GITHUB_REPOSITORY/pages` succeeds it POSTs to `repos/$GITHUB_REPOSITORY/pages/builds`, otherwise it prints that Pages is not enabled and skips. It runs even when the push step found nothing to commit, so a rerun that gets past the `check` job repairs a failed Pages build. On a day when `check` reports no source changes, the whole `update` job is skipped, so a manual rerun only reaches this step if the comparison finds changes.
 9. A final `Propagate OpenWiki failure` step runs `exit 1` when the `openwiki` step's outcome was `failure`.
 
 **Failure semantics.** Generation is `continue-on-error`, but the export, commit-and-push and Pages steps all require a successful outcome. A failed generation therefore exports, commits, pushes and rebuilds nothing: no partial pages reach `trunk`, the transient run state is still removed, and the final step marks the job failed so the problem stays visible. Because there is no pull request, a successful run lands docs on `trunk` with no review gate. Third-party actions are pinned to commit SHAs.
@@ -219,7 +231,7 @@ OpenWiki accepts only a static `ANTHROPIC_API_KEY`, while the Claude API is reac
 
 `AGENTS.md` is both an input to CI and an output of this workflow, so the two must not conflict:
 
-- OpenWiki maintains its own block in `AGENTS.md`, delimited by `<!-- OPENWIKI:START -->` and `<!-- OPENWIKI:END -->`. It tells agents to treat `openwiki/` as optional just-in-time context and not to hand-edit generated pages. This block sits after the `<!-- usage-rules-end -->` marker, outside the managed section that `usage_rules` maintains, so the two writers own separate regions of the same file.
+- OpenWiki maintains its own block in `AGENTS.md`, delimited by `<!-- OPENWIKI:START -->` and `<!-- OPENWIKI:END -->`. It tells agents to treat `openwiki/` as optional just-in-time context (use `openwiki_search` and `openwiki_read` when retrieval tools exist, otherwise start from `openwiki/quickstart.md`), to treat source and tests as authoritative, and not to hand-edit generated pages. This block sits after the `<!-- usage-rules-end -->` marker, outside the managed section that `usage_rules` maintains, so the two writers own separate regions of the same file.
 - The `mix usage_rules.sync --check` drift guard in `ci.yml` (and in `prepush.ci`) compares the usage_rules-managed section as configured by `usage_rules/0` in `mix.exs`. It targets `AGENTS.md` with `usage_rules:all`, `phoenix:all` and `~r/^phoenix_/`. After a dependency change, run `mix usage_rules.sync` and commit the result; do not edit inside the managed markers by hand.
 - The bridge check requires `CLAUDE.md` and `GEMINI.md` to each contain a line that is exactly `@AGENTS.md`. `CLAUDE.md` currently consists of just that line, which is why the update workflow stages `CLAUDE.md` when present (an OpenWiki run may touch it) and why a run that rewrites it must keep the bridge line.
 
@@ -231,5 +243,5 @@ Since the workflow now pushes straight to `trunk`, the bridge and drift checks d
 - **Deploy fails immediately with a missing-token error.** `FLY_APP` is set but the `FLY_API_TOKEN` secret is not.
 - **CI passes locally but fails remotely.** The likely causes are that `prepush.ci` has drifted from `ci.yml`, or that you ran only `precommit`, which skips audit, sobelow, usage_rules, coverage and dialyzer.
 - **CI-only failures after dependency changes.** Run `mix usage_rules.sync` and commit the result, and `mix deps.unlock --unused` for lock cleanup.
-- **OpenWiki run red or no docs commit.** If the proxy step fails, check that the four `ANTHROPIC_*` repository variables are set and match a federation rule in the Claude Console (there is no `ANTHROPIC_API_KEY` secret to check). A failed generation pushes nothing, so rerun the workflow. A rejected `git push` means `trunk` advanced during generation; rerun rather than force-push. "No OpenWiki changes" in the log is a normal success. If the site looks stale after a green run, check that GitHub Pages is enabled (otherwise the rebuild step is skipped) and rerun, since the rebuild request is made even when nothing was pushed.
+- **OpenWiki run red or no docs commit.** If the proxy step fails, check that the four `ANTHROPIC_*` repository variables are set and match a federation rule in the Claude Console (there is no `ANTHROPIC_API_KEY` secret to check). A failed generation pushes nothing, so rerun the workflow. A rejected `git push` means `trunk` advanced during generation; rerun rather than force-push. "No OpenWiki changes" in the log is a normal success. If the `update` job shows as skipped, the `check` job found no changes outside `openwiki/` and `docs/` since the commit recorded in `openwiki/.last-update.json`; this is also normal. If the site looks stale after a green run, check that GitHub Pages is enabled (otherwise the rebuild step is skipped) and rerun, since the rebuild request is made even when nothing was pushed.
 - **Local Postgres versus CI.** `SPEC.md` notes that local dev pins a different PostGIS minor version (`17-3.6-alpine`) from CI's `17-3.5`. The same PostgreSQL major is a deliberate tolerance.
