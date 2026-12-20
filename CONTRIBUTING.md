@@ -5,7 +5,7 @@ live in AGENTS.md; this file holds the detail those rules point to.
 
 ## Setup
 
-- Toolchain: Erlang/OTP 28 and Elixir 1.20 (pinned in `mise.toml`; `mise install`).
+- Toolchain: Erlang/OTP 29.2 and Elixir 1.20.5-otp-29 (pinned in `mise.toml`; `mise install`).
 - Install and set up everything: `mix setup` (deps, database create/migrate/seed,
   assets). Requires the containers below to be running.
 - Run everything for local dev in one command: `mix dev.server` — containers
@@ -360,7 +360,7 @@ provision one as a complete copy of this development environment via the
   services back from their definitions.
 - Known differences from local: PostgreSQL 17 and PostGIS come from PGDG apt
   packages rather than the `postgis/postgis:17-3.6` container (same majors),
-  and the sprite's Erlang/OTP 28.x build is used rather than the exact patch
+  and the sprite runs the exact Erlang/OTP 29.2 and Elixir 1.20.5-otp-29
   pinned in `mise.toml`. S3Mock runs as the standalone jar behind the
   `adobe/s3mock` image — its known local limits (no signature validation, no
   POST policy enforcement) apply in the sprite too, but its store is

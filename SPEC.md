@@ -91,11 +91,11 @@ Documentation is split by audience and MUST stay that way:
 - `AGENTS.md` — conventions for humans and coding agents plus the managed `usage_rules` block; `CLAUDE.md` and `GEMINI.md` each contain the single line `@AGENTS.md`; CI and `mix prepush` verify both bridges.
 - `openwiki/` — a generated evidence index, optional context for agents; never hand-edited (§17, AGENTS.md § OpenWiki).
 
-Toolchain versions are pinned in `mise.toml` (Erlang 28.3.3, Elixir 1.20.3-otp-28); CI and the Dockerfile MUST use the same majors. The old Hugo site lives at `monroecountyemcomm.org/` in the working tree as its own git repository, gitignored, kept only as a content reference.
+Toolchain versions are pinned in `mise.toml` (Erlang 29.2, Elixir 1.20.5-otp-29); CI and the Dockerfile MUST use the same majors. The old Hugo site lives at `monroecountyemcomm.org/` in the working tree as its own git repository, gitignored, kept only as a content reference.
 
 ## 6. Architecture & contexts
 
-Phoenix ~> 1.8.11; Phoenix LiveView ~> 1.2.9 (colocated hooks in use; colocated CSS is configured but unused); Elixir 1.20 / OTP 28; Bandit; Ecto SQL + Postgrex with `geo_postgis` types (`McEmcomm.PostgrexTypes`); PostgreSQL 17 with PostGIS and citext.
+Phoenix ~> 1.8.11; Phoenix LiveView ~> 1.2.9 (colocated hooks in use; colocated CSS is configured but unused); Elixir 1.20.5 / OTP 29.2; Bandit; Ecto SQL + Postgrex with `geo_postgis` types (`McEmcomm.PostgrexTypes`); PostgreSQL 17 with PostGIS and citext.
 
 Contexts (`lib/mc_emcomm/`):
 - **Accounts** — users, additional email addresses (`UserEmail`, §29), tokens, magic-link and password login, sudo mode, `is_admin`, TOTP and recovery codes, `Scope`.
@@ -530,7 +530,7 @@ Fly app `mc-emcomm`; env prefix `MC_EMCOMM_`. Full operator procedures are in DE
 
 **Object storage.** Private Tigris bucket (`fly storage create`), credentials as Fly secrets.
 
-**Container.** Multi-stage Dockerfile (hexpm/elixir 1.20.3-erlang-28.3.3 on Debian trixie; runner debian-slim, user `nobody`), `GIT_SHA` build arg exposed at `/healthz/version` and as the OTel `service.version`. Release `mc_emcomm` with `opentelemetry_exporter: :permanent` before `opentelemetry: :temporary`; `rel/overlays/bin/migrate` runs `McEmcomm.Release.migrate/0` as the release command, `bin/server` starts with `PHX_SERVER=true`; `rel/env.sh.eex` configures IPv6 distribution and `DNS_CLUSTER_QUERY` only when running on Fly.
+**Container.** Multi-stage Dockerfile (hexpm/elixir 1.20.5-erlang-29.2 on Debian trixie; runner debian-slim, user `nobody`), `GIT_SHA` build arg exposed at `/healthz/version` and as the OTel `service.version`. Release `mc_emcomm` with `opentelemetry_exporter: :permanent` before `opentelemetry: :temporary`; `rel/overlays/bin/migrate` runs `McEmcomm.Release.migrate/0` as the release command, `bin/server` starts with `PHX_SERVER=true`; `rel/env.sh.eex` configures IPv6 distribution and `DNS_CLUSTER_QUERY` only when running on Fly.
 
 **fly.toml.** `primary_region = "iad"`; `strategy = "bluegreen"`; readiness check `GET /healthz/ready` gates routing, liveness `GET /healthz/live`; `min_machines_running = 1` is mandatory (auto-stop would kill the probe, PromEx, the scrubber, and the APRS client); `[metrics] port 9091 path /metrics` is scraped over the private network and never published; `force_https`; `PHX_HOST`, `PORT=8080`, `METRICS_PORT` in `[env]`; 1 GB shared VM.
 

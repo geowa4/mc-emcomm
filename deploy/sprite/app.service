@@ -1,0 +1,20 @@
+# systemd unit for the mc-emcomm Phoenix release on the Sprite.
+# Runs as root (by design), starts on boot, restarts on failure.
+# Install: sudo cp deploy/sprite/app.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# Secrets and runtime config: /etc/mc-emcomm/app.env (root-only, never committed).
+[Unit]
+Description=mc-emcomm Phoenix app (release)
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/mc-emcomm
+EnvironmentFile=/etc/mc-emcomm/app.env
+ExecStart=/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/server
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

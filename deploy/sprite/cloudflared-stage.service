@@ -1,0 +1,20 @@
+# systemd unit for the Cloudflare Tunnel that serves stage.monroecountyemcomm.org
+# from the sprite (ingress: http://localhost:4000, set on the tunnel in Cloudflare).
+# Runs as root, starts on boot, restarts on failure.
+# Install: sudo cp deploy/sprite/cloudflared-stage.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# Token: /etc/cloudflared/stage.env (root 0600, TUNNEL_TOKEN=...), never committed.
+[Unit]
+Description=Cloudflare Tunnel for stage.monroecountyemcomm.org
+After=network-online.target app.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=/etc/cloudflared/stage.env
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate run
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
