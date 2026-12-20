@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:229b9d018358a73a8fa820feb83425f881963d202cb91e9eff325585aa72c4e5",
+  "pageVersion": "sha256:0904d08560dc800b543bce10a720e70facbf5c7725e87cd1d1915ea4a2b9e7f8",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
@@ -170,11 +170,11 @@
     },
     {
       "id": "claim_73facc88250640f79f828303965e8e37",
-      "statement": "The update workflow checks out trunk with fetch-depth: 0 so `openwiki code --update` can diff HEAD against its last-documented commit, starts a local federation proxy that swaps a placeholder API key for a federated bearer token (failing the job if the first exchange does not produce a ready file within 30 seconds), then runs `openwiki code --update --print` with continue-on-error against that proxy, using pinned openwiki@0.9.0, the Anthropic provider and model claude-sonnet-5-5, with no LangSmith configuration.",
+      "statement": "The `update` job (needs `check`, run only when its `changed` output is 'true') checks out trunk with fetch-depth: 0 so `openwiki code --update` can diff HEAD against its last-documented commit, installs pinned openwiki@0.9.0 with mermaid@11.16.0 and jsdom@29.1.1 on Node 22, starts a local federation proxy that swaps a placeholder API key for a federated bearer token (failing the job if the first exchange does not produce a ready file within 30 seconds), then runs `openwiki code --update --print` with continue-on-error against that proxy, using the Anthropic provider and model claude-sonnet-5-5, with no LangSmith configuration.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L21-L78",
-          "version": "repo-lines-v1:sha256:5d4326e9432b8de8ea58f2612141448b44d924b094d6aece7d8c88a106a4ae10:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5Y2VhZjlkNWFmMDA3MDUwOTYyN2MwZDlhMWY2NzRiYzQwMGYxN2ZiZmNkMDIyNTk4MzIyYTI4YWFiODZkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MDRkMTg0MGQ1N2Q2ZGQ5N2Y1MjMxYTg4MmI0NDIxMjFiOTFiZTFkYjQ5ZjQzNjNmYTM5NjZmMDhjNzEyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhODM5MDY3ZjQ3YmViMWNhMDhjNzEwYjcxZTU5OGIwNDAyY2MxZmQxODRmYmFmZmIwNjQxYmU5MjVlZjhhN2EifQ"
+          "resource": "repo://.github/workflows/openwiki-update.yml#L48-L110",
+          "version": "repo-lines-v1:sha256:95c9099150dfa669af5ac56c2922fc7c10789f531fa5dbd391abd5dd9b363292:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5Y2M3MjMyNDNlN2U3MGEwODg2Y2IwNzI3MzkyN2EyNTExOGUzYzFhOWFiZThjNjE2YzVjNTg4ZGY4MThjNDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NGMzZTA1NmUyZjkxZDM5MTQzYzAxYTFiMjUyZjBjNTA1ZDU5ZTA5ZjRmMGExNWIwNTNkM2Y5NWVkYjJlZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgxNWYyNDg1YzVkMzcwY2FkNzgxNDljOWZiMGI1ZjNiZmNjOGQzYjdmZjYwMjQ2ZTY0MmNiOTc4NjhmZmEzYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZTc5NGRkZjMyYTNlMmRhYWFkODgyNjMxM2MyNGY0ZTRjZGE2ZjYxYWJmNDE3ZTQ4OWJlMzlkNWI5OGE1NTkifQ"
         }
       ]
     },
@@ -183,7 +183,7 @@
       "statement": "After a successful generation the workflow removes transient openwiki/.run.json, stages only openwiki, docs and AGENTS.md (plus CLAUDE.md only when it exists, never the workflow file), skips if nothing changed, otherwise commits `docs: update OpenWiki` as github-actions[bot] and pushes directly to trunk with `git push origin HEAD:trunk` and no force, so a trunk that advanced during generation makes the run fail rather than overwrite; there is no pull request or review gate.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L79-L113",
+          "resource": "repo://.github/workflows/openwiki-update.yml#L112-L146",
           "version": "repo-lines-v1:sha256:2ebc3dd985638b5e8a104c492d1aeceec4ffe3958e8bd09b92c6db72e6c2fadd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OWM4ODBmNjJkNDIyNTM4YmNhODRjYjU1ZWNlOGZlMTBlOTY1OGIwNjExMTVjM2ZhYmNkYzdiM2JlY2Y0NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwNTE1MTZhNDdjM2RiZGUxNWJlNzg3N2YyYjc5MWNjMmE2NWFhMGZiZTQ0ZTEyMmQ0OGE5OGU1ZmY1YjUxZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZDcyMjE0NDNkMzM0MTBjM2E1ZGM1ZjVmYjI0NWJlYWNiYTcyMzA3N2Q3MThlYjE0NjU1ZWRhMTQ5OTQ5NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYzk5MTQyYzFkYTliOWRjZTkwZmNhNjY5NDg2M2IyYzM4YmM5ZTQ4ZjUyODM1ZmNiMzg1YTkwYTJkMzViN2IifQ"
         }
       ]
@@ -193,7 +193,7 @@
       "statement": "Because the docs export, push and Pages rebuild steps require the openwiki step outcome to be success, a failed OpenWiki generation exports, commits, pushes and rebuilds nothing; the transient state cleanup still runs, and a final step fails the job when the openwiki outcome is failure.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L79-L130",
+          "resource": "repo://.github/workflows/openwiki-update.yml#L112-L163",
           "version": "repo-lines-v1:sha256:50b0a45af042c80479fd3db6bc1ddac1c3f9aa5ff65c93fad5dc14f01f500435:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3OWM4ODBmNjJkNDIyNTM4YmNhODRjYjU1ZWNlOGZlMTBlOTY1OGIwNjExMTVjM2ZhYmNkYzdiM2JlY2Y0NDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NzE4ZjA2N2I1ZTVjMWYwOTkxYTZlNzQ3MjZmZTJhMjNkMjY0MzQ1ZTA4ZTRlYWQwNGZhZjczYzI3ZWQ0NDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZDcyMjE0NDNkMzM0MTBjM2E1ZGM1ZjVmYjI0NWJlYWNiYTcyMzA3N2Q3MThlYjE0NjU1ZWRhMTQ5OTQ5NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -257,7 +257,7 @@
           "version": "repo-lines-v1:sha256:b13742781168c45ed5eb4aac7300c4cdd88c4fe27b8c619cd5ebb583b4591b35:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4YTVhNDQ0OTcyOTkxOWEyMWVhYmUxNGI1YzAyYTYxMDY1OWEyMzk0NzRmYjIwZTZlNTg0MTE3OWQyYzhjYmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0OTNjMzk4YWRhZjU0ZTk3YTFkNDg4N2U2NDc4YjA2ZmE4N2E4ZWM0MTA0YjViODg3ZGQzZGQ5YjU2MTNkN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZjOWIzNWZkZjM2MDAyNmU1MTE0NjUxMmQwNjE5YjUyYWZlNzhkMWU2OGY1OWFiZDkyMWYzZjIwOWUyZmUxMmMifQ"
         },
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L43-L65",
+          "resource": "repo://.github/workflows/openwiki-update.yml#L76-L98",
           "version": "repo-lines-v1:sha256:4ae1f6431c7ae6d34461db6758fe31d56b0a5f85194ad73a9ef4adb2292a84b6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhYWY1YzBmODI3YjAwMzI4NjQzNWFiMzkwNzIyMzExOTEzZTZmOThkNDY4MjQzOWY4ODMxNWIzODYxMTA2MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxODdjZTRmMDJhYjRmY2Y3Y2Q4MTc2ODMxNTgzNDVjN2ZjNTI0OTc5MzEwMWMxYWVkNWM4NGMxNGViMjg3ZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4MzIzOTJiMjNkM2Q1MWQ0MDNkOTY0OTlhM2VlM2IwZmEyYTNkMWU4ODUzZGNjZGRlNmEzZDUxY2U2ZmVkMTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzNzY5ZDI5MmFhYTAwYzJkM2QwMjcwZGZjOTIyMzg2YTBkZTRkYTM4YzkwNzAwNTU4ZWIyMzJiOGRiMmI3YjcifQ"
         }
       ]
@@ -281,7 +281,7 @@
       "statement": "After generation the workflow exports the wiki with `openwiki visualize openwiki --export docs`, adds docs/.nojekyll so Pages serves files without Jekyll, and restores the committed docs/graph.json when only its generatedAt stamp changed, so quiet days produce no commit.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L83-L94",
+          "resource": "repo://.github/workflows/openwiki-update.yml#L116-L127",
           "version": "repo-lines-v1:sha256:b294da96193e822067831d882b12afa18c9e94c17f6350f8a731b4ea620a96b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5YTNmMjU4ZjNjN2I5ODc5ZDM4OTMyZjM4NGRlYzNmMjY1MDI3ZjRkMDIzY2IwMDdhODM1ODZiYTc2M2Q3NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVmZTVjYTdmYmJkMTk5YTZhZDgyZGU1MmY0ZWE2NDMxODVmNjM1MGE4MGJhNTJkNWFkN2VlYTMyNTY3NzUwYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMjU0ZWUxZmQwYWIwNWYxZTZiYzYzMjY1MzQ3Y2ZiMjdkMzkwYTYyOTFkM2NmNGVlZmM5OTYyOTYyOWVkYjMifQ"
         }
       ]
@@ -291,7 +291,7 @@
       "statement": "A final Pages step, which runs only after successful generation and even when nothing was pushed, calls the GitHub API to POST a Pages build if Pages is enabled (otherwise it skips), because pushes made with GITHUB_TOKEN do not start a Pages build.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L115-L126",
+          "resource": "repo://.github/workflows/openwiki-update.yml#L148-L159",
           "version": "repo-lines-v1:sha256:699d78ed9e51c1e09abaa729346a497901281afa57c45b7f8998a97adfa54706:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NTFkNjY4NmViZmI0OGJmOTA2OTk0OTAwMzg5NmUzYjBjODcyYzc2MzlmNTM4OGFiMzA4NTdkNmFjNDk3OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmNTU5NzljZTczMDIwMzNlNmIyZmQ3ZDg4ZjUzN2EzYjhlMDkxZWEzMDVjODExZmZhMTI3NGJmNTc2NGVhNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiMmMzNzBjNzQ0NGY4OTE0ZjIwMjExZDBhM2ZjMGY0ZjU2N2NjZTJlYThjZmYwYTI1NjZhMTBiZTZmYmMxZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0YTQ1ZDcyMzdkYmQ0NjVkYzc2Mjc0NTVmMzg1OWVhNjRmNzEwMjY1NDNkZDE3YmY2Nzc3ODkxOTQyZDVjYzMifQ"
         }
       ]
@@ -309,10 +309,20 @@
           "version": "repo-file-v1:sha256:e80ef75df3ee06dcb906a0c02cae4b1e69cf693f4ca34bfbfff9a32609d889cf"
         }
       ]
+    },
+    {
+      "id": "claim_0f49dd5a419e4f89b3633ebc42fec373",
+      "statement": "The OpenWiki workflow has a `check` job that gates the `update` job: it checks out trunk with full history, reads `.gitHead` from `openwiki/.last-update.json`, and sets `changed=true` if that commit is missing/unusable or if `git diff --name-only <last> HEAD` excluding only `openwiki` and `docs` lists any file, otherwise `changed=false` so the `update` job is skipped (no model call, export, push or Pages rebuild). This is needed because the workflow's own docs commits move trunk's HEAD daily.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L21-L72",
+          "version": "repo-lines-v1:sha256:31d50dd15eb8b4db35fb46a8b2bed9e75f50dec757af72e986cc39ec861d4dea:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1YzQ4OGIyMTFlNDZhZWE4YjMyNDU1OGYwZTRiMjViMWNkZTk1MjMyMDg4NDI1MTg0NTI2OWZmYjFkNzAwOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYWE3NDE3MGFiOWJiZDM5OWFjNTk0MjQ1YTdhYzU2YzEzN2ExYjFjOTIzMjQ1ZDZjN2NjZmE2OGQ0NjMwYzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MDRkMTg0MGQ1N2Q2ZGQ5N2Y1MjMxYTg4MmI0NDIxMjFiOTFiZTFkYjQ5ZjQzNjNmYTM5NjZmMDhjNzEyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzIzOTJiMjNkM2Q1MWQ0MDNkOTY0OTlhM2VlM2IwZmEyYTNkMWU4ODUzZGNjZGRlNmEzZDUxY2U2ZmVkMTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-07T18:26:40.254Z"
+    "at": "2026-12-20T14:12:00.793Z"
   }
 }
