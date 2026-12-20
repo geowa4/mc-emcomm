@@ -23,7 +23,7 @@ ssh "$user@$host" 'cat > /root/mc-emcomm.git/hooks/post-receive && chmod +x /roo
 while read old new name; do
   [ "\$name" = "refs/heads/$DEPLOY_BRANCH" ] || continue
   git --git-dir=/root/mc-emcomm.git --work-tree=/opt/mc-emcomm -c safe.directory='*' checkout -f "\$new"
-  env GIT_SHA=\$new /opt/mc-emcomm/deploy/do/deploy.sh
+  env -u GIT_DIR -u GIT_WORK_TREE GIT_SHA=\$new /opt/mc-emcomm/deploy/do/deploy.sh
 done
 HOOK
 

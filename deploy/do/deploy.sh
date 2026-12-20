@@ -13,6 +13,9 @@ ERLANG_VERSION="${ERLANG_VERSION:-29.2}"
 ELIXIR_VERSION="${ELIXIR_VERSION:-1.20.5-otp-29}"
 export PATH="/usr/local/elixir/$ELIXIR_VERSION/bin:/usr/local/erlang/$ERLANG_VERSION/bin:$PATH"
 
+# A git hook exports GIT_DIR; mix deps.get must not see it.
+unset GIT_DIR GIT_WORK_TREE
+
 [ "$(id -u)" -eq 0 ] || { echo "deploy.sh must run as root" >&2; exit 1; }
 
 install -d -m 0700 /etc/mc-emcomm

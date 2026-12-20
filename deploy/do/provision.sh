@@ -21,7 +21,7 @@
 #   DO_REGION        default nyc3 (Droplet, database and Space share it)
 #   BUCKET_NAME      Space name, default NAME
 #   TUNNEL_TOKEN     Cloudflare Tunnel token -> /etc/cloudflared/stage.env
-#   RESEND_API_KEY, RESEND_WEBHOOK_SECRET, MAIL_FROM   -> app.env
+#   RESEND_API_KEY, RESEND_WEBHOOK_SECRET, MAIL_FROM (bare address, no display name)   -> app.env
 # After it finishes, run deploy/do/git-push.sh HOST (see DEPLOY.md).
 set -euo pipefail
 
@@ -127,7 +127,11 @@ else
   unset app_key
 
   ## Database extensions and ownership, run on the droplet (the only trusted source).
-  db_admin_uri=$(doctl databases connection "$db_id" --private --database "$DB_NAME" --show --format URI --no-header)
+  # `doctl databases connection` has no --database/--user flags: it returns the
+  # doadmin URI for defaultdb, so swap the database name in the path.
+  db_admin_uri=$(doctl databases connection "$db_id" --private --show --format URI --no-header)
+  db_admin_uri="${db_admin_uri%%\?*}"
+  db_admin_uri="${db_admin_uri%/*}/$DB_NAME?sslmode=require"
   ssh "${SSH_OPTS[@]}" "root@$host" 'install -d -m 0700 /etc/mc-emcomm && umask 077 && cat > /etc/mc-emcomm/ca-certificate.crt' \
     < <(doctl databases get-ca "$db_id" --format Certificate --no-header)
   log "enabling citext and postgis; handing $DB_NAME to $DB_USER"
@@ -142,9 +146,13 @@ else
   unset db_admin_uri
 
   ## Connection URI for the app user over the private network, verified TLS.
-  app_uri=$(doctl databases connection "$db_id" --private --user "$DB_USER" --database "$DB_NAME" --show --format URI --no-header)
+  # The user's password is only shown with --show; percent-encode it for the URI.
+  db_host=$(doctl databases connection "$db_id" --private -o json | jq -r '.host')
+  db_port=$(doctl databases connection "$db_id" --private -o json | jq -r '.port')
+  app_pw=$(doctl databases user get "$db_id" "$DB_USER" --show -o json | jq -r '.[0].password')
   # Ecto ignores ?sslmode; runtime.exs reads DATABASE_CA_CERT_FILE instead.
-  app_uri="${app_uri%%\?*}"
+  app_uri="ecto://$DB_USER:$(printf %s "$app_pw" | jq -sRr @uri)@$db_host:$db_port/$DB_NAME"
+  unset app_pw
 
   {
     printf '%s\n' "DATABASE_URL=$app_uri" \

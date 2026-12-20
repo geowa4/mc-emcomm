@@ -247,7 +247,9 @@ Outbound mail and the inbound webhook use these `app.env` variables:
 
 - `RESEND_API_KEY`: API key with sending access.
 - `MAIL_FROM`: sender address, which must be on the verified domain
-  `monroecountyemcomm.org` (for example a `noreply@` address there).
+  `monroecountyemcomm.org`. Give a bare address (`stage@monroecountyemcomm.org`),
+  not `Name <addr>`: the app adds the display name itself and Resend rejects
+  a doubled one with a 422.
 - `RESEND_WEBHOOK_SECRET`: the signing secret (`whsec_...`) of the webhook that
   points at `https://stage.monroecountyemcomm.org/webhooks/resend`
   (CONTRIBUTING.md § Inbound webhooks).
@@ -295,22 +297,47 @@ psql "${DATABASE_URL/ecto:/postgres:}?sslmode=verify-full&sslrootcert=$DATABASE_
 
 Nothing in the deploy path seeds an admin: migrations only create schema, and
 `priv/repo/seeds.exs` is dev-only. The first administrator for stage is
-**k4gwa@monroecountyemcomm.org**. Register that address through the site as
-usual (the sign-up page at https://stage.monroecountyemcomm.org), confirm it
-by the emailed link, then promote it from the release:
+**k4gwa@monroecountyemcomm.org**. It was created on the droplet by running
+the script below against the *running* node (`rpc`; `eval` boots no Repo). It
+registers the user (unconfirmed, no password), creates the member profile,
+promotes and approves it, then emails a login link through Resend, which
+doubles as the mail smoke test:
+
+```sh
+cat > /tmp/admin.exs <<'SCRIPT'
+alias McEmcomm.{Accounts, Members}
+email = "k4gwa@monroecountyemcomm.org"
+user =
+  case Accounts.get_user_by_email(email) do
+    nil -> {:ok, u} = Accounts.register_user(%{email: email}); u
+    u -> u
+  end
+if is_nil(Members.get_member_by_user_id(user.id)),
+  do: {:ok, _} = Members.create_member(%{user_id: user.id, name: "K4GWA", call_sign: "K4GWA"})
+McEmcomm.Release.promote_admin(email)
+Accounts.deliver_login_instructions(user, &"https://stage.monroecountyemcomm.org/users/log-in/#{&1}")
+SCRIPT
+set -a; . /etc/mc-emcomm/app.env; set +a
+/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm rpc 'Code.eval_file("/tmp/admin.exs"); :ok'
+rm /tmp/admin.exs
+```
+
+The admin then signs in with the emailed link (using it confirms the address)
+and should set a password and enable two-factor authentication. On a database
+where the user already registered through the sign-up page and confirmed by
+the emailed link, only the promotion is needed:
 
 ```sh
 set -a; . /etc/mc-emcomm/app.env; set +a
-/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval \
+/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm rpc \
   'McEmcomm.Release.promote_admin("k4gwa@monroecountyemcomm.org")'
 ```
 
 The call is idempotent. Administrators are approved members, so it also
 approves the account's member profile (writing an audit row, sending no email)
 and refuses an account that has no profile. Deactivating or rejecting a member
-removes the flag. An admin promoted before this rule may still be unapproved;
-run the command again to approve them. Use the same call with another address
-for later administrators.
+removes the flag. Use the same call with another address for later
+administrators.
 
 ### Resetting two-factor authentication
 
