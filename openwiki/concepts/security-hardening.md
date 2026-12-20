@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
@@ -15,6 +15,8 @@ sources:
     resource: repo://config/config.exs
   - id: openwiki-source-c13bf2ea2bdf4091e10f3e07
     resource: repo://config/prod.exs
+  - id: openwiki-source-623d21656e31ebf3d3869697
+    resource: repo://config/runtime.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-284e686492738056ea4790fc
@@ -47,13 +49,15 @@ sources:
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
+  - id: openwiki-source-3b3c66e629dfe5ebc8b89db5
+    resource: repo://test/config/runtime_config_test.exs
   - id: openwiki-source-fdcd98b7bf333b61a42c0e65
     resource: repo://test/mc_emcomm_web/cache_control_test.exs
   - id: openwiki-source-85324b57f72b42dbe9809e6e
     resource: repo://test/mc_emcomm_web/client_ip_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # Security Hardening and Invariants
@@ -72,7 +76,7 @@ All HTML routes go through the router's `:browser` pipeline, in this order: `pro
 - `style-src` deliberately keeps `'unsafe-inline'` because Leaflet and LiveDashboard write style attributes; the plug documents this as a conscious trade-off (CSS injection is a weaker vector, and tightening it would break maps).
 - Locked-down directives: `default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'`, `font-src 'self' data:`.
 - `frame-src` allows `'self'` (dev LiveReloader) and `https://calendar.google.com` (the Calendar page).
-- The policy is built **per request**, not at compile time, because two origins come from runtime config: the OSM tile endpoint (`:map_tile_url`, `img-src`) and the Tigris/S3 endpoint (`:storage_url`, which goes in `img-src` for presigned images and `connect-src` for browser XHR uploads). Only scheme, host and non-default port are emitted (the `{z}/{x}/{y}` template is stripped). An unset or non-absolute URL is omitted, so dev/test have `connect-src 'self'` only.
+- The policy is built **per request**, not at compile time, because two origins come from runtime config: the OSM tile endpoint (`:map_tile_url`, `img-src`) and the S3 storage endpoint (`:storage_url`, DigitalOcean Spaces on stage, which goes in `img-src` for presigned images and `connect-src` for browser XHR uploads). Only scheme, host and non-default port are emitted (the `{z}/{x}/{y}` template is stripped). An unset or non-absolute URL is omitted, so dev/test have `connect-src 'self'` only.
 - LiveDashboard is pointed at the same nonce via `csp_nonce_assign_key` in the router.
 
 The dev-only `:dev_browser` pipeline (Swoosh mailbox preview) intentionally has no CSP because third-party inline scripts cannot carry the nonce; it is compiled only when `:dev_routes` is set.
@@ -156,7 +160,7 @@ flowchart LR
 `McEmcommWeb.ClientIP.from_conn/2` is the single place a visitor's address is derived. It feeds the sightings record (`RecordSighting`, with `forwarded_for?: true`) and the IP-keyed MCP/OAuth rate limiter (`MCPRateLimit`, default options). The order is:
 
 1. `CF-Connecting-IP`, but only when the socket peer is loopback (`127.0.0.0/8` or `::1`, see `ClientIP.loopback?/1`). On the stage host the Cloudflare Tunnel daemon (`cloudflared`) connects to the app over localhost, so a remote client, whose peer address is never loopback, cannot spoof this header.
-2. `Fly-Client-IP`, from any peer (kept for compatibility; nothing on the Sprite stage sets it, and behind the tunnel step 1 wins).
+2. `Fly-Client-IP`, from any peer (kept for compatibility; nothing on the DigitalOcean stage sets it, and behind the tunnel step 1 wins).
 3. The first `X-Forwarded-For` address, only when the caller passes `forwarded_for?: true`. The rate limiter does not, so a client cannot choose its own rate-limit bucket with that header.
 4. The socket peer (`conn.remote_ip`).
 
@@ -164,11 +168,13 @@ Blank header values fall through to the next source. `test/mc_emcomm_web/client_
 
 ## Secrets and configuration
 
+The production database connection uses verified TLS: with `DATABASE_CA_CERT_FILE` set, `config/runtime.exs` configures the Repo with `verify: :verify_peer` against that CA, SNI and HTTPS-style host-name matching on the `DATABASE_URL` host; `DATABASE_SSL=true` verifies against the OS trust store instead; with neither, the connection is plain TCP (a local PostgreSQL). `?sslmode=` in the URL is ignored by Ecto, so it is not a way to turn TLS on.
+
 Never commit secrets. Production secrets are read from environment variables in `config/runtime.exs`; `CONTRIBUTING.md § Deployment` lists them and `DEPLOY.md` has operator procedures. Only `config/dev.exs` and `config/test.exs` hold the generated `secret_key_base`, and Sobelow ignores exactly those two files.
 
 ## Supply-chain and static analysis in CI
 
-- `mix audit` runs `hex.audit` (retired packages) and `deps.audit` (advisories, via `mix_audit`) with an explicit list of acknowledged advisory ids in `acknowledged_advisory_ids/0` in `mix.exs`. Nothing is acknowledged for `hex.audit`, and the only `deps.audit` entry is gun, which comes in through the dev-only Sprites SDK. The hackney advisories left with the `ua_inspector` dependency when user-agent parsing was removed.
+- `mix audit` runs `hex.audit` (retired packages) and `deps.audit` (advisories, via `mix_audit`). No advisory is acknowledged: the gun acknowledgement left with the dev-only Sprites SDK, and the hackney advisories left with `ua_inspector`. If one must be acknowledged, the `audit` alias in `mix.exs` gains `--ignore-advisory-ids GHSA-...` with a reviewed justification beside it.
 - `mix sobelow --config` uses `.sobelow-conf` with `exit: "low"`, so any unreviewed finding fails the build. Reviewed, accepted findings:
   - `Config.CSP`: the policy is sent by the dedicated plug (needs nonce and runtime origins), and the plug's test asserts more than the check would.
   - `DOS.BinToAtom`: per-record upload atoms in `AppLive.Profile`, bounded by `known_id/2`.

@@ -5,7 +5,7 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the re
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -29,13 +29,15 @@ sources:
     resource: repo://CLAUDE.md
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
-  - id: openwiki-source-0b46acb4867edef7e9e93db4
-    resource: repo://deploy/sprite/git-push.sh
+  - id: openwiki-source-fec038be5687f8d413b3fa2f
+    resource: repo://deploy/do/git-push.sh
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
+  - id: openwiki-source-9085e1350fbb26fe4071bfd3
+    resource: repo://test/deploy_scripts_test.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # CI and Deployment Guards
@@ -44,7 +46,7 @@ The pipeline has these layers, plus an independent documentation workflow:
 
 1. **`.github/workflows/ci.yml`**: the authoritative gate, with a `test` job and a `dialyzer` job.
 2. **`mix precommit` / `mix prepush`** (defined in `mix.exs`): local mirrors of CI, wired to optional git hooks in `.githooks/`.
-3. **No deploy workflow.** The former Fly.io `deploy.yml` was removed. Stage deploys to the Sprite are manual (an operator runs `deploy/sprite/git-push.sh`), and `test/deploy_workflow_test.exs` fails CI if a workflow reintroduces Fly or an automatic deploy trigger. See [Deployment and Configuration](deployment-and-configuration.md).
+3. **No deploy workflow.** The former Fly.io `deploy.yml` was removed. Stage deploys to the DigitalOcean droplet are manual (an operator runs `deploy/do/git-push.sh`), `test/deploy_workflow_test.exs` fails CI if a workflow reintroduces Fly or an automatic deploy trigger, and `test/deploy_scripts_test.exs` lints the `deploy/do` scripts. See [Deployment and Configuration](deployment-and-configuration.md).
 4. **`.github/workflows/openwiki-update.yml`**: a scheduled workflow (a `check` job gates an `update` job) that regenerates the `openwiki/` docs, exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
 
 For runtime configuration and the stage host, see [Deployment and Configuration](deployment-and-configuration.md). For the test suite itself, see [Test Strategy](../testing/test-strategy.md). For a contributor-facing "what to run before a change" list, see [Change Checklist](../workflows/change-checklist.md).
@@ -54,8 +56,8 @@ flowchart LR
   Push[push to main/trunk or PR] --> CI[CI workflow]
   CI --> Test[test job]
   CI --> Dia[dialyzer job]
-  Operator[operator runs git-push.sh] --> Hook[Sprite post-receive hook]
-  Hook --> DeploySh[deploy/sprite/deploy.sh]
+  Operator[operator runs git-push.sh] --> Hook[droplet post-receive hook]
+  Hook --> DeploySh[deploy/do/deploy.sh]
 ```
 
 CI and the stage deploy are not connected: a green CI run deploys nothing, and nothing checks that a pushed commit passed CI. The operator chooses what to push.
@@ -73,7 +75,7 @@ Steps run in this order, and any failure fails the job:
 | Step | What it guards |
 | --- | --- |
 | `mix deps.get` | Fetch dependencies |
-| `mix audit` | Alias for `hex.audit` (retired packages) plus `deps.audit` (advisories), with reviewed advisory ids ignored |
+| `mix audit` | Alias for `hex.audit` (retired packages) plus `deps.audit` (advisories); no advisory is acknowledged |
 | `mix format --check-formatted` | Formatting |
 | `mix deps.unlock --check-unused` | No stale entries in `mix.lock` |
 | `mix compile --warnings-as-errors` | Zero compiler warnings |
@@ -91,7 +93,7 @@ A separate job runs in `MIX_ENV=dev`. It caches `deps`, `_build` and `priv/plts`
 
 `test_coverage/0` in `mix.exs` sets `summary: [threshold: 90]`, so `mix test --cover` exits non-zero under 90%. The percentage is meant to reflect product code, so `ignore_modules` excludes code the suite cannot exercise:
 
-- `dev/` tooling (`Mix.Sprite`, `Mix.Tasks.Sprite.*`, `Mix.Podman`, `Mix.Tasks.Podman.*`, `Mix.Tasks.Dev.Server`). These need a real sprite or podman.
+- `dev/` tooling (`Mix.Podman`, `Mix.Tasks.Podman.*`, `Mix.Tasks.Dev.Server`). These need a real podman.
 - The release-time migrator `McEmcomm.Release`, which runs outside the SQL sandbox.
 - Test scaffolding from `test/support` (cases, fixtures, helpers, `McEmcomm.StorageMock`).
 - `McEmcomm.Storage.S3`, which makes real network calls. Tests stub `McEmcomm.Storage.Client` instead (see [Storage and Uploads](../architecture/storage-and-uploads.md)).
@@ -105,7 +107,7 @@ If you add a module that tests cannot reach, add it to this list with a reason. 
 
 ### Dependency advisory handling
 
-Advisories acknowledged after review live in `acknowledged_advisory_ids/0` in `mix.exs` as GHSA ids, which the `audit` alias passes to `mix deps.audit --ignore-advisory-ids`. Nothing is acknowledged for `mix hex.audit`; the project no longer sets a `hex:` `ignore_advisories` list. The one entry is gun, which comes in through the dev-only Sprites SDK, and the in-file comment records why it has no exercised code path. The hackney and idna acknowledgements were removed when the `ua_inspector` dependency was dropped and Swoosh was updated to allow the fixed idna.
+The `audit` alias is plain `["hex.audit", "deps.audit"]`: no advisory is acknowledged for either. The last acknowledgement (gun, pulled in by the dev-only Sprites SDK) went away with that dependency; the earlier hackney and idna ones went when `ua_inspector` was dropped and Swoosh allowed the fixed idna. The comment on the alias says how to acknowledge one if it ever becomes necessary: add `--ignore-advisory-ids GHSA-...` to the `deps.audit` step with a reviewed justification.
 
 ## Local mirrors: aliases and hooks
 
@@ -131,12 +133,16 @@ Both use `set -e`, so the first failing command aborts the commit or push.
 
 ## Deployment guard (`test/deploy_workflow_test.exs`)
 
-There is no deploy workflow in `.github/workflows/`. The Fly.io deployment (`deploy.yml`, `fly.toml`, `rel/env.sh.eex`) was removed when the stage moved to a Sprite, and CI keeps it from coming back. `test/deploy_workflow_test.exs` is a repository lint rather than a unit test, run as part of `mix test`:
+There is no deploy workflow in `.github/workflows/`. The Fly.io deployment (`deploy.yml`, `fly.toml`, `rel/env.sh.eex`) was removed; the stage moved first to a Sprite and now runs on a DigitalOcean droplet. CI keeps the Fly deployment from coming back. `test/deploy_workflow_test.exs` is a repository lint rather than a unit test, run as part of `mix test`:
 
 - **No Fly references.** Every `.github/workflows/*.yml` file (and there must be at least one) is refuted to contain any of `flyctl`, `FLY_APP`, `FLY_API_TOKEN`, `fly.toml`, `fly.dev`, or `dev.monroecountyemcomm.org`. Comments count, because the test scans the whole file contents.
 - **No automatic deploys.** Any workflow whose file name matches `deploy*.yml` must not list `push`, `workflow_run`, or `schedule` as a trigger under its `on:` block. A future deploy workflow may therefore only be `workflow_dispatch` (manual).
 
 The test replaced the earlier rename-placeholder lint that guarded `deploy.yml`.
+
+## Deploy script lint (`test/deploy_scripts_test.exs`)
+
+A second repository lint covers the manual deployment itself. It asserts that `deploy/do/` holds exactly `bootstrap.sh`, `deploy.sh`, `git-push.sh` and `provision.sh`, all executable; that each parses with `bash -n`; that they are `shellcheck` clean when `shellcheck` is installed (skipped otherwise); that `provision.sh` still sizes the droplet `s-1vcpu-1gb`, the database `db-s-1vcpu-1gb` with 10240 MiB, and enables `citext` and `postgis`; that the systemd units read `/etc/mc-emcomm/app.env` and `/etc/cloudflared/stage.env` and the app unit no longer depends on a local `postgresql.service`; and that `deploy/sprite` does not exist.
 
 ## OpenWiki update workflow (`openwiki-update.yml`)
 
@@ -215,7 +221,7 @@ Since the workflow now pushes straight to `trunk`, the bridge and drift checks d
 
 ## Operational notes and failure modes
 
-- **Merged to trunk but stage did not change.** Expected: nothing deploys automatically. Push the commit to the Sprite with `deploy/sprite/git-push.sh` (see [Deployment and Configuration](deployment-and-configuration.md)).
+- **Merged to trunk but stage did not change.** Expected: nothing deploys automatically. Push the commit to the droplet with `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](deployment-and-configuration.md)).
 - **`McEmcomm.DeployWorkflowTest` fails.** A workflow mentions a forbidden Fly token, or a `deploy*.yml` workflow gained a `push`, `workflow_run` or `schedule` trigger. Remove it; deploys stay manual.
 - **CI passes locally but fails remotely.** The likely causes are that `prepush.ci` has drifted from `ci.yml`, or that you ran only `precommit`, which skips audit, sobelow, usage_rules, coverage and dialyzer.
 - **CI-only failures after dependency changes.** Run `mix usage_rules.sync` and commit the result, and `mix deps.unlock --unused` for lock cleanup.

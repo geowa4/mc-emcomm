@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f2e60163a3cc4515d683977e704efb9e4f7c2ad90684287eb236823547c60698",
+  "pageVersion": "sha256:b3740875c5688c050b27df663dba43f32a729a2703cf72066787ce47254c417b",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:289bee186da35fa824b5cef80b77b96c7c03e6a7ddc5ab3946699aa72937a2ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyYzgwMDVmNGE1NzY2NzY2NWJhNDZjZmJkMDg0NWY3YTIwZTBlYWY2MGZhZmY2ODdmOTQ2NGI1ODdiNjBmMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk2YmNmZDRkNjdjZGMzMmE3YTIyYjdiODY3ZjEyMzYzYjRjMTQ1YzczNzM2NDkyNWZhOTY5OTA4Y2I0OGMxNjgifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L166-L185",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L162-L181",
           "version": "repo-lines-v1:sha256:76480bb3163b238512d67dd78e2dca7b2456fb0ff3b981f53f4879ec9cac9eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0YjVmZGZhZDdmYWVjNGRiMTVkZTA2OWM2Y2FmNmZlMThjMTgxMDcyNDA4ZmI1YTNmM2VkMjNmYzk1ZTJjZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMDc4YmY5NDhkMTRjNTE5YmFjMjM5YjFhZDMxNmVlYThhMTEyNzY1ZWZkZjdkYTYwOThjMTJhNzg5ZmU3ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
         },
         {
@@ -39,7 +39,7 @@
       "statement": "Sightings.scrub_before/1 scrubs only rows with visited_at before the cutoff and scrubbed_at null, applying Sighting.scrub_changeset/1, which nulls remote_ip, user_agent, the sec_ch_ua hints, accept_language, referer and the point/accuracy/altitude/heading/speed geolocation columns and sets scrubbed_at, while keeping user_id, fly_region, client environment, geo_denied and the submission group; it is therefore idempotent.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L225-L236",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L221-L232",
           "version": "repo-lines-v1:sha256:f36a00c20553ec8e8d38d747cab35177ce9afd45c7f75c0d0b51b9aecf437649:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOGRlNzA5N2I5N2U2MmVkOTNhNTA4N2UzZDYzNDYyNjE1NGQyYzgyYTRkYTZhMmRiMWI2NjM1N2ZlODRiNzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -71,7 +71,7 @@
       "statement": "Members.delete_member/1 reads the member's course and certification file keys, deletes the members row, and only when that succeeds deletes those objects via Storage.delete_object/1 (through Storage.delete_unreferenced/3). It refuses with {:error, :has_started_net_sessions} when the member started a net session. Because the purge runs only after a successful delete, a refused deletion leaves the uploads in place.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L770-L800",
+          "resource": "repo://lib/mc_emcomm/members.ex#L766-L796",
           "version": "repo-lines-v1:sha256:75c8a502629cbca25d07ae13e6d5ca0d943573b566bfdd5f0efef3a7a79ff570:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzYzdjNTU3OTdkMTE5MzBhNWE0MGQwYmU3YjNlNDU4MTI5MWRkMjI2MDZiNGI1ZjMzYjM0NWZhNzdjZjYzMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNTQxYjc1NTZjY2M2OWE5NjU1ZDIwNzk0MWViZjJjOGIzN2RhMTM0YWQ0YWY0NDFiYTY3NGZmOWY3ZjNlMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         },
         {
@@ -115,7 +115,7 @@
       "statement": "Members.list_directory/1 restricts exposure by column selection: members are structs of only id, user_id, name, call_sign, license_class, qth_point and status, the preloaded user carries only id and email, approved is the default status, and search matches name, call sign and primary email only (never additional addresses), with trimmed, length-capped input and escaped LIKE wildcards; list_directory_locations/1 returns only id, name, call_sign and qth_point for approved members with a QTH point.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L317-L494",
+          "resource": "repo://lib/mc_emcomm/members.ex#L315-L492",
           "version": "repo-lines-v1:sha256:79124e83a91372dec97ae0a21a88196d0923c47638958453ff9d563eaae6bead:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODlmMTk3MTllODI5MjQxZTFiOGMyYjU5NWFhN2UzZjI0NjI2OWQ5ZjcyYzhmZjQ4OGRkYjdiMDEwM2MzOTQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZTBhNThiNThmYzI0YWJiMjMwMzA2MGVmNzdjMGIxNjA4NjcwZDliMzc2ZTBkNWJhYTBlZDYxZGE4NThiNWM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDg1YTY0ZjIxNjdhOGMyMmQ0MGJkZDUzMTA1NTdkM2E0MDkzZWI4YWVlYjNlZTkyMjVhNWJjYjI1M2EyODU2In0"
         },
         {
@@ -129,11 +129,11 @@
       "statement": "Credential and token fields are marked redact: true in their Ecto schemas (password, hashed_password, totp_secret, recovery-code hashes, OAuth code/secret/token hashes), logs are JSON via LoggerJSON with only request_id, trace_id and span_id metadata, and delivery-failure logs identify users by id rather than email; inbound webhook events persist only the svix id and event type.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L109-L117",
+          "resource": "repo://CONTRIBUTING.md#L108-L116",
           "version": "repo-lines-v1:sha256:0d875455b73cc5ee6bb6be8731117ca66cb5a9e3d8baa001d907646207b3e1a9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc2MWIzNGEyOThkNjIxNTAyZWI5Yjc0MjRjNmI0M2UxMjA2NmM3MWFkMjAwZmE5MWE2MTMwZDcyMWNjNjU4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgxOWQyMmUyZTczYzc0M2IxZGRlYWMzMzE1ZDVlOWQ2OTEwMjU0ZjU2NDc1ODZlY2Y5ZmI2NjgyZTZlYmQ4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U1YzE2OTRlYzI2YzAwZTI3NWRkNzZlMjYyYjBiOGYzZTYyMDg1M2YzMWZmZTY3ZGFlMWM3M2YxNmNkZDE0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI4NjAzMmQ2MTI1NGZhOGViZWRkZjNiNGRhOGU4NjllY2UwZDVjMmMwZDBhOWEyYmFhOTM1MTY3NjM4ZDQ4ZiJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L234-L241",
+          "resource": "repo://config/runtime.exs#L276-L283",
           "version": "repo-lines-v1:sha256:6fd12381f8970191d123505887126f39f33873e0a98ae415d2a5fabc4fcb7dd5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA3YzEwMDc4YjdiZDhmMjQ5ZWYxOGRhOGVlNmNiOTZiOGI4NTNmZGVmNDE4MDdlOGMwODFkYjhkZTkxOWU5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JiOTY4MmFkNTZiZjg3YjVlMGQ1YjdkNDUxZThlZGYzMmNjMGQ4MjIwY2E2ZWEzZTQyNjc4N2QwYmVhMmZhYSJ9"
         },
         {
@@ -159,8 +159,8 @@
       "statement": "Member PII never renders on public routes (only approved leadership holders' name and call sign), approved members see one another only through the directory subset, and emergency contacts and sighting IP/UA/geolocation data are restricted to the member and admins, with sighting telemetry excluded from member-facing queries at the query layer.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L298-L307",
-          "version": "repo-lines-v1:sha256:36a506c94c206508b0bfff6c50f089a0c1b6acb228b6a4255cbf859159f99c4e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMWZkYTNhYjczN2IyOGMzMzg1YWY3M2Q0NGE4NGM4ZGNjNDEwODRlZDBlYTBmOGIwZTIyOWNjNzM2YjVjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliOTI2MzQ3MDRjZDRhNjM2NTg5ODhhNDUxNjg5YTFlNGYyYjg0MzVmOTJhM2RjMzNjNDRlZWYxYzE2ZWNkOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmYWE1YjE2NTEyNjg3ODY1ZTJkMDJkZmQyMTQ0MWNlMjZjM2YxNDBiNGI5Y2YzNzZkY2Q1NDZkZmFhOTAzZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZlNjQyOTBkZDhjMjYxMmEzODhjNTVjZjMwZTY1YThmMDFkOTFjMjc2OTg2ZDY3Y2U2YTIyNWI2MDNhNjQwZGQifQ"
+          "resource": "repo://CONTRIBUTING.md#L298-L305",
+          "version": "repo-lines-v1:sha256:1f3ce22c27ab74e029fe07ce6df4014ec33731f8a0e579e1dc4f89cce9bad08c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDIxZmRhM2FiNzM3YjI4YzMzODVhZjczZDQ0YTg0YzhkY2M0MTA4NGVkMGVhMGY4YjBlMjI5Y2M3MzZiNWNlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhNWU4YTdlZmE1ZDcxYjM1M2IwZDk1ZGIwMzcwNDg5NGIyZjU3ZDVjMGM4YjUxM2I5ODg3N2JlNzcwNWU5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDAxNjdjY2Q2YjJhNWNjNDM1YjMyZmViZDdlYTYyNjQ0MDhhNDBkNTVmNjYxYjlmY2RjYTU1M2FkNTY2ZDE1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNkOGZiMTkyM2RiMjkzMTZkOTRjM2Y3YTMyMzQwNTU1NmIyM2IzOWRkNTdiOGE3N2EyZDllOWRhY2IwZjhkZCJ9"
         },
         {
           "resource": "repo://SPEC.md#L590-L590",
@@ -173,7 +173,7 @@
       "statement": "Each sighting records the authenticated account: Sightings.record_visit/2 sets sightings.user_id from the logged-in User (Sighting.visit_changeset/2 does not cast it), the column is nullable with on_delete nilify_all so it is null only for pre-login-requirement rows or deleted accounts, and the admin view preloads the user while the member projection excludes it.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L166-L185",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L162-L181",
           "version": "repo-lines-v1:sha256:76480bb3163b238512d67dd78e2dca7b2456fb0ff3b981f53f4879ec9cac9eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0YjVmZGZhZDdmYWVjNGRiMTVkZTA2OWM2Y2FmNmZlMThjMTgxMDcyNDA4ZmI1YTNmM2VkMjNmYzk1ZTJjZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMDc4YmY5NDhkMTRjNTE5YmFjMjM5YjFhZDMxNmVlYThhMTEyNzY1ZWZkZjdkYTYwOThjMTJhNzg5ZmU3ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
         },
         {
@@ -225,10 +225,20 @@
           "version": "repo-lines-v1:sha256:b9007bb8537ee69810f72de00aa7bcf144a58a5c6b9d23cd1f6d7076da551102:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZjljYmU4YmFjZDJhYjM1ZTNkMWIxMjJhNjhiMmMzNzI4MTc1ZDBhNzZiZmUzZWI1MGMxNWM3ZGQwYmRiYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZTQ2MjE5ZTU4NDM2Y2ExZDk4OTc4ZGI1MjhlMGE1Y2E3MzI0NWY1YTk2NWMyOGE3OTdlMjNmMjIxNjBhMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_da473fe07f6647168de7fdba89c90a29",
+      "statement": "The stage managed PostgreSQL cluster has daily DigitalOcean backups kept seven days with point-in-time recovery, nothing in the repository schedules backups, an off-platform pg_dump contains member PII, and Spaces objects are not backed up.",
+      "evidence": [
+        {
+          "resource": "repo://DEPLOY.md#L417-L437",
+          "version": "repo-lines-v1:sha256:8d63ccb5669a7b5040a91f37cdc97f901d9a16317082f4ea30a3c64a7056a6d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZDNlZjhiYjcwNzJmOWVmNTEyMzFlZGQ3MGNmZDUxYTljOWNhNTYyMWQ4Zjg1MGRiMTBiNDQ2NmVhNzQ0YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYjM0NTcwYTAwNmRkODkwODY3NTRmYmU2MWEzZTZjNjI2OTIyMzViMGMwN2RjMmI4MDczZDczY2U3YjE1YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MDA2YmQ5ZmZiMmVlYzIxNTA2ZjRlNjc2MzBmNjRjYWJmYmU2ODA4OTBmY2FhMjAxYWZjNjEwMzdjODlmMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNWMzOTBmZTgwNGE0Zjk3ZjNjZWZmZGQ5N2Q0MDgwMzAzOGI5NDY0MzgxODY4YWUwMDU1ODhkMWJjOTEwNDQifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-20T23:50:05.766Z"
   }
 }

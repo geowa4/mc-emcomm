@@ -4,13 +4,15 @@ title: Privacy and Retention
 description: How member PII and sighting telemetry (recorded against the authenticated user_id, with raw unparsed user agent) are partitioned between public, member and admin audiences, how the hourly RetentionScrubber nulls raw sighting telemetry after 90 days, what Members.delete_member/1 cascades, how the member directory restricts columns, and which logging redaction rules apply.
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
   - id: openwiki-source-23b10bb375ab1f820f00d366
     resource: repo://lib/mc_emcomm_web/live/inventory_live/show.ex
   - id: openwiki-source-01224e938b97f40f4529497b
@@ -51,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # Privacy and Retention
@@ -133,7 +135,7 @@ Because the filter requires `scrubbed_at` to be null, the scrub is idempotent: s
 flowchart TD
     A["delete_member(member)"] --> C["Repo.delete members row"]
     C -->|"started a net session"| D["error has_started_net_sessions"]
-    C -->|"ok"| B["delete_unreferenced: delete Tigris objects"]
+    C -->|"ok"| B["delete_unreferenced: delete bucket objects"]
     C -->|"ok"| E["FK actions run"]
     E --> F["delete_all: audit rows, positions, capabilities, courses, certifications, RSVPs, attendance"]
     E --> G["nilify: sightings.member_id, net_checkins.member_id, net_control_member_id"]
@@ -146,7 +148,7 @@ Step by step:
 
 1. **Read the file keys first.** `delete_member/1` loads the member's course and certification records before the delete, because the cascade removes them. Their `evidence_key`, `task_book_key` and `certificate_key` values are kept for step 3.
 2. **Delete the `members` row** with `no_assoc_constraint(:started_net_sessions)`. `net_sessions.started_by_member_id` is `on_delete: :nothing`, so a member who started any net cannot be deleted: the function returns `{:error, :has_started_net_sessions}` and keeps net history intact. Any other changeset failure is returned as `{:error, changeset}`.
-3. **Purge uploads after a successful delete.** Only when step 2 succeeds, the kept keys go to `Storage.delete_unreferenced/3` with no remaining records, which calls `McEmcomm.Storage.delete_object/1` (a presigned DELETE against Tigris/S3) for each key. Nothing is deleted when the row delete is refused.
+3. **Purge uploads after a successful delete.** Only when step 2 succeeds, the kept keys go to `Storage.delete_unreferenced/3` with no remaining records, which calls `McEmcomm.Storage.delete_object/1` (a presigned DELETE against the S3-compatible bucket, DigitalOcean Spaces on stage) for each key. Nothing is deleted when the row delete is refused.
 4. **Database FKs do the rest** (initial migration `20260831000000_create_initial_schema.exs`):
    - `delete_all`: `membership_audit` rows about the member, `member_positions`, member capability/course/certification join rows, `operation_attendance`, and (later migrations) `operation_rsvps` and the member's planned `operation_tactical_call_signs`.
    - `nilify_all`: `sightings.member_id` (the sighting and its submitted call sign remain; `sightings.user_id` is unaffected because the account stays), `net_checkins.member_id` (the `call_sign` and `tactical_call_sign` text remain), and `net_sessions.net_control_member_id` (net control is vacated).
@@ -183,6 +185,10 @@ The approved-member directory (SPEC §30; web and MCP `search_members`) is built
 - **Scrubber log line** contains only the cutoff timestamp.
 - **Webhook data minimization.** Inbound Resend events persist only the `svix-id` and event type in `webhook_events`; email metadata is never stored.
 - **Response caching.** HTML responses are `cache-control: no-store` (see [Security Hardening and Invariants](../concepts/security-hardening.md)), so PII pages are not retained by caches.
+
+## Backups and copies
+
+Scrubbing and deletion act on the live database only. On stage, DigitalOcean keeps daily backups of the managed PostgreSQL cluster for seven days, so scrubbed telemetry and deleted members remain recoverable from a restore point until it ages out. Nothing in the repository schedules backups. An operator's off-platform `pg_dump` contains member PII and must be kept outside the repository (`DEPLOY.md` § Backups and restore). Spaces objects are not backed up by DigitalOcean, so a purged upload is gone.
 
 ## Checklist for changes
 

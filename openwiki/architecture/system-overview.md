@@ -5,7 +5,7 @@ description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView 
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -17,8 +17,10 @@ sources:
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
-  - id: openwiki-source-57036ba12a921b0af8553e12
-    resource: repo://deploy/sprite/provision.sh
+  - id: openwiki-source-c3724d9f0b166a3da716cd2e
+    resource: repo://deploy/do/bootstrap.sh
+  - id: openwiki-source-2a2101abb0d68047b8e73cb5
+    resource: repo://deploy/do/deploy.sh
   - id: openwiki-source-bb1ebe868e35e9e500714501
     resource: repo://Dockerfile
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
@@ -67,7 +69,7 @@ sources:
     resource: repo://mix.lock
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 
@@ -97,7 +99,7 @@ Each context is a plain module that owns its schemas and its `Repo` access. Live
 | Training | `Capabilities`, `Courses`, `Certifications` | Admin catalogs plus per-member records, with evidence uploads. |
 | Field operations | `Operations`, `Locations`, `Net`, `TacticalCallSign`, `Gpx`, `Aprs.*` | Operations with geofenced locations, RSVPs, attendance, planned tactical call signs and GPX-derived routes. The default rally-point catalog. Net sessions and check-ins. The shared tactical call sign rules. The GPX parser. A single APRS-IS client and packet parser. |
 | Inventory | `Assets`, `Sightings` | Assets with a six-character public id. The three-update-point sighting lifecycle and its retention scrub. Sightings are tied to the logged-in account. |
-| Content and files | `Content`, `Storage` (`Storage.Client` behaviour, `Storage.S3`) | Resource documents. Presigned Tigris access. |
+| Content and files | `Content`, `Storage` (`Storage.Client` behaviour, `Storage.S3`) | Resource documents. Presigned access to the private S3-compatible bucket (DigitalOcean Spaces on stage). |
 | Integrations | `Inbound`, `Mailer`, `OAuth.*`, `MCP.*` | Resend webhook dedupe. Outbound mail through Swoosh. The in-app OAuth 2.1 authorization server and the MCP protocol layer with its tool catalog. |
 | Runtime support | `Health.Probe`, `RetentionScrubber`, `Release`, `PromEx` (plus `PromEx.MCPPlugin`) | Readiness, periodic scrubbing, release-time tasks, metrics. |
 
@@ -185,12 +187,12 @@ Caption: children of `McEmcomm.Supervisor` in start order. Dashed edges are conf
 
 - **`PromEx`** and **`McEmcommWeb.Telemetry`** provide metrics. Telemetry is itself a small supervisor around `:telemetry_poller` that polls every 10 seconds.
 - **`Repo`** is Ecto/Postgrex with the `geo_postgis` types registered through `McEmcomm.PostgrexTypes`.
-- **`DNSCluster`** takes `:dns_cluster_query` (`DNS_CLUSTER_QUERY`) from the environment and is `:ignore` when unset. Nothing in the single-node Sprite stage sets it since `rel/env.sh.eex` (the Fly clustering hook) was removed.
+- **`DNSCluster`** takes `:dns_cluster_query` (`DNS_CLUSTER_QUERY`) from the environment and is `:ignore` when unset. Nothing in the single-node DigitalOcean stage droplet sets it since `rel/env.sh.eex` (the Fly clustering hook) was removed.
 - **`Phoenix.PubSub`** is named `McEmcomm.PubSub`. It carries net-session broadcasts and the global nets-changed topic, and the endpoint's `pubsub_server` points at it.
 - **`Task.Supervisor`** is named `McEmcomm.TaskSupervisor`. It runs fire-and-forget work such as emails and webhook persistence.
 - **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. It sweeps counters from past windows each minute. Because it is node-local, the effective ceiling scales with the number of app nodes while old and new instances overlap.
 - **`McEmcommWeb.Endpoint`** is the public server. Bandit is wired in through `adapter: Bandit.PhoenixAdapter`.
-- A **second Bandit listener** serves `McEmcommWeb.MetricsEndpoint` (`GET /metrics` via `PromEx.Plug`, everything else 404) on `:metrics_port` (default 9091). It is never exposed publicly; on the Sprite stage only port 4000 is reachable, through the Cloudflare Tunnel. PromEx's own Cowboy metrics server and Grafana integration are disabled in config.
+- A **second Bandit listener** serves `McEmcommWeb.MetricsEndpoint` (`GET /metrics` via `PromEx.Plug`, everything else 404) on `:metrics_port` (default 9091). It is never exposed publicly; on the stage droplet the cloud firewall admits inbound SSH only and port 4000 is reached solely through the outbound Cloudflare Tunnel. PromEx's own Cowboy metrics server and Grafana integration are disabled in config.
 
 ### Config-gated children
 
@@ -210,8 +212,8 @@ Because the tree is `:one_for_one`, a crash in one child restarts only that chil
 
 These are deliberate and enforced by `mix.exs`, `AGENTS.md` and `SPEC.md` §2. Respect them when changing the system.
 
-- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI, the Dockerfile, and `deploy/sprite/provision.sh` on the same versions), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 17 with PostGIS and citext. `geo` and `geo_postgis` supply geography types.
-- **One web server, one HTTP client:** Bandit is the only web server, and the same dependency is used for the private metrics listener. `Req` is the only HTTP client. `:httpoison`, `:tesla` and `:httpc` are forbidden. Swoosh uses `Swoosh.ApiClient.Req`, and `req_s3` builds on Req for Tigris presigning. `hackney` is not a direct dependency. It appears in `mix.lock` only as an optional dependency of Swoosh.
+- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI, the Dockerfile, and `deploy/do/bootstrap.sh` / `deploy/do/deploy.sh` on the same versions), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 17 with PostGIS and citext (on stage a DigitalOcean managed cluster reached over verified TLS). `geo` and `geo_postgis` supply geography types.
+- **One web server, one HTTP client:** Bandit is the only web server, and the same dependency is used for the private metrics listener. `Req` is the only HTTP client. `:httpoison`, `:tesla` and `:httpc` are forbidden. Swoosh uses `Swoosh.ApiClient.Req`, and `req_s3` builds on Req for S3 presigning. `hackney` is not a direct dependency. It appears in `mix.lock` only as an optional dependency of Swoosh.
 - **Parsing dependencies are single-purpose:** `saxy` was added for GPX uploads and `McEmcomm.Gpx` is its only caller. It is a SAX parser with no DTD or external entity processing and no atoms created from element names, which matters because the file is an untrusted upload. `aprs` is used only by `McEmcomm.Aprs.Packet`. `ua_inspector` (and with it `hackney` and its advisories) was removed along with user-agent parsing: the sighting page now requires login and records the account instead.
 - **No background job framework:** there is no Oban. Periodic work must be a supervised GenServer or task on a timer, as `RetentionScrubber`, `Health.Probe` and `Aprs.Client` are.
 - **No Node toolchain:** esbuild and Tailwind run from the Hex `esbuild` and `tailwind` packages (pinned versions in `config/config.exs`). `heroicons` and `daisyui` are fetched from GitHub as non-compiled sources, and Leaflet is vendored. Asset aliases are `assets.setup`, `assets.build` and `assets.deploy`.
@@ -228,7 +230,7 @@ These are deliberate and enforced by `mix.exs`, `AGENTS.md` and `SPEC.md` §2. R
 ## Tests that anchor this architecture
 
 - The three gated processes have dedicated tests that start their own instances (`test/mc_emcomm/health`, `test/mc_emcomm/retention_scrubber_test.exs`, `test/mc_emcomm/aprs`). The suite relies on those tests rather than on the application tree for coverage.
-- `mix test` runs `ecto.create` and `ecto.migrate` first, uses the Ecto SQL sandbox with `Mox` for `McEmcomm.StorageMock` in place of Tigris, and a Swoosh test adapter in place of Resend. CI enforces 90% coverage (`mix test --cover`).
+- `mix test` runs `ecto.create` and `ecto.migrate` first, uses the Ecto SQL sandbox with `Mox` for `McEmcomm.StorageMock` in place of the real bucket, and a Swoosh test adapter in place of Resend. CI enforces 90% coverage (`mix test --cover`).
 - `mix precommit` (format, unused-deps check, warnings-as-errors compile, `credo --strict`, tests) is the quality gate. `mix prepush` adds audits, Sobelow, drift guards and Dialyzer.
 
 ## Where to go next

@@ -5,7 +5,7 @@ description: End-to-end checklist for an agent or contributor changing this repo
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
@@ -29,7 +29,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # Making a Change: Checklist
@@ -103,7 +103,7 @@ Notes that affect how you write the test (see [Test Strategy](../testing/test-st
 - After **any** dependency change, run `mix usage_rules.sync` and commit the resulting `AGENTS.md` diff.
 - `mix usage_rules.sync --check` reports drift without writing. CI and `mix prepush` run it and fail on drift, so a forgotten sync passes `precommit` but fails later.
 - Also remove stale lock entries. `mix deps.unlock --check-unused` is part of `precommit`.
-- Advisories listed in `acknowledged_advisory_ids/0` in `mix.exs` (GHSA ids passed to `deps.audit --ignore-advisory-ids`) were acknowledged after review. `mix audit` (`hex.audit` plus `deps.audit`) fails on any other retired package or advisory. The in-file comment explains why the acknowledged advisory has no exercised code path, so add the same kind of justification for any new entry, and remove entries once a fix ships.
+- `mix audit` (`hex.audit` plus `deps.audit`) fails on any retired package or advisory; none is acknowledged. If one must be, add `--ignore-advisory-ids GHSA-...` to the `audit` alias in `mix.exs` with a reviewed justification beside it, and remove it once a fix ships.
 
 ## 5. The quality gate: `mix precommit`
 
@@ -135,7 +135,7 @@ Key differences:
 - `precommit` runs tests but skips the audits, sobelow, both drift guards, coverage enforcement and dialyzer. `prepush` adds them, so it is the full local CI mirror.
 - The `prepush` entry point re-executes `prepush.ci` under `ulimit -n 10240` when the shell's open-file limit is lower. macOS defaults to 256 and the combined run would fail with `:emfile`. Run `mix prepush`, never `mix prepush.ci` directly.
 - `prepush.ci` is hand-maintained to mirror `.github/workflows/ci.yml`. `mix.exs` says "Keep in sync with the workflow", so if you add, remove or reorder a CI step, edit both. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md) for the workflow, the deployment lint and coverage configuration.
-- Merging to trunk does **not** ship. No workflow deploys; the stage Sprite is updated only when an operator runs `deploy/sprite/git-push.sh` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a workflow that deploys on `push`, `workflow_run` or `schedule`, or that mentions Fly: `test/deploy_workflow_test.exs` fails on either.
+- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a workflow that deploys on `push`, `workflow_run` or `schedule`, or that mentions Fly: `test/deploy_workflow_test.exs` fails on either. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together.
 
 ## 7. The CLAUDE.md / GEMINI.md bridge check
 
@@ -153,11 +153,11 @@ Consequences: `precommit` does not check this. Never put agent instructions into
 | If you change… | Update |
 |---|---|
 | Behaviour that `SPEC.md` specifies (tiers, routes, data rules, MCP/OAuth) | `SPEC.md`. It is normative (RFC 2119 keywords), and code comments and tests cite it by section number such as `§28`. Keep existing section numbers stable (§1–§22 are the original numbering, §23–§33 were added later) and add new material in new sections after §33. Appendix C lists the DOM ids, client events and PubSub messages that tests treat as a contract, so update it when you change them |
-| Setup, commands, testing stack, DB rules, webhooks, MCP how-to, observability, config variables, sprites | `CONTRIBUTING.md`. Its configuration table lists the application-specific environment variables, so add new ones there and in `config/runtime.exs` |
+| Setup, commands, testing stack, DB rules, webhooks, MCP how-to, observability, config variables, privacy | `CONTRIBUTING.md`. Its configuration table lists the application-specific environment variables, so add new ones there and in `config/runtime.exs` |
 | An always-on agent rule (a "never do X") | The hand-written part of `AGENTS.md`, above the managed block. Keep it short and put detail in `CONTRIBUTING.md` |
 | Dependencies | The managed block of `AGENTS.md`, via `mix usage_rules.sync` only |
 | The CI workflow | `.github/workflows/ci.yml` **and** `prepush.ci` in `mix.exs`, plus the `precommit`/`prepush` mentions in `AGENTS.md` and `CONTRIBUTING.md` if the gate's meaning changes |
-| Stage deploy (`deploy/sprite/`), first-admin promotion, 2FA reset, DB password rotation | `DEPLOY.md` (operator runbook) and the matching `McEmcomm.Release` function |
+| Stage deploy on DigitalOcean (`deploy/do/`), first-admin promotion, 2FA reset, DB credential rotation, backups | `DEPLOY.md` (operator runbook) and the matching `McEmcomm.Release` function |
 | User-facing description | `README.md` |
 
 `AGENTS.md` and `CONTRIBUTING.md` split responsibility. The former holds the short always-loaded rules and points at sections. The latter holds the how-to. `SPEC.md` states that where it is silent, those two (and `DEPLOY.md`) govern. Do not duplicate detail between them. Cite by section instead.
@@ -168,7 +168,7 @@ The generated `openwiki/` pages are not hand-edited. Source and docs are updated
 
 - Make focused, imperative commits. Never commit generated artifacts, `_build`, `deps`, or secrets.
 - The one generated file you **do** commit after a dependency change is `AGENTS.md` (from `usage_rules.sync`).
-- `mix sync` fetches and rebases the current branch onto origin's default branch. It lives in `dev/` and is dev/test only. A conflicting rebase is left in progress for you to resolve, and the task fails. `mix sprite.sync` does the same inside the developer Sprite, but aborts a conflicting rebase.
+- `mix sync` fetches and rebases the current branch onto origin's default branch. It lives in `dev/` and is dev/test only. A conflicting rebase is left in progress for you to resolve, and the task fails.
 - Pushing with hooks enabled runs the full `mix prepush`, which includes the dialyzer run and so can be slow. It is the best predictor of CI.
 
 ## 10. Quick pre-push checklist

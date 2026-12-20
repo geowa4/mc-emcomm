@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -19,6 +19,10 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
+  - id: openwiki-source-3b3c66e629dfe5ebc8b89db5
+    resource: repo://test/config/runtime_config_test.exs
+  - id: openwiki-source-9085e1350fbb26fe4071bfd3
+    resource: repo://test/deploy_scripts_test.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
   - id: openwiki-source-3395d62cf343e8e40f1b3b9b
@@ -77,7 +81,7 @@ sources:
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 
@@ -106,7 +110,7 @@ Useful commands (from `CONTRIBUTING.md`): `mix test path/to/test.exs:42` for one
 - **Database.** Postgres on `localhost` with `postgres`/`postgres` credentials, port from `PGPORT`, pool `Ecto.Adapters.SQL.Sandbox`, pool size `System.schedulers_online() * 2`. Argon2 cost is dropped to `t_cost: 1, m_cost: 8` so password hashing is fast.
 - **Endpoint.** `server: false`; `PhoenixTest` is pointed at `McEmcommWeb.Endpoint` and drives it directly.
 - **Mailer.** `Swoosh.Adapters.Test`, with the Swoosh API client disabled.
-- **Storage.** `:storage_client` is `McEmcomm.StorageMock` and `s3_bucket` is `"mc-emcomm-test"`, so no code reaches Tigris.
+- **Storage.** `:storage_client` is `McEmcomm.StorageMock` and `s3_bucket` is `"mc-emcomm-test"`, so no code reaches a real bucket.
 - **Background processes switched off.** `:start_retention_scrubber`, `:start_health_probe` and `:start_aprs_client` are all `false`. The comments in the config give the reasons. The health probe's boot-time query races the sandbox mode flip. The APRS-IS client would open a real socket and query outside the sandbox. The retention scrubber is exercised directly through `McEmcomm.Sightings.scrub_before/1`. Tests for the probe and APRS client start their own supervised instance.
 - **Metrics port** is `0`, so the OS picks a free port.
 - **MCP** is enabled with a very large `rate_limit` (100,000) so the suite never trips the limiter. `McEmcommWeb.Plugs.MCPRateLimitTest` lowers it itself.
@@ -227,7 +231,7 @@ Geography columns (member QTH points, operation locations, sighting points, net 
 
 `mix test --cover` enforces a 90% summary threshold, set in `test_coverage/0` of `mix.exs`. CI runs it, as does `mix prepush`; `mix precommit` runs plain `mix test`. The percentage is meant to reflect product code, so `ignore_modules` excludes:
 
-- Developer tooling that needs a real Sprite or podman (`Mix.Sprite`, `Mix.Tasks.Sprite.*`, `Mix.Podman`, `Mix.Tasks.Podman.*`, `Mix.Tasks.Dev.Server`).
+- Developer tooling that needs a real podman (`Mix.Podman`, `Mix.Tasks.Podman.*`, `Mix.Tasks.Dev.Server`).
 - The release-time migrator `McEmcomm.Release`, which runs outside the sandbox.
 - Test scaffolding compiled from `test/support`: the case templates, fixtures, `ResendHelpers`, `FailingBodyAdapter`, `MCPHelpers` and `StorageMock`.
 - The real S3 client `McEmcomm.Storage.S3` and the generated `McEmcomm.PostgrexTypes`.
@@ -252,9 +256,12 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Health, metrics, telemetry, release | `health/*`, `controllers/health_controller_test.exs`, `metrics_endpoint_test.exs`, `telemetry_test.exs`, `prom_ex_mcp_plugin_test.exs`, `release_test.exs` |
 | Security headers, SEO, caching | `plugs/content_security_policy_test.exs`, `cache_control_test.exs`, `seo_controller_test.exs`, `seo_metadata_test.exs`, `plugs/trace_context_test.exs` |
 | Components and layouts (accessibility) | `components/core_components_test.exs`, `components/layouts_test.exs` |
-| Dev tooling and repo lint | `test/mix/tasks/sync_test.exs`, `test/mix/sprite_test.exs`, `test/deploy_workflow_test.exs` |
+| Dev tooling and repo lint | `test/mix/tasks/sync_test.exs`, `test/deploy_workflow_test.exs`, `test/deploy_scripts_test.exs` |
+| Production runtime config | `test/config/runtime_config_test.exs` |
 
-`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. The Fly.io deployment is gone and stage deploys are manual, so it scans every `.github/workflows/*.yml` and fails if any mentions `flyctl`, `FLY_APP`, `FLY_API_TOKEN`, `fly.toml`, `fly.dev` or `dev.monroecountyemcomm.org`, and fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
+`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. The Fly.io deployment is gone and stage deploys are manual, so it scans every `.github/workflows/*.yml` and fails if any mentions `flyctl`, `FLY_APP`, `FLY_API_TOKEN`, `fly.toml`, `fly.dev` or `dev.monroecountyemcomm.org`, and fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`, and the absence of `deploy/sprite`. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
+
+`runtime_config_test.exs` evaluates `config/runtime.exs` as `:prod` with `Config.Reader.read!/2` and a controlled set of environment variables, checking the database TLS branches (plain TCP by default, `verify_peer` against `DATABASE_CA_CERT_FILE` with SNI set to the `DATABASE_URL` host, or the OS trust store with `DATABASE_SSL=true`) and that `BUCKET_NAME` becomes `s3_bucket`. It is `async: false` because it mutates the OS environment, and it restores every variable it touched afterwards.
 
 ## Adding a test: checklist
 

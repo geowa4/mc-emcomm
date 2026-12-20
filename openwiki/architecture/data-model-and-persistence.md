@@ -5,14 +5,18 @@ description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto sch
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
-  - id: openwiki-source-a4e36883d05dd1a46ff286dd
-    resource: repo://deploy/sprite/deploy.sh
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
+  - id: openwiki-source-2a2101abb0d68047b8e73cb5
+    resource: repo://deploy/do/deploy.sh
+  - id: openwiki-source-c1cbef47a80b279642e4308b
+    resource: repo://deploy/do/provision.sh
   - id: openwiki-source-4f255826505d5fae0dd240c4
     resource: repo://lib/mc_emcomm/account_merge.ex
   - id: openwiki-source-416a374992ad94204d3db054
@@ -65,7 +69,7 @@ sources:
     resource: repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # Data Model and Persistence
@@ -238,7 +242,7 @@ Every post-baseline migration except one is expand-only, through the latest two 
 
 ## Expand-contract policy
 
-Old and new application versions run against the same database at once (`CONTRIBUTING.md` § Database & migrations still calls this blue-green). On the Sprite stage, `deploy/sprite/deploy.sh` runs the migrator while the previous release is still serving and only then restarts `app.service`, so the old code always meets the new schema. The rules are:
+Old and new application versions run against the same database at once (`CONTRIBUTING.md` § Database & migrations still calls this blue-green). On the DigitalOcean stage droplet, `deploy/do/deploy.sh` builds the new release, runs the migrator while the previous release is still serving, and only then restarts `app.service`, so the old code always meets the new schema. If the build or migration fails the script exits before the restart and the old release keeps running. The rules are:
 
 1. **Never change schema and dependent code in one step.** Ship an additive migration, roll out code that uses it, and only later ship a contracting migration (drop, rename, `NOT NULL`) once no old code runs.
 2. **Indexes on live tables are built concurrently**, with `@disable_ddl_transaction true` and `@disable_migration_lock true`. Indexes on brand-new tables may be built inside the transaction because nothing reads them yet.
@@ -249,7 +253,7 @@ Old and new application versions run against the same database at once (`CONTRIB
 
 ### How migrations run
 
-In production `McEmcomm.Release.migrate/0` loads the app, starts `:ssl`, and for each configured repo calls `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It is the release command, wrapped by `rel/overlays/bin/migrate`, which `deploy/sprite/deploy.sh` calls after building the release. Never run `mix ecto.migrate` on a production box. `Release.rollback/2` exists for emergencies, but a rollback of an expand step is only safe if the running code does not use it. The same module hosts operator commands (`promote_admin/1`, `disable_totp/1`) that touch the fields excluded from `cast/3`, run on the stage host with `bin/mc_emcomm eval '...'` after loading `/etc/mc-emcomm/app.env` (`DEPLOY.md` § Runbook).
+In production `McEmcomm.Release.migrate/0` loads the app, starts `:ssl`, and for each configured repo calls `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It is the release command, wrapped by `rel/overlays/bin/migrate`, which `deploy/do/deploy.sh` calls after building the release. The stage database is a DigitalOcean managed PostgreSQL 17 cluster; because the application user is not a superuser there, `deploy/do/provision.sh` enables the `citext` and `postgis` extensions as the cluster admin, so the baseline migration finds them already present. Never run `mix ecto.migrate` on a production box. `Release.rollback/2` exists for emergencies, but a rollback of an expand step is only safe if the running code does not use it. The same module hosts operator commands (`promote_admin/1`, `disable_totp/1`) that touch the fields excluded from `cast/3`, run on the stage host with `bin/mc_emcomm eval '...'` after loading `/etc/mc-emcomm/app.env` (`DEPLOY.md` § Runbook).
 
 In development, `mix setup` / `mix ecto.setup` creates, migrates and seeds. `priv/repo/seeds.exs` is idempotent and creates an admin, members, catalogs, operations and assets; it is the only source of the nine-seat positions catalog, because production ships `positions` empty and admins manage it at `/admin/positions`. Tests use the Ecto SQL Sandbox against the same PostGIS-enabled Postgres 17 (CI uses a `postgis/postgis:17-3.5` service container).
 

@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -15,8 +15,8 @@ sources:
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
-  - id: openwiki-source-a4e36883d05dd1a46ff286dd
-    resource: repo://deploy/sprite/deploy.sh
+  - id: openwiki-source-2a2101abb0d68047b8e73cb5
+    resource: repo://deploy/do/deploy.sh
   - id: openwiki-source-787fce8939160df205e10e29
     resource: repo://lib/mc_emcomm_web/plugs/record_sighting.ex
   - id: openwiki-source-c440261b7012131fce595b92
@@ -31,14 +31,14 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # Quickstart
 
 ## What mc_emcomm is
 
-`mc_emcomm` is the website and member portal for **Monroe County EmComm**, a volunteer amateur-radio emergency-communications group (ARES/RACES) in Monroe County, NY. It is a single production-shaped Elixir 1.20.5 / Erlang OTP 29.2 application: Phoenix 1.8 with LiveView, Ecto on PostgreSQL 17 with PostGIS, served by Bandit. The stage instance runs on a Sprite behind a Cloudflare Tunnel and is deployed manually (`deploy/sprite/`, `DEPLOY.md`); the earlier Fly.io deployment has been removed. There is no Node build for assets (esbuild and Tailwind run as Mix tools).
+`mc_emcomm` is the website and member portal for **Monroe County EmComm**, a volunteer amateur-radio emergency-communications group (ARES/RACES) in Monroe County, NY. It is a single production-shaped Elixir 1.20.5 / Erlang OTP 29.2 application: Phoenix 1.8 with LiveView, Ecto on PostgreSQL 17 with PostGIS, served by Bandit. The stage instance runs on a DigitalOcean droplet (managed PostgreSQL, a Spaces bucket for files) behind a Cloudflare Tunnel and is deployed manually (`deploy/do/`, `DEPLOY.md`); the earlier Fly.io and Sprite deployments have been removed. There is no Node build for assets (esbuild and Tailwind run as Mix tools).
 
 Three audiences use it, and the route tree in `lib/mc_emcomm_web/router.ex` is organised around them:
 
@@ -66,21 +66,21 @@ mix dev.server        # one command: podman containers, DB create/migrate/seed,
 - Seeds (`priv/repo/seeds.exs`, idempotent) print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
 - The MCP connector is on by default in dev/test and off in prod until `MC_EMCOMM_MCP_ENABLED=true`.
 
-Full setup, containers, Sprites cloud VM: [Dev Environment](operations/dev-environment.md).
+Full setup and containers: [Dev Environment](operations/dev-environment.md).
 
 ## Test and gate
 
 1. **Narrowest test first.** Reproduce with `mix test path/to/test.exs:42` (also `mix test path/to/test.exs`, `mix test --failed`).
 2. **Then run `mix precommit`** and fix everything it reports. `AGENTS.md` deliberately does not list the steps; the `precommit` alias in `mix.exs` is the definition: `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, then `test`.
 3. **Dialyzer is CI-only** as far as `AGENTS.md` is concerned (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` (the `prepush.ci` alias in `mix.exs`, per `CONTRIBUTING.md`) mirrors all of CI locally (dependency audits, sobelow, the `CLAUDE.md`/`GEMINI.md` bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
-4. Coverage threshold is 90% (`mix test --cover`, enforced in CI). `test_coverage` in `mix.exs` ignores dev tooling (`mix sprite.*`, `mix podman.*`, `dev.server`), the release migrator, test-support modules, the real `McEmcomm.Storage.S3` client (tests use `McEmcomm.StorageMock`) and the generated `PostgrexTypes`.
+4. Coverage threshold is 90% (`mix test --cover`, enforced in CI). `test_coverage` in `mix.exs` ignores dev tooling (`mix podman.*`, `dev.server`), the release migrator, test-support modules, the real `McEmcomm.Storage.S3` client (tests use `McEmcomm.StorageMock`) and the generated `PostgrexTypes`.
 5. After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift.
 
 Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable global state is shared), `Phoenix.LiveViewTest`, PhoenixTest and Mox. Assert on element IDs you added to templates (`element/2`, `has_element?/2`), never raw HTML. See [Test Strategy](testing/test-strategy.md).
 
 ## Non-negotiable rules
 
-- **Schema changes are expand-contract.** Old and new code run against one database during a deploy (the stage `deploy.sh` migrates before restarting the running release): ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first. Prod migrates only via `McEmcomm.Release.migrate/0`. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
+- **Schema changes are expand-contract.** Old and new code run against one database during a deploy (the stage `deploy/do/deploy.sh` migrates before restarting the running release): ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first. Prod migrates only via `McEmcomm.Release.migrate/0`. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
 - **Programmatic fields stay out of `cast/3`.** Fields such as `user_id` are set explicitly on the struct.
 - **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. TOTP codes are verified only in `UserSessionController.verify_two_factor/2`, never in a LiveView. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`; account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
 - **Webhook signatures are verified by hand** (Svix scheme) with no `svix` dependency; do not add one. See [Resend and Webhooks](integrations/resend-email-and-webhooks.md).
@@ -88,7 +88,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 - **HTTP client is `Req`** (never `:httpoison`, `:tesla`, `:httpc`).
 - **Secrets never get committed.** Runtime config comes from env vars in `config/runtime.exs`. Absolute URLs (emails, canonical links, sitemap, QR codes) derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, never the request.
 - **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period.
-- **Deploys are manual.** Merging to trunk ships nothing; an operator pushes to the stage Sprite with `deploy/sprite/git-push.sh`. No workflow may deploy automatically or reference Fly (`test/deploy_workflow_test.exs`). The app must run continuously because the health probe, PromEx, scrubber and APRS client are in-process.
+- **Deploys are manual.** Merging to trunk ships nothing; an operator pushes to the stage droplet with `deploy/do/git-push.sh HOST`. No workflow may deploy automatically or reference Fly (`test/deploy_workflow_test.exs`), and `test/deploy_scripts_test.exs` lints the deploy scripts. The app must run continuously because the health probe, PromEx, scrubber and APRS client are in-process.
 - **Client IP.** Derive visitor addresses only through `McEmcommWeb.ClientIP`; it trusts `CF-Connecting-IP` only from a loopback peer (the tunnel). See [Security Hardening](concepts/security-hardening.md).
 - Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets. `mix sync` rebases the current branch onto origin's default branch and leaves a conflicting rebase in progress for you to resolve.
 
@@ -114,7 +114,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 | **Touch auth, 2FA, sessions, tiers** | [Permissions and Tiers](concepts/permissions-and-tiers.md), [Membership and Accounts](concepts/membership-and-accounts.md), [Security Hardening](concepts/security-hardening.md) |
 | **Add or change an MCP tool** | [Adding an MCP Tool](workflows/adding-an-mcp-tool.md), [MCP Connector](integrations/mcp-connector.md), [MCP Testing](testing/mcp-testing.md) |
 | Understand how Claude connects (OAuth) | [MCP Authorization Flow](workflows/mcp-authorization-flow.md), [OAuth Server](integrations/oauth-authorization-server.md) |
-| **Deploy to stage (Sprite, Cloudflare Tunnel), configure env vars, run the operator runbook** | [Deployment and Configuration](operations/deployment-and-configuration.md), [CI and Deployment Guards](operations/ci-and-deploy-pipeline.md) |
+| **Deploy to stage (DigitalOcean droplet, managed PostgreSQL, Spaces, Cloudflare Tunnel), configure env vars, run the operator runbook** | [Deployment and Configuration](operations/deployment-and-configuration.md), [CI and Deployment Guards](operations/ci-and-deploy-pipeline.md) |
 | **Debug a net** (check-ins, PubSub, APRS) | [Net Logger](concepts/net-logger.md), [Running a Net](workflows/net-logging-and-aprs.md), [APRS-IS Integration](integrations/aprs-is.md) |
 | Debug a QR scan or attendance | [Geofencing and Sightings](concepts/geofencing-and-sightings.md), [QR Sighting Flow](workflows/qr-sighting-flow.md) |
 | Work on operations, RSVPs, locations | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
@@ -127,13 +127,13 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 | Email delivery or inbound webhooks | [Resend Email and Webhooks](integrations/resend-email-and-webhooks.md) |
 | Health, metrics, tracing, logs | [Observability and Health](operations/observability-and-health.md) |
 | Data retention, what is public vs admin | [Privacy and Retention](operations/privacy-and-retention.md) |
-| Set up my machine or a developer Sprite cloud VM | [Dev Environment](operations/dev-environment.md) |
+| Set up my machine | [Dev Environment](operations/dev-environment.md) |
 | Write or locate tests | [Test Strategy](testing/test-strategy.md) |
 | Ship any change end to end | [Change Checklist](workflows/change-checklist.md) |
 
 ## Source-of-truth documents
 
-`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup, testing, migrations, inbound webhooks, MCP, configuration and Sprites detail; `DEPLOY.md` is the operator reference for the stage Sprite (provisioning, git delivery, `deploy.sh`, systemd units, Cloudflare Tunnel, runbook).
+`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup, testing, migrations, inbound webhooks, MCP, configuration and privacy detail; `DEPLOY.md` is the operator reference for the DigitalOcean stage (provisioning with `doctl`, database TLS, git delivery, `deploy.sh`, systemd units, Cloudflare Tunnel, Spaces CORS, Resend, runbook, backups).
 
 `AGENTS.md` is the always-loaded agent file and has three parts:
 

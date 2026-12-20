@@ -5,7 +5,7 @@ description: How McEmcomm exposes liveness/readiness/version endpoints, the cach
 tags: [observability, health, prometheus, promex, telemetry, opentelemetry, logging, mcp, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -15,8 +15,8 @@ sources:
     resource: repo://config/runtime.exs
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
-  - id: openwiki-source-350ce89cd15e58571e522afa
-    resource: repo://deploy/sprite/app.service
+  - id: openwiki-source-9a6c9172ffd422ba23b4cb0b
+    resource: repo://deploy/do/app.service
   - id: openwiki-source-19a2c4985d1527fe2ed36c0f
     resource: repo://lib/mc_emcomm_web/controllers/health_controller.ex
   - id: openwiki-source-38ca375f9331df4d8322eba6
@@ -47,12 +47,12 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # Observability and Health
 
-McEmcomm's observability has five layers: health endpoints for the platform, a Prometheus scrape surface on a private port, `:telemetry` metric definitions for LiveDashboard, OpenTelemetry traces, and structured JSON logs correlated to those traces. Deployment values (the Sprite stage, env vars) are covered in [Deployment and Configuration](deployment-and-configuration.md); the overall process tree is in [System Overview](../architecture/system-overview.md); the MCP connector that emits most custom events is in [MCP Connector](../integrations/mcp-connector.md).
+McEmcomm's observability has five layers: health endpoints for the platform, a Prometheus scrape surface on a private port, `:telemetry` metric definitions for LiveDashboard, OpenTelemetry traces, and structured JSON logs correlated to those traces. Deployment values (the DigitalOcean stage droplet, env vars) are covered in [Deployment and Configuration](deployment-and-configuration.md); the overall process tree is in [System Overview](../architecture/system-overview.md); the MCP connector that emits most custom events is in [MCP Connector](../integrations/mcp-connector.md).
 
 ## Health endpoints
 
@@ -81,7 +81,7 @@ In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/h
 
 ### Stage wiring
 
-Since the Fly.io deployment was removed, no platform polls these endpoints or gates routing on them. On the Sprite stage, systemd keeps the release up (`app.service` has `Restart=always` and is enabled at boot), the Cloudflare Tunnel routes every request to `localhost:4000` regardless of readiness, and the operator checks a deploy by hand: `curl -s https://stage.monroecountyemcomm.org/healthz/version` should return the pushed SHA (which `deploy.sh` writes into `GIT_SHA`) and `/healthz/ready` should return `ready` (`DEPLOY.md`). The app must still run continuously, because the probe and PromEx are in-process.
+Since the Fly.io deployment was removed, no platform polls these endpoints or gates routing on them. On the DigitalOcean stage droplet, systemd keeps the release up (`app.service` has `Restart=always` and is enabled at boot), the Cloudflare Tunnel routes every request to `localhost:4000` regardless of readiness, and the operator checks a deploy by hand: `curl -s https://stage.monroecountyemcomm.org/healthz/version` should return the pushed SHA (which `deploy.sh` writes into `GIT_SHA`) and `/healthz/ready` should return `ready` (`DEPLOY.md`). The app must still run continuously, because the probe and PromEx are in-process.
 
 ## Prometheus metrics (PromEx + private listener)
 

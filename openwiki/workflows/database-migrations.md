@@ -2,10 +2,10 @@
 type: workflow
 title: Database Schema Changes and Migrations
 description: How to change the Postgres schema safely when old and new code share one database during a deploy - expand-contract sequencing, concurrent index and CHECK constraint rules, the McEmcomm.Release migrator, PostGIS/citext prerequisites, and which files to update alongside a migration.
-tags: [migrations, database, ecto, expand-contract, postgis, citext, release, sprite, workflow]
+tags: [migrations, database, ecto, expand-contract, postgis, citext, release, managed-postgres, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -13,10 +13,12 @@ sources:
     resource: repo://config/config.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
-  - id: openwiki-source-a4e36883d05dd1a46ff286dd
-    resource: repo://deploy/sprite/deploy.sh
-  - id: openwiki-source-57036ba12a921b0af8553e12
-    resource: repo://deploy/sprite/provision.sh
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
+  - id: openwiki-source-2a2101abb0d68047b8e73cb5
+    resource: repo://deploy/do/deploy.sh
+  - id: openwiki-source-c1cbef47a80b279642e4308b
+    resource: repo://deploy/do/provision.sh
   - id: openwiki-source-5e796e8ebe1b89cb6dfd1e41
     resource: repo://lib/mc_emcomm/postgrex_types.ex
   - id: openwiki-source-a21487de0348af808875a97c
@@ -47,7 +49,7 @@ sources:
     resource: repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs
   - id: openwiki-source-357f2e9c83f416a33a7423bb
     resource: repo://rel/overlays/bin/migrate
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # Database Schema Changes and Migrations
@@ -58,7 +60,7 @@ For the schema itself see [Data Model and Persistence](../architecture/data-mode
 
 ## Why the rules exist
 
-On the Sprite stage, `deploy/sprite/deploy.sh` builds the new release, runs `bin/migrate` against the database the old release is still serving, and only then restarts `app.service`. So the old code always runs for a while on the new schema, and a failed restart (or a code rollback by pushing an earlier commit) leaves old code on the new schema indefinitely. `CONTRIBUTING.md` § Deployment adds that old and new code can also run side by side during a rolling restart or with a second instance. At every moment either the old code must tolerate the new schema, or the new code must tolerate the old schema; that overlap is the reason expand-contract is required.
+On the DigitalOcean stage droplet, `deploy/do/deploy.sh` builds the new release, runs `bin/migrate` against the database the old release is still serving, and only then restarts `app.service`. So the old code always runs for a while on the new schema, and a failed restart (or a code rollback by pushing an earlier commit) leaves old code on the new schema indefinitely. `CONTRIBUTING.md` § Deployment adds that old and new code can also run side by side during a rolling restart or with a second instance. At every moment either the old code must tolerate the new schema, or the new code must tolerate the old schema; that overlap is the reason expand-contract is required.
 
 ```mermaid
 sequenceDiagram
@@ -117,13 +119,12 @@ Note that the existing migrations contain no `NOT VALID` constraints or explicit
 - Put the expand step and any destructive contract step in separate migrations shipped in separate deploys.
 - Document in a header comment why the step is safe while old code is still running, as the existing migrations do.
 - Locally, `mix ecto.setup` (create, migrate, seed) and `mix ecto.reset` (drop, then setup) exercise migrations. The `test` alias runs `ecto.create --quiet` and `ecto.migrate --quiet` first, so a new migration is applied on the next `mix test`, which needs a PostGIS Postgres running.
-- `mix sprite.sync` also runs `mix ecto.migrate` inside a dev sprite; that is a dev VM, not production.
 
 ## The release migrator
 
 ```mermaid
 flowchart TD
-    A["deploy/sprite/deploy.sh after mix release"] --> B["_build/prod/rel/mc_emcomm/bin/migrate"]
+    A["deploy/do/deploy.sh after mix release"] --> B["_build/prod/rel/mc_emcomm/bin/migrate"]
     B --> C["rel/overlays/bin/migrate: eval McEmcomm.Release.migrate"]
     C --> D["load_app: start ssl, load app"]
     D --> E["for each repo in ecto_repos"]
@@ -144,8 +145,8 @@ flowchart TD
 ## PostGIS and citext prerequisites
 
 - The baseline migration `20260831000000_create_initial_schema.exs` runs `CREATE EXTENSION IF NOT EXISTS citext` and `CREATE EXTENSION IF NOT EXISTS postgis` (reversal is a no-op). Plain Postgres will not run the app: it stores `geography(Point,4326)` columns (e.g. `members.qth_point`) and geofence-matches with `ST_DWithin`/`ST_Distance`.
-- Dev and CI use PostGIS-enabled PostgreSQL 17 (`mix podman.up`; CI uses `postgis/postgis:17-3.5`). The `postgis/postgis` image has no arm64 build, so the podman task pins `linux/amd64`. Sprites install PostgreSQL 17 with PostGIS for the same reason.
-- Stage: `deploy/sprite/provision.sh` installs the PGDG `postgresql-17-postgis-3` package, and the app connects as the `postgres` superuser, so the baseline's `CREATE EXTENSION postgis` succeeds on a fresh `mc_emcomm_prod` database with no manual step. If the app ever connects as a non-superuser, PostGIS (not a trusted extension) would have to be created by a superuser first; `citext` is trusted.
+- Dev and CI use PostGIS-enabled PostgreSQL 17 (`mix podman.up`; CI uses `postgis/postgis:17-3.5`). The `postgis/postgis` image has no arm64 build, so the podman task pins `linux/amd64`.
+- Stage: the database `mc_emcomm_stage` lives on a DigitalOcean managed PostgreSQL 17 cluster, and the app connects as `mc_emcomm`, which owns the database but is not a superuser. PostGIS is not a trusted extension, so `deploy/do/provision.sh` creates both `citext` and `postgis` as the cluster admin (`doadmin`), from the droplet, before the first deploy; the baseline's `CREATE EXTENSION IF NOT EXISTS` then finds them present. A restored or rebuilt cluster needs the same check (`DEPLOY.md` § Backups and restore). A **new** extension in a future migration must likewise be enabled by an operator as `doadmin` first, unless it is a trusted extension the database owner may create.
 - Application-side, `McEmcomm.PostgrexTypes` (`Geo.PostGIS.Extension` plus the Ecto Postgres extensions) is configured on `McEmcomm.Repo` so `geography` values load as `%Geo.Point{}`. Adding a new PostGIS column type usually needs no change there, but new custom Postgres types would.
 
 ## What to update alongside a schema change

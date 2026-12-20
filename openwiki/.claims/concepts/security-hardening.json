@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:161fbfa095e62a021e66b458a3496344b285f5b2ff68db38ac594363ffef7f4b",
+  "pageVersion": "sha256:4d452dd2889f24d9ef9afa75392972421031c82d3a25d9d0acbab7f478f7d7f0",
   "claims": [
     {
       "id": "claim_65bcc78dbd974c2ea95788d1a32d45a3",
@@ -103,7 +103,7 @@
       "statement": "Resend webhooks are verified manually (no svix dependency): headers svix-id/timestamp/signature, HMAC-SHA256 over id.timestamp.rawbody with the whsec_-stripped base64 key, only v1-tagged signatures compared in constant time, a ±300s timestamp tolerance, and any failure yields 401 and halt; the raw body is captured by CacheRawBody only for /webhooks paths.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L107-L124",
+          "resource": "repo://CONTRIBUTING.md#L106-L123",
           "version": "repo-lines-v1:sha256:7b9ac302a84df3c0c611f17581cc195277b1897102b1f29e2c789df9d74f576d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTExODZiNzc5N2Q4YWQ4NDBkYzQ2OGIzNDE4M2FjNTQ1NGUzMzMxNmQ0Yjk5OTNlNTNmZWQzNzRmOTJiODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliNDg0MDI2MGQ0NWQ1NjI1M2IzZTQ1MjJjY2Q2NjgyMWY4NmY4MzllZjJhYzA0ODllODJjYzExOGFhMDJlMjkifQ"
         },
         {
@@ -200,15 +200,11 @@
     },
     {
       "id": "claim_7dc78fd7d6014df4902aeda239371f4a",
-      "statement": "mix audit runs hex.audit with nothing acknowledged and deps.audit with an explicit acknowledged-advisory list whose only entry is gun from the dev-only Sprites SDK; audits plus sobelow --config run in mix prepush (CI mirror) but not in the mix precommit subset.",
+      "statement": "mix audit runs hex.audit and deps.audit with no advisories acknowledged; audits plus sobelow --config run in mix prepush (CI mirror) but not in the mix precommit subset.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L189-L228",
-          "version": "repo-lines-v1:sha256:07e4e9535ef1a9651a3d06ac71eab0f0e0b71f08b872bd8200ac678bd7e88a97:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNzhkZjZmNGRmZGRmNDljNDk2YjQ1NTE0MjdlMGM5NmVkN2FiNzFkZThhNzUwMDlhOGI5OTQzZDQxMTFkMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjMzQ2MGI1OWE0ZDkxMTk3ZWMwNTk4NzBkOGYzYmMzZjNkNGQ4MGFhMDExYzk5NWMzNWM2Y2QzM2E3ZTU2MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZWU0YTYwNTM4ZDVkM2YwNGRkNWNjZjI3MWE5MjVkYzkxYzYyMmYzOGQwNzI1YmQ3M2E0NzM0N2IwZGEwODYifQ"
-        },
-        {
-          "resource": "repo://mix.exs#L301-L313",
-          "version": "repo-lines-v1:sha256:fb21207489cd5e241350ad014eaef727fb5db4adb59e54cafe5c2302c04378bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YzY2ODg1NGQwZDNmOWQ4OWQ2ZWQ1NGQ1YzM0MDk1M2E2NmI1N2U3MDNmN2MwZjYyYzFjM2I1OWY1NzU3NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGRhZTBmM2MzNzMzNzAwZGRhZTlkMjg5ZjdkNDM1MmY0MmQ0MjA1Njc4OTMyYzkzOGI2OWJkNWNjZGFmZDkifQ"
+          "resource": "repo://mix.exs#L187-L216",
+          "version": "repo-lines-v1:sha256:27e4c8867509082395dd2a90ce977390846b65597e6bac6319d5a2624d95a167:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZWVlOTg1YTdkYTA4ZWYwYTEwOWI2MzFkZGYzNzJkNTkwNmZjNTc0YmIxZDQ1YTY0NWQzN2YzYWY3YzBkYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNGZiYWYwNmFmYWMxZTgzMDIzMTQwY2JhNGVkZTc5MjUwYTVhMjIxNGIwMjkzNjYxYmE4MjZkMTY5NTlhZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwYTIzN2I5MGEyNjhjZDhhNTU5OGMzZTFkNGM0Y2RiZjVlNDVlMWQ4ZWNjN2JhN2MxZDM0NGRkYzc3ZjUzNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NDc1ZjNmOTk4YWUxNjEyNmMzNWQ4NGI0NzRjNmRhMzhlY2IxNTIwOTEzMDhjNDUyOGEyYmI5MmFlMGMyODYifQ"
         }
       ]
     },
@@ -253,10 +249,24 @@
           "version": "repo-lines-v1:sha256:8f8b959378c1f01b71ae5874d7469b9b1b53457c60f1d58afe0a6caeb4d695d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY4Yjk1OTM3OGMxZjAxYjcxYWU1ODc0ZDc0NjliOWIxYjUzNDU3YzYwZjFkNThhZmUwYTZjYWViNGQ2OTVkMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY4Yjk1OTM3OGMxZjAxYjcxYWU1ODc0ZDc0NjliOWIxYjUzNDU3YzYwZjFkNThhZmUwYTZjYWViNGQ2OTVkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGI2NmZmYWJkZDkyN2RmOTE3ZmYxN2Y5M2VhNjA1NWU1YTAxYjQ5NTRkMDJlYzM2NWYyMjdhNDU3YmFjNTAxMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGE1MTFhOTg5MDRhZTMwMTE2YzA3Nzg1NGJjODAxODg3MGFhYzQ1Mjk3OWMyNmI4NTIyZGM4NjI5NTkwNjcwYyJ9"
         }
       ]
+    },
+    {
+      "id": "claim_64d5411d146b40f088fc2425c1b00b25",
+      "statement": "In production the Repo uses verified TLS when DATABASE_CA_CERT_FILE is set (verify_peer against that CA with SNI and hostname matching on the DATABASE_URL host), falls back to the OS trust store with DATABASE_SSL=true, and uses plain TCP when neither is set.",
+      "evidence": [
+        {
+          "resource": "repo://config/runtime.exs#L139-L180",
+          "version": "repo-lines-v1:sha256:9fa22d64d277fc99eb3accc23305837de6abc1986167499da9e5d93d54ba388b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYjc4YzU1ZjkyYTMxMDkwNzMwZDlkYmRlNTNmZjI2ZDIzNzc2YjJhNDcyZGUzYTYyOGYyNjcyNTkzMmE1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMGFjMmQ5OWRjNzAyNzQ4YmU2Y2EyMWFhNjk5Zjc5MTI1YTUyOTBiMTJlZjY3NDRhMjZiY2I1ZDUwODdhZmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYzM4YmUxNjc4MmY5ZTJlNTczNDU5YWQ3YjI1NWFmMWFhM2Q0NThlOTdjZWQ2MmZkZDVmOTA4MjRlMjAwYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyODUwOTg3NzYzZjA2ZTg0ZTkzZjNiNTU3OTQzMzZjODJiOGYzMmI0MDg4YWU3M2M3OGNhMTNlZjBmZGM1YTQifQ"
+        },
+        {
+          "resource": "repo://test/config/runtime_config_test.exs#L37-L52",
+          "version": "repo-lines-v1:sha256:a4d4d27d48775b6bcda249e1b579717f49590118d0ba56c4809cacf5269baaea:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNWM4ZGFiNTRmOTU3NmMwMzM2OTkwNDQwNDJmNjNlZTFkMzJlMzc4N2QyYmRiNTJkMWQ2MGFlMmI2Yjg3NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhNTg1YTE1MjMyMzdkMWJlNTk3ZmJkZmVjZDA4N2I3ZDU1OGE3ZWQ4MTgyY2MxYTA5ZjI4MDg4ODk3NmQ3YzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OWQ5NzU2MDZhNWU5ZDIwODFjOWQ1M2FmMmJkMDVhNmJmMTE2M2NjOTU4NzMwNTdlY2JkM2UxZDFhYjU4OWUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-20T22:36:13.717Z"
+    "at": "2026-12-20T23:50:05.766Z"
   }
 }

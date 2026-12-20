@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fa30768b6265a43be9e07667ff59f7c5af6972c021395db5842615abe9df3fa1",
+  "pageVersion": "sha256:816903f35aa3c5f45d2b27fd1fcfd07ed4f3b87840c339de0673cbe6f804f599",
   "claims": [
     {
       "id": "claim_5de1c7626f0548e4b37a0c161dca7fcc",
       "statement": "test/test_helper.exs starts ExUnit and puts the Repo sandbox in :manual mode, and the `test` alias runs ecto.create and ecto.migrate quietly first, so the test database is created and migrated automatically and no test touches the DB without checking out a connection.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L181-L191",
+          "resource": "repo://mix.exs#L176-L186",
           "version": "repo-lines-v1:sha256:6bc9461820a2fc1564d2e140745c321beb93d25eb836aa2685a62b800423bda2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExNTI3ZDQ2MGIwNjc0NTRmOTYxZjk2NzE4NTQzODU1N2ZmNDZjYzkyNTAyNTljNGMzY2M2MzY0ZWQ1M2YxZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg5NDE5MTE5Nzk5YTUwNDVmOWY5OTkxY2YxZjkxMGE0OGZjYmNlNDU4MmRlMDE3NmM4MzJhNjRhYmM3ZmYzNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiMjdjNzQxZTQ5ZmM4ZmE0MGE4YjM3MjMyMDIzOTYwZDQzN2RiNzU2ZjU2NDdhYWQzYTVhN2E4M2YyMDRiY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MzBkMmMyOGYzZDEzNzM2Y2UxYmYxZTk2OTM2YWY4YTc1ZmNmYjUwZDE0MWQ3YjQxOWVlNjBmOTI4NjBjNzMifQ"
         },
         {
@@ -222,15 +222,15 @@
     },
     {
       "id": "claim_271491af250d4b31973d48c4935f3fdf",
-      "statement": "Coverage is gated at a 90% summary threshold via `mix test --cover` (CI and prepush; precommit runs plain test), with ignore_modules excluding dev tooling (Sprite, Podman, Dev.Server), McEmcomm.Release, test scaffolding modules, the real McEmcomm.Storage.S3 client, and McEmcomm.PostgrexTypes.",
+      "statement": "Coverage is gated at a 90% summary threshold via `mix test --cover` (CI and prepush; precommit runs plain test), with ignore_modules excluding podman dev tooling (Podman, Dev.Server), McEmcomm.Release, test scaffolding modules, the real McEmcomm.Storage.S3 client, and McEmcomm.PostgrexTypes.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L198-L227",
-          "version": "repo-lines-v1:sha256:6fb29bd91b6a848f2039f9933700941fc30726993c406c466d747230a0cefacd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYjQ5ZmNiYmQ2YWZkNzU5MTA2ZTRiZDk0ZGIwZjE0NzY2NzM0NmE0ODk0NDAyNGQyZmY3OGM5MDVjNWY1NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxNzMzYTRjM2NiZDhiZDQ4NzdhOWJlN2ZmNzIyMmNiNzY0NWY5ZDMzYzY1N2Q5NDA1ZWNmZWY0Yjk0OGQ5ZDMifQ"
+          "resource": "repo://mix.exs#L191-L216",
+          "version": "repo-lines-v1:sha256:17491de3d4ff0d41470bf15430628a30cb6578c9e23aa1d609c5748552491eee:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhNGZiYWYwNmFmYWMxZTgzMDIzMTQwY2JhNGVkZTc5MjUwYTVhMjIxNGIwMjkzNjYxYmE4MjZkMTY5NTlhZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZGE0NDUxNzgwNzI2MWFjZjg2NzRhOWExOWU0MTZjNTBjNTMwMTMzMDkxM2UzNTQ2MzMwMmRjYzEyYmFlYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY0NDc1ZjNmOTk4YWUxNjEyNmMzNWQ4NGI0NzRjNmRhMzhlY2IxNTIwOTEzMDhjNDUyOGEyYmI5MmFlMGMyODYifQ"
         },
         {
-          "resource": "repo://mix.exs#L45-L80",
-          "version": "repo-lines-v1:sha256:da9f148c9431970f42840a3a87a49f4ec3ff16b6a3d17413414382a9df7ae414:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NzIyMzljZGU4YzZhN2IzOTY2ODlhNTkxMzhlNWRlYTQ3MWZjMmFiMWE1ZGRkZDY5ZGRlYWJhNWQyNzhhM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZmOGNiODk0Yzc3YzQyNWZjY2Q1OGVhZjJlZGY1MjcwZmFiMjljOGQ5NmFkZjExNmEwNTIyN2I0ZWUxMGM3OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2ZlZDMyYzEwM2QzMTU3YmFjY2MxMmFjZjQwNzllMTQzM2EyOTI4MmQ0MTM1NTI5YTY2MDNjNjQxOWIwMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYjUyMmJmNDQ3MzUyN2YwN2FjMGRiNWExMzVlZjkwMjgyY2UyNGU4YmEzNTM4NmFiNDE0ZTZjMTkzZDQ1M2MifQ"
+          "resource": "repo://mix.exs#L44-L73",
+          "version": "repo-lines-v1:sha256:c2e647d4dd53e86f4810e3bd10009593c212ddf621b743d077c0cf36afbf00a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NzIyMzljZGU4YzZhN2IzOTY2ODlhNTkxMzhlNWRlYTQ3MWZjMmFiMWE1ZGRkZDY5ZGRlYWJhNWQyNzhhM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2ZlZDMyYzEwM2QzMTU3YmFjY2MxMmFjZjQwNzllMTQzM2EyOTI4MmQ0MTM1NTI5YTY2MDNjNjQxOWIwMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YTViZTM2Mjc1NDhmZGNkYjRhNmQ4NjM5N2U3ZTdlNTU3ZmYzMmUwMGEwZDgxZDU5MGYwYWE1N2ZmMjgyN2MifQ"
         }
       ]
     },
@@ -240,7 +240,7 @@
       "evidence": [
         {
           "resource": "repo://test/deploy_workflow_test.exs#L1-L27",
-          "version": "repo-lines-v1:sha256:9493e8fa30f048014769e006915ca5c62bd966c48d9583d3b1bbdd0d6d101769:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNTE4NzIzYzA5ZWEwY2RlNWI3YTNkMDRjNTk1ZDYyNmZjOWJmMjU0ZGViZGRmNGZkYTk3MTFiMjExNjU3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:e83d47bf106121728645ef725e019a0fd55a82675e02b09ea540579f59dcb684:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNTE4NzIzYzA5ZWEwY2RlNWI3YTNkMDRjNTk1ZDYyNmZjOWJmMjU0ZGViZGRmNGZkYTk3MTFiMjExNjU3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://test/mc_emcomm/gpx_test.exs#L1-L4",
@@ -315,10 +315,30 @@
           "version": "repo-lines-v1:sha256:b68a7c273bbf65c9db8557db8a2ea2d030115eca0272042aec6c6cac66c0a0c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwM2QxOGQ0OGRiNzYwMGM0YTg5ZDA2MDVlYzM0NmIyNzViZThjZTZkZTM4NmY2MmY3ZjZkOWVmZmVmMDQxOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMDRkZDQ2YzdiZTZjMzBkYmJkODY5YjAwZTBlMWQ1MDFiMGMzN2RjMDk4NzVkZTk3Y2U2NjBlMDVkYzgwZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxOTRkY2QwNjFmNjQ2MzNmYzUyMmRkMjJhMzlmODQ5ZDJmYjVhNzQ5MjdjNjQ4MzYzMDU5MjYxMzNiMmE4N2EifQ"
         }
       ]
+    },
+    {
+      "id": "claim_65dc2c4645924b5f9f1fbee076b03dc5",
+      "statement": "test/config/runtime_config_test.exs evaluates config/runtime.exs as :prod with controlled environment variables, synchronously because it mutates the OS environment, to pin the database TLS branches and the BUCKET_NAME to s3_bucket mapping.",
+      "evidence": [
+        {
+          "resource": "repo://test/config/runtime_config_test.exs#L1-L58",
+          "version": "repo-lines-v1:sha256:4ada4951f6fd49404f824e1aab664e3eab452e1c3d7e33092eef800506d45b13:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZmQ3NjdmN2I3ZjIwZWQ0YzQ3OTEwMTU5ZWQ0MzU5ZjE5NjNkOGEyNTBmMDI0OGQ0ODZhZTg2M2EyYjljY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2c973d2cf6eb424ea9084c56185d53fa",
+      "statement": "test/deploy_scripts_test.exs is a repository lint over deploy/do: four executable scripts that parse with bash -n and pass shellcheck when installed, provision.sh sizing and extensions, systemd unit env files, and no deploy/sprite directory.",
+      "evidence": [
+        {
+          "resource": "repo://test/deploy_scripts_test.exs#L1-L50",
+          "version": "repo-lines-v1:sha256:305cc558c45839ba05fa4fe42fde3b8310b6be7179e1784316bbdd23e5c1599a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhODE2YWVhOWEwOTkzNjU1MmI2YzA0N2MxOWJkYWIwOTA3NjJjODVjMTYwYWRjMTRhNzk1NWMzMjc4OGMwMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-20T22:36:13.717Z"
+    "at": "2026-12-20T23:50:05.766Z"
   }
 }

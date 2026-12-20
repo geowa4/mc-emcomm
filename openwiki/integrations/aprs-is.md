@@ -5,14 +5,14 @@ description: How McEmcomm keeps one receive-only APRS-IS TCP connection, includi
 tags: [aprs, aprs-is, tcp, genserver, net-logger, configuration, reconnect, testing]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
-  - id: openwiki-source-350ce89cd15e58571e522afa
-    resource: repo://deploy/sprite/app.service
+  - id: openwiki-source-9a6c9172ffd422ba23b4cb0b
+    resource: repo://deploy/do/app.service
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
   - id: openwiki-source-0f243c1a2a57ae93a8bc63fe

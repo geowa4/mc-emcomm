@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: File Storage and Uploads
-description: How the app stores files in a private Tigris (S3-compatible) bucket, including presigned external LiveView uploads, the object key layout, reading, copying and deleting objects, GPX processing when an operation attachment is saved, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
-tags: [storage, tigris, s3, uploads, liveview, presigned-urls, gpx, csp, mox]
+description: How the app stores files in a private S3-compatible bucket (DigitalOcean Spaces on stage), including the bucket CORS rule that browser uploads need, presigned external LiveView uploads, the object key layout, reading, copying and deleting objects, GPX processing when an operation attachment is saved, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
+tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-20T23:50:05.766Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -17,6 +17,10 @@ sources:
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
+  - id: openwiki-source-c1cbef47a80b279642e4308b
+    resource: repo://deploy/do/provision.sh
   - id: openwiki-source-3d5a5fba6134e5308e6ffc52
     resource: repo://lib/mc_emcomm_web/live/admin_live/document_index.ex
   - id: openwiki-source-39251cf9f938a3b8f4604d33
@@ -61,12 +65,12 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
 ---
 
 # File Storage and Uploads
 
-All user-supplied files (member training evidence, operation attachments, library documents, inventory images) live in one **private Tigris bucket**. The browser posts uploads straight to the bucket and downloads are short-lived signed URLs, so the Phoenix app does not proxy file bytes to or from users. The one exception is server-side reading of a GPX attachment so its routes can be parsed (see [GPX processing on attachment save](#gpx-processing-on-attachment-save)). The database stores only object **keys** and filename/content-type metadata. See [Data Model and Persistence](data-model-and-persistence.md) for the owning tables.
+All user-supplied files (member training evidence, operation attachments, library documents, inventory images) live in one **private S3-compatible bucket**. On stage that is a DigitalOcean Space (`BUCKET_NAME`, endpoint `AWS_ENDPOINT_URL_S3`, a Spaces key scoped read/write to that one bucket); dev uses S3Mock and tests use a Mox stub. The browser posts uploads straight to the bucket and downloads are short-lived signed URLs, so the Phoenix app does not proxy file bytes to or from users. The one exception is server-side reading of a GPX attachment so its routes can be parsed (see [GPX processing on attachment save](#gpx-processing-on-attachment-save)). The database stores only object **keys** and filename/content-type metadata. See [Data Model and Persistence](data-model-and-persistence.md) for the owning tables.
 
 ## Layers
 
@@ -102,7 +106,7 @@ sequenceDiagram
     participant B as Browser
     participant LV as LiveView
     participant ST as Storage
-    participant T as Tigris bucket
+    participant T as S3 bucket (Spaces)
     B->>LV: select file (live_file_input)
     LV->>ST: build_key then presign_upload
     ST-->>LV: url and fields map
@@ -130,6 +134,10 @@ Details that matter:
 - Upload form expiry is `:timer.hours(1)`.
 - Presigned download URLs expire after `McEmcomm.Storage.download_url_ttl_seconds/0` (a 300 s module attribute on the facade, five minutes). `Storage.S3` reads that function rather than keeping its own constant, so the MCP attachment tool can report the same value.
 - Presigned delete URLs and the short-lived read URL inside `get_object/1` use `expires: 60`.
+
+### Bucket CORS
+
+The browser's presigned POST goes to the bucket's origin, not the app's, so it is a cross-site request and the bucket must answer the CORS preflight. The stage Space carries one CORS rule allowing `POST`, `GET` and `HEAD` from `https://stage.monroecountyemcomm.org` only (`AllowedHeaders: *`, `ExposeHeaders: ETag`). `deploy/do/provision.sh` sets it when it creates a new Space, using a short-lived full-access key, because the app's bucket-scoped key cannot change CORS. Without the rule uploads fail in the browser while everything server-side looks healthy; `DEPLOY.md` § Spaces has the repair commands and a preflight check. If the public host changes, the CORS origin must change with `PHX_HOST`.
 
 ### Per-record upload names and `ParamHelpers.known_id`
 
@@ -230,7 +238,7 @@ Because the browser posts to the bucket by XHR and loads presigned images from i
 
 `test/support/mocks.ex` defines `Mox.defmock(McEmcomm.StorageMock, for: McEmcomm.Storage.Client)`. It lives in `test/support` rather than `test_helper.exs` so the module exists at compile time and `compile --warnings-as-errors` stays clean. Because the mock is built from the behaviour, any new storage function must be added to `Storage.Client`, `Storage.S3`, the `McEmcomm.Storage` facade, and then stubbed in tests.
 
-Tests `import Mox` and set per-test expectations. They never hit Tigris:
+Tests `import Mox` and set per-test expectations. They never hit the real bucket:
 
 - `Operations.copy_operation/3` expects `copy_object` with the source key and asserts the new key matches `operation-attachments/<uuid>.pdf` and differs from the source (`test/mc_emcomm/operations_test.exs`).
 - GPX import tests expect `get_object` to return XML, `{:error, {:http_status, 404}}`, or non-GPX content to cover the success, `:unavailable` and `:invalid_gpx` paths (`operations_test`, `admin_live/operation_index_test`; the MCP, public and member operation page tests also stub it).
@@ -243,6 +251,7 @@ See [Test Strategy](../testing/test-strategy.md) for wider conventions.
 
 - Add a new upload site by calling `allow_upload(..., external: &presign_entry/2)` with a new `build_key` prefix, and store the key from `consume_uploaded_entries`. No JS change is needed, since `uploader: "S3"` is reused.
 - If the size cap changes, update `@max_upload_bytes` and the LiveView `max_file_size` together.
+- Moving to a new bucket or host means re-applying the bucket CORS rule for the app's origin; the app cannot detect a missing rule.
 - Any per-record upload name derived from an event id must pass through `ParamHelpers.known_id/2` first.
 - A new object operation must be added to the `Client` behaviour, `Storage.S3`, and the `Storage` facade together, or `StorageMock` and production diverge.
 - GPX detection is by file name, so any rule about which attachments are parsed lives in `Operations.gpx_attachment?/1`.
