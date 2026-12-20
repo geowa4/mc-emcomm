@@ -38,6 +38,7 @@ cd "$APP_DIR"
 mix local.hex --force --if-missing
 mix local.rebar --force --if-missing
 mix deps.get --only prod
+mix compile   # generates phoenix-colocated CSS/JS that tailwind needs
 mix assets.deploy
 mix release --overwrite
 
