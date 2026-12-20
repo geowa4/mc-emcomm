@@ -5,8 +5,9 @@ set -euo pipefail
 
 APP_DIR=/opt/mc-emcomm
 ENV_FILE=/etc/mc-emcomm/app.env
-# mise shims carry the Erlang/Elixir pinned for the image (root's sudo PATH lacks them).
-export PATH="/usr/local/share/mise/shims:$PATH"
+# Pinned Erlang/Elixir from the image's mise system installs (same versions as mise.toml).
+# Absolute paths: mise shims would resolve /opt/mc-emcomm/mise.toml and try to install.
+export PATH="/usr/local/share/mise/installs/elixir/1.20.5-otp-29/bin:/usr/local/share/mise/installs/erlang/29.2/bin:$PATH"
 
 [ "$(id -u)" -eq 0 ] || { echo "deploy.sh must run as root" >&2; exit 1; }
 
