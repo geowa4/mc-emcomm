@@ -306,18 +306,20 @@ unchanged from the template; see the same file.
 
 ## Sprites (cloud dev VM)
 
-A [Fly.io Sprite](https://sprites.dev) is a small Linux VM with Claude Code
+A [Sprite](https://sprites.dev) is a small Linux VM with Claude Code
 preinstalled. The `mix sprite.*` tasks (in `dev/`, compiled only in dev/test)
 provision one as a complete copy of this development environment via the
-[sprites-ex](https://github.com/superfly/sprites-ex) SDK.
+[sprites-ex](https://github.com/superfly/sprites-ex) SDK. This is the developer
+sprite only; the stage deployment on a Sprite is documented in DEPLOY.md and
+is separate (manual, via `deploy/sprite/`).
 
 - Prerequisites: the `sprite` CLI, logged in (for `mix sprite.connect`), and an
   API token from https://sprites.dev/account exported as `SPRITES_TOKEN`. The
   CLI's own token is stored encrypted, so the SDK cannot reuse it.
 - Create and provision: `mix sprite.up [--name NAME] [--ssh-key PATH]`.
   It creates the sprite (default name: the repository name), installs
-  PostgreSQL 17 with PostGIS from the PGDG apt repository (the major Fly
-  Managed Postgres runs, matching CI and local dev; the first migration's
+  PostgreSQL 17 with PostGIS from the PGDG apt repository (the major
+  production Postgres runs, matching CI and local dev; the first migration's
   `CREATE EXTENSION postgis` needs the extension packages) and runs it as the
   `postgres` service (`postgres`/`postgres` on `localhost:5432`), downloads
   the checksum-pinned S3Mock standalone jar — the same app as the

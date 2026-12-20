@@ -1,249 +1,203 @@
 # DEPLOY.md
 
-Operator reference: how to stand up, configure, and look after a production
-instance of this application on Fly.io. Nothing here is needed to contribute
-code; that reference is CONTRIBUTING.md, whose Deployment section lists the
-environment variables and the blue-green constraints the code must respect.
+Operator reference: how to stand up, configure, and look after the stage
+instance of this application on a Sprite, and how to operate it. Nothing here
+is needed to contribute code; that reference is CONTRIBUTING.md, whose
+Deployment section lists the environment variables and the blue-green
+constraints the code must respect.
 
-## Deploying
+## Stage deployment (Sprite)
 
-- Fly.io, blue-green (`fly.toml`), migrations via the release command
-  (`McEmcomm.Release.migrate/0`).
-- Secrets (`fly secrets set ...`): `SECRET_KEY_BASE`, `DATABASE_URL`,
-  `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM` (sender for account
-  emails; must be on a domain verified in Resend), and optionally
-  `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS`. The
-  application-specific variables (`MC_EMCOMM_*`, the Tigris bucket) are
-  tabulated in CONTRIBUTING.md § Configuration.
-- `min_machines_running = 1` is mandatory: `auto_stop_machines` would otherwise
-  stop the background GenServers (health probe, PromEx, schedulers).
-- The MCP connector (SPEC.md §28) is off in production until
-  `MC_EMCOMM_MCP_ENABLED=true`; see "MCP connector" below before enabling it.
+The stage instance runs on a [Sprite](https://sprites.dev) (a small Linux VM)
+at **https://stage.monroecountyemcomm.org**. Deployment is **manual only**:
+nothing deploys on push or on a schedule. An operator pushes the commit to the
+Sprite's bare Git repository, which deploys it on receipt (see "Delivering a
+release" below).
 
-### First deploy
+| Piece | Where it lives |
+| --- | --- |
+| Provisioning | `deploy/sprite/provision.sh` |
+| Git delivery | `deploy/sprite/git-push.sh` (creates the bare repo, installs the hook) |
+| Deploy | `deploy/sprite/deploy.sh`, run by the post-receive hook as root |
+| App unit | `deploy/sprite/app.service` → `app.service` |
+| Tunnel unit | `deploy/sprite/cloudflared-stage.service` → `cloudflared-stage.service` |
+| Database | PostgreSQL 17 + PostGIS, the packaged `postgresql.service` |
 
-Fly app names cannot contain underscores, so `fly.toml` uses the kebab-case
-form of the app name (`app` and `PHX_HOST`); `mix mc_emcomm.rename` rewrites both.
+### Provisioning
 
-```sh
-fly apps create <app> --org <org>
-
-# Database: use Managed Postgres (`fly mpg`) for anything real. It provides
-# backups, point-in-time restore, and HA plans. MPG offers Postgres 16 and 17;
-# 17 is the version this app runs everywhere (CI, local podman, sprites).
-# PostGIS is required (asset locations and sighting points are geometry
-# columns); fall back to --pg-major-version 16 if PG17+PostGIS is not offered
-# in the target region.
-fly mpg create --name <app>-db --org <org> --region iad --pg-major-version 17 --plan basic \
-  --enable-postgis-support
-fly mpg attach <cluster-id> --app <app>      # sets DATABASE_URL
-# Both mpg commands print the full connection string, password included, to
-# the terminal. Treat scrollback, CI logs, and agent transcripts as tainted;
-# see "Rotating the database credential" below.
-#
-# --enable-postgis-support only makes the extension available on the cluster.
-# The app connects as the managed `schema_admin` role, which is not a
-# superuser, and PostGIS is not a trusted extension, so the first migration's
-# `CREATE EXTENSION postgis` fails with "permission denied" until it is
-# installed in the app's database by hand. flyctl has no command for this:
-# open the cluster in the dashboard (the URL `fly mpg create` printed), go to
-# Extensions, pick the `fly-db` database in the dropdown, and toggle PostGIS
-# on. Leave the postgis_* add-ons off; nothing uses them. `citext` is trusted
-# and needs no such step.
-
-# Uploads go in a private Tigris bucket. This sets BUCKET_NAME and the AWS_*
-# credentials as secrets on the app.
-fly storage create --name <app>-uploads --org <org> --app <app>
-
-# Secrets. Stage them so they ship with the first deploy instead of triggering
-# a release each.
-fly secrets set --app <app> --stage \
-  SECRET_KEY_BASE="$(mix phx.gen.secret)" \
-  RESEND_API_KEY="re_..." \
-  RESEND_WEBHOOK_SECRET="whsec_..." \
-  MAIL_FROM="noreply@<verified-domain>"
-
-# GIT_SHA is baked into the image; the remote builder never sees .git, so it
-# must be passed explicitly (the deploy workflow does this for you).
-fly deploy --remote-only --build-arg GIT_SHA="$(git rev-parse HEAD)"
-curl https://<app>.fly.dev/healthz/ready     # => ready
-curl https://<app>.fly.dev/healthz/version   # => {"version":"<sha>"}
-fly checks list --app <app>                # live + readiness passing per machine
-```
-
-`fly postgres create` (unmanaged, "Fly Postgres") is acceptable for throwaway
-testing only: it is a plain Postgres VM with no backups or managed failover.
-Give it at least 512 MB (`--vm-size shared-cpu-1x` defaults to 256 MB, which
-the OOM killer takes down within minutes: postgres-flex runs postgres, repmgr,
-haproxy, and an exporter). Attach it with
-`fly postgres attach <db-app> --app <app>`; the app config is identical either
-way because it only consumes `DATABASE_URL`.
-
-After the first deploy, point the Resend `email.received` webhook at
-`https://<app>.fly.dev/webhooks/resend` and set `RESEND_WEBHOOK_SECRET` to the
-signing secret Resend shows for that endpoint.
-
-### Custom domain
-
-`fly.toml` sets `PHX_HOST` to the Fly subdomain, and several things are built
-from that value at runtime: the links in account emails, the canonical and
-Open Graph URLs on every page, and `sitemap.xml`. Serving the site at its own
-domain without updating it points search engines and link previews at the Fly
-subdomain instead. Sighting QR codes encode `MC_EMCOMM_QR_BASE_URL`, which is
-read separately, so set both to the same origin.
+Requirements on the operator machine: the `sprite` CLI, logged in, and
+`git`. From the repository root:
 
 ```sh
-fly certs add --app <app> monroecountyemcomm.org
-fly certs add --app <app> www.monroecountyemcomm.org
-fly certs show --app <app> monroecountyemcomm.org   # prints the DNS records to create
-
-# Secrets take precedence over [env] in fly.toml, so no file change is needed.
-fly secrets set --app <app> \
-  PHX_HOST=monroecountyemcomm.org \
-  MC_EMCOMM_QR_BASE_URL=https://monroecountyemcomm.org
+deploy/sprite/provision.sh mc-emcomm-stage     # default name; SPRITE_NAME also works
 ```
 
-Create the A/AAAA (or CNAME) and the `_acme-challenge` records `fly certs show`
-lists, then wait for `fly certs check` to report the certificate issued.
-Verify with `curl -sI https://monroecountyemcomm.org/about | grep -i canonical`
-after the machines have rolled: the `<link rel="canonical">` and
-`robots.txt`'s `Sitemap:` line should both name the new host. QR codes printed
-before the change still work only if the old host keeps resolving, so leave
-the Fly subdomain in place or reprint them.
+The script is idempotent; re-run it after a failure. It creates the Sprite if
+it does not exist, then, as root over `sprite exec`:
 
-### Continuous deployment
+1. Installs PostgreSQL 17 and PostGIS from the PGDG apt repository and enables
+   `postgresql.service` under systemd. The first migration runs
+   `CREATE EXTENSION postgis`, which needs the PostGIS packages.
+2. Generates a random password for the `postgres` role into
+   `/etc/mc-emcomm/postgres-password` (root-only, `0600`) and sets it. The app
+   connects over TCP to `localhost` with SCRAM authentication.
+3. Installs Erlang and Elixir through mise as system installs under
+   `/usr/local/share/mise`, and points `/etc/mise/config.toml` at them.
 
-`.github/workflows/deploy.yml` deploys every successful CI run on the default
-branch, and can also be run by hand from the Actions tab (that deploys the ref
-you select). It is inert until the repository is configured, so a fresh copy of
-the template does nothing on push:
+The production database `mc_emcomm_prod` is created by `deploy.sh` on its first
+run, if it does not exist.
 
-- Repository variable `FLY_APP`: the Fly app name. The job is skipped while it
-  is unset.
-- Repository secret `FLY_API_TOKEN`: a deploy token scoped to that one app. The
-  job fails with an explicit error if `FLY_APP` is set but the token is missing.
+### Toolchain pins
 
-The workflow reads the app name from the variable rather than from `fly.toml`,
-so `mix mc_emcomm.rename` does not touch it and the template itself can deploy its
-reference instance without renaming.
+The versions are pinned in two places that must agree:
+
+- `mise.toml`: `erlang = "29.2"`, `elixir = "1.20.5-otp-29"`. This is what CI
+  and local development use.
+- `deploy/sprite/provision.sh`: `ERLANG_VERSION` and `ELIXIR_VERSION`
+  (overridable by environment variable). It installs exactly those versions and
+  rewrites the Sprite's `/etc/mise/config.toml` to match.
+
+`deploy/sprite/deploy.sh` puts those mise install directories first on `PATH`,
+so the build never resolves a different Elixir through a shim. When you bump
+the pin, change both files in the same commit, then re-run `provision.sh`.
+
+### Git delivery to the bare repo
+
+`git-push.sh` is the only delivery path:
 
 ```sh
-gh variable set FLY_APP --body <app>
-
-# Deploy tokens are limited to one app. The default expiry is 20 years; prefer
-# something shorter and rotate. Piping into gh keeps the token out of your
-# scrollback.
-fly tokens create deploy --app <app> --name github-actions --expiry 8760h \
-  | gh secret set FLY_API_TOKEN
+deploy/sprite/git-push.sh mc-emcomm-stage <org> [REF]
 ```
 
-To rotate, run the same `fly tokens create ... | gh secret set` pipeline (it
-replaces the secret), then revoke the old token: `fly tokens list --scope app
---app <app>` and `fly tokens revoke <id>`.
+- `<org>` is the Sprite organisation (the SSH host is
+  `<sprite>--default--<org>@sprites.dev`).
+- `REF` defaults to `HEAD`. It is pushed to the branch named by
+  `DEPLOY_BRANCH` (default `trunk`); set `DEPLOY_BRANCH` in the environment to
+  deploy another branch. The hook is installed for that one branch, so only a
+  push to it deploys.
+- The script creates `/home/sprite/mc-emcomm.git` (bare) and `/opt/mc-emcomm`
+  on the first run, installs the post-receive hook, and adds a Git remote named
+  `sprite-<sprite>` to your local clone.
 
-The deploy job runs in the `production` environment. Restrict that environment
-to the default branch so a manual run from the Actions tab cannot deploy an
-arbitrary ref: automatic deploys are already limited to pushes on the default
-branch by the workflow itself, but `workflow_dispatch` accepts any ref the
-person triggering it selects. The policy is a repository setting, not part of
-the workflow file, so each repository created from the template sets it once
-(replace `trunk` with your default branch). This is a custom branch policy
-rather than "protected branches only" because branch protection is not
-available on private repositories on the free plan.
+Pushing a different branch to the bare repo stores it but does not deploy.
 
-GitHub creates the environment the first time the deploy workflow references
-it; if the first command returns 404, trigger a deploy run and retry. Run
-both commands back to back: after the first one and before the second, the
-allowed-branch list is empty and the environment rejects every deploy,
-automatic ones included.
+### Post-receive deploy
+
+The hook in `/home/sprite/mc-emcomm.git/hooks/post-receive` runs for each
+ref update. When the updated ref is `refs/heads/$DEPLOY_BRANCH` it:
+
+1. Checks the new commit out into `/opt/mc-emcomm` with `git checkout -f`
+   (as root, via `sudo`, with `safe.directory='*'`).
+2. Runs `/opt/mc-emcomm/deploy/sprite/deploy.sh` as root.
+
+`deploy.sh` is idempotent and does, in order:
+
+- Creates the `mc_emcomm_prod` database if it is missing.
+- On first run only, writes `/etc/mc-emcomm/app.env` (mode `0600`) with a fresh
+  `SECRET_KEY_BASE`, `PHX_HOST=stage.monroecountyemcomm.org`,
+  `MC_EMCOMM_QR_BASE_URL` for the same host, and a `DATABASE_URL` that uses the
+  password from `/etc/mc-emcomm/postgres-password`. Placeholders (`re_placeholder`,
+  `whsec_placeholder`, `MAIL_FROM`, `BUCKET_NAME`) must be replaced by hand.
+- Builds the release: `mix deps.get --only prod`, `mix compile`,
+  `mix assets.deploy`, `mix release --overwrite`.
+- Runs the migrator, `_build/prod/rel/mc_emcomm/bin/migrate`.
+- Installs `app.service`, runs `systemctl daemon-reload`, enables it, and
+  restarts it.
+
+If the build or migration fails, `deploy.sh` exits non-zero and the running
+service is not restarted. Check the output of `git push` and fix the cause, then
+push again.
+
+To confirm a deploy on the Sprite:
 
 ```sh
-# 1. Switch the environment to an explicit allow-list. Prints the environment
-#    JSON; the relevant part is
-#    "deployment_branch_policy":{"custom_branch_policies":true,"protected_branches":false}.
-gh api -X PUT repos/{owner}/{repo}/environments/production \
-  --input - <<'JSON'
-{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}
-JSON
-
-# 2. Allow the default branch. Prints {"id": ..., "name": "trunk", "type": "branch"}.
-gh api -X POST repos/{owner}/{repo}/environments/production/deployment-branch-policies \
-  -f name=trunk -f type=branch
-
-# Verify: exactly one policy, the default branch.
-gh api repos/{owner}/{repo}/environments/production/deployment-branch-policies \
-  --jq '.branch_policies[] | "\(.name) (\(.type))"'
+curl -s https://stage.monroecountyemcomm.org/healthz/version   # => {"version":"<sha>"}
+curl -s https://stage.monroecountyemcomm.org/healthz/ready     # => ready
 ```
 
-To change the branch later, `POST` the new name first, then `DELETE
-.../deployment-branch-policies/<id>` for the old one (ids come from the
-verify command with `--jq '.branch_policies[] | {id, name}'`), so the list
-is never empty in between.
+### Systemd units
 
-The equivalent UI path is Settings → Environments → production → Deployment
-branches and tags → Selected branches and tags. No reviewer is required: the
-gate is "what can be deployed", not "who approves it".
+| Unit | Source | Purpose |
+| --- | --- | --- |
+| `app.service` | `deploy/sprite/app.service` | Runs the release (`bin/server`) as root from `/opt/mc-emcomm`, env from `/etc/mc-emcomm/app.env`. Restarts on failure, starts on boot. Installed by `deploy.sh`. |
+| `cloudflared-stage.service` | `deploy/sprite/cloudflared-stage.service` | Runs `cloudflared tunnel run` with a tunnel token from `/etc/cloudflared/stage.env`. Restarts on failure, starts on boot. |
+| `postgresql.service` | Packaged by PGDG | PostgreSQL 17 cluster. Enabled by `provision.sh`. |
 
-## MCP connector
+`app.service` orders itself after `postgresql.service`. The tunnel unit orders
+itself after `app.service`.
 
-Enabling the connector adds public endpoints on the main listener — `/mcp`,
-`/oauth/register`, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke`, and the
-two `.well-known` OAuth documents — and nothing on the private metrics port.
-The whole thing is stateless: a request is fully described by its bearer
-token, headers, and body, and every token, code, and client lives in Postgres
-(hashed), so blue-green overlap and several machines need no coordination.
-Only the per-minute rate limiter counts in local memory, per machine.
+Install the tunnel unit once (it is not installed by `deploy.sh`):
 
 ```sh
-# Turn it on. The resource URL must be exactly what users paste into Claude,
-# and both values default from PHX_HOST, so with a custom domain they only
-# need setting if the connector should live somewhere other than the site.
-fly secrets set --app <app> \
-  MC_EMCOMM_MCP_ENABLED=true \
-  MC_EMCOMM_MCP_RESOURCE_URL=https://monroecountyemcomm.org/mcp \
-  MC_EMCOMM_OAUTH_ISSUER=https://monroecountyemcomm.org
-
-# Optional: a pre-registered client for Claude's "Advanced settings" path.
-fly secrets set --app <app> \
-  MC_EMCOMM_MCP_STATIC_CLIENT_ID="$(openssl rand -hex 16)" \
-  MC_EMCOMM_MCP_STATIC_CLIENT_SECRET="$(openssl rand -base64 32)"
-
-# Verify after the machines roll.
-curl -s https://monroecountyemcomm.org/.well-known/oauth-protected-resource | jq .resource
-#  => "https://monroecountyemcomm.org/mcp"  (must equal the /mcp URL exactly)
-curl -s https://monroecountyemcomm.org/.well-known/oauth-authorization-server | jq .issuer
-curl -si https://monroecountyemcomm.org/mcp -X POST -H 'Content-Type: application/json' -d '{}' | head -3
-#  => HTTP/2 401 with WWW-Authenticate: Bearer resource_metadata="…"
+sprite exec -s mc-emcomm-stage -- sudo sh -c '
+  install -m 0644 /opt/mc-emcomm/deploy/sprite/cloudflared-stage.service /etc/systemd/system/ &&
+  systemctl daemon-reload && systemctl enable --now cloudflared-stage.service'
 ```
 
-Optional tuning: `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` (900 s),
-`MC_EMCOMM_MCP_REFRESH_TOKEN_TTL` (30 days), `MC_EMCOMM_MCP_AUTH_CODE_TTL`
-(60 s), `MC_EMCOMM_MCP_RATE_LIMIT` (120 requests per minute per token and per
-IP). Rotating the static client secret is `fly secrets set` again; Claude
-connections that used the old secret must be reconnected. Revoking one
-member's access is done from the site by deactivating the membership (their
-tokens lose every scope on the next refresh and every tool call re-checks the
-live role) or, immediately, from the release:
+Create `/etc/cloudflared/stage.env` (root, `0600`) containing
+`TUNNEL_TOKEN=<token>` before enabling it. The token comes from the tunnel
+created in step 1 below. Never commit it.
 
-```sh
-fly ssh console --app <app> -C "/app/bin/mc_emcomm eval 'McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])'"
-```
+Inspect the services with `systemctl status app cloudflared-stage postgresql`
+and `journalctl -u app -n 200 --no-pager`.
 
-which revokes every connector token for every member (each reconnects through
-consent). Turning the connector off (`MC_EMCOMM_MCP_ENABLED=false`) makes every
-route 404 without touching stored tokens.
+### Cloudflare Tunnel and DNS
+
+The stage host is served through a Cloudflare Tunnel from the Sprite, so the
+Sprite needs no public inbound port.
+
+1. In the Cloudflare dashboard (Zero Trust → Networks → Tunnels), create a
+   tunnel named `mc-emcomm-stage` (connector type `cloudflared`). Copy its token
+   into `/etc/cloudflared/stage.env` on the Sprite as above.
+2. Add a public hostname to the tunnel: subdomain `stage`, domain
+   `monroecountyemcomm.org`, service `http://localhost:4000`. This is the
+   ingress for `app.service`'s `PORT=4000`. Configure it on the tunnel, not
+   in a local config file, because the unit runs with `--token`.
+3. Create the DNS record. Adding the public hostname in step 2 normally creates
+   it as a proxied CNAME to `<tunnel-id>.cfargotunnel.com`. If it is missing,
+   create it by hand: type `CNAME`, name `stage`, target
+   `<tunnel-id>.cfargotunnel.com`, proxied. Do not add an A record: the tunnel
+   is the origin.
+4. Confirm the tunnel shows as healthy in the dashboard and that
+   `curl -sI https://stage.monroecountyemcomm.org/` returns the site.
+
+Canonical URLs, sitemap, and account-email links are built from `PHX_HOST`,
+which `deploy.sh` writes as `stage.monroecountyemcomm.org`. Keep it and
+`MC_EMCOMM_QR_BASE_URL` in step if the host ever changes.
+
+### Operating the stage instance
+
+- Deploy: run `deploy/sprite/git-push.sh` by hand, as above. Nothing else
+  deploys.
+- Roll back: push an earlier commit to the deploy branch with
+  `git push <remote> <sha>:refs/heads/trunk` (this is a manual, operator-chosen
+  action).
+- Secrets: edit `/etc/mc-emcomm/app.env` on the Sprite, then
+  `sprite exec -s mc-emcomm-stage -- sudo systemctl restart app`.
 
 ## Runbook
+
+The commands below run on the Sprite as root. Use this prefix, which loads the
+app's environment before calling the release:
+
+```sh
+sprite exec -s mc-emcomm-stage -- sudo sh -c \
+  'set -a; . /etc/mc-emcomm/app.env; set +a; /opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '\''<EXPR>'\'''
+```
+
+### Database
+
+Migrations are run by `deploy.sh` through `McEmcomm.Release.migrate/0` (the
+release migrator, `bin/migrate`). Keep the expand-contract rules in
+CONTRIBUTING.md § Database & migrations: the old app keeps running against the
+new schema until the deploy finishes.
 
 ### First administrator
 
 Nothing in the deploy path seeds an admin: migrations only create schema, and
 `priv/repo/seeds.exs` is dev-only. On a fresh database, register an account
-through the site as usual, then make it an admin from the release:
-
-```sh
-fly ssh console --app <app> -C "/app/bin/mc_emcomm eval 'McEmcomm.Release.promote_admin(\"you@example.org\")'"
-```
+through the site as usual, then make it an admin from the release with
+`McEmcomm.Release.promote_admin("you@example.org")`.
 
 The call is idempotent. Administrators are approved members, so it also
 approves the account's member profile (writing an audit row, sending no email)
@@ -257,37 +211,75 @@ Users can turn on TOTP two-factor authentication under Account → Manage
 two-factor authentication, and receive eight single-use recovery codes when
 they do. A member who has lost both their authenticator and every recovery
 code cannot log in; verify who you are talking to out of band, then clear
-their second factor from the release:
-
-```sh
-fly ssh console --app <app> -C "/app/bin/mc_emcomm eval 'McEmcomm.Release.disable_totp(\"you@example.org\")'"
-```
+their second factor with `McEmcomm.Release.disable_totp("you@example.org")`.
 
 The call is idempotent. It forgets the TOTP secret and deletes the recovery
 codes but leaves existing sessions alone; the member logs in with their
 password or a magic link and can re-enroll from settings.
 
-### Rotating the database credential
+### Rotating the database password
 
-The connection string is an ordinary Fly secret: `fly mpg create`/`attach`
-print it, and `fly ssh console -C 'sh -c "printenv DATABASE_URL"'` reads it
-back from any machine. Rotation is zero-downtime if done in this order:
+The `postgres` role's password lives in `/etc/mc-emcomm/postgres-password` and
+in `DATABASE_URL` inside `/etc/mc-emcomm/app.env`. To rotate:
 
 ```sh
-fly mpg users create <cluster-id> --username <new-user> --role schema_admin
-fly mpg attach <cluster-id> --app <app> --username <new-user>   # rewrites DATABASE_URL
-fly status --app <app>        # wait until only the new machine version remains
-fly mpg users delete <cluster-id> --username <old-user>
+sprite exec -s mc-emcomm-stage -- sudo sh -c '
+  pw=$(openssl rand -hex 24) &&
+  (umask 077 && printf %s "$pw" > /etc/mc-emcomm/postgres-password) &&
+  runuser -u postgres -- psql -v ON_ERROR_STOP=1 -qc "ALTER USER postgres PASSWORD '\''$pw'\''" &&
+  sed -i "s|^DATABASE_URL=.*|DATABASE_URL=ecto://postgres:$pw@localhost/mc_emcomm_prod|" /etc/mc-emcomm/app.env &&
+  systemctl restart app'
 ```
 
-- The role **must** be `schema_admin`. MPG tables are owned by the shared
-  `schema_admin` role rather than by the user that created them, so a new
-  `schema_admin` user inherits ownership and migrations keep working; a
-  `writer` user can read and write but every `ALTER TABLE` and the migrator's
-  lock on `schema_migrations` will fail.
-- `attach` sets `DATABASE_URL` as an unstaged secret, which rolls the machines:
-  new ones pass the readiness gate on the new credential before old ones stop.
-- Deleting a user kills its live connections immediately. Delete the old user
-  only after the old machines are gone, never before re-attaching — otherwise
-  the pool cannot reconnect, `/healthz/ready` fails, and Fly stops routing to
-  the app until a new secret is deployed.
+Then confirm `curl -s https://stage.monroecountyemcomm.org/healthz/ready`
+returns `ready`. Do not print the password to a shared log or transcript.
+
+## MCP connector
+
+Enabling the connector adds public endpoints on the main listener — `/mcp`,
+`/oauth/register`, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke`, and the
+two `.well-known` OAuth documents — and nothing on the private metrics port.
+The whole thing is stateless: a request is fully described by its bearer
+token, headers, and body, and every token, code, and client lives in Postgres
+(hashed), so no coordination is needed between requests.
+Only the per-minute rate limiter counts in local memory.
+
+The connector is off until `MC_EMCOMM_MCP_ENABLED=true` is set in
+`/etc/mc-emcomm/app.env`. Edit the file and restart `app`:
+
+```sh
+# In /etc/mc-emcomm/app.env (root, 0600):
+#   MC_EMCOMM_MCP_ENABLED=true
+#   MC_EMCOMM_MCP_RESOURCE_URL=https://stage.monroecountyemcomm.org/mcp
+#   MC_EMCOMM_OAUTH_ISSUER=https://stage.monroecountyemcomm.org
+#
+# Optional: a pre-registered client for Claude's "Advanced settings" path.
+#   MC_EMCOMM_MCP_STATIC_CLIENT_ID=<openssl rand -hex 16>
+#   MC_EMCOMM_MCP_STATIC_CLIENT_SECRET=<openssl rand -base64 32>
+
+sprite exec -s mc-emcomm-stage -- sudo systemctl restart app
+
+# Verify.
+curl -s https://stage.monroecountyemcomm.org/.well-known/oauth-protected-resource | jq .resource
+#  => "https://stage.monroecountyemcomm.org/mcp"  (must equal the /mcp URL exactly)
+curl -s https://stage.monroecountyemcomm.org/.well-known/oauth-authorization-server | jq .issuer
+curl -si https://stage.monroecountyemcomm.org/mcp -X POST -H 'Content-Type: application/json' -d '{}' | head -3
+#  => HTTP/2 401 with WWW-Authenticate: Bearer resource_metadata="…"
+```
+
+Optional tuning: `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` (900 s),
+`MC_EMCOMM_MCP_REFRESH_TOKEN_TTL` (30 days), `MC_EMCOMM_MCP_AUTH_CODE_TTL`
+(60 s), `MC_EMCOMM_MCP_RATE_LIMIT` (120 requests per minute per token and per
+IP). Rotating the static client secret means editing the file and restarting
+`app` again; Claude connections that used the old secret must be reconnected.
+Revoking one member's access is done from the site by deactivating the
+membership (their tokens lose every scope on the next refresh and every tool
+call re-checks the live role) or, immediately, from the release:
+
+```sh
+sprite exec -s mc-emcomm-stage -- sudo sh -c 'set -a; . /etc/mc-emcomm/app.env; set +a; /opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '\''McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])'\'''
+```
+
+which revokes every connector token for every member (each reconnects through
+consent). Turning the connector off (`MC_EMCOMM_MCP_ENABLED=false`) makes every
+route 404 without touching stored tokens.

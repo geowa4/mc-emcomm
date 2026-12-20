@@ -9,7 +9,7 @@
 set -euo pipefail
 
 SPRITE="${1:-${SPRITE_NAME:-mc-emcomm-stage}}"
-# Pins: keep in step with mise.toml (see the note in deploy/sprite/README.md).
+# Pins: keep in step with mise.toml (see "Toolchain pins" in DEPLOY.md).
 ERLANG_VERSION="${ERLANG_VERSION:-29.2}"
 ELIXIR_VERSION="${ELIXIR_VERSION:-1.20.5-otp-29}"
 POSTGRES_MAJOR=17

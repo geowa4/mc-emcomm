@@ -16,13 +16,14 @@ export PATH="/usr/local/share/mise/installs/elixir/1.20.5-otp-29/bin:/usr/local/
 if [ ! -f "$ENV_FILE" ]; then
   install -d -m 0700 /etc/mc-emcomm
   secret=$(openssl rand -base64 64 | tr -d '\n')
+  dbpw=$(cat /etc/mc-emcomm/postgres-password)
   umask 077
   cat > "$ENV_FILE" <<ENV
 MIX_ENV=prod
 PHX_SERVER=true
 PHX_HOST=stage.monroecountyemcomm.org
 PORT=4000
-DATABASE_URL=ecto://postgres:postgres@localhost/mc_emcomm_prod
+DATABASE_URL=ecto://postgres:$dbpw@localhost/mc_emcomm_prod
 SECRET_KEY_BASE=$secret
 MC_EMCOMM_QR_BASE_URL=https://stage.monroecountyemcomm.org
 RESEND_API_KEY=re_placeholder
@@ -33,6 +34,11 @@ ENV
   chmod 0600 "$ENV_FILE"
 fi
 set -a; . "$ENV_FILE"; set +a
+
+# Create the production database once (provision.sh only installs the server).
+if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'mc_emcomm_prod'" | grep -q 1; then
+  runuser -u postgres -- createdb mc_emcomm_prod
+fi
 
 cd "$APP_DIR"
 mix local.hex --force --if-missing
