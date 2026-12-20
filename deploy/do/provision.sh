@@ -33,6 +33,7 @@ DB_NAME=mc_emcomm_stage
 DB_USER=mc_emcomm
 BUCKET_NAME="${BUCKET_NAME:-$NAME}"
 SPACES_ENDPOINT="https://$REGION.digitaloceanspaces.com"
+APP_HOST="${APP_HOST:-stage.monroecountyemcomm.org}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SSH_OPTS=(-o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
 
@@ -118,6 +119,13 @@ else
       aws s3api create-bucket --bucket "$BUCKET_NAME" --acl private \
       --endpoint-url "$SPACES_ENDPOINT" --region "$REGION" >/dev/null
   fi
+  # Members upload straight from the browser to the Space (presigned POST), a
+  # cross-site request: the bucket must allow the app's origin.
+  cors=$(jq -nc --arg origin "https://$APP_HOST" \
+    '{CORSRules: [{AllowedOrigins: [$origin], AllowedMethods: ["POST", "GET", "HEAD"], AllowedHeaders: ["*"], ExposeHeaders: ["ETag"], MaxAgeSeconds: 3000}]}')
+  AWS_ACCESS_KEY_ID="$admin_id" AWS_SECRET_ACCESS_KEY="$admin_secret" \
+    aws s3api put-bucket-cors --bucket "$BUCKET_NAME" --cors-configuration "$cors" \
+    --endpoint-url "$SPACES_ENDPOINT" --region "$REGION"
   doctl spaces keys delete "$admin_id" <<<y >/dev/null || echo "delete key $admin_name ($admin_id) by hand" >&2
   unset admin admin_secret
 

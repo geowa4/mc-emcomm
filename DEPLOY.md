@@ -241,6 +241,38 @@ directly. Rotate by creating a new key
 `app.env`, restarting `app`, and deleting the old key
 (`doctl spaces keys delete <access-key-id>`).
 
+**Browser uploads need CORS.** Members' browsers POST files straight to the
+Space using a presigned form the app signs (`LiveView` `external:` uploads;
+size capped at 8 MB by the signed policy). That request is cross-site, so the
+bucket carries a CORS rule allowing `POST`, `GET` and `HEAD` from
+`https://stage.monroecountyemcomm.org` only. `deploy/do/provision.sh` sets it
+on a new Space. The Spaces key the app uses (bucket-scoped) cannot change CORS,
+so to set or repair it use a short-lived full-access key:
+
+```sh
+k=$(doctl spaces keys create cors-tmp --grants 'bucket=;permission=fullaccess' -o json --show)
+id=$(jq -r '[.. | objects | select(has("access_key"))][0].access_key' <<<"$k")
+sec=$(jq -r '[.. | objects | select(has("access_key"))][0] | (.secret_key // .secret)' <<<"$k")
+cat > /tmp/cors.json <<'JSON'
+{"CORSRules":[{"AllowedOrigins":["https://stage.monroecountyemcomm.org"],
+ "AllowedMethods":["POST","GET","HEAD"],"AllowedHeaders":["*"],
+ "ExposeHeaders":["ETag"],"MaxAgeSeconds":3000}]}
+JSON
+AWS_ACCESS_KEY_ID=$id AWS_SECRET_ACCESS_KEY=$sec aws s3api put-bucket-cors \
+  --bucket mc-emcomm-stage --cors-configuration file:///tmp/cors.json \
+  --endpoint-url https://nyc3.digitaloceanspaces.com --region nyc3
+doctl spaces keys delete "$id" <<<y; unset k id sec; rm /tmp/cors.json
+```
+
+Check it with a preflight; the allowed origin is echoed back and any other
+origin gets 403:
+
+```sh
+curl -si -X OPTIONS https://mc-emcomm-stage.nyc3.digitaloceanspaces.com/ \
+  -H 'Origin: https://stage.monroecountyemcomm.org' \
+  -H 'Access-Control-Request-Method: POST' | grep -i '^HTTP\|access-control'
+```
+
 ### Resend (email)
 
 Outbound mail and the inbound webhook use these `app.env` variables:
