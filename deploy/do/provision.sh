@@ -118,7 +118,7 @@ else
       aws s3api create-bucket --bucket "$BUCKET_NAME" --acl private \
       --endpoint-url "$SPACES_ENDPOINT" --region "$REGION" >/dev/null
   fi
-  doctl spaces keys delete "$admin_id" --force >/dev/null || echo "delete key $admin_name ($admin_id) by hand" >&2
+  doctl spaces keys delete "$admin_id" <<<y >/dev/null || echo "delete key $admin_name ($admin_id) by hand" >&2
   unset admin admin_secret
 
   app_key=$(doctl spaces keys create "$NAME-app" --grants "bucket=$BUCKET_NAME;permission=readwrite" -o json --show)

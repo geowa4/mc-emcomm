@@ -34,11 +34,12 @@ apt-get install -y -qq build-essential git curl unzip ca-certificates gnupg \
 
 if [ ! -x "/usr/local/erlang/$ERLANG_VERSION/bin/erl" ]; then
   log "Erlang/OTP $ERLANG_VERSION"
-  workdir=$(mktemp -d)
+  erl_root="/usr/local/erlang/$ERLANG_VERSION"
+  mkdir -p "$erl_root"
   curl -fsSL "https://builds.hex.pm/builds/otp/ubuntu-24.04/OTP-$ERLANG_VERSION.tar.gz" |
-    tar xz -C "$workdir"
-  "$workdir/OTP-$ERLANG_VERSION/Install" -minimal "/usr/local/erlang/$ERLANG_VERSION" >/dev/null
-  rm -rf "$workdir"
+    tar xz --strip-components=1 -C "$erl_root"
+  # Install rewrites the paths in the tree it is run from (ERL_ROOT must exist).
+  "$erl_root/Install" -minimal "$erl_root" >/dev/null
 fi
 
 if [ ! -x "/usr/local/elixir/$ELIXIR_VERSION/bin/elixir" ]; then
