@@ -33,6 +33,15 @@ BUCKET_NAME=placeholder
 ENV
   chmod 0600 "$ENV_FILE"
 fi
+# Record the deployed commit in the env file so /healthz/version reports it.
+# The post-receive hook passes GIT_SHA; a manual run reports "unknown".
+GIT_SHA=${GIT_SHA:-unknown}
+if grep -q '^GIT_SHA=' "$ENV_FILE"; then
+  sed -i "s/^GIT_SHA=.*/GIT_SHA=$GIT_SHA/" "$ENV_FILE"
+else
+  echo "GIT_SHA=$GIT_SHA" >> "$ENV_FILE"
+fi
+
 set -a; . "$ENV_FILE"; set +a
 
 # Create the production database once (provision.sh only installs the server).

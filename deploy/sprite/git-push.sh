@@ -23,7 +23,7 @@ ssh "$host" 'cat > /home/sprite/mc-emcomm.git/hooks/post-receive && chmod +x /ho
 while read old new name; do
   [ "\$name" = "refs/heads/$DEPLOY_BRANCH" ] || continue
   sudo git --git-dir=/home/sprite/mc-emcomm.git --work-tree=/opt/mc-emcomm -c safe.directory='*' checkout -f "\$new"
-  sudo /opt/mc-emcomm/deploy/sprite/deploy.sh
+  sudo env GIT_SHA=\$new /opt/mc-emcomm/deploy/sprite/deploy.sh
 done
 HOOK
 

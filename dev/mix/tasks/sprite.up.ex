@@ -2,12 +2,12 @@ defmodule Mix.Tasks.Sprite.Up do
   @shortdoc "Creates and provisions a Sprite dev VM running this app"
 
   @moduledoc """
-  Creates a Fly.io Sprite (https://sprites.dev) and provisions it as a
+  Creates a Sprite (https://sprites.dev) and provisions it as a
   complete development environment for this application:
 
     1. creates the sprite (`--name`, default: the repository name)
     2. installs PostgreSQL 17 with PostGIS from the PGDG apt repository — the
-       major Fly Managed Postgres runs, matching CI and local dev; the first
+       major production Postgres runs, matching CI and local dev; the first
        migration's `CREATE EXTENSION postgis` needs the extension packages —
        and runs it as the `postgres` Sprite service (`postgres`/`postgres` on
        `localhost:5432`, matching `config/dev.exs`)
@@ -64,7 +64,7 @@ defmodule Mix.Tasks.Sprite.Up do
   # default-jre-headless runs the S3Mock jar.
   @apt_packages ~w(postgresql-common default-jre-headless build-essential inotify-tools)
 
-  # The major Fly Managed Postgres runs, matching CI's postgis/postgis:17
+  # The major production Postgres runs, matching CI's postgis/postgis:17
   # service container and the local podman container (CONTRIBUTING § Setup).
   @postgres_major "17"
 

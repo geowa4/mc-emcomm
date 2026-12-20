@@ -1,6 +1,6 @@
 defmodule Mix.Sprite do
   @moduledoc """
-  Shared plumbing for the `mix sprite.*` tasks, which manage a Fly.io Sprite
+  Shared plumbing for the `mix sprite.*` tasks, which manage a Sprite
   (https://sprites.dev) holding a complete development copy of this
   application: PostgreSQL and `mix phx.server` as Sprite services and the
   repository cloned over SSH.
@@ -111,7 +111,7 @@ defmodule Mix.Sprite do
     api.sprites.dev rejected SPRITES_TOKEN (401).
 
     It must be a Sprites API token (the `org/org-id/token-id/token-value` form
-    issued at https://sprites.dev/account), not a Fly.io `FlyV1 ...` token.
+    issued at https://sprites.dev/account), not a Fly CLI `FlyV1 ...` token.
     """)
   end
 
