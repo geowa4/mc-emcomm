@@ -23,8 +23,8 @@ and deploys it on receipt (see "Delivering a release").
 | --- | --- |
 | Droplet | `mc-emcomm-stage`, `s-1vcpu-1gb`, 25 GB disk, Ubuntu 24.04, region `nyc3`, tags `mc-emcomm`, `stage` |
 | Managed PostgreSQL | `mc-emcomm-stage-db`, PostgreSQL 17, `db-s-1vcpu-1gb`, 10 GiB, 1 node, same region and VPC |
-| Database / user | database `mc_emcomm_prod`, application user `mc_emcomm` (owner of the database) |
-| Extensions | `citext`, `postgis` (enabled in `mc_emcomm_prod`) |
+| Database / user | database `mc_emcomm_stage`, application user `mc_emcomm` (owner of the database) |
+| Extensions | `citext`, `postgis` (enabled in `mc_emcomm_stage`) |
 | Spaces | private bucket `mc-emcomm-stage` in `nyc3`, endpoint `https://nyc3.digitaloceanspaces.com`, one read/write key scoped to that bucket |
 | Cloud firewall | `mc-emcomm-stage-fw`: inbound SSH only; all outbound |
 | Email | Resend, sending domain `monroecountyemcomm.org` |
@@ -78,7 +78,7 @@ existing `/etc/mc-emcomm/app.env` is never overwritten. It:
 3. Sets the database's **trusted sources** to the droplet alone
    (`doctl databases firewalls replace ... --rule droplet:<id>`). Nothing else,
    including your workstation, can connect.
-4. Creates database `mc_emcomm_prod` and user `mc_emcomm`.
+4. Creates database `mc_emcomm_stage` and user `mc_emcomm`.
 5. Bootstraps the droplet (`bootstrap.sh`): 2 GB swap (the droplet has 1 GB of
    RAM and builds the release itself), build tools, the PostgreSQL client
    (`psql`), the pinned Erlang/Elixir, and `cloudflared`.
@@ -86,7 +86,7 @@ existing `/etc/mc-emcomm/app.env` is never overwritten. It:
    short-lived full-access key that it then deletes, and creates a separate key
    scoped read/write to that one bucket for the app.
 7. Over SSH from the droplet (the only trusted source), enables the
-   `citext` and `postgis` extensions in `mc_emcomm_prod`, makes `mc_emcomm` the
+   `citext` and `postgis` extensions in `mc_emcomm_stage`, makes `mc_emcomm` the
    database owner, and installs the cluster CA certificate. The admin
    connection string travels over SSH stdin, never as a command-line argument.
 8. Writes `/etc/mc-emcomm/app.env` with `DATABASE_URL` (the private-network
@@ -111,7 +111,7 @@ To create the same things by hand, the equivalent `doctl` calls are
 DigitalOcean managed PostgreSQL requires TLS and listens on port 25060. The
 app reads two variables in `config/runtime.exs`:
 
-- `DATABASE_URL`: `ecto://USER:PASSWORD@PRIVATE_HOST:25060/mc_emcomm_prod`,
+- `DATABASE_URL`: `ecto://USER:PASSWORD@PRIVATE_HOST:25060/mc_emcomm_stage`,
   with no `?sslmode=` (Ecto ignores it). Use the cluster's **private** host,
   reachable inside the VPC; the public host is not needed.
 - `DATABASE_CA_CERT_FILE`: path to the cluster CA certificate
@@ -362,12 +362,17 @@ DigitalOcean and put the new connection string in the file:
 # On the operator machine (doctl authenticated); prints the new URI to your
 # terminal only. Do not paste it into a shared log.
 doctl databases user reset <cluster-id> mc_emcomm
-doctl databases connection <cluster-id> --private --user mc_emcomm \
-  --database mc_emcomm_prod --show --format URI --no-header
+# Masked unless --show. The user's password and the private host:
+doctl databases user get <cluster-id> mc_emcomm --show -o json | jq -r '.[0].password'
+doctl databases connection <cluster-id> --private -o json | jq -r '.host'
 ```
 
+(`doctl databases connection` has no `--user` or `--database` flag; it only
+describes the `doadmin` connection, so build the app URI yourself and
+percent-encode the password.)
+
 On the droplet, edit `DATABASE_URL` in `/etc/mc-emcomm/app.env` to
-`ecto://mc_emcomm:<new password>@<private host>:25060/mc_emcomm_prod` (drop any
+`ecto://mc_emcomm:<new password>@<private host>:25060/mc_emcomm_stage` (drop any
 `?sslmode=` suffix), then `systemctl restart app`. The app is down for the
 database from the reset until the restart, so do both back to back. Confirm
 `curl -s https://stage.monroecountyemcomm.org/healthz/ready` returns `ready`.

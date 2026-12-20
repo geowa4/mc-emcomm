@@ -9,7 +9,7 @@
 #   - Droplet NAME            s-1vcpu-1gb, ubuntu-24-04-x64 (25 GB disk)
 #   - Managed PostgreSQL 17   NAME-db, db-s-1vcpu-1gb, 10 GiB, 1 node,
 #                             trusted sources = the droplet only
-#   - database mc_emcomm_prod + user mc_emcomm, extensions citext and postgis
+#   - database mc_emcomm_stage + user mc_emcomm, extensions citext and postgis
 #   - Cloud firewall          inbound SSH only (the tunnel is outbound)
 #   - Spaces bucket + key     private bucket, read/write key for the app
 # then bootstraps the droplet (deploy/do/bootstrap.sh) and writes
@@ -29,7 +29,7 @@ NAME="${1:-${DROPLET_NAME:-mc-emcomm-stage}}"
 REGION="${DO_REGION:-nyc3}"
 SSH_KEY="${SSH_KEY:?set SSH_KEY to an ssh key fingerprint or id (doctl compute ssh-key list)}"
 DB_CLUSTER="${DB_CLUSTER:-$NAME-db}"
-DB_NAME=mc_emcomm_prod
+DB_NAME=mc_emcomm_stage
 DB_USER=mc_emcomm
 BUCKET_NAME="${BUCKET_NAME:-$NAME}"
 SPACES_ENDPOINT="https://$REGION.digitaloceanspaces.com"
