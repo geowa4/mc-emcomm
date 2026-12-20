@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Build the mc-emcomm release from /opt/mc-emcomm as root, migrate, restart the app.
+# Run on the Sprite as root (the git hook calls it through sudo). Idempotent.
+set -euo pipefail
+
+APP_DIR=/opt/mc-emcomm
+ENV_FILE=/etc/mc-emcomm/app.env
+TOOLCHAIN_FILE=/etc/mc-emcomm/toolchain.env   # PATH for the pinned Erlang/Elixir
+
+[ "$(id -u)" -eq 0 ] || { echo "deploy.sh must run as root" >&2; exit 1; }
+[ -f "$TOOLCHAIN_FILE" ] && . "$TOOLCHAIN_FILE"
+
+# First run: create the env file with a fresh SECRET_KEY_BASE and defaults.
+# Replace the RESEND/MAIL/BUCKET placeholders with real values (see DEPLOY.md).
+if [ ! -f "$ENV_FILE" ]; then
+  install -d -m 0700 /etc/mc-emcomm
+  secret=$(openssl rand -base64 64 | tr -d '\n')
+  umask 077
+  cat > "$ENV_FILE" <<ENV
+MIX_ENV=prod
+PHX_SERVER=true
+PHX_HOST=stage.monroecountyemcomm.org
+PORT=4000
+DATABASE_URL=ecto://postgres:postgres@localhost/mc_emcomm_prod
+SECRET_KEY_BASE=$secret
+MC_EMCOMM_QR_BASE_URL=https://stage.monroecountyemcomm.org
+RESEND_API_KEY=re_placeholder
+RESEND_WEBHOOK_SECRET=whsec_placeholder
+MAIL_FROM=noreply@example.invalid
+BUCKET_NAME=placeholder
+ENV
+  chmod 0600 "$ENV_FILE"
+fi
+set -a; . "$ENV_FILE"; set +a
+
+cd "$APP_DIR"
+mix local.hex --force --if-missing
+mix local.rebar --force --if-missing
+mix deps.get --only prod
+mix assets.deploy
+mix release --overwrite
+
+_build/prod/rel/mc_emcomm/bin/migrate
+systemctl daemon-reload
+systemctl enable app.service
+systemctl restart app.service
