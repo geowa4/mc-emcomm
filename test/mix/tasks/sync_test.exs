@@ -18,7 +18,11 @@ defmodule Mix.Tasks.SyncTest do
       "[user]\n\tname = Test\n\temail = test@example.com\n[commit]\n\tgpgsign = false\n"
     )
 
-    previous = Enum.map(~w(GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM), &{&1, System.get_env(&1)})
+    # Git hooks (pre-push) export GIT_WORK_TREE/GIT_INDEX_FILE, which would point
+    # the fixture repositories at the developer's checkout; drop them as well.
+    isolated = ~w(GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE)
+    previous = Enum.map(isolated, &{&1, System.get_env(&1)})
+    Enum.each(~w(GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE), &System.delete_env/1)
     System.put_env("GIT_CONFIG_GLOBAL", config)
     System.put_env("GIT_CONFIG_NOSYSTEM", "1")
     on_exit(fn -> Enum.each(previous, fn {key, value} -> restore_env(key, value) end) end)
