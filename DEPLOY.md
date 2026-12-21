@@ -3,8 +3,9 @@
 Operator reference: how to stand up, configure, and look after the stage
 instance of this application on DigitalOcean, and how to operate it. Nothing
 here is needed to contribute code; that reference is CONTRIBUTING.md, whose
-Deployment section lists the environment variables and the blue-green
-constraints the code must respect.
+Deployment section lists the environment variables, and whose Database &
+migrations section covers the constraint that migrations run before the
+restart, while the old release is still serving.
 
 This document names environment variables and files but never their values.
 Keep keys, tokens, passwords, and credentialed connection strings out of the

@@ -29,8 +29,9 @@ section referenced below before working in that area.
 ## Database changes
 
 - Before making ANY schema or migration change, read
-  CONTRIBUTING.md § Database & migrations. Blue-green deployment makes
-  expand-contract mandatory; that section defines the required sequence,
+  CONTRIBUTING.md § Database & migrations. Deploys migrate before restarting,
+  so the old release runs against the new schema; that makes expand-contract
+  mandatory; that section defines the required sequence,
   concurrent-index rules, and the release migrator.
 
 ## Security & secrets

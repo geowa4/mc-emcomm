@@ -11,8 +11,9 @@ defmodule McEmcomm.Aprs.Client do
   connection with a `#filter` line rather than a reconnect. With no active net
   the filter is empty and the client idles disconnected.
 
-  Two app instances overlap during a blue-green deploy and both receive the
-  same packets; `record_aprs_position/1` is idempotent for that reason.
+  The same position report can arrive more than once (a late digipeated copy,
+  a beacon repeated unchanged); `record_aprs_position/1` is idempotent, so a
+  repeat only rewrites the point it already recorded.
   """
 
   use GenServer

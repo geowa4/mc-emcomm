@@ -584,9 +584,8 @@ defmodule McEmcomm.Net do
   the check-ins touched.
 
   Each net is handled in its own transaction under a row lock on the session,
-  so two app instances receiving the same packet (blue-green overlap) or a
-  packet racing `end_session/1` converge on one row and never revive an ended
-  net.
+  so a repeated packet or one racing `end_session/1` converges on one row and
+  never revives an ended net.
   """
   @spec record_aprs_position(McEmcomm.Aprs.Packet.position()) :: {:ok, [NetCheckin.t()]}
   def record_aprs_position(%{

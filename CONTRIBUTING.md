@@ -94,8 +94,8 @@ live in AGENTS.md; this file holds the detail those rules point to.
 
 ## Database & migrations
 
-- Blue-green deployment runs old and new code against one database. Use
-  expand-contract: ship an additive migration, roll out code, then ship a
+- A deploy migrates the database before it restarts the app, so the old
+  release runs against the new schema until the restart. Use expand-contract: ship an additive migration, roll out code, then ship a
   contracting migration later. Never change schema and dependent code in one step.
 - Create indexes concurrently outside a transaction:
   `@disable_ddl_transaction true` and `@disable_migration_lock true`.
