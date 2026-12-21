@@ -43,8 +43,4 @@ defmodule McEmcomm.DeployScriptsTest do
     assert tunnel =~ "EnvironmentFile=/etc/cloudflared/stage.env"
     assert tunnel =~ "cloudflared tunnel --no-autoupdate run"
   end
-
-  test "the Sprite deployment scripts are gone" do
-    refute File.exists?("deploy/sprite")
-  end
 end

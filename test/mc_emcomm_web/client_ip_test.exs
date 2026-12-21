@@ -27,16 +27,6 @@ defmodule McEmcommWeb.ClientIPTest do
       assert ClientIP.from_conn(conn) == "203.0.113.9"
     end
 
-    test "is ignored from a remote peer even when Fly-Client-IP is present" do
-      conn =
-        conn_from({203, 0, 113, 9}, [
-          {"cf-connecting-ip", "198.51.100.7"},
-          {"fly-client-ip", "192.0.2.1"}
-        ])
-
-      assert ClientIP.from_conn(conn) == "192.0.2.1"
-    end
-
     test "an empty header falls through to the next source" do
       conn = conn_from({127, 0, 0, 1}, [{"cf-connecting-ip", "  "}])
       assert ClientIP.from_conn(conn) == "127.0.0.1"
@@ -44,11 +34,6 @@ defmodule McEmcommWeb.ClientIPTest do
   end
 
   describe "fallbacks" do
-    test "Fly-Client-IP is read from any peer when no CF header is present" do
-      conn = conn_from({10, 0, 0, 5}, [{"fly-client-ip", "192.0.2.1"}])
-      assert ClientIP.from_conn(conn) == "192.0.2.1"
-    end
-
     test "X-Forwarded-For is read only when asked for, and takes the first address" do
       conn = conn_from({10, 0, 0, 5}, [{"x-forwarded-for", "192.0.2.4, 10.0.0.1"}])
       assert ClientIP.from_conn(conn) == "10.0.0.5"

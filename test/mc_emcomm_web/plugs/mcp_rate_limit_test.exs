@@ -34,7 +34,7 @@ defmodule McEmcommWeb.Plugs.MCPRateLimitTest do
     for _ <- 1..2, do: get(conn, ~p"/.well-known/oauth-authorization-server")
     assert conn |> get(~p"/.well-known/oauth-authorization-server") |> json_response(429)
 
-    other = put_req_header(conn, "fly-client-ip", "203.0.113.9")
+    other = put_req_header(conn, "cf-connecting-ip", "203.0.113.9")
     assert other |> get(~p"/.well-known/oauth-authorization-server") |> json_response(200)
   end
 end

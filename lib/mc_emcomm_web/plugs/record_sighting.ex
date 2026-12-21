@@ -45,7 +45,6 @@ defmodule McEmcommWeb.Plugs.RecordSighting do
             session_token: session_token,
             visited_at: DateTime.utc_now(),
             remote_ip: McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true),
-            fly_region: get_req_header_value(conn, "fly-region"),
             user_agent: get_req_header_value(conn, "user-agent"),
             sec_ch_ua: get_req_header_value(conn, "sec-ch-ua"),
             sec_ch_ua_platform: get_req_header_value(conn, "sec-ch-ua-platform"),

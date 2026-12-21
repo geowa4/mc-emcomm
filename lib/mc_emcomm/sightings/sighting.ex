@@ -9,7 +9,6 @@ defmodule McEmcomm.Sightings.Sighting do
     field :session_token, :string
     field :visited_at, :utc_datetime_usec
     field :remote_ip, EctoNetwork.INET
-    field :fly_region, :string
     field :user_agent, :string
     field :sec_ch_ua, :string
     field :sec_ch_ua_platform, :string
@@ -57,8 +56,8 @@ defmodule McEmcomm.Sightings.Sighting do
     timestamps(type: :utc_datetime)
   end
 
-  @visit_fields ~w(asset_id session_token visited_at remote_ip fly_region user_agent
-                    sec_ch_ua sec_ch_ua_platform sec_ch_ua_mobile accept_language referer)a
+  @visit_fields ~w(asset_id session_token visited_at remote_ip user_agent sec_ch_ua
+                     sec_ch_ua_platform sec_ch_ua_mobile accept_language referer)a
 
   @doc """
   Update point 0 — HTTP mount, before the socket connects. `user_id` is not

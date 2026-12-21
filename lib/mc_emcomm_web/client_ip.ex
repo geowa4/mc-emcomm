@@ -6,9 +6,9 @@ defmodule McEmcommWeb.ClientIP do
   Proxy headers are trusted only from a loopback peer, which is how the
   Cloudflare Tunnel (`cloudflared`) reaches the app on the stage host. A
   remote client cannot spoof `CF-Connecting-IP` because its peer address is
-  never loopback. Order: `CF-Connecting-IP` (loopback peer only), then
-  `Fly-Client-IP`, then the first `X-Forwarded-For` address when
-  `:forwarded_for?` is true, then the socket peer.
+  never loopback. Order: `CF-Connecting-IP` (loopback peer only), then the
+  first `X-Forwarded-For` address when `:forwarded_for?` is true, then the
+  socket peer.
   """
 
   import Plug.Conn
@@ -18,7 +18,6 @@ defmodule McEmcommWeb.ClientIP do
     forwarded_for? = Keyword.get(opts, :forwarded_for?, false)
 
     header_ip(conn, loopback_header(conn, "cf-connecting-ip")) ||
-      header_ip(conn, "fly-client-ip") ||
       (forwarded_for? && first_forwarded_for(conn)) ||
       peer_ip(conn)
   end
