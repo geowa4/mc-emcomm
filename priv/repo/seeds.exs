@@ -4,7 +4,6 @@
 
 alias McEmcomm.Repo
 alias McEmcomm.Accounts
-alias McEmcomm.Accounts.User
 alias McEmcomm.Members
 alias McEmcomm.Capabilities
 alias McEmcomm.Courses
@@ -16,7 +15,7 @@ alias McEmcomm.Operations
 seed_password = "seed-password-12345"
 
 get_or_create_user = fn email, is_admin? ->
-  case Repo.get_by(User, email: email) do
+  case Accounts.get_user_by_email(email) do
     nil ->
       {:ok, user} = Accounts.register_user(%{email: email})
       {:ok, {user, _tokens}} = Accounts.update_user_password(user, %{password: seed_password})
