@@ -5,12 +5,10 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the re
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
-  - id: openwiki-source-715dace563ef484b6e8bd1e2
-    resource: repo://.dockerignore
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
   - id: openwiki-source-baf30c604828cfde90a8ab63
@@ -21,8 +19,6 @@ sources:
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
-  - id: openwiki-source-e119253b3c3737247dc63f2a
-    resource: repo://.openwikiignore
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-a2371d6362e5db4bc834ad03

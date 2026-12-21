@@ -5,7 +5,7 @@ description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView 
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -17,12 +17,12 @@ sources:
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
+  - id: openwiki-source-1a6effb048d19cdd34576d31
+    resource: repo://DEPLOY.md
   - id: openwiki-source-c3724d9f0b166a3da716cd2e
     resource: repo://deploy/do/bootstrap.sh
   - id: openwiki-source-2a2101abb0d68047b8e73cb5
     resource: repo://deploy/do/deploy.sh
-  - id: openwiki-source-bb1ebe868e35e9e500714501
-    resource: repo://Dockerfile
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
   - id: openwiki-source-19a2c4985d1527fe2ed36c0f
@@ -69,7 +69,7 @@ sources:
     resource: repo://mix.lock
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 
@@ -154,7 +154,7 @@ Points worth knowing:
 The request path is `McEmcommWeb.Endpoint` → `Router`, which splits traffic into pipelines (details in [Web Layer and Routing](web-layer-and-routing.md)):
 
 - **`:browser`** serves the HTML site. It applies the session, CSRF protection, a per-request Content-Security-Policy nonce and `cache-control: no-store`, then loads the current scope. It feeds six distinct `live_session` groups. `:public` is open. `:sighting` requires a logged-in account (any account, not only members) so each sighting records who made it. `:member` and `:admin` use `MemberAuth` `on_mount` hooks. `:require_authenticated_user` and `:current_user` cover account pages. `/oauth/authorize` has its own `:oauth_consent` session. `ActiveNet` is mounted in all of them to keep the header's `@active_net` current.
-- **`:mcp_api` / `:mcp_auth`** serve `/mcp` and the OAuth endpoints. They use JSON only, with no session and no CSRF. They go through `MCPEnabled`, `MCPCors`, an IP-keyed `MCPRateLimit`, and for `POST /mcp` also bearer `MCPAuth` and a token-keyed limiter. Every route 404s while the connector is disabled, which is the default in prod.
+- **`:mcp_api` / `:mcp_auth`** serve `/mcp` and the OAuth endpoints. They use JSON only, with no session and no CSRF. They go through `MCPCors`, an IP-keyed `MCPRateLimit`, and for `POST /mcp` also bearer `MCPAuth` and a token-keyed limiter. The connector is always on in every environment; there is no switch that disables it.
 - **Signature-authenticated and unauthenticated routes:** `/webhooks/resend` is verified by `VerifyResendSignature`, which uses a body cached by `CacheRawBody`. `/healthz/*`, `/robots.txt` and `/sitemap.xml` need no session.
 - **LiveDashboard** at `/dev/dashboard` requires an admin in every environment because it exposes the application environment.
 
@@ -212,9 +212,9 @@ Because the tree is `:one_for_one`, a crash in one child restarts only that chil
 
 These are deliberate and enforced by `mix.exs`, `AGENTS.md` and `SPEC.md` §2. Respect them when changing the system.
 
-- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI, the Dockerfile, and `deploy/do/bootstrap.sh` / `deploy/do/deploy.sh` on the same versions), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 18 with PostGIS and citext (on stage a DigitalOcean managed cluster reached over verified TLS). `geo` and `geo_postgis` supply geography types.
+- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI and `deploy/do/bootstrap.sh` / `deploy/do/deploy.sh` on the same versions; there is no Dockerfile), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 18 with PostGIS and citext (on stage a DigitalOcean managed cluster reached over verified TLS). `geo` and `geo_postgis` supply geography types.
 - **One web server, one HTTP client:** Bandit is the only web server, and the same dependency is used for the private metrics listener. `Req` is the only HTTP client. `:httpoison`, `:tesla` and `:httpc` are forbidden. Swoosh uses `Swoosh.ApiClient.Req`, and `req_s3` builds on Req for S3 presigning. `hackney` is not a direct dependency. It appears in `mix.lock` only as an optional dependency of Swoosh.
-- **Parsing dependencies are single-purpose:** `saxy` was added for GPX uploads and `McEmcomm.Gpx` is its only caller. It is a SAX parser with no DTD or external entity processing and no atoms created from element names, which matters because the file is an untrusted upload. `aprs` is used only by `McEmcomm.Aprs.Packet`. `ua_inspector` (and with it `hackney` and its advisories) was removed along with user-agent parsing: the sighting page now requires login and records the account instead.
+- **Parsing dependencies are single-purpose:** `saxy` was added for GPX uploads and `McEmcomm.Gpx` is its only caller. It is a SAX parser with no DTD or external entity processing and no atoms created from element names, which matters because the file is an untrusted upload. `aprs` is used only by `McEmcomm.Aprs.Packet`. `ua_inspector` and `hackney` are not dependencies: there is no user-agent parsing, and the sighting page requires login and records the account instead.
 - **No background job framework:** there is no Oban. Periodic work must be a supervised GenServer or task on a timer, as `RetentionScrubber`, `Health.Probe` and `Aprs.Client` are.
 - **No Node toolchain:** esbuild and Tailwind run from the Hex `esbuild` and `tailwind` packages (pinned versions in `config/config.exs`). `heroicons` and `daisyui` are fetched from GitHub as non-compiled sources, and Leaflet is vendored. Asset aliases are `assets.setup`, `assets.build` and `assets.deploy`.
 - **No MCP or OAuth framework:** the MCP server at `/mcp` and the OAuth 2.1 authorization server behind it are hand-rolled on Plug and Phoenix. Frameworks such as `anubis_mcp`, Boruta or ExOauth2Provider are explicitly excluded. The server speaks MCP revision 2026-07-28 only (stateless, no sessions, no SSE). Input validation uses the hand-written `MCP.Schema` subset. If full JSON Schema validation is ever needed, `jsv` is the single approved dependency, and `ex_json_schema` must not be used.
@@ -225,7 +225,7 @@ These are deliberate and enforced by `mix.exs`, `AGENTS.md` and `SPEC.md` §2. R
 
 ## Configuration surface
 
-`config/config.exs` sets static defaults: the Bandit adapter, error formats, the `McEmcomm.Accounts.Scope` scope definition, the Resend mailer through Swoosh, the PromEx settings, the metrics port, and `:mcp` defaults (token TTLs of 900 s access, 30 days refresh and 60 s auth code, plus a rate limit of 120 per minute, and allowed redirect URIs and origins for claude.ai and claude.com). Environment-specific files are imported last. `config/runtime.exs` reads secrets and operator settings from the environment, including `DATABASE_URL`, `SECRET_KEY_BASE`, `MC_EMCOMM_*` variables, the APRS settings, OTLP export when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and `MC_EMCOMM_MCP_ENABLED` (on in dev and test, off in prod until opted in). The test environment does not read the MCP variables from the environment. `config/test.exs` is authoritative there.
+`config/config.exs` sets static defaults: the Bandit adapter, error formats, the `McEmcomm.Accounts.Scope` scope definition, the Resend mailer through Swoosh, the PromEx settings, the metrics port, and `:mcp` defaults (token TTLs of 900 s access, 30 days refresh and 60 s auth code, plus a rate limit of 120 per minute, and allowed redirect URIs and origins for claude.ai and claude.com). Environment-specific files are imported last. `config/runtime.exs` reads secrets and operator settings from the environment, including `DATABASE_URL`, `SECRET_KEY_BASE`, `MC_EMCOMM_*` variables, the APRS settings, OTLP export when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and the MCP connector settings (resource URL, issuer, TTLs, rate limit, optional static client); there is no setting that turns the connector off. The test environment does not read the MCP variables from the environment. `config/test.exs` is authoritative there.
 
 ## Tests that anchor this architecture
 

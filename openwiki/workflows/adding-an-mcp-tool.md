@@ -4,8 +4,8 @@ title: Adding or Changing an MCP Tool
 description: Step-by-step recipe for implementing a new MCP tool (or changing one) as a thin adapter over existing contexts, including schemas, scope and role, registry ordering, annotation hints, output validation, pagination, and the tests and spec updates that must accompany it.
 tags: [mcp, tools, registry, json-schema, oauth-scopes, pagination, workflow, elixir]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
@@ -47,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Adding or Changing an MCP Tool
@@ -244,4 +244,4 @@ Then update the documentation. `SPEC.md` §28 holds the tool catalog table (tool
 
 ## Manual verification
 
-With the dev server running and `MC_EMCOMM_MCP_ENABLED` on (the default in dev and test), the MCP Inspector's `--method tools/list --strict` flags schema portability problems, and `--method tools/call --tool-name <name> --tool-args-json '{...}'` exercises the tool against a stored OAuth token. See [MCP Connector](../integrations/mcp-connector.md) and `CONTRIBUTING.md` for the catalog file and token setup.
+With the dev server running (the connector is always on), the MCP Inspector's `--method tools/list --strict` flags schema portability problems, and `--method tools/call --tool-name <name> --tool-args-json '{...}'` exercises the tool against a stored OAuth token. See [MCP Connector](../integrations/mcp-connector.md) and `CONTRIBUTING.md` for the catalog file and token setup.

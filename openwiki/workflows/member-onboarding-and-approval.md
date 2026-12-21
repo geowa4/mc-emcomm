@@ -5,7 +5,7 @@ description: End-to-end trace of how a visitor registers, confirms their email t
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex

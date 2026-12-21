@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -31,7 +31,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Quickstart
@@ -64,7 +64,7 @@ mix dev.server        # one command: podman containers, DB create/migrate/seed,
 - **Plain Postgres will not work.** The first migration creates the `postgis` extension and the app uses `geography(Point,4326)` columns with `ST_DWithin`/`ST_Distance`.
 - Uploads presign only when `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` and `BUCKET_NAME` are set; `mix dev.server` points them at S3Mock.
 - Seeds (`priv/repo/seeds.exs`, idempotent) print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
-- The MCP connector is on by default in dev/test and off in prod until `MC_EMCOMM_MCP_ENABLED=true`.
+- The MCP connector is always on, in every environment; there is no switch to turn it off.
 
 Full setup and containers: [Dev Environment](operations/dev-environment.md).
 
@@ -72,7 +72,7 @@ Full setup and containers: [Dev Environment](operations/dev-environment.md).
 
 1. **Narrowest test first.** Reproduce with `mix test path/to/test.exs:42` (also `mix test path/to/test.exs`, `mix test --failed`).
 2. **Then run `mix precommit`** and fix everything it reports. `AGENTS.md` deliberately does not list the steps; the `precommit` alias in `mix.exs` is the definition: `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, then `test`.
-3. **Dialyzer is CI-only** as far as `AGENTS.md` is concerned (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` (the `prepush.ci` alias in `mix.exs`, per `CONTRIBUTING.md`) mirrors all of CI locally (dependency audits, sobelow, the `CLAUDE.md`/`GEMINI.md` bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
+3. **Dialyzer runs in CI and in `mix prepush`** (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` (the `prepush.ci` alias in `mix.exs`, per `CONTRIBUTING.md`) mirrors all of CI locally (dependency audits, sobelow, the `CLAUDE.md`/`GEMINI.md` bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
 4. Coverage threshold is 90% (`mix test --cover`, enforced in CI). `test_coverage` in `mix.exs` ignores dev tooling (`mix podman.*`, `dev.server`), the release migrator, test-support modules, the real `McEmcomm.Storage.S3` client (tests use `McEmcomm.StorageMock`) and the generated `PostgrexTypes`.
 5. After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift.
 
@@ -100,7 +100,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 
 - `:browser` (session, CSRF, per-request CSP nonce, `cache-control: no-store`, current scope) feeds the `:public`, `:sighting`, `:member`, `:admin`, `:oauth_consent`, `:require_authenticated_user` and `:current_user` live_sessions. `/app` and `/admin` are gated by the `MemberAuth` `:require_member` / `:require_admin` on_mount hooks on top of the HTTP-level `require_authenticated_user` plug.
 - `:sighting` adds `x-robots-tag: noindex`, then `require_authenticated_user`, then the `RecordSighting` plug on `/a/:public_id/s`, so an anonymous scan is sent to log in and records nothing.
-- `:mcp_api` (enabled check, CORS, per-IP rate limit; no session, no CSRF) serves `.well-known`, `/oauth/register|token|revoke`; `:mcp_auth` adds bearer auth and a per-token limiter for `POST /mcp`.
+- `:mcp_api` (CORS, per-IP rate limit; no session, no CSRF) serves `.well-known`, `/oauth/register|token|revoke`; `:mcp_auth` adds bearer auth and a per-token limiter for `POST /mcp`.
 - `:resend_webhook` verifies the signature for `POST /webhooks/resend`.
 - `/healthz/*`, `/robots.txt`, `/sitemap.xml` have no session. `/dev/dashboard` is behind admin auth in every environment.
 

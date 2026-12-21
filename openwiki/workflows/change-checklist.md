@@ -5,7 +5,7 @@ description: End-to-end checklist for an agent or contributor changing this repo
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit

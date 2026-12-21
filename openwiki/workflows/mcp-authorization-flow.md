@@ -4,8 +4,8 @@ title: "Workflow: Claude Connects to the Connector"
 description: End-to-end trace of how an MCP client such as Claude discovers the /mcp connector from a 401 challenge, registers dynamically, gets user consent, exchanges a PKCE code for audience-bound tokens, rotates refresh tokens, and makes its first authenticated tools/call.
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T18:26:40.254Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
@@ -39,14 +39,14 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
 
 This page follows one connection attempt from the first unauthenticated request to the first successful `tools/call`. The pieces are documented separately in [MCP Connector](../integrations/mcp-connector.md) (the `/mcp` resource server) and [OAuth Authorization Server](../integrations/oauth-authorization-server.md) (the `McEmcomm.OAuth.*` modules); this page is the connective narrative. The app is both the resource server and its own authorization server, so every hop below stays in the same codebase and database. For how these steps are tested, see [MCP Testing](../testing/mcp-testing.md).
 
-Everything in the flow is behind `MC_EMCOMM_MCP_ENABLED`: the router's `:mcp_api` pipeline starts with `MCPEnabled`, so every route 404s when the connector is off, followed by `MCPCors` and an IP-keyed `MCPRateLimit` (`lib/mc_emcomm_web/router.ex`).
+The connector is always on; there is no switch that disables the flow. Every JSON route in it goes through the router's `:mcp_api` pipeline, `MCPCors` and an IP-keyed `MCPRateLimit` (`lib/mc_emcomm_web/router.ex`).
 
 ## The whole sequence
 

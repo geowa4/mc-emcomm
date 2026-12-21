@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:eee20f2e858d9315da57274ff2c169d448232d6ae9fb6dd2397f867b973f5de8",
+  "pageVersion": "sha256:d08f69b44a632f4826a669cc85cb6ed5aee2f092b3359911d84e682dada89886",
   "claims": [
     {
       "id": "claim_121b70f01d514cb89ef7cf8091c5b766",
@@ -15,7 +15,7 @@
           "version": "repo-lines-v1:sha256:1357d0bba1a7d102004cf771652807606887083e84088e8b9e6f4b0361ecc4fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0OGUyZGIyNjU2NjBjOTdhYzVlNzZmMDkxMTBhNGI4Njc0MzYyZDM0NmE5MWYzMDg5NTllNDEzNGFmMGViMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1YmJhNWM5N2QyNjNiYjNhZmU0MmMwYzYzMDhlNTc1MzVlYzdlNTIwYjI1ZjAyYWMyNjA4MjQyYWEzYjEwYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2NDM2ZWM0NmFmOTViZGRkMDM4NmEzYTY0ZDc4MGY1YjBhOWY0MzIzYmVhNzg0Nzc3YzMwYzZiYTRkZWNjMjQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L174-L207",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L173-L206",
           "version": "repo-lines-v1:sha256:ddd05a1a1b6b49c152daa549b9569ab7d02d4e94fa2c027d591949aa8098ef47:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZmVjMzZkNjdmNzUwMGFmNmM2NGEzNzAwNDJmZjY4MzdkZGE1YjQ4NGFjNDIyZTM5M2Q5ZWM3MDJmYzU0OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NDVjZTZmN2VhNWMxZGIzMGYyYTliYWMxNzFhYzRlMmFhNGU2ODliYmQzNDA1OTM2MzM1YzViZGE0MGY2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MGQ2ODljYjY4NTNjYTNjNjE3NWY2OTFlYTg2MjdiNjJmODFkOGE2ODg4ZjcyNzc0YjZiYzMwNWRiOTcxZDcifQ"
         }
       ]
@@ -36,19 +36,15 @@
     },
     {
       "id": "claim_4ea9878eda0147bba88344c321fd5a1c",
-      "statement": "POST /mcp is routed through the :mcp_api pipeline (MCPEnabled 404 when disabled, MCPCors, per-IP MCPRateLimit) and then the :mcp_auth pipeline (MCPAuth bearer verification, then a per-token MCPRateLimit) before reaching MCP.Transport; GET/DELETE/OPTIONS /mcp skip auth.",
+      "statement": "POST /mcp is routed through the :mcp_api pipeline (MCPCors, per-IP MCPRateLimit) and then the :mcp_auth pipeline (MCPAuth bearer verification, then a per-token MCPRateLimit) before reaching MCP.Transport; GET/DELETE/OPTIONS /mcp skip auth.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/plugs/mcp_enabled.ex",
-          "version": "repo-file-v1:sha256:a20a475112699560d803920827431fedc73a0b01a4ef639c1dcfd95922e7b4d8"
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L175-L208",
+          "version": "repo-lines-v1:sha256:0919fa78e3f13ea4f830892a73c10353ed7a6fc19e982557e81e7ed6df74f09c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZDI4ODIxYjg3NzZiMmE0MjQwM2NlN2Q4MjE0ODNiZGQzNmMxNGE1ZmVmMWY4YmQzOGFhNGE3MmQxZmVkMmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiZGU4Y2JlYjQ2NzYyNjFjN2RjOTEwYTFiMTEwNzRjNzg3YzBhYTdkYzZiODZkMWNiODA4ODcwZWMwODBkZTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZkMTA3YTJjYjM0ZWExZDRjNWNiZDk0MTI2OTZiOWNlNmRkZjVmZDczZmZmODJmNjNlYTY4MGRlMTEyZWQxOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMDEwNGI3Y2Y5NGY5ZjlkMGQ2ZGEyY2JlMjQzMzNhZmRjMGE5NDMyNDgzNjVmNWI3ZGU1YmJkZTY4N2Q1YTgifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L174-L207",
-          "version": "repo-lines-v1:sha256:ddd05a1a1b6b49c152daa549b9569ab7d02d4e94fa2c027d591949aa8098ef47:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZmVjMzZkNjdmNzUwMGFmNmM2NGEzNzAwNDJmZjY4MzdkZGE1YjQ4NGFjNDIyZTM5M2Q5ZWM3MDJmYzU0OTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2NDVjZTZmN2VhNWMxZGIzMGYyYTliYWMxNzFhYzRlMmFhNGU2ODliYmQzNDA1OTM2MzM1YzViZGE0MGY2ZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MGQ2ODljYjY4NTNjYTNjNjE3NWY2OTFlYTg2MjdiNjJmODFkOGE2ODg4ZjcyNzc0YjZiYzMwNWRiOTcxZDcifQ"
-        },
-        {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L30-L46",
-          "version": "repo-lines-v1:sha256:7902328143c06e433625456d42c01111790cd9295267e0bc2e38656ee9930981:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMzM3MmI3MTVmZGU1YjBjMmM0NmNmYjM1MTk5MmQxZjRiYjdhNDFkYzZlZTVmNTQ2NmNkZTQ5NjQ4ZmQ4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNGUwMmIxYTNkNDRiNDUzMGY0ZTMxYjEyMGFjMzE5MjA2Y2FmNjk1YmE5OTNiNmY2NDMyYmVkMmVkNDBhYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzYjY1MWIzNWIzMzEwMzBhMTI3MDZlZTllNGQxZjViOTkxM2Q5OTUyNjQ5ODFmMTNiMWVhZjg1NzJlY2JkNDkifQ"
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L30-L45",
+          "version": "repo-lines-v1:sha256:41272dcb582d892d7d072187de26a3f650c6e9c47e5c593f0acf0e72e157c697:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMzM3MmI3MTVmZGU1YjBjMmM0NmNmYjM1MTk5MmQxZjRiYjdhNDFkYzZlZTVmNTQ2NmNkZTQ5NjQ4ZmQ4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNGUwMmIxYTNkNDRiNDUzMGY0ZTMxYjEyMGFjMzE5MjA2Y2FmNjk1YmE5OTNiNmY2NDMyYmVkMmVkNDBhYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzYjY1MWIzNWIzMzEwMzBhMTI3MDZlZTllNGQxZjViOTkxM2Q5OTUyNjQ5ODFmMTNiMWVhZjg1NzJlY2JkNDkifQ"
         }
       ]
     },
@@ -231,8 +227,8 @@
       "statement": "RateLimiter is a node-local fixed-window (one-minute) counter on a public ETS table with a per-minute sweep; MCPRateLimit applies it per client IP (resolved by McEmcommWeb.ClientIP.from_conn/1) before authentication and per token id after, returning 429 with Retry-After, with the limit set by MC_EMCOMM_MCP_RATE_LIMIT (default 120) and not shared across app nodes.",
       "evidence": [
         {
-          "resource": "repo://config/runtime.exs#L49-L90",
-          "version": "repo-lines-v1:sha256:d3bc30778d81e4c89499db14ddf775e9da85cb80e841f5de9639465a8abae695:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjY2M1YmMwNzgwOWY4ZmQ1Y2ViYTE0MmU0YjE4MGZiY2Y3NGY3MWNjNDY0MjNlYzJlNzkxYTUxZGE1MTg0OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTI2MjI2ZmM1YThlYzFkMWRkZjMyZmZiOGZiOGEyYWJiYjZkYzQ1NWM5OTJlZjIyZDE2OGY1NjdhZjM3YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1MDMyNjBkMDk3ZjBjOTNlZWZmMWNiMGZmYjUwZGIwOTYzNWYzOGFhNjk1MGU3OTI0YjlhY2MwODQ4YWUwYmUifQ"
+          "resource": "repo://config/runtime.exs#L50-L90",
+          "version": "repo-lines-v1:sha256:377d6a2d9b02ba85241ba6682ef0e4965af062fa99c53803be516f849e8482d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NzkxNDhkNWQ4YzIwYWMyMGEyODAzMDRkZDExNzExNjY5Nzc2OGI0MGIxOTIzODYyMDM1ODhhMGI2MGQ4N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MDdhMTIxMDJlZmJiNmJhZDE2NGQzZjNjYzE4ZmIwMzdlNDQ2MGY2NTU1OTY3OTZiZmM0NTU5YWFjNGZmZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkYmFhMDYyYmI3ZGJjNjc4OWNmNDQyYzQyYWYyNWVhYzdiYzBiNTllNzI1ZjkzMzI1N2FhOTllY2YyM2UwNmYifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex#L1-L12",
@@ -278,15 +274,15 @@
     },
     {
       "id": "claim_a1f9d52433024896a3ca3cd85f1dd394",
-      "statement": "The connector is configured via config :mc_emcomm, :mcp from environment variables in runtime.exs and is disabled by default in production (enabled by default in dev and test).",
+      "statement": "The connector is configured via config :mc_emcomm, :mcp from environment variables in runtime.exs and is always on in every environment, with no setting that disables it.",
       "evidence": [
         {
-          "resource": "repo://config/runtime.exs#L49-L90",
-          "version": "repo-lines-v1:sha256:d3bc30778d81e4c89499db14ddf775e9da85cb80e841f5de9639465a8abae695:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjY2M1YmMwNzgwOWY4ZmQ1Y2ViYTE0MmU0YjE4MGZiY2Y3NGY3MWNjNDY0MjNlYzJlNzkxYTUxZGE1MTg0OTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlOTI2MjI2ZmM1YThlYzFkMWRkZjMyZmZiOGZiOGEyYWJiYjZkYzQ1NWM5OTJlZjIyZDE2OGY1NjdhZjM3YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1MDMyNjBkMDk3ZjBjOTNlZWZmMWNiMGZmYjUwZGIwOTYzNWYzOGFhNjk1MGU3OTI0YjlhY2MwODQ4YWUwYmUifQ"
+          "resource": "repo://config/runtime.exs#L50-L90",
+          "version": "repo-lines-v1:sha256:377d6a2d9b02ba85241ba6682ef0e4965af062fa99c53803be516f849e8482d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2NzkxNDhkNWQ4YzIwYWMyMGEyODAzMDRkZDExNzExNjY5Nzc2OGI0MGIxOTIzODYyMDM1ODhhMGI2MGQ4N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3MDdhMTIxMDJlZmJiNmJhZDE2NGQzZjNjYzE4ZmIwMzdlNDQ2MGY2NTU1OTY3OTZiZmM0NTU5YWFjNGZmZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkYmFhMDYyYmI3ZGJjNjc4OWNmNDQyYzQyYWYyNWVhYzdiYzBiNTllNzI1ZjkzMzI1N2FhOTllY2YyM2UwNmYifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/oauth.ex#L19-L46",
-          "version": "repo-lines-v1:sha256:324d7d9e2bc5f3fba321dcd6ccd9b72ed931e3bed0a6f9f78c75209c8e37e194:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhODk5ZTk3ZjUyOTczOWRkNTFmMDZkZjI3N2M5NmM0MWZmNGMzODdhYzgxYjM4NWM2NTNkNDQ2MWIzYzA5ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNjUwZmI3OTVhMjBjODg1YTNkODM4NDU3Zjk5NWQzNWIwMzdjZDAxOWEyM2Y3YTRjYWQ4NzgzYjRhMjU0NDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2Y2VkNmFjOWRkNjk0NDljNTE4MGI0YjcyYWU1N2NlMzBmN2JmNTJkMGI2Nzc5MGJjYjAwOWFjYTNjNWMzMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkMWY4NDEyMjUwNGZjNzRjZmRkOWVhYzU5N2U0N2Y3M2E5MjQyNmE0YmE5YjExN2ZmOTczOTE2NjNhNDljNmUifQ"
+          "resource": "repo://lib/mc_emcomm/oauth.ex#L15-L45",
+          "version": "repo-lines-v1:sha256:68e6a752e0440f700c09cbb1781e609afaba6ecaca30d503047473b33ee861d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwZjJmYTk1NmFhYzkyOWUwMDNhYTg3OTM2OTg1Njc3ODdlNTg3NzM2NzYxOTBiYjY3NzE1NGYzOTk2NDFmZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhZmRjNDAyZmM0ZjFkMTI3MzVlZmE0YmUzYmZkYTdlODFhMTMwZWJmYzViNDEyZThlMDYyMTNkOGMyYzBmNGYifQ"
         }
       ]
     },
@@ -415,6 +411,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

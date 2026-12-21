@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a606b33259b9692a3d36f3439c613d24739d54a6883b20d1b5c747d26b4f4e21",
+  "pageVersion": "sha256:548a0c200d13c17ef63672de2e1933ef2ad0657f44a65f700d92e2539137b075",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -29,7 +29,7 @@
       "statement": "Admin catalog CRUD pages (capabilities, courses, certifications, locations, positions, documents) are routed under `/admin` in the `:admin` live session guarded by `MemberAuth :require_admin`.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L127-L147",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L126-L146",
           "version": "repo-lines-v1:sha256:327ad804978a2a7ad0566d2932cc772838bb50659d7913b51dbb006b4373705f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxZGJjMTg2MmRkZjc0NWU5YTYzM2U0MzA3YjY3YTNlZDBjODQzNmJkYjFkYTQ4YTMzZmI4Y2VmYjExZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwM2I1MmE1NzIyMzFhZDdjMjEyOWY1MzgwNjRmNDhiMjEwYzQxY2YwYmQyNmEwZDczNTkzZTkwNGJhNzUwNDAifQ"
         }
       ]
@@ -44,7 +44,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L35-L52",
-          "version": "repo-lines-v1:sha256:cc05c22ee01a4864b00aa2fc2637b0179bdbe6ef4d40a33d9097a7342ad14dd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MmYxNzUxYzZkNTc2OWJlYTc5YTVmOGNhOTIzNGY3NzU3M2FmYzgyZWNkZmJjMmJiZTY3NzQyNzU4NDZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTAwNTlmNDhjYTU2ZjZiNTBmZGM2OWExNWM3YjdlNjMzY2MxZTEzNjA4ZGFhNTBlZDkyM2JlYjBmNjM2ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjYjk4OWFlZWQ0YTQ4NzAxMjcwZGM5OTBmZDlmOTFlZWQzZGExMTIzNDBlMzBhNGFmMjk1YTFiOWM4MGM1NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNWM1OGJlOTRjOTcyZTYxMTA1NTIxYjRkYmViNzY2ODllYjFkNGJlZTc2MGMzOTE0NzJkYTYyNjAxNzhiYTMifQ"
+          "version": "repo-lines-v1:sha256:38ce7de9d8b32f1daadfd790109da57eb7fa7923e9afe616591abce241de0a31:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0MmYxNzUxYzZkNTc2OWJlYTc5YTVmOGNhOTIzNGY3NzU3M2FmYzgyZWNkZmJjMmJiZTY3NzQyNzU4NDZiY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5OTAwNTlmNDhjYTU2ZjZiNTBmZGM2OWExNWM3YjdlNjMzY2MxZTEzNjA4ZGFhNTBlZDkyM2JlYjBmNjM2ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjYjk4OWFlZWQ0YTQ4NzAxMjcwZGM5OTBmZDlmOTFlZWQzZGExMTIzNDBlMzBhNGFmMjk1YTFiOWM4MGM1NTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNWM1OGJlOTRjOTcyZTYxMTA1NTIxYjRkYmViNzY2ODllYjFkNGJlZTc2MGMzOTE0NzJkYTYyNjAxNzhiYTMifQ"
         }
       ]
     },
@@ -62,7 +62,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/admin_live/default_location_index.ex",
-          "version": "repo-file-v1:sha256:c68c3d8c5090094d7ca16f7d8552051e5917124ee484c6bf8a706f5377a4eec5"
+          "version": "repo-file-v1:sha256:326ab193dd9d9240db010f8d1c28943d2308d1da97be4999a9d0142bfe16c5f2"
         }
       ]
     },
@@ -212,7 +212,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex",
-          "version": "repo-file-v1:sha256:ed53dd4f11d060019b8634fa8558b07d8769dd856de47832eee2c33c15c529ca"
+          "version": "repo-file-v1:sha256:af232120f36df362bff3cf9daf4d6ca94ce9307375a9a961bf8125bf419f1dfd"
         }
       ]
     },
@@ -226,7 +226,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L58-L86",
-          "version": "repo-lines-v1:sha256:80e7f89f97bd522ca7d1e3002432f46c66505b31148a0b2377db1d99d897e1d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMjk0NTA5ZjJmNDUxYmJjOGI3ZDFkMTliNjIzZWM5OGRiN2EyNTQ4MWQzODI1MmZmYTIxNTdiY2Y1OTkzM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMDcxZDQ0OWI5MTE1Y2ZhYjY3YWEwMjk5M2Y4MmRhYmNmMWFkZmE4NTIxZjE4YzNlYWY1ZjdmOTIxOGFhMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMDBiM2NkZTA0MzM0YzEwMWE5ODM1MDcwZTBlZmJlNWIzMGE2OWJhZGYzMTQ5MDVkZDczZTJhMzE1YzAwNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MjYzODI0Zjg1ZTQ5ZTkyNTAwMTM5MDRjNzkxOWYyNzhiMzQ3M2NkNmI5MDQ4ZDg2OTg5N2Y4OTIzNjg2MzcifQ"
+          "version": "repo-lines-v1:sha256:ef105a772ce18a1df4182f7b2474558543d44d104c04c58b9a0ed0ca0d345fcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMjk0NTA5ZjJmNDUxYmJjOGI3ZDFkMTliNjIzZWM5OGRiN2EyNTQ4MWQzODI1MmZmYTIxNTdiY2Y1OTkzM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMDcxZDQ0OWI5MTE1Y2ZhYjY3YWEwMjk5M2Y4MmRhYmNmMWFkZmE4NTIxZjE4YzNlYWY1ZjdmOTIxOGFhMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMDBiM2NkZTA0MzM0YzEwMWE5ODM1MDcwZTBlZmJlNWIzMGE2OWJhZGYzMTQ5MDVkZDczZTJhMzE1YzAwNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MjYzODI0Zjg1ZTQ5ZTkyNTAwMTM5MDRjNzkxOWYyNzhiMzQ3M2NkNmI5MDQ4ZDg2OTg5N2Y4OTIzNjg2MzcifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/live/public_live/about_test.exs",
@@ -281,7 +281,7 @@
       "statement": "The sighting route sends an `x-robots-tag: noindex, nofollow` header from the router, including on the redirect to the login page, in addition to the robots.txt disallow; because the route requires login a crawler cannot record a sighting.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L53-L70",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L52-L69",
           "version": "repo-lines-v1:sha256:56d4193cf272f407823c289eed7d20878dfe18ee7c9ad8a8e7571970e6120feb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNjlkMmIxYmU4MzY5ZGFhZDdjZjMwNTk4MzhmMGY5NTRmZWVlMGY0NGZkOTZjYjM1ZjI2NmNmMDBiM2EzZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYzQyMjE3YTc2Y2UwY2EyYjVhYzljNjExNzZjM2E4N2RkMmI1NGJhNjE2YWY5NWI1YjBhY2VkMjQzMzNjMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNjlkOWMwYjA1MWJjYzMyNjJhOTYxNGE0ZGJjYjI2Yzk0NDY1NzcyZWE3ODQyZGRiYjMzYTA1OWZjMDYxMzkifQ"
         }
       ]
@@ -305,7 +305,7 @@
       "statement": "GPX waypoints from an operation attachment are only offered as locations: `Operations.import_gpx/1` returns them with usable names and `Operations.import_waypoints/3` adds the admin-chosen ones as operation locations (not default locations), skipping names the operation already uses so re-import adds nothing.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L853-L853",
+          "resource": "repo://SPEC.md#L806-L806",
           "version": "repo-lines-v1:sha256:1f1bc5925e0fae778315fecd0890c694dbc3917d32e4995a99b5d35a41e9de3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU0YWFjODc5OWU2OTQ1YWJiZDcxYTI4OGJhYTkwZjcyMmY2ODhlMGMxZTY4ZGI4NjA4Nzk5ZTVmMmMzMDViYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5OGEzYTBlNzNjMzRiMmE0YzIzNDY2ZDIxMzZhYWMwY2I4YTYwN2E2YTljMTM5ZDJlYzM0MDc4NGNjZjg0NCJ9"
         },
         {
@@ -335,6 +335,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

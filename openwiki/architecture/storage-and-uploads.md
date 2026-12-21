@@ -5,7 +5,7 @@ description: How the app stores files in a private S3-compatible bucket (Digital
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js

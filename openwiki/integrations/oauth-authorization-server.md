@@ -4,8 +4,8 @@ title: OAuth 2.1 Authorization Server
 description: The hand-rolled OAuth 2.1 authorization server built into the app for the MCP connector. It covers discovery documents, dynamic client registration, redirect URI rules, S256-only PKCE, the consent LiveView, code and token lifecycle, refresh rotation with reuse detection, scope and role intersection, and hashed storage.
 tags: [oauth, mcp, authorization-server, pkce, security, tokens, liveview]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-11-29T19:27:26.390Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,7 +37,7 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/tokens.ex
   - id: openwiki-source-954495f7a92f7ea3e08d6185
     resource: repo://lib/mc_emcomm/retention_scrubber.ex
-generated: { by: "openwiki/0.9.0", at: "2026-11-29T19:27:26.390Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # OAuth 2.1 Authorization Server
@@ -60,7 +60,7 @@ The app embeds a minimal OAuth 2.1 authorization server whose only purpose is to
 
 Routing (`lib/mc_emcomm_web/router.ex`) splits the server into two halves:
 
-- The JSON endpoints go through the `:mcp_api` pipeline: `MCPEnabled`, `MCPCors`, and an IP-keyed `MCPRateLimit`. There is no browser session and no CSRF. Every route 404s while `MC_EMCOMM_MCP_ENABLED` is off. The routes are `GET /.well-known/oauth-protected-resource` (also at `/mcp`), `GET /.well-known/oauth-authorization-server`, `POST /oauth/register`, `POST /oauth/token`, `POST /oauth/revoke`, and `OPTIONS` preflights for each.
+- The JSON endpoints go through the `:mcp_api` pipeline: `MCPCors` and an IP-keyed `MCPRateLimit`. There is no browser session and no CSRF. The connector is always on; there is no switch that disables these routes. The routes are `GET /.well-known/oauth-protected-resource` (also at `/mcp`), `GET /.well-known/oauth-authorization-server`, `POST /oauth/register`, `POST /oauth/token`, `POST /oauth/revoke`, and `OPTIONS` preflights for each.
 - The consent screen sits in the normal `:browser` pipeline behind `:require_authenticated_user`, inside the `:oauth_consent` live session. An anonymous visitor logs in first and is returned with the same query string. CSRF protection is LiveView's own.
 
 ## Configuration
@@ -69,7 +69,6 @@ Settings come from environment variables read in `config/runtime.exs` and are ex
 
 | Setting | Env var | Default |
 |---|---|---|
-| Connector switch | `MC_EMCOMM_MCP_ENABLED` | On in dev and test, off in prod until opted in |
 | Token audience and MCP URL | `MC_EMCOMM_MCP_RESOURCE_URL` | Issuer origin plus `/mcp` |
 | Issuer | `MC_EMCOMM_OAUTH_ISSUER` | `https://$PHX_HOST` in prod, `http://localhost:4000` elsewhere |
 | Access token TTL | `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` | 900 s |

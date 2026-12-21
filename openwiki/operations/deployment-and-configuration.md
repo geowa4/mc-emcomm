@@ -5,10 +5,8 @@ description: How the stage instance is provisioned on a DigitalOcean droplet wit
 tags: [deployment, digitalocean, managed-postgres, spaces, systemd, cloudflare-tunnel, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
-  - id: openwiki-source-715dace563ef484b6e8bd1e2
-    resource: repo://.dockerignore
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
@@ -27,8 +25,6 @@ sources:
     resource: repo://deploy/do/git-push.sh
   - id: openwiki-source-c1cbef47a80b279642e4308b
     resource: repo://deploy/do/provision.sh
-  - id: openwiki-source-bb1ebe868e35e9e500714501
-    resource: repo://Dockerfile
   - id: openwiki-source-a21487de0348af808875a97c
     resource: repo://lib/mc_emcomm/release.ex
   - id: openwiki-source-33d5629953d63ec6ef5e131d
@@ -39,7 +35,9 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-ea66ac51c429646e988e0451
     resource: repo://rel/overlays/bin/server
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Deployment and Configuration
@@ -91,9 +89,9 @@ Caption: a push to the deploy branch builds, migrates, and restarts in place. A 
 8. Writes `app.env` with `DATABASE_URL` (the cluster's **private** host, as `mc_emcomm`, password percent-encoded, no `?sslmode=`), `DATABASE_CA_CERT_FILE`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, plus any of `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM` exported in the operator's shell. Secrets are piped over SSH and never printed or written locally.
 9. If `TUNNEL_TOKEN` is set, writes `/etc/cloudflared/stage.env`.
 
-Optional inputs: `DO_REGION` (default `nyc3`; droplet, database and Space share it), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER` (default `NAME-db`), `APP_HOST` (default the stage host, used for the CORS origin).
+Optional inputs: `DROPLET_NAME` (default `NAME` when no argument is given), `DO_REGION` (default `nyc3`; droplet, database and Space share it), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER` (default `NAME-db`), `APP_HOST` (default the stage host, used for the CORS origin).
 
-**Toolchain pins must agree.** `mise.toml` (Erlang `29.2`, Elixir `1.20.5-otp-29`, used by CI and local dev) and the `ERLANG_VERSION` / `ELIXIR_VERSION` defaults in both `bootstrap.sh` and `deploy.sh` must name the same versions. Bootstrap installs exactly those builds, and `deploy.sh` puts their directories first on `PATH`. A version bump changes `mise.toml` and both scripts in one commit, followed by re-running `bootstrap.sh` on the droplet (`ssh root@HOST bash -s < deploy/do/bootstrap.sh`).
+**Toolchain pins must agree.** `mise.toml` (Erlang `29.2`, Elixir `1.20.5-otp-29`, for local dev), the `otp-version` / `elixir-version` inputs in `.github/workflows/ci.yml` (CI does not read `mise.toml`), and the `ERLANG_VERSION` / `ELIXIR_VERSION` defaults in both `bootstrap.sh` and `deploy.sh` must name the same versions. Bootstrap installs exactly those builds, and `deploy.sh` puts their directories first on `PATH`. A version bump changes all three in one commit, followed by re-running `bootstrap.sh` on the droplet (`ssh root@HOST bash -s < deploy/do/bootstrap.sh`).
 
 ### Database access and TLS
 
@@ -107,22 +105,23 @@ The managed cluster accepts TLS only, on port 25060. Ecto ignores `?sslmode=` in
 
 ### Git delivery (`git-push.sh`)
 
-`deploy/do/git-push.sh HOST [REF]` is the only delivery path. `HOST` is the droplet's address, reached as root (`DEPLOY_USER` overrides). Over SSH it creates the bare repository `/root/mc-emcomm.git` and `/opt/mc-emcomm`, (re)writes the `post-receive` hook, re-adds a local remote named `do-stage`, and pushes `REF` (default `HEAD`) to `refs/heads/$DEPLOY_BRANCH` (default `trunk`). The branch name is baked into the hook when it is written, so only a push to that branch deploys; other branches are stored without deploying. The hook checks the pushed commit out with `git checkout -f` (`safe.directory='*'`) and runs `deploy.sh` with `GIT_DIR`/`GIT_WORK_TREE` unset and `GIT_SHA` set to the new commit. A Git hook exports `GIT_DIR`, and `mix deps.get` must not see it; `deploy.sh` unsets both again defensively.
+`deploy/do/git-push.sh HOST [REF]` is the only delivery path. `HOST` is the droplet's address, always reached as root (the bare repository lives in `/root` and `deploy.sh` must run as root). Over SSH it creates the bare repository `/root/mc-emcomm.git` and `/opt/mc-emcomm`, (re)writes the `post-receive` hook, re-adds a local remote named `do-stage`, and pushes `REF` (default `HEAD`) to `refs/heads/$DEPLOY_BRANCH` (default `trunk`). The branch name is baked into the hook when it is written, so only a push to that branch deploys; other branches are stored without deploying. The hook checks the pushed commit out with `git checkout -f` (`safe.directory='*'`) and runs `deploy.sh` with `GIT_DIR`/`GIT_WORK_TREE` unset and `GIT_SHA` set to the new commit. A Git hook exports `GIT_DIR`, and `mix deps.get` must not see it; `deploy.sh` unsets both again defensively.
 
-Rollback is the same mechanism: push an earlier commit to the deploy branch (`git push do-stage <sha>:refs/heads/trunk`). Migrations are not reversed.
+Rollback is the same mechanism: force-push an earlier commit to the deploy branch (`git push do-stage +<sha>:refs/heads/trunk`; the `+` is needed because a rollback is not a fast-forward). Migrations are not reversed.
 
 ### Deploy (`deploy.sh`)
 
 `deploy.sh` must run as root and is idempotent. In order it:
 
 1. Ensures `/etc/mc-emcomm` (`0700`) and `app.env` exist, then **appends only missing** defaults, never overwriting an existing value: `MIX_ENV=prod`, `PHX_SERVER=true`, `PHX_HOST=stage.monroecountyemcomm.org`, `PORT=4000`, a freshly generated `SECRET_KEY_BASE`, `MC_EMCOMM_QR_BASE_URL` for the same host, and placeholders for `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `MAIL_FROM` (replaced by hand, or already written by `provision.sh`).
-2. Writes `GIT_SHA` into `app.env` on every run (from the hook; `unknown` for a manual run), so `/healthz/version` reports the deployed commit.
+2. Captures the incoming `GIT_SHA` (passed by the hook) before sourcing `app.env`, which would otherwise replace it with the previously recorded value.
 3. Sources `app.env` and refuses to continue if `DATABASE_URL`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` or `AWS_ENDPOINT_URL_S3` is missing, pointing the operator at `provision.sh`. It does not create the database; provisioning does.
 4. Builds in `/opt/mc-emcomm`: `mix local.hex`/`local.rebar` if missing, `mix deps.get --only prod`, `mix compile` (which generates the colocated CSS/JS that Tailwind needs, so it must come before assets), `mix assets.deploy`, `mix release --overwrite`.
 5. Runs `_build/prod/rel/mc_emcomm/bin/migrate` while the previous release is still serving.
-6. Installs `app.service` (and `cloudflared-stage.service` when `/etc/cloudflared/stage.env` exists), reloads systemd, then enables and restarts each installed unit.
+6. Only then records the new `GIT_SHA` in `app.env` for `/healthz/version`. A manual run without `GIT_SHA` keeps the recorded value.
+7. Installs `app.service` (and `cloudflared-stage.service` when `/etc/cloudflared/stage.env` exists), reloads systemd, then enables and restarts each installed unit.
 
-Because `set -euo pipefail` is on, a failed build or migration exits before step 6 and the old process keeps running; the push output shows the error. Old code meets the new schema between steps 5 and 6, which is why migrations must stay expand-contract compatible (see [Database Migrations](../workflows/database-migrations.md)). The restart itself is an in-place stop/start on one node, not a blue-green handover.
+Because `set -euo pipefail` is on, a failed build or migration exits before steps 6 and 7: the old process keeps running and `GIT_SHA` is unchanged; the push output shows the error. A failed migration comes after `mix release --overwrite`, though, so the release on disk is already the new code, and a crash restart or reboot before the fix would run it against the unmigrated schema. Old code meets the new schema between steps 5 and 7, which is why migrations must stay expand-contract compatible (see [Database Migrations](../workflows/database-migrations.md)). The restart itself is an in-place stop/start on one node, not a blue-green handover.
 
 ### Systemd units and the tunnel
 
@@ -135,20 +134,14 @@ Because `set -euo pipefail` is on, a failed build or migration exits before step
 
 The app's Spaces key is scoped read/write to the one bucket and cannot change bucket settings. Browsers POST uploads straight to the Space with a form the app presigns, which is a cross-site request, so the bucket's CORS rule must allow the app origin. `provision.sh` sets it on a new Space. `DEPLOY.md` § Spaces has the commands to repair it with a temporary full-access key and a preflight check. Rotate the app key by creating a new bucket-scoped key, updating the two `AWS_*` key variables in `app.env`, restarting `app`, and deleting the old key. DigitalOcean does not back up Spaces objects.
 
-## Build: release and the Dockerfile
+## Build: the release
 
-The DigitalOcean stage does **not** use the `Dockerfile`; `deploy.sh` builds the release natively, as described above. The `Dockerfile` remains as a container build of the same release and is kept on the same toolchain pins. It is a two-stage build.
-
-- **Builder** (`hexpm/elixir` image, pinned via `ELIXIR_VERSION` / `OTP_VERSION` / `DEBIAN_VERSION` args, `MIX_ENV=prod`): fetches deps, compiles them against `config/config.exs` and `config/prod.exs` only (so config changes recompile deps), then runs `mix assets.setup`, `mix compile`, `mix assets.deploy`, and finally `mix release`. `config/runtime.exs` is copied late, because changing it needs no recompilation.
-- **Final** (plain Debian slim, same Debian version as the builder; Debian rather than Alpine to avoid DNS and NIF problems): installs only runtime libs and sets a UTF-8 locale, copies the release, runs as `nobody`, and starts with `CMD ["/app/bin/server"]`.
-- `GIT_SHA` is a build arg (`ARG GIT_SHA=unknown`) baked into the image as an env var, since a container build never sees `.git`. `runtime.exs` exposes `GIT_SHA` as `:git_sha` (served at `/healthz/version`) and as the OpenTelemetry `service.version`; a release started without it reports `unknown`.
-
-The build context is trimmed by `.dockerignore`: it drops `.git` (except `.git/HEAD` and `.git/refs`), `_build/`, `deps/`, `test/`, `cover/`, `doc/`, `tmp/`, crash dumps, `/assets/node_modules/`, the generated `priv/static/assets/` and `cache_manifest.json` (all fetched and built inside the image instead), and the `/docs/` static wiki export that GitHub Pages serves.
+There is no Dockerfile. The only build path is the native one in `deploy.sh` described above: `mix release` on the droplet with the Erlang/Elixir that `bootstrap.sh` installed. `config/runtime.exs` reads `GIT_SHA` from the environment at runtime and exposes it as `:git_sha` (served at `/healthz/version`) and as the OpenTelemetry `service.version`; a release started without it reports `unknown`.
 
 ### Dependencies and release composition (`mix.exs`, `mix.lock`)
 
-- Both build paths run `mix deps.get --only prod`, so the lockfile pins exactly what ships and dev/test-only tooling (credo, dialyxir, mix_audit, sobelow, igniter, usage_rules, tidewave, mox, phoenix_test and so on) is not fetched. The `dev/` directory (podman, `dev.server` and `sync` tasks) is compiled only in `:dev` and `:test` via `elixirc_paths/1`, never into a release.
-- Pinned toolchain: Elixir `~> 1.20` in `mix.exs`, with the Dockerfile defaults `ELIXIR_VERSION=1.20.5`, `OTP_VERSION=29.2`, `DEBIAN_VERSION=trixie-20260824-slim`.
+- The build runs `mix deps.get --only prod`, so the lockfile pins exactly what ships and dev/test-only tooling (credo, dialyxir, mix_audit, sobelow, igniter, usage_rules, tidewave, mox, phoenix_test and so on) is not fetched. The `dev/` directory (podman, `dev.server` and `sync` tasks) is compiled only in `:dev` and `:test` via `elixirc_paths/1`, never into a release.
+- Pinned toolchain: Elixir `~> 1.20` in `mix.exs`; the exact versions are the three pins above.
 - Runtime stack: Phoenix 1.8 / LiveView 1.2 on Bandit, Ecto with Postgrex and `geo`/`geo_postgis`, `req_s3` for the S3-compatible bucket, Swoosh with `req` for Resend, Argon2 and `nimble_totp` for auth, PromEx plus the OpenTelemetry packages and `logger_json` for observability. Assets use the standalone `tailwind` and `esbuild` packages (no Node), with `heroicons` and `daisyui` fetched from GitHub tags as non-compiled sources; `mix assets.deploy` minifies and digests them.
 - `releases/0` lists `opentelemetry_exporter: :permanent` and `opentelemetry: :temporary`, so the exporter starts first and outlives the SDK on shutdown. Keep this ordering if the OpenTelemetry deps change.
 - After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift. `mix audit` (`hex.audit` plus `deps.audit`) checks the lock against advisories with none acknowledged. See [CI and Deployment Guards](ci-and-deploy-pipeline.md).
@@ -176,7 +169,7 @@ There is no `rel/env.sh.eex` any more: the Fly-only hook that configured IPv6 di
 | | `PHX_HOST` | Public host: account email links, canonical/Open Graph URLs, `sitemap.xml`, endpoint URL (https, port 443). Default `example.com` if unset; `deploy.sh` writes `stage.monroecountyemcomm.org`. |
 | | `PORT` | HTTP listener port (default `4000`; the stage tunnel's ingress is `localhost:4000`). |
 | | `PHX_SERVER` | Starts the HTTP server in a release (set by `bin/server`, and in the stage `app.env`). |
-| | `GIT_SHA` | Build identity; written into `app.env` by `deploy.sh`, or baked in by the Dockerfile; default `unknown`. |
+| | `GIT_SHA` | Build identity; written into `app.env` by `deploy.sh` after a successful build and migration; default `unknown`. |
 | Database | `DATABASE_URL` (required, secret) | Ecto URL for Postgres with PostGIS; sets `McEmcomm.Repo`. On stage, `ecto://mc_emcomm:<pw>@<private host>:25060/mc_emcomm_stage`, without `?sslmode=`. |
 | | `DATABASE_CA_CERT_FILE` | Cluster CA certificate; when set, the Repo uses verified TLS (`verify_peer`, SNI, host-name check). On stage `/etc/mc-emcomm/ca-certificate.crt`. |
 | | `DATABASE_SSL` | `true`/`1` enables verified TLS against the OS trust store when no CA file is given. Fallback only. |
@@ -188,13 +181,12 @@ There is no `rel/env.sh.eex` any more: the Fly-only hook that configured IPv6 di
 | | `RESEND_WEBHOOK_SECRET` (required, secret) | Verifies inbound `email.received` webhook signatures (endpoint `/webhooks/resend`). In dev it defaults to a fixed fake secret. |
 | Object storage (S3-compatible) | `BUCKET_NAME` (required) | Private upload bucket (`s3_bucket`); on stage the Space name. |
 | | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3` | Read directly by `req_s3`. On stage a bucket-scoped Spaces key, `AWS_REGION=nyc3`, `AWS_ENDPOINT_URL_S3=https://nyc3.digitaloceanspaces.com`. `AWS_ENDPOINT_URL_S3` is also mirrored to `storage_url` so the Content-Security-Policy can name the bucket origin. |
-| Sightings / maps | `MC_EMCOMM_QR_BASE_URL` | Origin encoded into sighting QR codes (default `http://localhost:4000`). |
+| Sightings / maps | `MC_EMCOMM_QR_BASE_URL` | Origin encoded into asset QR codes and sighting links (default `http://localhost:4000`). Canonical URLs, the sitemap and email links use `PHX_HOST` instead. |
 | | `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` | Retention window for raw sighting data, default `90`. |
 | | `MC_EMCOMM_MAP_TILE_URL` | Leaflet tile template, default OSM. |
 | | `MC_EMCOMM_NOMINATIM_USER_AGENT` | Identifying UA if geocoding is enabled (placeholder default). |
 | APRS-IS | `MC_EMCOMM_APRS_SERVER` / `_PORT` / `_CALLSIGN` / `_PASSCODE` / `_RADIUS_KM` | Defaults `rotate.aprs2.net`, `14580`, `WB2EOC`, `-1` (receive-only, never transmits), `25` km. See [APRS-IS](../integrations/aprs-is.md). |
-| MCP / OAuth | `MC_EMCOMM_MCP_ENABLED` | `true` or `1` enables. **Defaults to off in prod** (on in dev). Not consulted in test, where `config/test.exs` is authoritative. |
-| | `MC_EMCOMM_MCP_RESOURCE_URL` | Token audience and the `/mcp` URL users enter in Claude; default `https://<PHX_HOST>/mcp` in prod. |
+| MCP / OAuth | `MC_EMCOMM_MCP_RESOURCE_URL` | Token audience and the `/mcp` URL users enter in Claude; default `https://<PHX_HOST>/mcp` in prod. |
 | | `MC_EMCOMM_OAUTH_ISSUER` | Authorization server issuer; default `https://<PHX_HOST>` in prod. |
 | | `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` / `_REFRESH_TOKEN_TTL` / `_AUTH_CODE_TTL` | Seconds: `900`, `2592000` (30 days), `60`. |
 | | `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute, default `120`. |
@@ -215,8 +207,8 @@ Prod also switches the logger to JSON (`LoggerJSON`) with `request_id`, `trace_i
 
 ### Constraints to remember
 
-- **QR base URL must match `PHX_HOST`.** `MC_EMCOMM_QR_BASE_URL` is read separately from `PHX_HOST`, so changing the public origin means setting both to the same origin; QR codes already printed keep working only while the old host still resolves. `deploy.sh` writes both for the stage host on first run.
-- **MCP stays disabled in prod** until an operator sets `MC_EMCOMM_MCP_ENABLED=true` in `app.env` (with `MC_EMCOMM_MCP_RESOURCE_URL` and `MC_EMCOMM_OAUTH_ISSUER` for the stage host) and restarts `app`. When disabled every MCP/OAuth route 404s (stored tokens are untouched). When enabled it adds public endpoints on the main listener, not the metrics port. The resource URL must exactly equal the URL users paste into Claude. See [MCP Connector](../integrations/mcp-connector.md) and [OAuth Authorization Server](../integrations/oauth-authorization-server.md).
+- **QR base URL must match `PHX_HOST`.** `MC_EMCOMM_QR_BASE_URL` (QR codes and sighting links) is read separately from `PHX_HOST` (canonical URLs, sitemap, email links), and the bucket's CORS origin comes from `APP_HOST` in `provision.sh`, so changing the public origin means updating all three; QR codes already printed keep working only while the old host still resolves. `deploy.sh` writes the first two for the stage host on first run.
+- **MCP is always on.** There is no enable switch; the connector and its OAuth routes are public endpoints on the main listener (not the metrics port) in every environment. Its resource URL and issuer default to `https://$PHX_HOST/mcp` and `https://$PHX_HOST`, so stage needs no MCP configuration unless the public URL differs from `PHX_HOST`. The resource URL must exactly equal the URL users paste into Claude. See [MCP Connector](../integrations/mcp-connector.md) and [OAuth Authorization Server](../integrations/oauth-authorization-server.md).
 - `runtime.exs` must not hold compile-time config; it is applied after compilation.
 - The MCP feature is stateless (tokens, codes, clients are hashed in Postgres), so extra nodes would need no coordination; only the per-minute rate limiter counts in local memory per node.
 
@@ -244,11 +236,11 @@ The application's database password lives only in `DATABASE_URL` in `app.env`. R
 
 ### Backups and rebuilds
 
-DigitalOcean takes daily backups of the managed cluster, kept seven days with point-in-time recovery; nothing in the repository schedules backups. A restore always creates a **new** cluster, so cutting over means adding the droplet to its trusted sources, checking `citext` and `postgis`, repointing `DATABASE_URL` and the CA file, and restarting `app`. The droplet holds no data that is not elsewhere: to replace it, run `provision.sh NEWNAME`, update the trusted sources, copy `app.env` and the tunnel token, run `git-push.sh`, and stop the old tunnel connector first.
+DigitalOcean takes daily backups of the managed cluster, kept seven days with point-in-time recovery; nothing in the repository schedules backups. A restore always creates a **new** cluster, so cutting over means adding the droplet to its trusted sources, checking `citext` and `postgis`, repointing `DATABASE_URL` and the CA file, and restarting `app`. The droplet holds no data that is not elsewhere. To replace it, run `provision.sh NEWNAME` with `DB_CLUSTER=mc-emcomm-stage-db BUCKET_NAME=mc-emcomm-stage` (otherwise it creates a second, empty cluster and bucket) plus the Resend and tunnel variables; it writes a fresh `app.env` against the existing database with a new `NEWNAME-app` bucket key, and replaces the cluster's trusted sources with the new droplet, which cuts the old one off at once. Optionally copy `SECRET_KEY_BASE` over to keep sessions, stop the old host's `cloudflared-stage` and `app`, run `git-push.sh NEWHOST`, then delete the old droplet, its `OLDNAME-fw` firewall and its `OLDNAME-app` key.
 
 ### Other operator actions
 
 - Rotating the MCP static client secret means editing `app.env` and restarting `app`; existing Claude connections must reconnect.
-- Revoking every MCP token immediately: `McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])` via `eval`; each member then reconnects through consent. Per-member revocation is done by deactivating the membership.
+- Revoking every MCP token immediately: `McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])` via `rpc` (not `eval`, which starts no Repo); each member then reconnects through consent. Per-member revocation is done by deactivating the membership.
 - Upgrading the cluster's PostgreSQL major is done in place from the control panel or the DigitalOcean API (`doctl` cannot), which keeps host, credentials, CA and trusted sources. Before launch, a change to the migration history (such as the collapse into one baseline) is applied by starting the stage database over: stop `app`, delete and recreate `mc_emcomm_stage`, re-enable `citext`/`postgis` and give the database back to `mc_emcomm` as `doadmin`, redeploy, and create the first administrator again. This deletes all stage data.
-- Rolling back a migration uses `McEmcomm.Release.rollback/2` (repo, version) from `eval`. Rolling back code is a push of an earlier commit to the deploy branch.
+- Rolling back a migration uses `McEmcomm.Release.rollback/2` (repo, version) from `eval`. Rolling back code is a force-push of an earlier commit to the deploy branch.

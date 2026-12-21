@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b705be3d19c711888661aaf6a850e837227445fc58c87930a3df17c5bd037008",
+  "pageVersion": "sha256:d7c15612d3b24da0701da57208d968fb2eda6561cc913f2f0d030c30ab415421",
   "claims": [
     {
       "id": "claim_cc21ac570a81417d82e2a388c14d29ab",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/user_live/registration.ex",
-          "version": "repo-file-v1:sha256:a0c3ee641de38bae8a6c26b39e512eacaab27c5319d7a92a009b5e78e87ed1b8"
+          "version": "repo-file-v1:sha256:3a92dd506fcbfb0fec5372eb718b6304b67eb4a6152f31a59418fcf53e2428ab"
         }
       ]
     },
@@ -26,7 +26,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/user_live/registration.ex",
-          "version": "repo-file-v1:sha256:a0c3ee641de38bae8a6c26b39e512eacaab27c5319d7a92a009b5e78e87ed1b8"
+          "version": "repo-file-v1:sha256:3a92dd506fcbfb0fec5372eb718b6304b67eb4a6152f31a59418fcf53e2428ab"
         }
       ]
     },
@@ -149,7 +149,7 @@
           "version": "repo-lines-v1:sha256:d7310b90112926ab4cf761097db0858c57898a2adb1298462fa854d789ea6ff5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MDMzOWQ4NDMwYzU2Yjc0ZDU1NDAwN2UzNjg0NGNlOTFmMWRlMGQ1ODUyYWQ3NGMyNTc3NjBhM2MxMDY5YjYzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzN2UwNjljZDQ1MDgxMjBiZDRhMDliMzAyMjExODcwZDA4MGViMTkxMzUwMDY0MTE5MTIxZWFjNDdhYjZhNDUzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MGEzZTVmMDYyZDk1NGM1OTMzNzk0MDA2ZjYyNGZhN2Q3ZDRhZWI2ZmZhYzliNzEzMzA3M2E1MTliNmQyOTE2In0"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L127-L137",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L126-L136",
           "version": "repo-lines-v1:sha256:46c8e0443e5478031b7d2c1844185d0f07aab8e34dcb1b4cd6d157542c98e352:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxZGJjMTg2MmRkZjc0NWU5YTYzM2U0MzA3YjY3YTNlZDBjODQzNmJkYjFkYTQ4YTMzZmI4Y2VmYjExZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NTMzODg1OWFmMjU5NzM5OWIxOWRiYmM3MmI1YjhiY2FlODk4ZDkwNmRkZWYxNzRkNzUyMmJjZWE5ZjhiNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZWNhZjY3ZGE1Y2Q4NDI3NmYzYjE5MGE5NGI5NWYxZjJmODMxNTQxZDZkNWI3ZmMwZjIzNTdiY2M1MmY0ZWUifQ"
         }
       ]
@@ -181,7 +181,7 @@
           "version": "repo-lines-v1:sha256:9acc649dc9055405335e619512412a69d17d2348384f92e24f8cc5f8657c5d8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZGRjYjAyNmRkNWRhMGIxZDA4MGZmMjk1MjU5MTUwNTlkNzIzOTZjMWVhOTFiZWQwNDMxOTk1ZDQzMTM4NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ODI4ZjY0NDY0N2EwYmMxN2IzZGIwNjllODU2NGNiNzE2ODkwZDg1OTI3NTUzMTU4NTkzMGFjNThkNDQwYWMifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L104-L126",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L103-L125",
           "version": "repo-lines-v1:sha256:804fb40289d96026c2dbd0272a7f02dc73201bc346abc897603953bfa1fbfdfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZjI3MThmNWIxYzRlNDE5NDdkOTllMjZjMDE4ZDk0Y2M1NWQ4ZjkyODRmNGQ2YmFjMzY0ZTZhMGY5MTY0NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1MzExZTQ5NjYwZjNiMmMxNzcxNTc0N2U5MTA3YTYwMjE3ZGZjM2E3YTZlMTA4NDg0OTM4YWM2NGMzYWRhODcifQ"
         }
       ]
@@ -259,6 +259,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

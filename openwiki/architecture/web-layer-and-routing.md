@@ -5,7 +5,7 @@ description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_a
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -35,8 +35,6 @@ sources:
     resource: repo://lib/mc_emcomm_web/plugs/content_security_policy.ex
   - id: openwiki-source-969c5bb5892214aa1f98a20e
     resource: repo://lib/mc_emcomm_web/plugs/mcp_auth.ex
-  - id: openwiki-source-663834157f8fbf6911cd9928
-    resource: repo://lib/mc_emcomm_web/plugs/mcp_enabled.ex
   - id: openwiki-source-67afb5ab36621375b4149af7
     resource: repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex
   - id: openwiki-source-787fce8939160df205e10e29
@@ -55,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -102,7 +100,7 @@ The Prometheus listener is separate: [`MetricsEndpoint`](../../lib/mc_emcomm_web
 |---|---|---|
 | `:browser` | `accepts html`, `fetch_session`, `fetch_live_flash`, root layout, `protect_from_forgery`, `put_secure_browser_headers`, `ContentSecurityPolicy`, `put_no_store_cache_control`, `fetch_current_scope_for_user` | All HTML pages. Ends by assigning `current_scope` (an `Accounts.Scope`, guest scope when not logged in). |
 | `:api` | `accepts json` | Defined for JSON routes; no routes in the current router use it. |
-| `:mcp_api` | `MCPEnabled`, `MCPCors`, `MCPRateLimit key: :ip` | MCP/OAuth surface: JSON, no session, no CSRF. |
+| `:mcp_api` | `MCPCors`, `MCPRateLimit key: :ip` | MCP/OAuth surface: JSON, no session, no CSRF. |
 | `:mcp_auth` | `MCPAuth`, `MCPRateLimit key: :token` | Bearer auth for `POST /mcp`, then a per-token limiter. |
 | `:resend_webhook` | `accepts json`, `VerifyResendSignature` | Signature-authenticated inbound webhooks. |
 | `:sighting` | `put_noindex_header`, `require_authenticated_user`, `RecordSighting` | QR-scan sighting capture behind login (always combined with `:browser`). |
@@ -120,7 +118,7 @@ Update point 0 of the sighting-first QR flow. The page is behind login so every 
 
 ### MCP pipelines
 
-`:mcp_api` answers 404 on every route while `MC_EMCOMM_MCP_ENABLED` is off, so a deployment that has not opted in exposes none of the surface. `MCPCors` and an IP-keyed `MCPRateLimit` (429 with `Retry-After`) follow; the IP key is `McEmcommWeb.ClientIP.from_conn/1`, the same resolver the sighting plug uses but without the `X-Forwarded-For` fallback, so a client cannot pick its own rate-limit bucket by sending that header. `MCPAuth` then verifies a hashed bearer token whose audience must equal the configured resource URL, assigns an `McEmcomm.MCP.Context` as `:mcp_context`, and answers 401/403 with a `WWW-Authenticate` challenge that points at protected-resource metadata so clients can discover the OAuth server. Only `POST /mcp` goes through `:mcp_auth`; `GET`/`DELETE`/`OPTIONS /mcp` use `:mcp_api` alone (405 or CORS preflight). The OAuth metadata, `register`, `token` and `revoke` endpoints are also in `:mcp_api`. The consent screen is the single browser-session, CSRF-protected piece (see table).
+The connector is always on: `:mcp_api` has no enable switch. `MCPCors` and an IP-keyed `MCPRateLimit` (429 with `Retry-After`) follow; the IP key is `McEmcommWeb.ClientIP.from_conn/1`, the same resolver the sighting plug uses but without the `X-Forwarded-For` fallback, so a client cannot pick its own rate-limit bucket by sending that header. `MCPAuth` then verifies a hashed bearer token whose audience must equal the configured resource URL, assigns an `McEmcomm.MCP.Context` as `:mcp_context`, and answers 401/403 with a `WWW-Authenticate` challenge that points at protected-resource metadata so clients can discover the OAuth server. Only `POST /mcp` goes through `:mcp_auth`; `GET`/`DELETE`/`OPTIONS /mcp` use `:mcp_api` alone (405 or CORS preflight). The OAuth metadata, `register`, `token` and `revoke` endpoints are also in `:mcp_api`. The consent screen is the single browser-session, CSRF-protected piece (see table).
 
 ### Resend webhook
 

@@ -5,7 +5,7 @@ description: How member PII and sighting telemetry (recorded against the authent
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs

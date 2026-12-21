@@ -5,7 +5,7 @@ description: How to change the Postgres schema safely when old and new code shar
 tags: [migrations, database, ecto, expand-contract, postgis, citext, release, managed-postgres, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -31,7 +31,7 @@ sources:
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Database Schema Changes and Migrations
@@ -69,7 +69,7 @@ sequenceDiagram
 3. **CHECK constraints.** Add them `NOT VALID` first, then `VALIDATE CONSTRAINT` in a later migration.
 4. **Slow DDL.** Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
 5. **Migration lock.** The Ecto default `migration_lock: :table_lock` is kept. `:pg_advisory_lock` is opt-in via `config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`; nothing in `config/` sets it today.
-6. **Production runs go through the release.** Migrations run in prod via `McEmcomm.Release.migrate/0` (the release command, called by `deploy.sh`), never `mix ecto.migrate` on a prod box.
+6. **Production runs go through the release.** Migrations run in prod via `McEmcomm.Release.migrate/0` (`bin/migrate`, called by `deploy.sh` before the restart), never `mix ecto.migrate` on a prod box.
 
 ### The single baseline
 

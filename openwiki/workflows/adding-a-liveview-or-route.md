@@ -4,8 +4,8 @@ title: Adding a LiveView or Route
 description: Step-by-step guide to adding a LiveView or controller route in McEmcommWeb - choosing the pipeline and live_session, on_mount gating, stable element IDs, accessibility rules, SEO and robots handling, safe event-param handling, and the tests each gate needs.
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex

@@ -4,8 +4,8 @@ title: Operations and RSVPs
 description: How operations (events with a time window, visibility, geofenced locations, attachments, GPX routes and planned tactical call signs) are modelled, copied, shown to the public, members and admins, and how RSVPs (intent) differ from attendance (who showed up). Also covers the nearest-stations view, account-merge behavior and the default-location catalog.
 tags: [operations, rsvp, attendance, geofence, visibility, routes, tactical-call-signs, nearest-stations, default-locations, liveview]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex

@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -81,7 +81,7 @@ sources:
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 
@@ -185,7 +185,7 @@ A test may be `async: true` only if it shares no mutable global state. `SPEC.md`
 | Mailer adapter swap (global app env) | `live/user_live/mail_failure_test.exs`, `login_local_mail_test.exs` |
 | Storage URL env (`:storage_url`) | `plugs/content_security_policy_test.exs` |
 | Working directory, Mix shell, git env | `test/mix/tasks/sync_test.exs` |
-| MCP config toggles (`:mcp` env) | `controllers/mcp_disabled_test.exs`, `plugs/mcp_rate_limit_test.exs` |
+| MCP config toggles (`:mcp` env) | `plugs/mcp_rate_limit_test.exs` |
 
 Rules of thumb that follow from the code:
 

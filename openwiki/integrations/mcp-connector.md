@@ -5,7 +5,7 @@ description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp w
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -17,8 +17,6 @@ sources:
     resource: repo://lib/mc_emcomm_web/plugs/mcp_auth.ex
   - id: openwiki-source-3e6e68251b33874df58204c7
     resource: repo://lib/mc_emcomm_web/plugs/mcp_body_parser.ex
-  - id: openwiki-source-663834157f8fbf6911cd9928
-    resource: repo://lib/mc_emcomm_web/plugs/mcp_enabled.ex
   - id: openwiki-source-67afb5ab36621375b4149af7
     resource: repo://lib/mc_emcomm_web/plugs/mcp_rate_limit.ex
   - id: openwiki-source-c440261b7012131fce595b92
@@ -65,7 +63,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # MCP Connector and Tool Catalog
@@ -81,7 +79,7 @@ Authorization (who gets a token, consent, PKCE, dynamic client registration) liv
 - **Tools are thin adapters.** A tool calls the *existing* contexts (`Net`, `Members`, `Operations`, ...) as the authenticated user and never duplicates business logic or authorization. It must still re-check the live `Scope`, because a token's scopes are a ceiling, not a grant (see [Scopes](#scopes-and-role-checks)).
 - **Never log tokens.** Raw bearer values are hashed for lookup and never logged; the 401 challenge never reveals whether a token existed; telemetry carries `user_id`, never token data.
 - **No framework deps.** The one approved dependency if full Draft 2020-12 validation is ever needed is `jsv`; `ex_json_schema` is explicitly ruled out (note in `McEmcomm.MCP.Schema`).
-- **Opt-in.** Every MCP and OAuth route returns 404 unless `MC_EMCOMM_MCP_ENABLED` is on (default on in dev/test, off in prod).
+- **Always on.** The connector and its OAuth routes are served in every environment; there is no setting that turns them off.
 
 ## Request flow
 
@@ -100,7 +98,7 @@ sequenceDiagram
 
     C->>E: POST /mcp with bearer token and JSON-RPC body
     E->>E: decode JSON into assigns.mcp_message
-    E->>P: MCPEnabled then MCPCors then MCPRateLimit by IP
+    E->>P: MCPCors then MCPRateLimit by IP
     P->>P: MCPAuth verifies token and audience
     P->>P: MCPRateLimit by token id
     P->>T: conn with mcp_context
@@ -123,7 +121,7 @@ Caption: end-to-end handling of a `tools/call`; protocol failures short-circuit 
 
 ### Pipeline details
 
-1. **Router** (`lib/mc_emcomm_web/router.ex`). `:mcp_api` = `MCPEnabled` (404 when disabled), `MCPCors`, and `MCPRateLimit key: :ip`. `POST /mcp` additionally goes through `:mcp_auth` = `MCPAuth` then `MCPRateLimit key: :token`. `GET`/`DELETE`/`OPTIONS /mcp` skip auth and reach the transport directly for their 405/204 answers.
+1. **Router** (`lib/mc_emcomm_web/router.ex`). `:mcp_api` = `MCPCors` and `MCPRateLimit key: :ip`. `POST /mcp` additionally goes through `:mcp_auth` = `MCPAuth` then `MCPRateLimit key: :token`. `GET`/`DELETE`/`OPTIONS /mcp` skip auth and reach the transport directly for their 405/204 answers.
 2. **Body parsing.** `McEmcommWeb.Plugs.MCPBodyParser` is a `Plug.Parsers` parser placed ahead of `:json` for `application/json` on `/mcp` only. It decodes the body itself so malformed JSON becomes a JSON-RPC `-32700` error rather than the app's generic 400, and stores the result in `conn.assigns.mcp_message`. Body size limits still come from `Plug.Parsers` (oversized body = 413).
 3. **Authentication** (`McEmcommWeb.Plugs.MCPAuth`). Parses `Authorization: Bearer`, calls `Tokens.verify_access/2` with audience `OAuth.resource_url()` (`MC_EMCOMM_MCP_RESOURCE_URL`, exact match), and assigns a fresh `McEmcomm.MCP.Context` (`scope` from `Scope.for_user/1`, `scopes` the token carries, `client_id`, `token_id`). Failures are 401 with a `WWW-Authenticate: Bearer ... resource_metadata="..."` header pointing at the RFC 9728 protected-resource metadata, which is how a client discovers the authorization server. The `Context` is rebuilt per request; nothing persists.
 4. **Transport** (`McEmcommWeb.MCP.Transport`). Checks `Origin` when present (DNS-rebinding defense, via `OAuth.allowed_origin?/1`, otherwise 403), reads the parsed message, classifies it with `Protocol.decode/1`, validates headers, mirrors `Mcp-Method`/`Mcp-Name` on the response, and dispatches.
@@ -241,7 +239,6 @@ Set under `config :mc_emcomm, :mcp` in `config/runtime.exs` (test config is auth
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `MC_EMCOMM_MCP_ENABLED` | Turns the connector and OAuth routes on | on in dev/test, off in prod |
 | `MC_EMCOMM_MCP_RESOURCE_URL` | Canonical `/mcp` URL and required token audience | public origin + `/mcp` |
 | `MC_EMCOMM_OAUTH_ISSUER` | Authorization server issuer | public origin |
 | `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute per token/IP | 120 |
@@ -273,6 +270,6 @@ Changing an existing tool's schema changes what clients cached from `tools/list`
 
 ## Failure and invariant summary
 
-- Disabled connector: 404 everywhere. Missing/invalid token: 401 with challenge. Rate limited: 429 plus `Retry-After`. Wrong Origin: 403.
+- Missing/invalid token: 401 with challenge. Rate limited: 429 plus `Retry-After`. Wrong Origin: 403.
 - Legacy or mismatched protocol/headers: `-32022` / `-32020`, never served.
 - Missing scope the role could hold: 403 step-up. Wrong role, bad args, business refusal, tool crash, or bad output: HTTP 200 with `isError: true`.

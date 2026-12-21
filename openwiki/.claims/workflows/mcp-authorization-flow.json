@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1f9188fa45aaf9739f2dcc5f1af82597da36c15af33f97a9ab3b82372fb1ecc5",
+  "pageVersion": "sha256:c30c0b1df14c0fed6c05e0b0008831e08a0a3e90679ac772892744cb90717393",
   "claims": [
     {
       "id": "claim_5a5db770663b45cd8798ee83b85a2db1",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:215582cbb07b5a2038aeff5c6db8d3e062b06796545eb46156d4f97cbde95901:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhZWQzM2NlMzM0Mzg4MTE2OWRjZTEyYTg4MDllNjVkYTAzZmNhZDAzMjRkZTQxNGE1NTM2NzIxYjhkMTQ1OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3M2IzY2FjYzE3ZjUxNDYzZWYwNzhlNWQ1YWYzNzliNjE2OGY3MjE5ZGQ5MzhmODVjZjc5ZDY0ZDk0OGQ2NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxNDk4ZmE2NzY0ZjQ0ODAxMzc4Nzc3N2U5MTJmZjg1OWY3NjVhODg3OGU4ZWM1MmJlNTY3MGExODQzOWE2ZGQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L39-L45",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L38-L44",
           "version": "repo-lines-v1:sha256:941c3fb67079ccd89a186fec9f44ca435980d43782ba3ff48c5d87da6d644966:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzg0YWQzYzc4NTE2MWY0NmYyOGM5MjgzZTJmOGYwNTI3MGJhNjYyZDRjYzYyODRiZGFlMjFlZmUyZTg5NzA2YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWUyYWMyMzdhOGRmZWZiYWMxYzA4MGJiMDdlNzI0NzgyNWE2MTc0ODhiYWMxN2I3NDIzZjEwMWM1MWJhMTc4MSJ9"
         }
       ]
@@ -25,7 +25,7 @@
           "version": "repo-lines-v1:sha256:0ad880acfd72dee4e8d6a86da7d7ee8c11a9f4b6635b1dda1c09d2749efd2cdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyN2YwZGFhZWFkOTQzODBlZWZiMjgwYmJiYjMzNjY1ZjM2OWNiZTM1MWMxOGI1ZjNmM2VjNDEzZDdjM2YwN2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2NjBjZjVhM2E1OTdmZjQxNTQ4YmRlMWUwMDQzN2FjM2UzNjJkMWY4OGM2OWE0MGY3YzBlNjBmMTZjODVmNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1NmYwMGNjODMxNmZmZTE0YTUzMTNjYjg3Mzk4NzY2YjhiZmEyMzU5NzA1MjFkMDBjZTNkMWMxOTM1NGQxMjIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L173-L214",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L172-L213",
           "version": "repo-lines-v1:sha256:6edb48a6c738e872903efb88661af3de822fb84124a792743ba68e70d1ee049b:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NWI4ZmQ0NzY2YTQ0ZWJlMTFkN2ZiY2IzY2UwOGZlZTdjODJmMTZiYmMxYjIxOTFhMWI4MjFhY2Q1ZjhkMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkwZTdmN2JkMGFjZjM3ZWUzOGYzOGFjZTIzNDVlOTkzY2M3NTdhYWYzZDA2MGJhMmNjNWRiOGIyYmQ4MDU5YmQifQ"
         }
       ]
@@ -53,7 +53,7 @@
       "statement": "Redirect URIs may be registered only if on the configured allowlist (Claude callbacks) or an http loopback URI with no fragment; at authorization time a presented URI must equal a registered one exactly, except a registered loopback URI matches any port while host, path and query must still match. An optional static client from environment config is looked up before the registered-client table.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/oauth.ex#L87-L132",
+          "resource": "repo://lib/mc_emcomm/oauth.ex#L83-L128",
           "version": "repo-lines-v1:sha256:b7f6f2bb144816d9fff655e9dc8e0cf74624f2a5f38cca503b1a8bf55e45b027:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNzI3YTc5NTE3ZDVkY2E5ODg0NjJhNzY4YTFjYjlkZGUyZTNiYWJjZTU5OTY4NDlhMjYzODhkMmRiZTIxMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNDhmYWEwODJkYzEyNjEwYmE3ZWU5ZmIyMjY4ZDQ3MmQyMWJlNjg1MjBjYTBiMzhmMTM3Njk4YTZiNTM2MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjE5ZDkyYzY2NjEwODUyYjg2OWVkMGZiOWI5NWNkNzkxMWFlNWUyY2MyYTkyODNlMTc4ZjMxZDUxODVkM2UifQ"
         },
         {
@@ -93,7 +93,7 @@
           "version": "repo-lines-v1:sha256:b07c8aff1e2dbee63e4fc4a5398c0331d43d6da9d91100bbe36aa584c4405a20:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMGNmZjFlODZkNjVmNDNmODk1OGFjY2M0ZmYwMWQ1ZTNiNDU3NTZhNTRmYThiOTEzNzZmYjkyMDRhOGNkMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMjg5MmJhOGZkYmU0ODdlOTMwNmYzMWUwYTUxOGUwMWY2ZDBlMDlkODYwNjJkOTc1Zjc5MGRhYjM5Y2ZiMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ODlhMGU3NWRlZDllM2E2ZGU1NTE3NmY1OGMzMWVjMzYwMTc3ZjYzYTI0YTk1MTExZmY2ZTQ4NTBjZDk4YjgifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L208-L220",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L207-L219",
           "version": "repo-lines-v1:sha256:4e1f3d82ab76b205a36a4c592f616d473e878c06bfcfcaa886bbbf6abac70451:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1YTRhNzIxMmRhNDZjZTFiYjdlYWU4NzgwNWJjYjUxODdkZDZkODVlZjY2MWViN2ExNDhhOGM1ODFmNWM1MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhMTRlNGM4OGQ3YjNlNjU2ZjRlYWMyMGQzNTJlNDMzNzg2NWRlZTM3NWJjYWYyNjVjZmM5ZDkwNDNhOWJhNDgifQ"
         }
       ]
@@ -255,14 +255,14 @@
       "statement": "Local end-to-end testing uses the MCP Inspector (Node 22.19.0 or newer) with a catalog entry for http://localhost:4000/mcp pinned to protocolEra modern, which performs discovery, registration with a loopback redirect, and browser consent; the CLI shares OAuth state via --stored-auth-only, and a token can alternatively be minted from iex with Tokens.issue for curl.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L133-L199",
+          "resource": "repo://CONTRIBUTING.md#L140-L206",
           "version": "repo-lines-v1:sha256:47c12f9ba27e503817cbaacfe71547d1b08fd3718c0d42e5f2a56686add7e5e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOTAwMDkyNmE4Yjg5YjI1YTllZGE5MDk5MTI5OGM1MDg4OWQwMDc5MjMyMzc2MGQ5M2ZkZjA1YjU0N2EzMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZWU5YTIzYzc0YmM3YTFiNmVlNTM4MTEwZWY0Y2NhNTZlODlmNTJlMWZkMGMzZjU2MzJkOTQyOWNmN2QyNzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1Y2QyMjE5ZDE3YmEzNzJmODE2OWEwMTkwMjQ4OWFhNTE2NDE4MmY4ZGJiOGRkODYyZmQxZjk5OGI0MzQyNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyYWQ5MTljNTQzODZhYjQ5YjM0ZWFkMjUyZDQyYjYwY2Y3ZmFjNmJjOTcxMTg1MDU3N2Q4MjMxODc2YmQwZTMifQ"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T18:26:40.254Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

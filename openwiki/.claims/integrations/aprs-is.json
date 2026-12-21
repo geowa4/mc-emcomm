@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:df7f863ee6c49fc5cd02062880a6cd55f8380571a47824e4fea284b60e6f4ab1",
+  "pageVersion": "sha256:f89b231929fd5158773066bf6a338bdd68b9a40d13f50712ad7418a8e594d4ef",
   "claims": [
     {
       "id": "claim_fad87c47554f4986a274796656b25256",
@@ -39,8 +39,8 @@
       "statement": "The client runs in-process, so the app must stay running continuously (on the stage host, app.service with Restart=always, enabled at boot); the same position report can arrive more than once, which is safe because Net.record_aprs_position/1 is idempotent (per-net transaction under a session row lock).",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L535-L535",
-          "version": "repo-lines-v1:sha256:420c5dbe3f1a31fdb7a85715bfdef30cce26ee923b261bf87a9222e0308eeb4b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIwYzVkYmUzZjFhMzFmZGI3YTg1NzE1YmZkZWYzMGNjZTI2ZWU5MjNiMjYxYmY4N2E5MjIyZTAzMDhlZWI0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIwYzVkYmUzZjFhMzFmZGI3YTg1NzE1YmZkZWYzMGNjZTI2ZWU5MjNiMjYxYmY4N2E5MjIyZTAzMDhlZWI0YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODA3MTJiNDVjYzNjN2IxOTNmZjA1ZjlhYjQyNTdkYTRkZTUzYzIyZDkwYjdkNTExNDE0YzgwYjJjZTBkZTM4NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI2NzdkOGM2NmFiNWE2YTdjYjE0MjgyNDVhY2NmMWFlODBiMWZlNTVkNDE5NDBhY2NkNjA3NmE3MTAyOWEzYyJ9"
+          "resource": "repo://SPEC.md#L535-L536",
+          "version": "repo-lines-v1:sha256:fbf72144cf2b8d5f4e352b7ad777e8a3133400c509a3e67dea1de811bfadd355:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAxMWQ3OWU1N2I2ZjY2ZjRmNjZhNDZlMGJjY2M0YzY5MTFiNTU5ODEzYTkzMTY2NzlkMTQ4NzM5Mjc5ZGNhMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjQ0MTAwMGIyYzE2MmIxNjAzZWRhNzQ1OWNkYTY5NDkwNzRkNGYxY2E3ODNjMTkyNDY3NWYzMGRiNWNhOTJiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGY1ZmQyZDhmYjY4M2Q0NzgxZjRkN2FhM2M1NDczYTczY2MxOGRiMGFmNmZkNmU3NTc4NDlmOWQxYzk1ZDgxYiJ9"
         },
         {
           "resource": "repo://deploy/do/app.service#L11-L21",
@@ -261,6 +261,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

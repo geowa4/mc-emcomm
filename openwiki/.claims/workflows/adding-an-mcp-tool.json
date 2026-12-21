@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6443099f0046f0b7cff77f0c47430e28570632cfe189c055c41cc9ae0f3aed47",
+  "pageVersion": "sha256:f62717ca316aa141ea9435e2c90de4ee1bc4323d9c7e5d00d4c92e88ad01aaf6",
   "claims": [
     {
       "id": "claim_c66edf9969464468ab036bc05db3ef44",
@@ -123,7 +123,7 @@
       "statement": "Schemas builds JSON Schema fragments shared by input and output schemas (object/2 always sets additionalProperties false); nullable values are expressed with anyOf single-type branches rather than type arrays containing null because several MCP clients mis-read the array form.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L174-L176",
+          "resource": "repo://CONTRIBUTING.md#L181-L183",
           "version": "repo-lines-v1:sha256:30aa45d8f2259f650a4d6eb987264d9f29acab811f70b60e924a1cff874be5f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3MzdhZGI5ZGQzZDM1NDNhMjk3NTU2YzYyMDQ1MDY4YzAwMTAwYTlkYmFiODlkYzJiZTY0MmZhNDQ0NjE3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJkZmQ5ZjU2OWRjZGRmZWU1NTFkNTU4MmVmYzM1MDgxN2JmMjVlZTVkZDQ0MDUwNzllOTFkYTZhYWU1MTFmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY4ODM5MTVjY2ZlYmU0OTZlZmFmYWM1YWNmYzc3ZGYwZDRmNDE2MmQwZGEzYTg3YzBkOGQ2MTRhNDE0N2Y0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk0ZmM2OThmZGU5MGE3MzcxMmJkNzExNTdmYjA1NmE5MmJjMzQ4ZDIyMjgwYjUzNTIxZjFiNTIzNDExYTYyMCJ9"
         },
         {
@@ -229,11 +229,11 @@
       "statement": "SPEC.md section 28 holds the tool catalog table mapping each tool to scope, role, and backing context call (40 tools), and states the tool conventions (annotations, 50-per-page cursors, enum constraints), so tool changes must update it.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L725-L725",
+          "resource": "repo://SPEC.md#L683-L683",
           "version": "repo-lines-v1:sha256:2b006e2dd0d0981d3b57e44e39aa11075910380b59aaeca23af2f0564a205c76:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIwMDZlMmRkMGQwOTgxZDNiNTdlNDRlMzlhYTExMDc1OTEwMzgwYjU5YWFlY2EyM2FmMmYwNTY0YTIwNWM3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmIwMDZlMmRkMGQwOTgxZDNiNTdlNDRlMzlhYTExMDc1OTEwMzgwYjU5YWFlY2EyM2FmMmYwNTY0YTIwNWM3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTNlZGU3OTZlNmQ0ZGZhYTc0Yjc3NTZjNDE1MzA3MGEwYWZmY2E5ODAzNzYyZjBjNzk1MzM3ODkyMzQwZTZmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQ1OTRhNTM1MDJhY2I5ZDlmOTllNjdlOGY2NDA5MWQzM2E3NDRkMzdjZDcxYjg1YWY1ZjgwNjRmYTRkY2ZlMCJ9"
         },
         {
-          "resource": "repo://SPEC.md#L767-L767",
+          "resource": "repo://SPEC.md#L725-L725",
           "version": "repo-lines-v1:sha256:6018bf54cb7885d2b7e1869398cf6a5b7e572fa585dd0d37baed7e1f5a018105:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxOGJmNTRjYjc4ODVkMmI3ZTE4NjkzOThjZjZhNWI3ZTU3MmZhNTg1ZGQwZDM3YmFlZDdlMWY1YTAxODEwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxOGJmNTRjYjc4ODVkMmI3ZTE4NjkzOThjZjZhNWI3ZTU3MmZhNTg1ZGQwZDM3YmFlZDdlMWY1YTAxODEwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGZmMzlmOWJhYTY3OWZlYjQxZTU0N2YwOTk5OGZhNDQ3MmI4NDMwY2E1MWU2ZTkzMTExYTg3NTdhYTRlOGYxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmIyMmY4MjQ1ODFjOGRhOTBlOTczYzRmMmQ4ZGNmY2Q4NjkzYmZlODE3YjU2Mzg5ODk0N2E4MTRlYjk1N2UzYiJ9"
         },
         {
@@ -258,7 +258,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-07T22:04:48.804Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

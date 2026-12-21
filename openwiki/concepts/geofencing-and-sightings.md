@@ -5,7 +5,7 @@ description: How a QR scan of an inventory asset becomes a sighting row across t
 tags: [sightings, assets, qr, geofence, postgis, attendance, retention, privacy]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs

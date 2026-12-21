@@ -4,8 +4,8 @@ title: Permissions, Tiers and Scope
 description: How the app's three access tiers (public, member, admin) are derived from Accounts.Scope and enforced by live_session on_mount gates, including the public operation view, net and tactical call sign editing rules, the expected redirect for each failure, and the rule that admin-only sighting columns are gated in the query layer.
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex

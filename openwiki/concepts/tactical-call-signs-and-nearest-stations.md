@@ -5,7 +5,7 @@ description: How tactical call signs (names such as SAG1) are assigned to statio
 tags: [tactical-call-signs, nearest-stations, nets, operations, mcp, liveview, postgis]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex

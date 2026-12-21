@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:55e382f2aa15cc6eb29fd128837b5252921b1088f40434e9151e344f1a868e07",
+  "pageVersion": "sha256:bf299faf7595c24bcee27762c4b7bb95f4a1882979e1908b3fa2f9dd5eb5b299",
   "claims": [
     {
       "id": "claim_c70f34345bb347eda6eadc2f28d66755",
-      "statement": "GET /healthz/live always returns 200 with no dependencies, GET /healthz/ready returns 200 or 503 based solely on the cached Health.Probe value, and GET /healthz/version returns the GIT_SHA build identity (unknown when unset); all responses carry cache-control no-store so proxies cannot replay a stale ready response.",
+      "statement": "GET /healthz/live always returns 200 with no dependencies, GET /healthz/ready returns 200 or 503 based solely on the cached Health.Probe value, and GET /healthz/version returns the GIT_SHA build identity read from the environment at runtime (unknown when unset); all responses carry cache-control no-store so proxies cannot replay a stale ready response.",
       "evidence": [
         {
-          "resource": "repo://config/runtime.exs#L10-L16",
-          "version": "repo-lines-v1:sha256:f68b5cda6871637b69b6688b7e37b12197fdf46d8eeb29233f745c41510680eb:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI2Mzc5YzY3N2E5NmRiZGJkNGYxN2Y0ZTAxNDIyOWI4MTE0MmM0N2ZkZGZlODFmNzBmZWRkZjA3MTIxNjg5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDkyMWI4YTNjNDMwYmFjMTAwZjA1N2FiMmEyYzUzZmY2OGVkNTBjZDA2NGJlZmMyYjhiOTM0YTdiOWViNTJiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdkYTMzYjU0ZWE2NzAwY2Q5Mjc5OGE0YmJlMGFkZDUwOWZkOWMxZTk5N2ZiMzNlZTMyNDQ1YTk1YmY1ODBlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE5OWViNDZkNjRlYWRlMWQyZDEwMDY1MjYzMjg5MzkyOTc2NjVlMTc4YzU5M2NlMjQ5ZmI2OTliMDZmZjFiYSJ9"
+          "resource": "repo://config/runtime.exs#L10-L18",
+          "version": "repo-lines-v1:sha256:15f141054c11b96325702e5b882ae4d8eb55b81da1fa65b8c999410bb413c674:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI2Mzc5YzY3N2E5NmRiZGJkNGYxN2Y0ZTAxNDIyOWI4MTE0MmM0N2ZkZGZlODFmNzBmZWRkZjA3MTIxNjg5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODdkYTMzYjU0ZWE2NzAwY2Q5Mjc5OGE0YmJlMGFkZDUwOWZkOWMxZTk5N2ZiMzNlZTMyNDQ1YTk1YmY1ODBlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzQ2NGNmZTRiZjRjYmYyNmY0N2VkYzVjZGJlNjFjOTE0ODAwNTZmMTFiMWY3MmRiOTAzYTkyZTU5OGYyZDM2YiJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/controllers/health_controller.ex#L1-L26",
-          "version": "repo-lines-v1:sha256:95f28b4fcb137763cc151d8ff1bef5de09be2a0f8f3621d5badfcbe856b5a3b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YjhjNzFmOGFmN2ZjMzFkMzQ1MjdhYzdmMjcwMGY0MTc4MWQ0YTcxMDAyY2VmYjgyNDM0YjE2ZmEyMzc4MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:dd5e055231cc1c2825d24396c29b27bb10c6ad31f927bf00de672dcadb004f55:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YjhjNzFmOGFmN2ZjMzFkMzQ1MjdhYzdmMjcwMGY0MTc4MWQ0YTcxMDAyY2VmYjgyNDM0YjE2ZmEyMzc4MDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/router.ex#L160-L165",
-          "version": "repo-lines-v1:sha256:561a03d5f08ffea96ed9b142684e37a5a259bb8c74ad66705a2d434e9c23b864:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMyNzRmMTJjNzMxMDc2MWM3MTI0ZTk4YjYwMzc0YzA1ZTY2NzE1MmZjZTM2OTZiZGI3NDFjNzI0OThlODZmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWNkOWViNzQ0NmFmZWZlOTNiODM0MzY2NDY2MjUxZmNkNWUyODUxMzEyNjg1OTg1YjY4MThhOWVmMjU0ZGUwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI0YWY3OGVhMjliYTZlNjYwMmZhZGRlYWIyZjNhOTQ5YzQ5MzcyYjJlZTc5ZDVmZTNhZDZmMTNiM2YzM2I1ZCJ9"
+          "version": "repo-lines-v1:sha256:dbb4a94ddd170d72f4583abd6c3b95d7698587a534a6f8f4e6db9aafb36ee96c:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdhNzMyMDJmMDI1MzgxM2E5MjRjZGQzMjBiNGNlMWM4NWNlNzllYWJkNjczMWM2ZDdjYmZlZDc4ODcyMDJiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc4YWJmOGJhNGM5YmE3ZGQ4ZWU1YjJkYTU0ODEwYjgwNjk1NGU1NjU3YjFlZWJhZDczNmY2YTc0YzcyNzcyOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQ4OGI4ZDQzNmQzNWJjZDkwMWIwMGYzZDA3OWUyODlhYmUwODdmZTQ5MmZkN2I2OWEyOTU4NWRjNmZjMzRlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE3YmQyZmUxNjZlNzFjZDFmMmUzYjZlYTU3NWViZWRjMWE0ODhkZDg1NDA1OWQ0ODEwNjk5ZmUxNTRjMDQ5YyJ9"
         }
       ]
     },
@@ -45,7 +45,7 @@
       "statement": "In production, force_ssl excludes /healthz/live and /healthz/ready and the hosts localhost and 127.0.0.1 so plain-HTTP probes are not redirected; on the DigitalOcean stage no platform check gates routing, systemd restarts app.service on failure, and operators verify deploys with /healthz/version and /healthz/ready.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L188-L193",
+          "resource": "repo://DEPLOY.md#L205-L210",
           "version": "repo-lines-v1:sha256:7086d8d7a640814f807eab9d3b17ee2b38f9ea5f303bfaa827ce6a10c0536f7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0YTUxY2FkYWM5N2U1ZTFjNmI3N2E0NWM4ZDQ1MzgyNGQzMjc4M2RkN2MyNDZjZTA4ZjUwNGIyZmE3YjRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThhZjkzNjVkNTVkYmI3M2U3YTdhYmE4ZGZmZWU5ZjgzMGY3MmQ5MjgxNzI1NDZhMWE1YTNhOGJiMzcyYmFlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI2YTFjMjdjNzNkY2IzYTIxY2MwODA2M2RlNmI1ZmU5M2FlNDVlOTI3MzQ4MDI5ZDYwOTE0YzQ2MTQwYTJhYyJ9"
         },
         {
@@ -67,7 +67,7 @@
           "version": "repo-lines-v1:sha256:4cda47c1a6ade34ed95a1f04e7b04559e6a357e4a3e7ac5f15c1b6cb5cec4482:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZDIyZWI0ZjYxMDhiNjk3MjFhMWM2NmU0ODJmNmUyNWFjNDc5OWNmM2QxNjBkZGI1ZmVlMzk1ZWY5ZDViYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmM2I0ZmU3Y2MxODAyMGFhZjMwNjZkYTk1NWY3ZWE1YTFhNTk5MWYyMzdlYTE3MDlhNjhmNjM0MTgwYzQ2NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwMjRlOTQwYjYxYTVjMTVjNTM4NmM3YTE5NGNlZDhlYzk5OTA4YTA0MTljNWY3MmYwODE0ZTA2MTc5YzRmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmOWY1YTU3NzMwMjY1MmE1MjJmYTQ0YjYxZTBmNGFhZWRhMDBhN2Y3Mzc2MTViYTVjMTBkZDBmYTFhNDFhODEifQ"
         },
         {
-          "resource": "repo://config/runtime.exs#L264-L267",
+          "resource": "repo://config/runtime.exs#L260-L263",
           "version": "repo-lines-v1:sha256:ac3d4e4ebb41cb7a86b10c7f9d47b61b47f044a3b4a8736b1bf541279782284e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0MzI1MTU0Mzc2YjQxMDRmOTMyNTE4ZWU1YWNkOGJhZTU4MjIyYWJhZDVhNmFhNmM4NmE2OTM1NjkzZDAxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTEwNjczNzQ0NjMxOTlhZjc2N2QxNzU3OGM3ZjgwMzIyYmM2ZDRlNTU5NmJlOTE3NmZhZTFlMTJiZjI4NzgzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDdlNDZjMTAxYjU5MTI2OWQ5NDNjNTI0NzA5NThiMTE0ZjllMDA0MGYyYjgyOTVhN2UzNDI5YjY2ZDE2NDI3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGM4MTMxNzBjZGViNWIwYmQzMzZiOTZiOGYxNjFjMTY3YWU1ODczMjMxOGZlZDhjZTM2YmYzYjI2Y2UxNWU3MiJ9"
         },
         {
@@ -127,7 +127,7 @@
       "statement": "McEmcommWeb.Telemetry supervises a telemetry_poller and defines Telemetry.Metrics for Phoenix, Repo, MCP and VM that LiveDashboard consumes; no reporter is attached, so it is separate from the Prometheus output produced by PromEx.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L221-L238",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L220-L237",
           "version": "repo-lines-v1:sha256:b5b65fcef404069a64316d14d5dbb85b1f95ed8bd08152f8e1a0c6ada9038823:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZDhhZjdjZGRiNWY3NzM3YTIwYzRmNDBhZGJjMWIwMzRkOWMwZmNlN2MyMzNjNTljOTJiMjlhOWM2YzFlMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYzg0NzA3MGQwYWY1ZTcwMGIwZjVlNTM3MTE3NTgxYmQ1YTE1Y2UxZjU4M2U3ZTMzNTEwMDkzZjE5MzE1YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NmEwOWE3ODg2NmY1YjIwOTg0OWViYTlhNDAyMjg1YTE5ZTQwMmJmOTU0ZWQ2MTJjYjIzOWMxN2RjMjZjNmEifQ"
         },
         {
@@ -149,7 +149,7 @@
           "version": "repo-lines-v1:sha256:58511d09ffa029af5fc48f5ffa78a48ae82cfa9fc89cc82d297487b0c0b0606b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUwYzgwOTFhZTM5Njg0MGJlYjg2MTM1ZTI5MmQyODdhMTE2N2QzMmY2Yzg5MDVjNWFhMTE3MTg4YjI1NjUwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmODQ2ODY0NmFkOTIyODBjYzgxMjZlOWU1MmM2YTRlZDYyNjZhZjMwMWUyYWVhYjYyMmM3OGNhOTdlMDQ4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE1MGQwYTI4MGIyZTFmMTNhMTFkZTg1ZDRhYWFmNTYxMGZkMzdiYmRkOWQwMjVlYWVjMGM3MzE1ZTAzOGFlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTE2NGVkNmNhNjFiM2FiMmM0YWZmZTg5ODI2YzQyM2EwZWNjMjZmOWUyZGYxM2E1OWY3ZDQ5YWQ4NmRiZGQ1OSJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L267-L276",
+          "resource": "repo://config/runtime.exs#L263-L272",
           "version": "repo-lines-v1:sha256:0365c022e26574568e44564c665472a5a95c8c15b12eeb0ae40cdd6f72520e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMDY3Mzc0NDYzMTk5YWY3NjdkMTc1NzhjN2Y4MDMyMmJjNmQ0ZTU1OTZiZTkxNzZmYWUxZTEyYmYyODc4MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMmU5MmY4MDI2ZjBkZGU3MGJmYWZlZGVmMjE2MWMwYmZiMzM3ZmU3ZTcwMDNhM2MyMjI2MWE0Nzc1NDUxZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5Yzg0NTc0MGY2MGU5NWRiNWQzZGU0ODg0NTg3NWFiNWEzMmYyZGM1MjJkMWM2ZjZhZGZmYjQ1M2U3YzZhNGIifQ"
         },
         {
@@ -191,7 +191,7 @@
           "version": "repo-lines-v1:sha256:a1cc4f5226b2e475b057ada85f1a227595ded72d6a83bd5efeb212dd9aa45e16:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg0MGQzNGU5ODUwYzYzNmY3NmRjNTJiMmFmODRlOWEwYjhmODU2NGE5MGEzYThkZjVkYzVhM2UxNDNhNzY3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAyYzQxNGI1NGNmODZkZmI0ZjkwZGZlN2Q3YmRiZmE2NjZiN2RkZGQzMmYxMjg2ZjIzMGE1YjUzMjQxODE4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNkMjAyMGNiMDI2NTdiMjE2OWRmY2MyN2M4NzE5ODZhMzNjNDY3ZGZiM2JiMjdjMjI1ZjE0MTMzMzg2ZGFhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5ZGM1YjBkM2FjM2Q4NGQ5YWYxZmQwODkyOGQ5OGFhMDFlZmNkNTEyMThkZGY0MTQyYjVlYjdiZGY3NzlkNSJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L278-L282",
+          "resource": "repo://config/runtime.exs#L274-L278",
           "version": "repo-lines-v1:sha256:a5f9eacb45b0e1ef69985ae1f2442327ba35fc6e7a3751283043a6b949476e03:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IyZGFmNTQ1YTFjMDFjNDZiNzQ2NzFkZGVhZjljNTQ5ZDI1MjE1Njc2NGFlNjUyODY2NjJiZjgwMGMzYzdkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjNjlkMWQzYTAxMGMyMjZmNzdhODY2M2RkMjRlN2Q0NWFmNGJhOGM3NTE0ZWVmMDI1NWI3MDBjOWU1YzYwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdkZTk4MjBjNzc3YjI4ZTMxYTJiZjgxYWJkMzE0Zjk3M2NjOGM4MDZkMmRkOGI3ZmFiMDA4MmZjZjM1N2FkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRjODZjMjViNjc2NDU1Y2I3OTQ2YjdhOWZlMjQ4ZmM5YmIxNDkzNDhjMTAzZDc4MWM4NjQ1YTUzNzA4ZDQyZCJ9"
         },
         {
@@ -209,7 +209,7 @@
       "statement": "LiveDashboard is mounted at /dev/dashboard in every environment but only behind authenticated-user and admin pipelines, because it exposes process state, ETS and application environment secrets.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L221-L238",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L220-L237",
           "version": "repo-lines-v1:sha256:b5b65fcef404069a64316d14d5dbb85b1f95ed8bd08152f8e1a0c6ada9038823:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0ZDhhZjdjZGRiNWY3NzM3YTIwYzRmNDBhZGJjMWIwMzRkOWMwZmNlN2MyMzNjNTljOTJiMjlhOWM2YzFlMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYzg0NzA3MGQwYWY1ZTcwMGIwZjVlNTM3MTE3NTgxYmQ1YTE1Y2UxZjU4M2U3ZTMzNTEwMDkzZjE5MzE1YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NmEwOWE3ODg2NmY1YjIwOTg0OWViYTlhNDAyMjg1YTE5ZTQwMmJmOTU0ZWQ2MTJjYjIzOWMxN2RjMjZjNmEifQ"
         }
       ]
@@ -231,6 +231,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-20T23:50:05.766Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

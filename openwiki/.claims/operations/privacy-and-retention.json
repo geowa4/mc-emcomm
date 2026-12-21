@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9b452106d60b9e08a2c977763677f68327aff2a74937636c3e2cc0463fff6718",
+  "pageVersion": "sha256:24fa2cba918beef409a48db5648327cd82e5309e8a2980ef5804b91fc400d5d7",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -30,7 +30,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L1-L46",
-          "version": "repo-lines-v1:sha256:6d9c48a6219384f0fa0c3f073d6db3bfc56e0e6a6a1c117d8c481a2eed78c507:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2ZjMDdkODc4YTYxZmIyMDNlNDJjYzFiNTcyNDY2ZmY2ZjQzOTVhZmY1ZTA0ZWJjMzFmYjc3YWM2ZTY1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:32d93c66fcb0f868834d9c179e74477c9b2d052e371b937c55c82e71e6af2f51:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2ZjMDdkODc4YTYxZmIyMDNlNDJjYzFiNTcyNDY2ZmY2ZjQzOTVhZmY1ZTA0ZWJjMzFmYjc3YWM2ZTY1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -141,11 +141,11 @@
       "statement": "Credential and token fields are marked redact: true in their Ecto schemas (password, hashed_password, totp_secret, recovery-code hashes, OAuth code/secret/token hashes), logs are JSON via LoggerJSON with only request_id, trace_id and span_id metadata, and delivery-failure logs identify users by id rather than email; inbound webhook events persist only the svix id and event type.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L113-L121",
+          "resource": "repo://CONTRIBUTING.md#L116-L124",
           "version": "repo-lines-v1:sha256:0d875455b73cc5ee6bb6be8731117ca66cb5a9e3d8baa001d907646207b3e1a9:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzc2MWIzNGEyOThkNjIxNTAyZWI5Yjc0MjRjNmI0M2UxMjA2NmM3MWFkMjAwZmE5MWE2MTMwZDcyMWNjNjU4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgxOWQyMmUyZTczYzc0M2IxZGRlYWMzMzE1ZDVlOWQ2OTEwMjU0ZjU2NDc1ODZlY2Y5ZmI2NjgyZTZlYmQ4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U1YzE2OTRlYzI2YzAwZTI3NWRkNzZlMjYyYjBiOGYzZTYyMDg1M2YzMWZmZTY3ZGFlMWM3M2YxNmNkZDE0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI4NjAzMmQ2MTI1NGZhOGViZWRkZjNiNGRhOGU4NjllY2UwZDVjMmMwZDBhOWEyYmFhOTM1MTY3NjM4ZDQ4ZiJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L276-L283",
+          "resource": "repo://config/runtime.exs#L272-L279",
           "version": "repo-lines-v1:sha256:6fd12381f8970191d123505887126f39f33873e0a98ae415d2a5fabc4fcb7dd5:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA3YzEwMDc4YjdiZDhmMjQ5ZWYxOGRhOGVlNmNiOTZiOGI4NTNmZGVmNDE4MDdlOGMwODFkYjhkZTkxOWU5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2JiOTY4MmFkNTZiZjg3YjVlMGQ1YjdkNDUxZThlZGYzMmNjMGQ4MjIwY2E2ZWEzZTQyNjc4N2QwYmVhMmZhYSJ9"
         },
         {
@@ -171,11 +171,11 @@
       "statement": "Member PII never renders on public routes (only approved leadership holders' name and call sign), approved members see one another only through the directory subset, and emergency contacts and sighting IP/UA/geolocation data are restricted to the member and admins, with sighting telemetry excluded from member-facing queries at the query layer.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L304-L307",
+          "resource": "repo://CONTRIBUTING.md#L317-L320",
           "version": "repo-lines-v1:sha256:a5bc602011ec627a292e425489724677807b09165221ee6c046367f09e336999:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDVkNWRmMTM4ZTdiYTY4YTZiNTM5YjUxZjBjODY2ZmJhZTU4YmFmMGRiNjI2NjA2ZTUwNDUyNmQ2N2QyN2M5OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTlkMTYwNTQwZWY5ZGFkOGEzYjRhMjY0MzM0MmI5OGRjOTFiOTRiNWYxZGRjMTY3NGNhZTMxYjEzYWE0ZTE5NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NDQ2ZjY5NDRiMWQ2NzJjNWUwYjBlYThkM2NhMDgyYjdjN2IwYmE0MjgzZjExNzQ5ZmU4NjdkNzVhNjk5MCJ9"
         },
         {
-          "resource": "repo://SPEC.md#L594-L594",
+          "resource": "repo://SPEC.md#L593-L593",
           "version": "repo-lines-v1:sha256:1f35f8d06a3bd0722ee0ba62910892470d6e29c09465bf6279740e81418dd60b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYzNWY4ZDA2YTNiZDA3MjJlZTBiYTYyOTEwODkyNDcwZDZlMjljMDk0NjViZjYyNzk3NDBlODE0MThkZDYwYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYzNWY4ZDA2YTNiZDA3MjJlZTBiYTYyOTEwODkyNDcwZDZlMjljMDk0NjViZjYyNzk3NDBlODE0MThkZDYwYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTVlZDJmZmFkYTA1MTkzNjA5ZWI4NmZjZWYzYWUxYmE4N2FjOWI0ODdlZjNhM2Y2MWY0OTBkZjhhYTYwYmE1OSJ9"
         }
       ]
@@ -229,7 +229,7 @@
       "statement": "Member deletion also removes the member's planned operation_tactical_call_signs (FK delete_all) and keeps net check-in call_sign and tactical_call_sign text while nulling member_id; SPEC §20 specifies this alongside the other cascades.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L596-L596",
+          "resource": "repo://SPEC.md#L595-L595",
           "version": "repo-lines-v1:sha256:fb396df62d6afbb75485d59e0fd3ca438d5b0c52339fc0fab7736d00bab72f38:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmIzOTZkZjYyZDZhZmJiNzU0ODVkNTllMGZkM2NhNDM4ZDViMGM1MjMzOWZjMGZhYjc3MzZkMDBiYWI3MmYzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmIzOTZkZjYyZDZhZmJiNzU0ODVkNTllMGZkM2NhNDM4ZDViMGM1MjMzOWZjMGZhYjc3MzZkMDBiYWI3MmYzOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDE3NGVkNDYxZjVmMmIxMGNiOTdkYTJlMzFkZDBkMDhiMmE3YmZhOGM5MzhmNGM4NDYzZjQyNjFlMjhkZGE4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
         },
         {
@@ -247,7 +247,7 @@
       "statement": "The stage managed PostgreSQL cluster has daily DigitalOcean backups kept seven days with point-in-time recovery, nothing in the repository schedules backups, an off-platform pg_dump contains member PII, and Spaces objects are not backed up.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L418-L438",
+          "resource": "repo://DEPLOY.md#L443-L463",
           "version": "repo-lines-v1:sha256:e0788e7ef041b1816d7e142dd899bdda956b669ddd0a45c65145b92fe86f4660:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZDNlZjhiYjcwNzJmOWVmNTEyMzFlZGQ3MGNmZDUxYTljOWNhNTYyMWQ4Zjg1MGRiMTBiNDQ2NmVhNzQ0YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYjM0NTcwYTAwNmRkODkwODY3NTRmYmU2MWEzZTZjNjI2OTIyMzViMGMwN2RjMmI4MDczZDczY2U3YjE1YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MDA2YmQ5ZmZiMmVlYzIxNTA2ZjRlNjc2MzBmNjRjYWJmYmU2ODA4OTBmY2FhMjAxYWZjNjEwMzdjODlmMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzZDQxMzVjZjUzMjI1YTI0NGQ0ZTlhODRlMjZhZjFlZTdiM2U1ZDU2N2YyNDc1NzM0OWUzMjM4N2M2Y2NkMDEifQ"
         }
       ]
@@ -255,6 +255,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

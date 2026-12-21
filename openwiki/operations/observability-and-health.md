@@ -5,7 +5,7 @@ description: How McEmcomm exposes liveness/readiness/version endpoints, the cach
 tags: [observability, health, prometheus, promex, telemetry, opentelemetry, logging, mcp, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -47,7 +47,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Observability and Health
@@ -64,7 +64,7 @@ Routes live in an unauthenticated `/healthz` scope in `lib/mc_emcomm_web/router.
 | `GET /healthz/ready` | `200 ready` if the cached probe is true, else `503 not ready`. |
 | `GET /healthz/version` | JSON `{"version": <git sha>}` from `Application.fetch_env!(:mc_emcomm, :git_sha)`. |
 
-All three responses carry `cache-control: no-store`, so a CDN or proxy cannot replay a stale 200 and mask an unready instance. The git SHA comes from the `GIT_SHA` env var (baked into the release image by the Dockerfile; defaults to `"unknown"`) in `config/runtime.exs`, and is also used as the OpenTelemetry `service.version`.
+All three responses carry `cache-control: no-store`, so a CDN or proxy cannot replay a stale 200 and mask an unready instance. The git SHA comes from the `GIT_SHA` env var (read at runtime; on stage `deploy/do/deploy.sh` records it in `/etc/mc-emcomm/app.env` after a successful build and migration; defaults to `"unknown"`) in `config/runtime.exs`, and is also used as the OpenTelemetry `service.version`.
 
 In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/healthz/ready` so probes over plain HTTP from the private network or from the host itself (the excluded hosts `localhost` and `127.0.0.1`) are not redirected to HTTPS. `/healthz/version` is not excluded.
 

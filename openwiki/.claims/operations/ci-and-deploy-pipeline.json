@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9c1648659778a77f9452fc4bef31f0324171bb3d56c1e7bd54589c758d076c7e",
+  "pageVersion": "sha256:aadc34788d3162c7008e74c5d786dc245db491a8607f981d61bb4df2633c9929",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
@@ -155,7 +155,7 @@
           "version": "repo-lines-v1:sha256:da72574e479d871731bb8f0249f68e641ce4db2be49b0854425b326bab2bcf40:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZTIzZDhlN2FhZjA2ZjhhMGY5ZGM1NWYxNWY4YWEyN2JlMDU1NzY4NWEwYmI2MThkZTRiY2MxZGE0ZDVjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBiYzJlYWU1YWI1NWNjOWMwYTY2NGViOWM3MjQ3YWY4N2I4MmQzZmVkZDI0MjBiMGY4OTY3MTU3NTI3NTlhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJkZWY1MWM5YTUxYjliMjdlZDBlNDFjNDZiOTlhNGVjMmI4OGI0MDg2YTcxMWRkMWZhYTIwYjA3NTliMzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzZlMjk2OTc2MGYwNmMyMTM0MmVmOTQ5ZTAzZTRiNWIwOGVhMGYxYTQwMjc2NjMyY2MyNmIzYjgwMzVhYjk3NSJ9"
         },
         {
-          "resource": "repo://AGENTS.md#L646-L663",
+          "resource": "repo://AGENTS.md#L647-L664",
           "version": "repo-lines-v1:sha256:a682fc75ed90792dab1c119227e963c0c24383eda2669d75e5adba684dd41550:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZmQyMmU4NTJhY2NiMzVlOWI2Y2E2Y2Q3MTY4ZjZjOWQ2NmQwMWIzMjBjZjhkY2Q0OGUwNTIwOGE4ZWExNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZTNiNGY1YzQ5MWE4NWVkNWFiZGFiMzRlNjQzZDhhNmEzMzMxZjRjZmY1OWVmYzFmMzI4NzdjZGViOGFhODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -231,20 +231,6 @@
       ]
     },
     {
-      "id": "claim_f5b0f5fa9dd0423abba4680a85db29e4",
-      "statement": ".openwikiignore excludes the generated docs/ static export from OpenWiki's source material, and .dockerignore excludes /docs/ from the Docker build context because the Pages export is not part of the app image.",
-      "evidence": [
-        {
-          "resource": "repo://.dockerignore#L47-L49",
-          "version": "repo-lines-v1:sha256:66f9dbdda9a9de77606e277b9db06ee1f391d8fee1a5fac6f33fe5f964f226e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ1Njk4MzE5NjRkZDlkZjUzMTBjNzVmOWJkMjZlNzBjZDVkYTg2YmU2MWY3YmQyOTg5MjYwYjk4Yzg4NGRhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdjYzI4NmViNGM3ZWU0N2M1MmZhMmMxNTg4ZjQzOTQ0MjkwYzYyYjBjNWMzZmJiYzUxZjkxNDA3OGViNTNkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        },
-        {
-          "resource": "repo://.openwikiignore",
-          "version": "repo-file-v1:sha256:e80ef75df3ee06dcb906a0c02cae4b1e69cf693f4ca34bfbfff9a32609d889cf"
-        }
-      ]
-    },
-    {
       "id": "claim_0f49dd5a419e4f89b3633ebc42fec373",
       "statement": "The OpenWiki workflow has a `check` job that gates the `update` job: it checks out trunk with full history, reads `.gitHead` from `openwiki/.last-update.json`, and sets `changed=true` if that commit is missing/unusable or if `git diff --name-only <last> HEAD` excluding only `openwiki` and `docs` lists any file, otherwise `changed=false` so the `update` job is skipped (no model call, export, push or Pages rebuild). This is needed because the workflow's own docs commits move trunk's HEAD daily.",
       "evidence": [
@@ -274,7 +260,7 @@
         },
         {
           "resource": "repo://deploy/do/git-push.sh#L1-L32",
-          "version": "repo-lines-v1:sha256:a3f4cca8d4b05ca13c648907ae7abd693bac3c510e6ae6f8cddc4e6f90b655eb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjFjYjY0NjllZjdiZjdjMjdjNzEwOTc0M2U0YWE1YTQ1YTc3YWFmZTMyMTJkMTc1ZTZiNTgzNWViNmVlOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:8d5a44bfdea8afedb7be3519b4689da681e5c8c402e04cacf9a95db81da77b24:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNjFjYjY0NjllZjdiZjdjMjdjNzEwOTc0M2U0YWE1YTQ1YTc3YWFmZTMyMTJkMTc1ZTZiNTgzNWViNmVlOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -291,6 +277,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

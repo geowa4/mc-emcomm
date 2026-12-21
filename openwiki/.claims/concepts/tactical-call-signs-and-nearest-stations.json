@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a90a51d0c9cf3cda1c6b846857e8606beb7a31e0f1d0b5186579f1258a047657",
+  "pageVersion": "sha256:cb332c5aedbbd990f3d6c85ec7e1c69429e65af73ddb9e58a16573becc925a9a",
   "claims": [
     {
       "id": "claim_41c9cc9bb647461890c432d099a8269c",
@@ -173,8 +173,8 @@
       "statement": "MapComponents.nearest_stations/1 renders both station and member rankings in an aria-live region, naming a station or member with its tactical call sign first; fallback members are named via the operation's plan map.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/components/map_components.ex#L116-L245",
-          "version": "repo-lines-v1:sha256:51b7f249158e6cad77459d5809af26bc7426a163f639b247e432e9cfc69c5f3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4OGQxMDUyMjc1ZDkxZTRlNmFjNzBjMTBlNGM2OTBlOGIwNTM1OTZmMDdlOWI3NDQ3N2VjNmE2OWYwY2Y5MzZlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5OWZhNWI5MTg1NjA1OWU2ZWI2OTBjZWI5ZmIyYmNkODU2ZDQ5NGVkNWRkYWExMmM2NDZlZGRlMTRhMzVmZTdiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2MjMwYjY4ZTc1YzBjMWJlM2MyN2UxOTIzMTVjNzc4NGU5ZDVlYzYwZTVkNmIwMmUxM2YyODA1NzUyODZkZmMzIn0"
+          "resource": "repo://lib/mc_emcomm_web/components/map_components.ex#L120-L255",
+          "version": "repo-lines-v1:sha256:513e788a4cdad4411dc05f04a0f7be4b5939398f272b409272b31d484bfcfec3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkNGM2ZGE3MmU3NzExODI5M2M5OWM1ZTI5NGIzNzM5ZmYyZDFjYmRjNTdhMTA4MjA4ZDA2YWIzYmJlYTU2N2QzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJhMzc1Y2U2MzRiMmI3NDM3MTZlOWIyNjQwOTE2Mjc0Y2Y5NDViNGNhMmQ3YzZiMGI0YzJhMmRhNzA5MDA0MmFlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -233,6 +233,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

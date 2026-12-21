@@ -5,7 +5,7 @@ description: End-to-end trace of a QR scan on /a/:public_id/s through the login 
 tags: [sightings, qr, geofencing, attendance, liveview, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js

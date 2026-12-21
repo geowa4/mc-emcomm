@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
@@ -57,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm_web/client_ip_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Security Hardening and Invariants
@@ -100,7 +100,7 @@ Only routes in `:browser` carry CSRF protection. Deliberately sessionless routes
 | --- | --- |
 | `POST /webhooks/resend` | Svix HMAC signature (`VerifyResendSignature`) |
 | `POST /mcp` | Bearer token (`MCPAuth`) plus per-token rate limiter |
-| `/oauth/register`, `/oauth/token`, `/oauth/revoke`, `.well-known` documents | Client credentials / public metadata, in `:mcp_api` (disabled-flag 404, CORS, per-IP rate limit) |
+| `/oauth/register`, `/oauth/token`, `/oauth/revoke`, `.well-known` documents | Client credentials / public metadata, in `:mcp_api` (CORS, per-IP rate limit; always on) |
 | `/healthz/*`, `/robots.txt`, `/sitemap.xml` | Public, no session |
 
 The only browser-session part of the OAuth server is the consent screen `/oauth/authorize`, which uses `:browser` and requires login. LiveDashboard (`/dev/dashboard`) sits behind `:require_authenticated_user` **and** `:require_admin_user` in every environment, because it exposes process state, ETS and the application environment (Resend key, webhook secret, database URL) and registration is open to the public.

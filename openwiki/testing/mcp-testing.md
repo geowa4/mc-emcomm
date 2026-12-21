@@ -5,7 +5,7 @@ description: How the MCP connector and its OAuth server are tested - the layered
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T00:31:14.807Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
@@ -19,8 +19,6 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
   - id: openwiki-source-aa92ae410e8bc103d61ca785
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
-  - id: openwiki-source-9b723b138ec74546e1828481
-    resource: repo://test/mc_emcomm_web/controllers/mcp_disabled_test.exs
   - id: openwiki-source-9eaa85b91d7cf177cac967eb
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-e557dd9a2a53554609fdb62f
@@ -51,7 +49,7 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -72,7 +70,6 @@ Each layer is tested at the lowest level that can see its behaviour, and only th
 | OAuth HTTP endpoints | `test/mc_emcomm_web/controllers/oauth_controller_test.exs` | `ConnCase` | Discovery metadata, registration, token and revoke endpoints |
 | Consent screen | `test/mc_emcomm_web/live/oauth_live/consent_test.exs` | LiveView | Granted versus withheld scopes, redirects, error handling |
 | Rate limiter | `test/mc_emcomm/mcp/rate_limiter_test.exs`, `test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs` | pure and `async: false` ConnCase | Fixed window arithmetic and 429 behaviour |
-| Feature flag | `test/mc_emcomm_web/controllers/mcp_disabled_test.exs` | `async: false` ConnCase | Every connector route is 404 when disabled |
 | Telemetry | `test/mc_emcomm/prom_ex_mcp_plugin_test.exs`, `test/mc_emcomm_web/telemetry_test.exs` | pure | Metric definitions are well formed |
 
 ## Shared helpers
@@ -99,7 +96,7 @@ Creates OAuth state without going through the browser:
 
 ### Test configuration
 
-`config/test.exs` fixes the MCP environment: connector enabled, `resource_url` `http://localhost:4002/mcp`, access token TTL 900 s, refresh TTL 30 days, auth code TTL 60 s, a static client (`static-test-client`) and a very high `rate_limit` of 100000 so ordinary suites never trip the limiter. Tests that need different values mutate `Application.put_env(:mc_emcomm, :mcp, ...)` and restore it in `on_exit`; such suites must be `async: false` because the config and the ETS limiter are global.
+`config/test.exs` fixes the MCP environment (the connector itself is always on): `resource_url` `http://localhost:4002/mcp`, access token TTL 900 s, refresh TTL 30 days, auth code TTL 60 s, a static client (`static-test-client`) and a very high `rate_limit` of 100000 so ordinary suites never trip the limiter. Tests that need different values mutate `Application.put_env(:mc_emcomm, :mcp, ...)` and restore it in `on_exit`; such suites must be `async: false` because the config and the ETS limiter are global.
 
 ## Transport rules (`transport_test.exs`)
 

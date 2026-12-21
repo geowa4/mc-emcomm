@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8a323878635975098fea7cdf64b6dbd488aadee9b67c580fdb9512d1a21b8ead",
+  "pageVersion": "sha256:e2ea43533fa099c0333627852538aec315544838d0164099634e2179c90940cc",
   "claims": [
     {
       "id": "claim_51a88862fda94535b3fa065b989d0c98",
@@ -50,15 +50,11 @@
     },
     {
       "id": "claim_3ebea2ad111e437998b5fbe449e39ec4",
-      "statement": "Test configuration enables the connector with resource_url http://localhost:4002/mcp, 900s access token TTL, 60s auth code TTL, a static client, and a rate_limit of 100000 so normal suites never hit the limiter; suites that change :mcp config or touch the shared ETS limiter are async: false and restore config in on_exit.",
+      "statement": "Test configuration sets the always-on connector's resource_url to http://localhost:4002/mcp, a 900s access token TTL, 60s auth code TTL, a static client, and a rate_limit of 100000 so normal suites never hit the limiter; suites that change :mcp config or touch the shared ETS limiter are async: false and restore config in on_exit.",
       "evidence": [
         {
-          "resource": "repo://config/test.exs#L77-L93",
-          "version": "repo-lines-v1:sha256:34bd9c3b60af842b189981ae5e1fdbc74f3eadb46767e6bbd7219e745cd44086:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNzFmZGVkZWE1MzliYmZlMTJhNzlhZWRhMDFhMTUwNGZkN2ZmNmY3MmQ4NWExMzM0YjNjYTcwZjU4NDZhZGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNWI1NGRjNzlmYWY1ZTc2OGEzMjZjMGUxMGQ1YTZjNjc3ZmM4NTg4NmNiMDk4NDY2NDU1MjhmZGY1OTk1NjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiNzIzYmE3OTJjZWFkNGU3MTVmOTdmMzVhNzdjZmM3YjcwZWNlZTA0ZDViMDEyMzdhMTgxZTkwMzBhZTE2YmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://test/mc_emcomm_web/controllers/mcp_disabled_test.exs#L1-L21",
-          "version": "repo-lines-v1:sha256:1eba267f5b9e41c564d2104f695e7441ec066d20a8f4b1a9cbb11de0c2aa4b09:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MzcwYmY4MjdiMGQ4NTYxOGY5ZGRkY2QzMDYzNjJjYTE2YzI5Mzc3NzA0YTVlN2IxZWYwN2Y1Y2I2YWU1ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://config/test.exs#L78-L92",
+          "version": "repo-lines-v1:sha256:0820849d1933ef5efba815eb730377ac6cca1b3e6378cf5a15d0676473bdf910:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYjZjNjE1NGQyY2E5N2NkMWJkNDY0MmM5YjMyNTJlNjBmZTAzODRjNWNlNGZkMTZmYWI5OGU0YzEwZWYxMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNWI1NGRjNzlmYWY1ZTc2OGEzMjZjMGUxMGQ1YTZjNjc3ZmM4NTg4NmNiMDk4NDY2NDU1MjhmZGY1OTk1NjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MDdhZGUwMzJlYzhjMWJlMzUyODM1MjAyNTJhMjYwNGFjNGM4ZDU2ZmNlYWI4MmFlZmUzNDY2MTQ3MWM3NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs#L1-L20",
@@ -241,16 +237,6 @@
       ]
     },
     {
-      "id": "claim_09688193518945f6b30c8914b9db4d67",
-      "statement": "When MC_EMCOMM_MCP_ENABLED is off, the discovery, registration, token and /mcp routes all return 404, which the mcp_disabled test verifies by flipping the shared :mcp config.",
-      "evidence": [
-        {
-          "resource": "repo://test/mc_emcomm_web/controllers/mcp_disabled_test.exs",
-          "version": "repo-file-v1:sha256:1eba267f5b9e41c564d2104f695e7441ec066d20a8f4b1a9cbb11de0c2aa4b09"
-        }
-      ]
-    },
-    {
       "id": "claim_14c14998956d4b04ade1af8776e81591",
       "statement": "tools_test covers the net-logger tools beyond CRUD: nearest_stations ranks checked-in stations by distance from a default location, operation location or raw point and counts unlocated ones, refusing ambiguous, foreign, unknown or ended-net targets; tactical call signs are unique among stations on the air, renamable at the net level, and plannable per operation by admins only, with the plan applied when a member checks in to the operation's net.",
       "evidence": [
@@ -281,6 +267,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-21T00:31:14.807Z"
+    "at": "2026-12-21T01:05:17.717Z"
   }
 }

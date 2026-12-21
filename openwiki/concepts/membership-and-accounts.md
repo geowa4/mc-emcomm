@@ -5,7 +5,7 @@ description: How McEmcomm models users versus members, the audited membership st
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-21T01:05:17.717Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
