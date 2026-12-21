@@ -15,10 +15,6 @@ defmodule McEmcomm.OAuth do
 
   @loopback_hosts ["127.0.0.1", "localhost", "::1"]
 
-  @doc "Whether the connector is switched on (`MC_EMCOMM_MCP_ENABLED`)."
-  @spec enabled?() :: boolean()
-  def enabled?, do: config(:enabled)
-
   @doc "The authorization server's issuer identifier (`MC_EMCOMM_OAUTH_ISSUER`)."
   @spec issuer() :: String.t()
   def issuer, do: config(:issuer)

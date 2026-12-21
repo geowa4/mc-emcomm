@@ -116,7 +116,6 @@ config :phoenix, :json_library, Jason
 # MCP connector (SPEC.md §28). Every value here is overridden from the
 # environment in config/runtime.exs; these are the dev/test defaults.
 config :mc_emcomm, :mcp,
-  enabled: true,
   resource_url: "http://localhost:4000/mcp",
   issuer: "http://localhost:4000",
   access_token_ttl: 900,

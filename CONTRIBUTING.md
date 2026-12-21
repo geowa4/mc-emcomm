@@ -131,8 +131,8 @@ The app exposes its member portal to Claude as a Model Context Protocol
 server at `/mcp` (SPEC.md §28 is the specification; this section is the
 how-to). It speaks MCP revision 2026-07-28 only — stateless, no `initialize`,
 no sessions, no SSE — and is protected by the app's own OAuth 2.1
-authorization server. In dev and test it is on by default; in prod it is off
-until `MC_EMCOMM_MCP_ENABLED=true`.
+authorization server. It is always on, in every environment; there is no
+switch to turn it off.
 
 ### Local testing with the MCP Inspector
 
@@ -289,7 +289,6 @@ unchanged from the template; see the same file.
 | `MC_EMCOMM_APRS_CALLSIGN` | Call sign the client logs in as (receive-only; never becomes a check-in) | `WB2EOC` |
 | `MC_EMCOMM_APRS_PASSCODE` | APRS-IS passcode; `-1` is receive-only | `-1` |
 | `MC_EMCOMM_APRS_RADIUS_KM` | Radius around every net location the APRS-IS filter covers | `25` |
-| `MC_EMCOMM_MCP_ENABLED` | Turns the MCP connector and its OAuth routes on | `true` in dev/test, `false` in prod |
 | `MC_EMCOMM_MCP_RESOURCE_URL` | Canonical `/mcp` URL: RFC 8707 resource and token audience; must equal the URL users enter in Claude | `https://PHX_HOST/mcp` in prod, `http://localhost:4000/mcp` otherwise |
 | `MC_EMCOMM_OAUTH_ISSUER` | OAuth authorization server issuer (the app's origin) | `https://PHX_HOST` in prod, `http://localhost:4000` otherwise |
 | `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` | Access token lifetime, seconds | `900` |

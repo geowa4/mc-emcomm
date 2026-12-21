@@ -485,7 +485,7 @@ starts.
 
 ## MCP connector
 
-Enabling the connector adds public endpoints on the main listener — `/mcp`,
+The connector is always on. It serves public endpoints on the main listener — `/mcp`,
 `/oauth/register`, `/oauth/authorize`, `/oauth/token`, `/oauth/revoke`, and the
 two `.well-known` OAuth documents — and nothing on the private metrics port.
 The whole thing is stateless: a request is fully described by its bearer
@@ -493,22 +493,18 @@ token, headers, and body, and every token, code, and client lives in Postgres
 (hashed), so no coordination is needed between requests.
 Only the per-minute rate limiter counts in local memory.
 
-The connector is off until `MC_EMCOMM_MCP_ENABLED=true` is set in
-`/etc/mc-emcomm/app.env`. Edit the file and restart `app`:
+It needs no configuration: the resource URL and issuer default to
+`https://$PHX_HOST/mcp` and `https://$PHX_HOST`, which `deploy.sh` sets to the
+stage host. Set `MC_EMCOMM_MCP_RESOURCE_URL` or `MC_EMCOMM_OAUTH_ISSUER` in
+`/etc/mc-emcomm/app.env` only if the public URL differs from `PHX_HOST`.
 
 ```sh
-# In /etc/mc-emcomm/app.env (root, 0600):
-#   MC_EMCOMM_MCP_ENABLED=true
-#   MC_EMCOMM_MCP_RESOURCE_URL=https://stage.monroecountyemcomm.org/mcp
-#   MC_EMCOMM_OAUTH_ISSUER=https://stage.monroecountyemcomm.org
-#
-# Optional: a pre-registered client for Claude's "Advanced settings" path.
+# Optional, in /etc/mc-emcomm/app.env (root, 0600): a pre-registered client
+# for Claude's "Advanced settings" path. Restart `app` after editing.
 #   MC_EMCOMM_MCP_STATIC_CLIENT_ID=<openssl rand -hex 16>
 #   MC_EMCOMM_MCP_STATIC_CLIENT_SECRET=<openssl rand -base64 32>
 
-systemctl restart app   # on the droplet
-
-# Verify.
+# Verify after a deploy.
 curl -s https://stage.monroecountyemcomm.org/.well-known/oauth-protected-resource | jq .resource
 #  => "https://stage.monroecountyemcomm.org/mcp"  (must equal the /mcp URL exactly)
 curl -s https://stage.monroecountyemcomm.org/.well-known/oauth-authorization-server | jq .issuer
@@ -532,5 +528,4 @@ set -a; . /etc/mc-emcomm/app.env; set +a
 ```
 
 which revokes every connector token for every member (each reconnects through
-consent). Turning the connector off (`MC_EMCOMM_MCP_ENABLED=false`) makes every
-route 404 without touching stored tokens.
+consent).

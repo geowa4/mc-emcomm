@@ -28,11 +28,10 @@ defmodule McEmcommWeb.Router do
   end
 
   # The MCP connector and its OAuth authorization server (SPEC.md §28): JSON
-  # in, JSON out, no browser session, no CSRF. Every route 404s while
-  # MC_EMCOMM_MCP_ENABLED is off. No `:accepts` here: MCP clients send
-  # `application/json, text/event-stream` and the response is always JSON.
+  # in, JSON out, no browser session, no CSRF. Always on. No `:accepts` here:
+  # MCP clients send `application/json, text/event-stream` and the response is
+  # always JSON.
   pipeline :mcp_api do
-    plug McEmcommWeb.Plugs.MCPEnabled
     plug McEmcommWeb.Plugs.MCPCors
     plug McEmcommWeb.Plugs.MCPRateLimit, key: :ip
   end

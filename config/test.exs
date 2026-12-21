@@ -77,7 +77,6 @@ config :phoenix,
 # MCP connector: a generous per-minute limit so the suite never trips the
 # fixed-window limiter; McEmcommWeb.Plugs.MCPRateLimitTest lowers it itself.
 config :mc_emcomm, :mcp,
-  enabled: true,
   resource_url: "http://localhost:4002/mcp",
   issuer: "http://localhost:4002",
   access_token_ttl: 900,

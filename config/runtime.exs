@@ -49,8 +49,7 @@ config :mc_emcomm,
 
 # ## MCP connector (SPEC.md §28)
 #
-# MC_EMCOMM_MCP_ENABLED turns the connector on (defaults on in dev and test,
-# off in prod until an operator opts in). MC_EMCOMM_MCP_RESOURCE_URL is the
+# The connector is always on. MC_EMCOMM_MCP_RESOURCE_URL is the
 # canonical identifier of the MCP endpoint and the audience every access token
 # is bound to; MC_EMCOMM_OAUTH_ISSUER is the authorization server's issuer
 # URL. Both default to the public origin (PHX_HOST) in prod and to localhost
@@ -60,8 +59,6 @@ config :mc_emcomm,
 if config_env() != :test do
   # config/test.exs is authoritative for the suite; the environment is only
   # consulted in dev and prod.
-  mcp_default_enabled = if config_env() == :prod, do: "false", else: "true"
-
   mcp_origin =
     if config_env() == :prod,
       do: "https://" <> (System.get_env("PHX_HOST") || "example.com"),
@@ -75,7 +72,6 @@ if config_env() != :test do
   mcp_static_client_secret = System.get_env("MC_EMCOMM_MCP_STATIC_CLIENT_SECRET")
 
   config :mc_emcomm, :mcp,
-    enabled: System.get_env("MC_EMCOMM_MCP_ENABLED", mcp_default_enabled) in ~w(true 1),
     resource_url: System.get_env("MC_EMCOMM_MCP_RESOURCE_URL", mcp_origin <> "/mcp"),
     issuer: System.get_env("MC_EMCOMM_OAUTH_ISSUER", mcp_origin),
     access_token_ttl: mcp_env_int.("MC_EMCOMM_MCP_ACCESS_TOKEN_TTL", 900),
