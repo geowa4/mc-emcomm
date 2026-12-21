@@ -526,13 +526,13 @@ Content parity with the former site is required. Home (controller-rendered: hero
 
 Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator procedures (provisioning, git delivery, deploy, systemd units, Cloudflare Tunnel and DNS) are in DEPLOY.md; the following are requirements.
 
-**Database.** PostgreSQL 18 with PostGIS on the stage host (matching CI and local development). `DATABASE_URL` points at it. Credential rotation MUST use a `schema_admin` role (DEPLOY.md § Runbook).
+**Database.** DigitalOcean Managed PostgreSQL 18 with PostGIS (the same major version as CI and local development). The app connects as the `mc_emcomm` user (the database owner) to the cluster's private VPC host on port 25060; the droplet is the cluster's only trusted source. `DATABASE_URL` carries the credential and lives only in the stage environment file (`/etc/mc-emcomm/app.env`), never in the repository. The managed cluster accepts only TLS and Ecto ignores `?sslmode=`, so TLS is configured in `config/runtime.exs`: with `DATABASE_CA_CERT_FILE` set, the server certificate MUST be verified against that CA and the host name in `DATABASE_URL`; `DATABASE_SSL=true` (verification against the OS trust store) is only a fallback. The admin user (`doadmin`) is never given to the app. Credential rotation resets the `mc_emcomm` password and replaces `DATABASE_URL` (DEPLOY.md § Runbook, "Rotating the database credential").
 
 **Object storage.** A private S3-compatible bucket; credentials are supplied through the environment (`AWS_*`, `BUCKET_NAME`).
 
 **Container and release.** A multi-stage Dockerfile (hexpm/elixir 1.20.5-erlang-29.2 on Debian trixie; runner debian-slim, user `nobody`) builds the release; `GIT_SHA` build arg is exposed at `/healthz/version` and as the OTel `service.version`. Release `mc_emcomm` with `opentelemetry_exporter: :permanent` before `opentelemetry: :temporary`; `rel/overlays/bin/migrate` runs `McEmcomm.Release.migrate/0` as the release command, `bin/server` starts with `PHX_SERVER=true`.
 
-**Process supervision.** The app, the Cloudflare Tunnel (`cloudflared`), and PostgreSQL run as systemd units on the stage host. Readiness `GET /healthz/ready` and liveness `GET /healthz/live` are the health endpoints; the application MUST stay running continuously (the health probe, PromEx, the scrubber, and the APRS client are background processes). Metrics on `METRICS_PORT` (9091) are private and never published.
+**Process supervision.** The app and the Cloudflare Tunnel (`cloudflared`) run as systemd units on the stage host; there is no local PostgreSQL unit. Readiness `GET /healthz/ready` and liveness `GET /healthz/live` are the health endpoints; the application MUST stay running continuously (the health probe, PromEx, the scrubber, and the APRS client are background processes). Metrics on `METRICS_PORT` (9091) are private and never published.
 
 **Manual deployment only.** No CI workflow deploys. A stage deploy is a manual step (push to the stage bare repository, then the post-receive hook deploys, as documented in DEPLOY.md).
 
@@ -540,12 +540,16 @@ Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator pro
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `DATABASE_URL` | prod | — | Repo |
+| `DATABASE_URL` | prod | — | Repo (`ecto://mc_emcomm:PASSWORD@PRIVATE_HOST:25060/mc_emcomm_stage`, no `?sslmode=`) |
+| `DATABASE_CA_CERT_FILE` | prod (managed PostgreSQL) | unset | Cluster CA certificate; enables verified TLS to the database |
+| `DATABASE_SSL` | no | unset | `true`/`1` enables TLS verified against the OS trust store when no CA file is set |
+| `POOL_SIZE` | no | `10` | Repo connection pool size |
+| `ECTO_IPV6` | no | unset | `true`/`1` connects to the database over IPv6 |
 | `SECRET_KEY_BASE` | prod | — | Endpoint |
 | `PHX_HOST` | prod | `example.com` | Public origin for canonical/OG URLs, sitemap, emails |
 | `MC_EMCOMM_QR_BASE_URL` | no | `http://localhost:4000` | Origin encoded in QR codes; MUST match `PHX_HOST` |
 | `RESEND_API_KEY`, `MAIL_FROM`, `RESEND_WEBHOOK_SECRET` | prod | — | Outbound mail (Resend via Swoosh) and inbound signature |
-| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3` | prod | — | Tigris (§11); only `BUCKET_NAME` is enforced at boot, the key, secret, and region are read by `req_s3` itself, and `AWS_ENDPOINT_URL_S3` is also mirrored into the CSP |
+| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3` | prod | — | DigitalOcean Spaces (§11); only `BUCKET_NAME` is enforced at boot, the key, secret, and region are read by `req_s3` itself, and `AWS_ENDPOINT_URL_S3` is also mirrored into the CSP |
 | `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` | no | `90` | Retention scrub (§20) |
 | `MC_EMCOMM_MAP_TILE_URL` | no | OSM tile endpoint | Leaflet tiles and CSP `img-src` |
 | `MC_EMCOMM_NOMINATIM_USER_AGENT` | no | dev placeholder | §13 |
@@ -641,6 +645,7 @@ Changes after the initial implementation, in order, with the specification they 
 | 2026-11-30 | Nearest stations on the operation page fall back to members' home locations (`Members.nearest_members/2`) when no net is on the air for the operation | §9.12, §10, §32 |
 | 2026-11-30 | **Tactical call signs**: a station can go by a name such as SAG1 on a net, given at check-in, on the roster, or planned per member on the operation beforehand; it leads wherever the station is named, including nearest stations; two MCP write tools (`set_net_tactical_call_sign`, `set_op_tactical_call_sign`) | §7.17, §7.31, §9.12, §14, §28, §32, §33 |
 | 2026-11-30 | Specification audited against the code section by section: stale statements corrected (retention scrub, `cast/3` rule, seeds, admin members layout, login form, `noindex` list, MCP telemetry and tool hints, connector PII note), omissions filled (routes, flashes, limits, event names, component ids), and the defects the audit found recorded as open questions | throughout, §22, Appendix C |
+| 2026-12-20 | Deployment database requirements corrected to DigitalOcean Managed PostgreSQL: private host over verified TLS, no local PostgreSQL unit, rotation of the `mc_emcomm` credential (no `schema_admin` role); `DATABASE_CA_CERT_FILE`, `DATABASE_SSL`, `POOL_SIZE`, `ECTO_IPV6` added to the environment table | §16 |
 
 Two themes run through the history and are now requirements rather than afterthoughts: **authorization is enforced in the query and the context, not only in the template** (every security fix moved a check down a layer), and **every pointer-driven interaction has a keyboard and screen-reader equivalent** (§23).
 
