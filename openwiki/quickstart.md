@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -31,14 +31,14 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Quickstart
 
 ## What mc_emcomm is
 
-`mc_emcomm` is the website and member portal for **Monroe County EmComm**, a volunteer amateur-radio emergency-communications group (ARES/RACES) in Monroe County, NY. It is a single production-shaped Elixir 1.20.5 / Erlang OTP 29.2 application: Phoenix 1.8 with LiveView, Ecto on PostgreSQL 17 with PostGIS, served by Bandit. The stage instance runs on a DigitalOcean droplet (managed PostgreSQL, a Spaces bucket for files) behind a Cloudflare Tunnel and is deployed manually (`deploy/do/`, `DEPLOY.md`); the earlier Fly.io and Sprite deployments have been removed. There is no Node build for assets (esbuild and Tailwind run as Mix tools).
+`mc_emcomm` is the website and member portal for **Monroe County EmComm**, a volunteer amateur-radio emergency-communications group (ARES/RACES) in Monroe County, NY. It is a single production-shaped Elixir 1.20.5 / Erlang OTP 29.2 application: Phoenix 1.8 with LiveView, Ecto on PostgreSQL 18 with PostGIS, served by Bandit. The stage instance runs on a DigitalOcean droplet (managed PostgreSQL, a Spaces bucket for files) behind a Cloudflare Tunnel and is deployed manually (`deploy/do/`, `DEPLOY.md`); the earlier Fly.io and Sprite deployments have been removed. There is no Node build for assets (esbuild and Tailwind run as Mix tools).
 
 Three audiences use it, and the route tree in `lib/mc_emcomm_web/router.ex` is organised around them:
 
@@ -80,7 +80,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 
 ## Non-negotiable rules
 
-- **Schema changes are expand-contract.** Old and new code run against one database during a deploy (the stage `deploy/do/deploy.sh` migrates before restarting the running release): ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first. Prod migrates only via `McEmcomm.Release.migrate/0`. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
+- **Schema changes are expand-contract.** A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart (`deploy/do/deploy.sh`): ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first. Prod migrates only via `McEmcomm.Release.migrate/0`. The history is a single baseline migration (the pre-launch history was collapsed); databases from before the collapse are recreated, not upgraded. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
 - **Programmatic fields stay out of `cast/3`.** Fields such as `user_id` are set explicitly on the struct.
 - **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. TOTP codes are verified only in `UserSessionController.verify_two_factor/2`, never in a LiveView. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`; account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
 - **Webhook signatures are verified by hand** (Svix scheme) with no `svix` dependency; do not add one. See [Resend and Webhooks](integrations/resend-email-and-webhooks.md).
@@ -88,7 +88,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 - **HTTP client is `Req`** (never `:httpoison`, `:tesla`, `:httpc`).
 - **Secrets never get committed.** Runtime config comes from env vars in `config/runtime.exs`. Absolute URLs (emails, canonical links, sitemap, QR codes) derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, never the request.
 - **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period.
-- **Deploys are manual.** Merging to trunk ships nothing; an operator pushes to the stage droplet with `deploy/do/git-push.sh HOST`. No workflow may deploy automatically or reference Fly (`test/deploy_workflow_test.exs`), and `test/deploy_scripts_test.exs` lints the deploy scripts. The app must run continuously because the health probe, PromEx, scrubber and APRS client are in-process.
+- **Deploys are manual.** Merging to trunk ships nothing; an operator pushes to the stage droplet with `deploy/do/git-push.sh HOST`. No workflow may deploy automatically (`test/deploy_workflow_test.exs`), and `test/deploy_scripts_test.exs` lints the deploy scripts. The app must run continuously because the health probe, PromEx, scrubber and APRS client are in-process.
 - **Client IP.** Derive visitor addresses only through `McEmcommWeb.ClientIP`; it trusts `CF-Connecting-IP` only from a loopback peer (the tunnel). See [Security Hardening](concepts/security-hardening.md).
 - Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets. `mix sync` rebases the current branch onto origin's default branch and leaves a conflicting rebase in progress for you to resolve.
 

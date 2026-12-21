@@ -5,7 +5,7 @@ description: How a QR scan of an inventory asset becomes a sighting row across t
 tags: [sightings, assets, qr, geofence, postgis, attendance, retention, privacy]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -31,7 +31,7 @@ sources:
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Asset Inventory, QR Sightings and Geofence Attendance
@@ -71,7 +71,7 @@ Caption: the plug creates the row at HTTP time; the LiveView enriches it over th
 
 | Point | Trigger | Writer | Data |
 |---|---|---|---|
-| 0 | HTTP request, before the LiveView plug | `McEmcommWeb.Plugs.RecordSighting` → `Sightings.record_visit/2` | `user_id` (the logged-in account), `asset_id`, `session_token`, `visited_at`, remote IP, `fly-region`, raw user-agent, client-hint headers, `accept-language`, `referer` |
+| 0 | HTTP request, before the LiveView plug | `McEmcommWeb.Plugs.RecordSighting` → `Sightings.record_visit/2` | `user_id` (the logged-in account), `asset_id`, `session_token`, `visited_at`, remote IP, raw user-agent, client-hint headers, `accept-language`, `referer` |
 | 1a | Socket connect (`client_env` event from the `SightingClient` hook) | `Sightings.record_client_env/2` | `connected_at`, timezone, screen size, pixel ratio, languages, connection type, touch |
 | 1b | Browser Geolocation prompt resolves (`geolocation` or `geolocation_denied`) | `Sightings.record_geolocation/2` | `point` (PostGIS geometry), accuracy, altitude, heading, speed, `located_at`; or `geo_denied: true` with no point |
 | 2 | Form submit | `Sightings.submit/3` | `call_sign`, `note`, `claimed_responsibility`, `submitted_at`, plus server-resolved `member_id`, `operation_id`, `operation_location_id` |
@@ -82,7 +82,7 @@ Each point has its own changeset in `McEmcomm.Sightings.Sighting` (`visit_change
 
 The `:sighting` router pipeline runs, in order, `put_noindex_header` (an `x-robots-tag: noindex, nofollow` response header), `require_authenticated_user`, and `RecordSighting`, for the sighting route only. An anonymous scan therefore records nothing: it is redirected to `/users/log-in` with the path stored in `:user_return_to`, and the visit is recorded when the visitor returns logged in. Any logged-in account qualifies; membership is not required.
 
-The plug reads the client IP through `McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true)`: `cf-connecting-ip` only when the socket peer is loopback (the Cloudflare Tunnel's `cloudflared` on the stage host), then `fly-client-ip`, then the first `x-forwarded-for` entry, then `conn.remote_ip`. The `fly_region` column is still filled from the `fly-region` header, which is simply absent behind the tunnel. It writes **no row** and drops any sighting left in the session in two cases:
+The plug reads the client IP through `McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true)`: `cf-connecting-ip` only when the socket peer is loopback (the Cloudflare Tunnel's `cloudflared` on the stage host), then the first `x-forwarded-for` entry, then `conn.remote_ip`. There is no `fly-client-ip` fallback and no region column. It writes **no row** and drops any sighting left in the session in two cases:
 
 - the `public_id` matches no asset;
 - the asset is inactive.

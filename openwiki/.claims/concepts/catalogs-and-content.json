@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:67bd0f3e25cfa45e06a05720b309c39e2fba7fe351646563c26918fdf790f6ac",
+  "pageVersion": "sha256:a606b33259b9692a3d36f3439c613d24739d54a6883b20d1b5c747d26b4f4e21",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -39,7 +39,7 @@
       "statement": "`Members.list_positions/0` returns every leadership position ordered by `sort_order` with only approved holders preloaded, so unfilled positions still appear (rendered as Vacant on the About page); `holders: :all` includes non-approved holders for admin use.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L305-L325",
+          "resource": "repo://lib/mc_emcomm/members.ex#L303-L323",
           "version": "repo-lines-v1:sha256:b9c82f0f793830359d8fd9b0e898e11ed9e78be31fc930a017b2b2e130ac146a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YTliOGIzN2M1NGYzNWVkYzgyNDhlMDdiYmUyNGRiNjRiODljZjc0YmQ0MDhkY2QyODU4ODY3YTJkOTQ0OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZjY3ZjAyZDQ2MTkwMzg4OTM0MjgwNWM3OTYyZTczYjQ1NjQ5OGU2ZDI3NjFjZWVmY2FhOTgzMmI0MTU5MTMifQ"
         },
         {
@@ -198,7 +198,7 @@
         },
         {
           "resource": "repo://test/mc_emcomm_web/live/public_live/resources_test.exs",
-          "version": "repo-file-v1:sha256:25657a112dcdfd60c806151cc16c4f61f15db67646809174ce211248e5f782c4"
+          "version": "repo-file-v1:sha256:d00f30f6994f86b28df9b542152b3e9f4ac4fa7d2df946fe7152377027bf676d"
         }
       ]
     },
@@ -305,7 +305,7 @@
       "statement": "GPX waypoints from an operation attachment are only offered as locations: `Operations.import_gpx/1` returns them with usable names and `Operations.import_waypoints/3` adds the admin-chosen ones as operation locations (not default locations), skipping names the operation already uses so re-import adds nothing.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L848-L848",
+          "resource": "repo://SPEC.md#L853-L853",
           "version": "repo-lines-v1:sha256:1f1bc5925e0fae778315fecd0890c694dbc3917d32e4995a99b5d35a41e9de3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU0YWFjODc5OWU2OTQ1YWJiZDcxYTI4OGJhYTkwZjcyMmY2ODhlMGMxZTY4ZGI4NjA4Nzk5ZTVmMmMzMDViYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5OGEzYTBlNzNjMzRiMmE0YzIzNDY2ZDIxMzZhYWMwY2I4YTYwN2E2YTljMTM5ZDJlYzM0MDc4NGNjZjg0NCJ9"
         },
         {
@@ -334,7 +334,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-20T14:12:00.793Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-21T00:31:14.807Z"
   }
 }

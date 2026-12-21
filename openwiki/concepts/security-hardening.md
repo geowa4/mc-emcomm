@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
@@ -57,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm_web/client_ip_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Security Hardening and Invariants
@@ -160,9 +160,10 @@ flowchart LR
 `McEmcommWeb.ClientIP.from_conn/2` is the single place a visitor's address is derived. It feeds the sightings record (`RecordSighting`, with `forwarded_for?: true`) and the IP-keyed MCP/OAuth rate limiter (`MCPRateLimit`, default options). The order is:
 
 1. `CF-Connecting-IP`, but only when the socket peer is loopback (`127.0.0.0/8` or `::1`, see `ClientIP.loopback?/1`). On the stage host the Cloudflare Tunnel daemon (`cloudflared`) connects to the app over localhost, so a remote client, whose peer address is never loopback, cannot spoof this header.
-2. `Fly-Client-IP`, from any peer (kept for compatibility; nothing on the DigitalOcean stage sets it, and behind the tunnel step 1 wins).
-3. The first `X-Forwarded-For` address, only when the caller passes `forwarded_for?: true`. The rate limiter does not, so a client cannot choose its own rate-limit bucket with that header.
-4. The socket peer (`conn.remote_ip`).
+2. The first `X-Forwarded-For` address, only when the caller passes `forwarded_for?: true`. The rate limiter does not, so a client cannot choose its own rate-limit bucket with that header.
+3. The socket peer (`conn.remote_ip`).
+
+There is no `Fly-Client-IP` step: the app no longer runs on Fly.io, and a header any peer could set would let a client choose its own address.
 
 Blank header values fall through to the next source. `test/mc_emcomm_web/client_ip_test.exs` pins each step, including that a remote peer's `CF-Connecting-IP` is ignored. Do not trust a new proxy header without the same peer check.
 

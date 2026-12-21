@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5bea823fd687ccd6ed1f1b7d44e5bead7c62780d7571776ce51c29645dc954c3",
+  "pageVersion": "sha256:9c1648659778a77f9452fc4bef31f0324171bb3d56c1e7bd54589c758d076c7e",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
-      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2, uses a postgis/postgis:17-3.5 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md/GEMINI.md @AGENTS.md bridge check, usage_rules.sync --check, and mix test --cover.",
+      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2, uses a postgis/postgis:18-3.7 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md/GEMINI.md @AGENTS.md bridge check, usage_rules.sync --check, and mix test --cover.",
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml#L1-L58",
-          "version": "repo-lines-v1:sha256:680b33ebb814c3addeb4d97830b57ccaf24b7d0296a6fb31cafd26e8698d2b73:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
+          "version": "repo-lines-v1:sha256:f01f7028bc8c903560e3d7ac7718e900572654ccc20c8f11e8af04f95c5d28fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
         }
       ]
     },
@@ -155,7 +155,7 @@
           "version": "repo-lines-v1:sha256:da72574e479d871731bb8f0249f68e641ce4db2be49b0854425b326bab2bcf40:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZTIzZDhlN2FhZjA2ZjhhMGY5ZGM1NWYxNWY4YWEyN2JlMDU1NzY4NWEwYmI2MThkZTRiY2MxZGE0ZDVjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBiYzJlYWU1YWI1NWNjOWMwYTY2NGViOWM3MjQ3YWY4N2I4MmQzZmVkZDI0MjBiMGY4OTY3MTU3NTI3NTlhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJkZWY1MWM5YTUxYjliMjdlZDBlNDFjNDZiOTlhNGVjMmI4OGI0MDg2YTcxMWRkMWZhYTIwYjA3NTliMzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzZlMjk2OTc2MGYwNmMyMTM0MmVmOTQ5ZTAzZTRiNWIwOGVhMGYxYTQwMjc2NjMyY2MyNmIzYjgwMzVhYjk3NSJ9"
         },
         {
-          "resource": "repo://AGENTS.md#L645-L662",
+          "resource": "repo://AGENTS.md#L646-L663",
           "version": "repo-lines-v1:sha256:a682fc75ed90792dab1c119227e963c0c24383eda2669d75e5adba684dd41550:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZmQyMmU4NTJhY2NiMzVlOWI2Y2E2Y2Q3MTY4ZjZjOWQ2NmQwMWIzMjBjZjhkY2Q0OGUwNTIwOGE4ZWExNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZTNiNGY1YzQ5MWE4NWVkNWFiZGFiMzRlNjQzZDhhNmEzMzMxZjRjZmY1OWVmYzFmMzI4NzdjZGViOGFhODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -256,11 +256,11 @@
     },
     {
       "id": "claim_30cfa3d211a94c8da038e501a283d0e6",
-      "statement": "There is no deploy workflow; test/deploy_workflow_test.exs fails if any .github/workflows/*.yml contains flyctl, FLY_APP, FLY_API_TOKEN, fly.toml, fly.dev or dev.monroecountyemcomm.org, or if a deploy*.yml workflow triggers on push, workflow_run or schedule.",
+      "statement": "There is no deploy workflow; test/deploy_workflow_test.exs fails only if a deploy*.yml workflow triggers on push, workflow_run or schedule, so any future deploy workflow must be manual.",
       "evidence": [
         {
-          "resource": "repo://test/deploy_workflow_test.exs#L1-L27",
-          "version": "repo-lines-v1:sha256:e83d47bf106121728645ef725e019a0fd55a82675e02b09ea540579f59dcb684:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNTE4NzIzYzA5ZWEwY2RlNWI3YTNkMDRjNTk1ZDYyNmZjOWJmMjU0ZGViZGRmNGZkYTk3MTFiMjExNjU3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://test/deploy_workflow_test.exs#L1-L16",
+          "version": "repo-lines-v1:sha256:ab4c7952c93bdf8aadb34649affe259025dadff0d9902bd6605f29a634f89f71:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNTE4NzIzYzA5ZWEwY2RlNWI3YTNkMDRjNTk1ZDYyNmZjOWJmMjU0ZGViZGRmNGZkYTk3MTFiMjExNjU3ZWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -269,7 +269,7 @@
       "statement": "Stage deploys are manual only: an operator pushes a commit to the droplet's bare repository with deploy/do/git-push.sh, and no CI workflow deploys.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L18-L20",
+          "resource": "repo://DEPLOY.md#L19-L21",
           "version": "repo-lines-v1:sha256:ba5b1fb65c28a65ef260d00d55021d9a77be09c02239ebc8dc18914c556d0fee:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWZjNGJiMWIzODliMWZiZjg5MWY2MTBiOWI1NDFjOTBlNjU3Njc1OTZmZjU0ZTU5YmJiZTk1M2QzZGVlMDY3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWI0ZjU5Y2ZhOGIyOTEyYWE4NjZlMTIxYTRlMzBiZDc1YjM3MDYxN2UzNGQ0ZDk3MDM4MTU4YmQ1NDNhMTY0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjBkYTE5NzMwYWIzMGE3YjJkYTFjMjJkNGZlMWNhNmNkZTE1YjhmMzE0NTVmODBhY2Y0Y2M0MDEwNGQ1MGMyZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmFhYTk1Y2Q2YjA2ZmJhMmYzYjFjODBhYzM0NDg4MWRkMGVkYjBkMTM5MTNhYTBlNGQxOTNjMmNlMzE1YTdhMSJ9"
         },
         {
@@ -280,17 +280,17 @@
     },
     {
       "id": "claim_e99c40c578c2471fbe5c41e6df48643c",
-      "statement": "test/deploy_scripts_test.exs lints the DigitalOcean deploy scripts: exactly four executable scripts that pass bash -n (and shellcheck when installed), provision.sh sizing and extensions, systemd units reading the root env files without a local postgresql dependency, and the absence of deploy/sprite.",
+      "statement": "test/deploy_scripts_test.exs lints the DigitalOcean deploy scripts: exactly four executable scripts that pass bash -n (and shellcheck when installed), provision.sh sizing and extensions, and systemd units reading the root env files with no local postgresql dependency.",
       "evidence": [
         {
-          "resource": "repo://test/deploy_scripts_test.exs#L1-L50",
-          "version": "repo-lines-v1:sha256:305cc558c45839ba05fa4fe42fde3b8310b6be7179e1784316bbdd23e5c1599a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhODE2YWVhOWEwOTkzNjU1MmI2YzA0N2MxOWJkYWIwOTA3NjJjODVjMTYwYWRjMTRhNzk1NWMzMjc4OGMwMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://test/deploy_scripts_test.exs#L1-L46",
+          "version": "repo-lines-v1:sha256:7089ced79273596547a9e045c17dba0d66301f9926f4930971261b1fe3fac711:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhODE2YWVhOWEwOTkzNjU1MmI2YzA0N2MxOWJkYWIwOTA3NjJjODVjMTYwYWRjMTRhNzk1NWMzMjc4OGMwMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-20T23:50:05.766Z"
+    "at": "2026-12-21T00:31:14.807Z"
   }
 }

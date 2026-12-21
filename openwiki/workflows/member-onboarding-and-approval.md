@@ -5,7 +5,7 @@ description: End-to-end trace of how a visitor registers, confirms their email t
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -43,8 +43,8 @@ sources:
     resource: repo://lib/mc_emcomm/members/membership_audit.ex
   - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
-  - id: openwiki-source-e8e7bc06b6ca32c016c55dcc
-    resource: repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs
+  - id: openwiki-source-576ccf87137431d982546b3e
+    resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-a181d4cb6e2d594e0edc387f
     resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-850a1c73d2ccd98a22ae6e83

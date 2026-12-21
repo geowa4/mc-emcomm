@@ -5,7 +5,7 @@ description: End-to-end trace of a QR scan on /a/:public_id/s through the login 
 tags: [sightings, qr, geofencing, attendance, liveview, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js
@@ -27,7 +27,7 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Workflow: QR Scan to Attendance
@@ -86,8 +86,7 @@ The route `live "/a/:public_id/s", SightingLive.Show` sits in its own scope. Tha
 2. If the asset is missing or retired (`active: false`), it writes no row. It also deletes `sighting_id` and `sighting_session_token` from the session. This stops the LiveView falling back to a sighting left over from a previous scan.
 3. Otherwise it generates a 24-byte random `session_token` and calls `Sightings.record_visit/2` with the logged-in user. The row stores:
    - `user_id`, set on the struct from that user and never cast from attributes;
-   - `remote_ip`, from `McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true)`: `cf-connecting-ip` only when the socket peer is loopback (the stage's Cloudflare Tunnel daemon), then `fly-client-ip`, then the first `x-forwarded-for` entry, then `conn.remote_ip`;
-   - `fly-region`;
+   - `remote_ip`, from `McEmcommWeb.ClientIP.from_conn(conn, forwarded_for?: true)`: `cf-connecting-ip` only when the socket peer is loopback (the stage's Cloudflare Tunnel daemon), then the first `x-forwarded-for` entry, then `conn.remote_ip`;
    - `user-agent`, the `sec-ch-ua*` client hints, `accept-language` and `referer`, all stored raw. Nothing parses the user agent and there are no browser, OS or device columns.
 4. It stores `sighting_id` and `sighting_session_token` in the plug session. Both the disconnected and the connected LiveView mounts receive that session.
 

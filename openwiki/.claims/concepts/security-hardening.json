@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4d452dd2889f24d9ef9afa75392972421031c82d3a25d9d0acbab7f478f7d7f0",
+  "pageVersion": "sha256:8a42fb5f0c8bca3ce1a7968abff57ca36cd12c024ce3e7d22c63ef0600da0996",
   "claims": [
     {
       "id": "claim_65bcc78dbd974c2ea95788d1a32d45a3",
@@ -85,7 +85,7 @@
       "statement": "Programmatically set fields such as user_id must not appear in cast/3; for sightings, verified is admin-only and written via Sightings.verify/2 using Ecto.Changeset.change rather than cast.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L36-L52",
+          "resource": "repo://AGENTS.md#L37-L53",
           "version": "repo-lines-v1:sha256:b6548c611746aeafab487794dbdf3df0c52304ecd48713c3c1e631b3521df6a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODRjYjEzZThiNGI1YTQ4OGQzNDg4NzBlZTEwMDRlNDIzYTRjOTBiMDc3NGQ5YzMwMTFkYWEyNjQxYTM2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5MzI2ZGEwZDU5ODNjNGZmZmQ0OTU3ZjRmZjJlZTViYjhmMDE3YzAzMmFkMmQ4ZjY5YWYwNmM2ZjI2NTYzYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmZDAxMWNjMDBiYWQ3MTYxN2FjMTA0MDgwYWMwYTVjM2JkMDAxM2Y4ZjUyYjhmZjczYzE2YjFhYjZlZTA0MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2Y2FjNWI3ZTU0NWUzMmY2NGI1YThhNWM2OWE2ZWM2MGQ3NTE4NGM0MjA5ODQyNjAyOTFlZDRhMmRmODZlNzIifQ"
         },
         {
@@ -93,7 +93,7 @@
           "version": "repo-lines-v1:sha256:ef5b7fee2a1da65819735a4976ba6930f0a3ae2c983c96b2008136bdf8a543df:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGVkZjEyNDFjYWEyMTdlZmJiY2JiZTcxZDYyYTQ0MmZhMTRhZGE2MWQ4ZDhmNzI2OGMzYTQzMjU1NDJkMzY0MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJmYWI5YjRjMGViZWEzYjJlYzRkZmE2NzI1MWI4NTliYzM4MTY4MGU3MThmZDYyM2Y5ZDE1NGUzZTQ0NTc2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVmOGIwYjlhZDNlNGY4NWRlZTFhMmFhODU0ODVhNjZmYzMxMGYyNzZmZmNhNTYzNmFiODdhZTBlZDhjMGU3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmM1ZGMyYjZhODI2ZTBjMTJiNjg5ODI4YzNkNWRmNGExMmNiY2M3M2YxYjBiZTczNDc3MjcwNzQ1MDUzMmQ1MiJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L91-L101",
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L90-L100",
           "version": "repo-lines-v1:sha256:bd0572d8c5a6ac16314bd9e6e9c4b8a3eadfe86a0ebbbfcc7ff6161116e56436:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhY2RkYWEyMzIxYTFmZDU2ZTUxYmVjN2M0MDJiMWY3MGMwYzk1NGU3ZmJiMmY1MDhjODNhZDBmM2RmZmNlM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkNDc2MDIxZWNiZTA5YjUyMzBiMDk5MjA3NmY5ZDFlOTA5NTdiMDczMTRhZDI1OGE2MGZhMDBkYjdkMzgzMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MmNiMzc5OGNhZDVlYjRiZjEyNmUzNTk1ZDkzOGUyNzQ3YTQ1NGIwMzkyY2JkZDIyODUwM2E4OGQ4OTM4YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMWRiYzM0ZTUwMjA4MDVlZTllOGQ5ZGIzYzI5MWJkMDA3YzJiY2VhNjk0MTBhZWE5OWI5ZDRkMmQ5YmExODEifQ"
         }
       ]
@@ -103,7 +103,7 @@
       "statement": "Resend webhooks are verified manually (no svix dependency): headers svix-id/timestamp/signature, HMAC-SHA256 over id.timestamp.rawbody with the whsec_-stripped base64 key, only v1-tagged signatures compared in constant time, a ±300s timestamp tolerance, and any failure yields 401 and halt; the raw body is captured by CacheRawBody only for /webhooks paths.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L106-L123",
+          "resource": "repo://CONTRIBUTING.md#L111-L128",
           "version": "repo-lines-v1:sha256:7b9ac302a84df3c0c611f17581cc195277b1897102b1f29e2c789df9d74f576d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTExODZiNzc5N2Q4YWQ4NDBkYzQ2OGIzNDE4M2FjNTQ1NGUzMzMxNmQ0Yjk5OTNlNTNmZWQzNzRmOTJiODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliNDg0MDI2MGQ0NWQ1NjI1M2IzZTQ1MjJjY2Q2NjgyMWY4NmY4MzllZjJhYzA0ODllODJjYzExOGFhMDJlMjkifQ"
         },
         {
@@ -159,7 +159,7 @@
       "statement": "AGENTS.md declares auth invariants not to be weakened: login required at magic-link confirmation; TOTP codes verified and sessions minted only in UserSessionController.verify_two_factor/2 with hashed single-use recovery codes and a secret-free :pending_two_factor; users looked up via Accounts.get_user_by_email/1; the emailed email-claim link works only from the requester's session, the add-email form is enumeration-safe, and 2FA accounts are never merged.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L36-L62",
+          "resource": "repo://AGENTS.md#L37-L63",
           "version": "repo-lines-v1:sha256:f10d2566e3967bc7eec9db3ca25c946b7352bde661e7165acf90e5fc66efbb5d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4ODRjYjEzZThiNGI1YTQ4OGQzNDg4NzBlZTEwMDRlNDIzYTRjOTBiMDc3NGQ5YzMwMTFkYWEyNjQxYTM2MmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmZDAxMWNjMDBiYWQ3MTYxN2FjMTA0MDgwYWMwYTVjM2JkMDAxM2Y4ZjUyYjhmZjczYzE2YjFhYjZlZTA0MGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ZGRlYWJmMTJjMzcwZWQ1MjZkZDVmM2RiYTZlMTQ2MzYxZjE4MjllNzE5NDg1ZTU2ZWQyY2QxZTUwN2VjMDUifQ"
         },
         {
@@ -183,7 +183,7 @@
       "statement": "MCP/OAuth rules: hand-rolled on Plug/Phoenix with no MCP/OAuth framework, only MCP revision 2026-07-28 without legacy fallback, tools re-check Accounts.Scope per call, and tokens/codes/client secrets/PKCE verifiers are never logged or returned and are stored SHA-256-hashed.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L64-L80",
+          "resource": "repo://AGENTS.md#L65-L81",
           "version": "repo-lines-v1:sha256:0e076e32b9b169a6e847dc8c86ff59acc19373be2b8ca1451694aada3bd35a47:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNWMyMzhjNjcxN2ZlMjJlYWViM2Y4ODJiMDEyODE5Y2UzNmQ4ZjBhMzFmNDk0OTdmYWU0YWYwZDdhMDg1MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYjMyMmM3ZTQzZDIyMDM2MTg1ZThkNTdjMTMxYjk3YWJmODFmM2VhZTA5YzE5ZTM2ZDYyNGEzNTRkZTIxY2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMDYyYTUyOWQyMjVkYTMwYzU4ZmUyY2JlYTIzNTkxNzM4NzZiYjcyYTcwMzllOTlmNDdmNjA3NjIyYmVjMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmMDQ2MmI4MzlkOTFhMzdjYTVkZDA3YTRiYWZmYjEwZmEyNDFkODlmODY2ZjI2ODQyZmFiY2U5NzRmYjc4ZDkifQ"
         }
       ]
@@ -217,22 +217,22 @@
           "version": "repo-lines-v1:sha256:f8d5bf0c119669054e3c3cb3a224e509f84cddfc398538175e1ebfdea952db87:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NlNzI1YTIwYTE5ZDZjMjNkOGFiNTllYTc0NzAzMTY5OThjMWE0NTMxYzEzYmIyM2Q2NmVlZjgyNmEwMjk5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzRkZjZjYjQwOTQ3ODk1ZTZiMTA3MzEyZWI5ZGM0YzU1NjM2YWUwOWRkNTY5ZDY4MGM5YzUzMzJhYmRjM2VmOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2JlYWNmZGZmZjc3YWYwYTljMjBkMzRiNmRhN2ExZTI5NTc0OWQxYWQ5MGZiMTFjOWQ5ZDVmZjU0YWNlNzNkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk0MTZlMDlmNzhiYTMxNmMwMzI1NjgyMTNiODU1ZWU3NTZlNDE1NjVkOTE4ZjA5NTE5YzgxZmQ2MjBmNDA2MCJ9"
         },
         {
-          "resource": "repo://AGENTS.md#L36-L40",
+          "resource": "repo://AGENTS.md#L37-L41",
           "version": "repo-lines-v1:sha256:b279a7548aa94c467178edef3db4b0b6279b8f664013b07a8571d1796e3b2dcc:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg4NGNiMTNlOGI0YjVhNDg4ZDM0ODg3MGVlMTAwNGU0MjNhNGM5MGIwNzc0ZDljMzAxMWRhYTI2NDFhMzYyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmEzMTMwMzcyMTEzM2FlOWE3OGYzZTc1NDAyN2UwYzg3ZTBmNTVjNTgwMzQwNjllNmM5NGI2NmE2MzBlN2E2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWZkMDExY2MwMGJhZDcxNjE3YWMxMDQwODBhYzBhNWMzYmQwMDEzZjhmNTJiOGZmNzNjMTZiMWFiNmVlMDQwYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk5MDQ2NTg2NTIzOTJlNmRmMGZiZWJiMGQxMGM1NTM5ZmIxOTMzMWE3MTI4ZjlkNzJhZThhN2M3ZDIxMmRhYyJ9"
         }
       ]
     },
     {
       "id": "claim_1712135b38f749f6a00959f2f62e2897",
-      "statement": "McEmcommWeb.ClientIP trusts CF-Connecting-IP only when the socket peer is loopback (IPv4 127/8 or IPv6 ::1), so a remote client cannot spoof it; otherwise it falls back to Fly-Client-IP, then the first X-Forwarded-For address only when forwarded_for? is true, then the socket peer, skipping blank values.",
+      "statement": "McEmcommWeb.ClientIP trusts CF-Connecting-IP only when the socket peer is loopback (IPv4 127/8 or IPv6 ::1), so a remote client cannot spoof it; otherwise it falls back to the first X-Forwarded-For address only when forwarded_for? is true, then the socket peer, skipping blank values; there is no Fly-Client-IP step.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/client_ip.ex#L1-L56",
-          "version": "repo-lines-v1:sha256:04869bfcabb39f442da6e02789dcb595d129076f24946dfe98e6d9e1742aaf98:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYTI4Y2RiYzVjMDgzMzBlYjMzYzIzZWNhNzAzOWFhNmU3ZDBkZDcxZjA5ZjllOTM4NGUyMTJhMzYxNTljMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm_web/client_ip.ex#L1-L55",
+          "version": "repo-lines-v1:sha256:aa18d6c63d8d7348b2b78ac6b7733743aabd0f78e0fe0d3d6aa7b038b8b44633:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhYTI4Y2RiYzVjMDgzMzBlYjMzYzIzZWNhNzAzOWFhNmU3ZDBkZDcxZjA5ZjllOTM4NGUyMTJhMzYxNTljMzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/client_ip_test.exs#L14-L71",
-          "version": "repo-lines-v1:sha256:a795007abad0162f1f64c0ca517c2f3b04141ff5ec22632b5af068428bef084f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmODk3MWRhZTRlY2JmODVlMmZmMzE2YTYwZjhmNzgxNTk5MWE1ZmE1YjQ1ZmMzYWQ2NGJmNDYwMDUxNzE3ZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YjI3YTEwNjQyNzVmYTA5OWM1NjFkMGQ2YmU1ZjRmYmY0OTVmOTY1ZjAxODM1MzU5MTAxNzJhMmU3OWNhYmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://test/mc_emcomm_web/client_ip_test.exs#L1-L56",
+          "version": "repo-lines-v1:sha256:b0e0cd997e659074b8d9268c4fc240bbbb06ae28456e8a6a6ad705b76935190c:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNjFjOGVlNjk1NmE4MDU1YTlhNjBmYTk1YzNhYWUzNzA2NWVlYWE5MjFiNWY2ZmIxNThmOTEyNTA3NWNlYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -267,6 +267,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-20T23:50:05.766Z"
+    "at": "2026-12-21T00:31:14.807Z"
   }
 }

@@ -5,7 +5,7 @@ description: How McEmcomm keeps one receive-only APRS-IS TCP connection, includi
 tags: [aprs, aprs-is, tcp, genserver, net-logger, configuration, reconnect, testing]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,7 +37,7 @@ sources:
     resource: repo://test/mc_emcomm/aprs/client_test.exs
   - id: openwiki-source-c445b1cac273290deae40632
     resource: repo://test/mc_emcomm/net_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # APRS-IS Integration
@@ -79,7 +79,7 @@ generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
 
 The client is started by the supervision tree in `lib/mc_emcomm/application.ex`, unless `:start_aprs_client` is false (`config/test.exs` sets it false). It runs as an ordinary in-process child, so the app must stay running continuously (`SPEC.md` §16 lists the APRS client among the background processes that require it). On the Sprite stage the release runs as the systemd unit `app.service` with `Restart=always`, enabled at boot. If the app were stopped, no packets would arrive and no check-ins or pin moves could be recorded.
 
-If two instances ever run at once (the module doc still describes a blue-green overlap; the single-node stage deploy instead restarts in place), both receive the same packets. `record_aprs_position/1` is idempotent: it handles each net in its own transaction under a row lock on the session. Two instances, or a packet racing `end_session/1`, converge on one row and never revive an ended net.
+The same position report can arrive more than once (a late digipeated copy, a beacon repeated unchanged). `record_aprs_position/1` is idempotent: it handles each net in its own transaction under a row lock on the session, so a repeat only rewrites the point already recorded, and a repeated packet or one racing `end_session/1` converges on one row and never revives an ended net. The single-node stage deploy restarts in place, so two app instances do not normally receive packets side by side.
 
 ## What the filter contains
 

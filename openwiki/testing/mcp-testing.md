@@ -5,7 +5,7 @@ description: How the MCP connector and its OAuth server are tested - the layered
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
@@ -51,7 +51,7 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -179,7 +179,7 @@ When adding a tool, the sweeps pick it up automatically; add a focused describe 
 ## Rate limiter
 
 - `rate_limiter_test.exs` (async, pure) calls `RateLimiter.check(key, limit, now_ms)` with an explicit clock and a unique key. It shows a fixed 60 s window: with limit 2, the third call in the window returns `{:error, retry_after}` in whole seconds (58 at +2 s, 1 at +59.5 s), a new window starts clean, and distinct keys are independent.
-- `mcp_rate_limit_test.exs` is `async: false`: it lowers `:rate_limit` to 2, calls `RateLimiter.reset/0` before and after, then hits `/.well-known/oauth-authorization-server`. The third request from one address is 429 `rate_limited` with `Retry-After` between 1 and 60; a different `fly-client-ip` header has its own budget (the plug keys by `McEmcommWeb.ClientIP.from_conn/1`, which reads `Fly-Client-IP` from any peer when no loopback-only `CF-Connecting-IP` applies). The address-resolution rules themselves, including the loopback check for `CF-Connecting-IP`, are covered by `test/mc_emcomm_web/client_ip_test.exs`. It exercises only the IP-keyed OAuth endpoints; the token-keyed `/mcp` path is not covered by a dedicated test.
+- `mcp_rate_limit_test.exs` is `async: false`: it lowers `:rate_limit` to 2, calls `RateLimiter.reset/0` before and after, then hits `/.well-known/oauth-authorization-server`. The third request from one address is 429 `rate_limited` with `Retry-After` between 1 and 60; a request carrying a different `cf-connecting-ip` header has its own budget (the plug keys by `McEmcommWeb.ClientIP.from_conn/1`, and the test conn's peer is loopback, so the header is trusted as it would be from `cloudflared`). The address-resolution rules themselves, including the loopback check for `CF-Connecting-IP`, are covered by `test/mc_emcomm_web/client_ip_test.exs`. It exercises only the IP-keyed OAuth endpoints; the token-keyed `/mcp` path is not covered by a dedicated test.
 
 ## Telemetry tests
 

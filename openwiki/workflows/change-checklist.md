@@ -5,7 +5,7 @@ description: End-to-end checklist for an agent or contributor changing this repo
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
@@ -29,7 +29,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Making a Change: Checklist
@@ -126,7 +126,7 @@ There are three layers, each a superset of the previous. Do not treat a green `p
 | `.githooks/pre-commit` | `git commit`, if hooks enabled | `mix format --check-formatted` and `mix credo --strict` only. No compile and no tests |
 | `mix precommit` | Run by hand when done | format check, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `test` |
 | `mix prepush` (`prepush.ci`) | `.githooks/pre-push`, or by hand | `deps.get`, `audit`, format check, unused-deps check, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, CLAUDE.md/GEMINI.md bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer (in `MIX_ENV=dev`) |
-| CI `test` job | push to `main` or `trunk`, and every pull request | The same list as `prepush.ci`, up to `test --cover`, on Ubuntu with a `postgis/postgis:17-3.5` service |
+| CI `test` job | push to `main` or `trunk`, and every pull request | The same list as `prepush.ci`, up to `test --cover`, on Ubuntu with a `postgis/postgis:18-3.7` service |
 | CI `dialyzer` job | same triggers | `mix dialyzer --format github` in `MIX_ENV=dev` with PLTs cached under `priv/plts` |
 
 Key differences:
@@ -135,7 +135,7 @@ Key differences:
 - `precommit` runs tests but skips the audits, sobelow, both drift guards, coverage enforcement and dialyzer. `prepush` adds them, so it is the full local CI mirror.
 - The `prepush` entry point re-executes `prepush.ci` under `ulimit -n 10240` when the shell's open-file limit is lower. macOS defaults to 256 and the combined run would fail with `:emfile`. Run `mix prepush`, never `mix prepush.ci` directly.
 - `prepush.ci` is hand-maintained to mirror `.github/workflows/ci.yml`. `mix.exs` says "Keep in sync with the workflow", so if you add, remove or reorder a CI step, edit both. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md) for the workflow, the deployment lint and coverage configuration.
-- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a workflow that deploys on `push`, `workflow_run` or `schedule`, or that mentions Fly: `test/deploy_workflow_test.exs` fails on either. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together.
+- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a `deploy*.yml` workflow that triggers on `push`, `workflow_run` or `schedule`: `test/deploy_workflow_test.exs` fails on it. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together.
 
 ## 7. The CLAUDE.md / GEMINI.md bridge check
 

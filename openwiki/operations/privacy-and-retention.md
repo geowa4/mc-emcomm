@@ -5,7 +5,7 @@ description: How member PII and sighting telemetry (recorded against the authent
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,12 +37,6 @@ sources:
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
-  - id: openwiki-source-0fa352ea82da8a08e44121e4
-    resource: repo://priv/repo/migrations/20260908185657_create_operation_rsvps.exs
-  - id: openwiki-source-e8e7bc06b6ca32c016c55dcc
-    resource: repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs
-  - id: openwiki-source-e6927223de2c28ec0bfbe2c9
-    resource: repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-850a1c73d2ccd98a22ae6e83
@@ -53,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Privacy and Retention
@@ -80,9 +74,9 @@ The rule that member PII never renders on public routes is a hard invariant (SPE
 
 A sighting is built up across three update points (HTTP visit, socket connect/geolocation, form submit). The visit and geolocation steps capture `remote_ip`, `user_agent`, the `sec_ch_ua*` client hints, `accept_language`, `referer`, and the geolocation group (`point`, `accuracy`, `altitude`, `heading`, `speed`). Those are admin-only.
 
-**Who made the sighting.** The sighting page is behind login, so `Sightings.record_visit/2` takes the authenticated `%User{}` and sets `sightings.user_id` itself; `Sighting.visit_changeset/2` does not cast `user_id`, so a request cannot choose it. An anonymous scan is redirected to log in and records nothing. The `user_id` foreign key is `on_delete: :nilify_all` (migration `20261129210509_record_user_on_sightings`), so the column is null only for rows that predate the login requirement or whose account was later deleted. It is identity data: it appears in the admin view (`preload([:user, :member])`) and is not in the member projection.
+**Who made the sighting.** The sighting page is behind login, so `Sightings.record_visit/2` takes the authenticated `%User{}` and sets `sightings.user_id` itself; `Sighting.visit_changeset/2` does not cast `user_id`, so a request cannot choose it. An anonymous scan is redirected to log in and records nothing. The `user_id` foreign key is `on_delete: :nilify_all` (baseline migration `20260831000000_create_initial_schema`), so the column is null only for rows that predate the login requirement or whose account was later deleted. It is identity data: it appears in the admin view (`preload([:user, :member])`) and is not in the member projection.
 
-**No user-agent parsing.** `user_agent` and the `sec_ch_ua*` hints are stored raw and never parsed. The same migration dropped the previously derived browser/OS/device columns, and the `ua_inspector` dependency and crawler detection were removed (SPEC.md §7.11, §9.1). There is nothing derived from the user agent to scrub or to keep, so retention only has to null the raw columns. A typed call sign on the sighting form is display text and never links a member; `member_id` comes from the logged-in account's own profile.
+**No user-agent parsing.** `user_agent` and the `sec_ch_ua*` hints are stored raw and never parsed. The schema has no derived browser/OS/device columns (the baseline creates none), and the `ua_inspector` dependency and crawler detection were removed (SPEC.md §7.11, §9.1). There is nothing derived from the user agent to scrub or to keep, so retention only has to null the raw columns. A typed call sign on the sighting form is display text and never links a member; `member_id` comes from the logged-in account's own profile.
 
 `McEmcomm.Sightings` exposes two projections:
 
@@ -112,7 +106,7 @@ Caption: one hourly scrub cycle of `McEmcomm.RetentionScrubber`.
 
 **What gets scrubbed.** `scrub_before/1` loads sightings with `visited_at < cutoff` and `scrubbed_at` null, and applies `Sighting.scrub_changeset/1` to each row individually. The changeset nulls `remote_ip`, `user_agent`, `sec_ch_ua`, `sec_ch_ua_platform`, `sec_ch_ua_mobile`, `accept_language`, `referer`, `point`, `accuracy`, `altitude`, `heading`, `speed`, and stamps `scrubbed_at`. It intentionally keeps:
 
-- `user_id` (the account that made the scan; the sighting page requires login), `session_token` and `fly_region`,
+- `user_id` (the account that made the scan; the sighting page requires login), and `session_token`,
 - the client environment (timezone, screen, languages, connection type, touch),
 - `geo_denied` and all timestamps (`visited_at`, `connected_at`, `located_at`),
 - the whole submission group (call sign, note, claimed responsibility, verified, member/operation links).
@@ -149,8 +143,8 @@ Step by step:
 1. **Read the file keys first.** `delete_member/1` loads the member's course and certification records before the delete, because the cascade removes them. Their `evidence_key`, `task_book_key` and `certificate_key` values are kept for step 3.
 2. **Delete the `members` row** with `no_assoc_constraint(:started_net_sessions)`. `net_sessions.started_by_member_id` is `on_delete: :nothing`, so a member who started any net cannot be deleted: the function returns `{:error, :has_started_net_sessions}` and keeps net history intact. Any other changeset failure is returned as `{:error, changeset}`.
 3. **Purge uploads after a successful delete.** Only when step 2 succeeds, the kept keys go to `Storage.delete_unreferenced/3` with no remaining records, which calls `McEmcomm.Storage.delete_object/1` (a presigned DELETE against the S3-compatible bucket, DigitalOcean Spaces on stage) for each key. Nothing is deleted when the row delete is refused.
-4. **Database FKs do the rest** (initial migration `20260831000000_create_initial_schema.exs`):
-   - `delete_all`: `membership_audit` rows about the member, `member_positions`, member capability/course/certification join rows, `operation_attendance`, and (later migrations) `operation_rsvps` and the member's planned `operation_tactical_call_signs`.
+4. **Database FKs do the rest** (baseline migration `20260831000000_create_initial_schema.exs`):
+   - `delete_all`: `membership_audit` rows about the member, `member_positions`, member capability/course/certification join rows, `operation_attendance`, `operation_rsvps` and the member's planned `operation_tactical_call_signs`.
    - `nilify_all`: `sightings.member_id` (the sighting and its submitted call sign remain; `sightings.user_id` is unaffected because the account stays), `net_checkins.member_id` (the `call_sign` and `tactical_call_sign` text remain), and `net_sessions.net_control_member_id` (net control is vacated).
 5. **The `users` account is untouched.** `membership_audit.actor_user_id` is `on_delete: :nothing` and must keep resolving for audit rows the person wrote about *other* members.
 

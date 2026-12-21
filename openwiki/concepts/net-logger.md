@@ -4,8 +4,8 @@ title: Net Logger and APRS Check-ins
 description: How net sessions, check-ins with location snapshots and tactical call signs, net control, leave/return stints and "nearest to" ranking work in McEmcomm.Net, the PubSub contract (net_session:<id> and nets), the ActiveNet hook, and how the receive-only APRS-IS client, filter builder and packet parser turn position reports into check-ins.
 tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -31,7 +31,7 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_session.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Net Logger and APRS Check-ins
@@ -152,7 +152,7 @@ The comment is lowercased and checked for each active net's keyword as a case-in
 3. **No open check-in and keyword**: a new check-in is inserted, with the location named "APRS", the member auto-matched, a tactical call sign resolved as for manual check-ins, and `aprs_call_sign` set (`:inserted`).
 4. Otherwise nothing happens. Beacons from the operator's other SSIDs, such as a home station, are ignored unless they send the keyword. A net that ended mid-flight rolls back and is never revived.
 
-`:inserted` and `:moved` produce `{:checkin_added, _}` and `{:checkin_updated, _}` respectively on the net topic. `:tracked` produces `{:checkin_updated, _}`. `:inserted` and `:tracked` also send `{:nets_changed, :aprs_checkin}`, because the tracked-station set changed. Plain moves do not. The row lock makes processing idempotent when two app instances receive the same packet during a blue-green overlap. Tracking ends when the operator leaves or the net ends, since `aprs_filter_inputs/0` only lists stations from open check-ins in active nets.
+`:inserted` and `:moved` produce `{:checkin_added, _}` and `{:checkin_updated, _}` respectively on the net topic. `:tracked` produces `{:checkin_updated, _}`. `:inserted` and `:tracked` also send `{:nets_changed, :aprs_checkin}`, because the tracked-station set changed. Plain moves do not. The row lock makes processing idempotent when the same report arrives more than once (a late digipeated copy, a beacon repeated unchanged) or races `end_session/1`: a repeat only rewrites the point already recorded and never revives an ended net. Tracking ends when the operator leaves or the net ends, since `aprs_filter_inputs/0` only lists stations from open check-ins in active nets.
 
 ### Filter inputs and builder
 

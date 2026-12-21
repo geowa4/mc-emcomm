@@ -4,8 +4,8 @@ title: GPX routes on operations
 description: How a .gpx operation attachment is parsed on save into simplified operation_routes lines and waypoint suggestions, copied with operations, shown to members only on the operation map, and exposed through the list_op_routes MCP tool.
 tags: [gpx, operations, routes, maps, postgis, mcp]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T17:44:06.843Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-3087b38fd88ba535db49bcc0
     resource: repo://assets/js/hooks/leaflet_map.js
@@ -27,8 +27,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/present.ex
   - id: openwiki-source-44a1ee6ac714bb94da35c5b8
     resource: repo://lib/mc_emcomm/operations.ex
-  - id: openwiki-source-0cb3efff4e22cce0eeb04a69
-    resource: repo://priv/repo/migrations/20261130000030_create_operation_routes.exs
+  - id: openwiki-source-576ccf87137431d982546b3e
+    resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
   - id: openwiki-source-0cb922f97831c3013e955e2d
@@ -37,7 +37,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-9f05fb0514367a4b7893f24a
     resource: repo://test/mc_emcomm/operations_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # GPX routes on operations
@@ -74,7 +74,7 @@ Caption: from upload to stored routes, with the failure paths that leave existin
 
 - **Created with the attachment.** In the admin operation editor, `attachment_saved/2` checks `Operations.gpx_attachment?/1` (a case-insensitive `.gpx` extension on the file name, via `Gpx.gpx_filename?/1`) and calls `read_gpx/2` right after the upload is recorded. Browsers report no content type for `.gpx`, so the presign step substitutes `application/gpx+xml` (and `application/octet-stream` for other unknown files). Other attachments are only listed.
 - **Re-read on demand.** A "Read GPX again" button on each GPX attachment re-runs the same import. Because the import replaces the attachment's routes, repeating it yields the same routes and is also how an admin gets the waypoint list back after dismissing it.
-- **Deleted with the attachment.** `operation_routes.attachment_id` and `operation_id` are `ON DELETE CASCADE` foreign keys (migration `20261130000030_create_operation_routes.exs`, an additive "expand" step), so `delete_operation_attachment/1` simply deletes the attachment and its routes go with it. The delete confirmation names the routes for GPX files.
+- **Deleted with the attachment.** `operation_routes.attachment_id` and `operation_id` are `ON DELETE CASCADE` foreign keys (created by the baseline migration `20260831000000_create_initial_schema.exs`), so `delete_operation_attachment/1` simply deletes the attachment and its routes go with it. The delete confirmation names the routes for GPX files.
 - **Copied on duplicate.** `copy_operation/3` preloads `:routes` and, inside the same `Ecto.Multi` transaction as locations and attachments, inserts each route against the *copied* attachment (mapping old to new attachment ids). The file is **not** re-read or re-simplified: name, position, `path`, and `length_m` are copied as stored. Each attachment object is copied to a fresh storage key (see [Storage and uploads](../architecture/storage-and-uploads.md)), and the source operation's routes are untouched.
 
 ## Parsing

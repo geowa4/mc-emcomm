@@ -5,7 +5,7 @@ description: Step-by-step flow of running a net in the app, from starting a sess
 tags: [workflow, net-logger, aprs, liveview, check-ins]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-115ebdcb14c413bd2ee3071c
     resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
@@ -31,7 +31,7 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-f7e03958e519528a282273a2
     resource: repo://lib/mc_emcomm/net/net_session.ex
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 
@@ -114,7 +114,7 @@ A station checks in by beaconing the net's keyword in the comment of an APRS pos
 | No open check-in and keyword present | `:inserted`, new row with location name `"APRS"`, `aprs_call_sign` set and an inherited or planned tactical call sign | `checkin_added` plus `nets_changed(:aprs_checkin)` |
 | Anything else (no keyword, untracked station) | ignored | none |
 
-Consequences worth knowing: a home station and a mobile beacon under different SSIDs never move each other's pin; only the SSID that sent the keyword is tracked, and its later beacons keep moving the pin without the keyword until the operator leaves or the net ends. The row lock means two app instances receiving the same packet (should two ever overlap), or a packet racing `end_session/1`, converge on one row and never revive an ended net (the transaction rolls back with `:ended`).
+Consequences worth knowing: a home station and a mobile beacon under different SSIDs never move each other's pin; only the SSID that sent the keyword is tracked, and its later beacons keep moving the pin without the keyword until the operator leaves or the net ends. The row lock means a repeated packet (a late digipeated copy, a beacon repeated unchanged), or a packet racing `end_session/1`, converges on one row and never revive an ended net (the transaction rolls back with `:ended`).
 
 ## 3. Net control
 

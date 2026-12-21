@@ -5,10 +5,12 @@ description: How to stand up the mc_emcomm development environment locally (mise
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-91b4cf076019f5e7fc6dbce5
     resource: repo://config/dev.exs
+  - id: openwiki-source-f317ee207e1653d2033c81a4
+    resource: repo://CONTRIBUTING.md
   - id: openwiki-source-228fa6c63c58ce25d80cf36a
     resource: repo://dev/mix/podman.ex
   - id: openwiki-source-c7dd6d30edf660319c1518db
@@ -25,7 +27,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-dd5be40e8a7ee0b8660334b5
     resource: repo://priv/repo/seeds.exs
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Local Dev Environment
@@ -46,13 +48,14 @@ The app cannot run on plain Postgres: the first migration creates the `postgis` 
 
 | Container | Image | Details |
 |---|---|---|
-| `mc-emcomm-pg` | `postgis/postgis:17-3.6-alpine` | `postgres`/`postgres` on `localhost:5432`, data in volume `mc-emcomm-pgdata`, pinned `--platform linux/amd64` (no arm64 image; emulated on Apple Silicon) |
+| `mc-emcomm-pg` | `postgis/postgis:18-3.7-alpine` | `postgres`/`postgres` on `localhost:5432`, data in volume `mc-emcomm-pgdata` mounted at `/var/lib/postgresql` (PostgreSQL 18 images keep data in a versioned subdirectory), pinned `--platform linux/amd64` (no arm64 image; emulated on Apple Silicon) |
 | `mc-emcomm-s3` | `adobe/s3mock` | port `9090`, bucket `mc-emcomm-dev` pre-created through `COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS` |
 
 Behaviour of `podman.up`:
 
 - It raises if `podman` is not on `PATH`.
 - Per container it is idempotent: already running is left alone, existing but stopped is started, otherwise it is created with `podman run -d`.
+- A volume left from an older PostgreSQL major will not start under 18, and databases created before the migration history was collapsed into one baseline are not upgraded in place: recreate them with `mix podman.down`, `mix podman.up` and `mix ecto.setup` (this deletes the local database).
 - It then blocks up to 60 one-second attempts for readiness. Postgres is probed with `pg_isready` over TCP (`-h 127.0.0.1`), not the unix socket, because the image's first-run init briefly runs a socket-only server that would give a false positive. S3Mock is probed with a TCP connect to port 9090.
 
 `mix podman.down` force-removes both containers and deletes the `mc-emcomm-pgdata` volume, which **destroys the local database**. S3Mock's store lives in the container tmpdir and disappears with it. Pulled images are kept.

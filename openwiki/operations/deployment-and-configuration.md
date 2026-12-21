@@ -5,7 +5,7 @@ description: How the stage instance is provisioned on a DigitalOcean droplet wit
 tags: [deployment, digitalocean, managed-postgres, spaces, systemd, cloudflare-tunnel, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-715dace563ef484b6e8bd1e2
     resource: repo://.dockerignore
@@ -39,12 +39,12 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-ea66ac51c429646e988e0451
     resource: repo://rel/overlays/bin/server
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Deployment and Configuration
 
-The stage instance runs at `https://stage.monroecountyemcomm.org` on a DigitalOcean droplet (`mc-emcomm-stage`, `s-1vcpu-1gb`, Ubuntu 24.04, region `nyc3`). The Elixir release is built **on the droplet itself** from a Git checkout, runs as the systemd unit `app.service`, and is reached only through a Cloudflare Tunnel. The droplet's cloud firewall admits inbound SSH only. The database is a DigitalOcean **managed PostgreSQL 17** cluster (`mc-emcomm-stage-db`) in the same region and VPC, and uploads go to a private DigitalOcean **Space** (S3-compatible bucket). Deploys are **manual only**: nothing deploys on push, on CI success, or on a schedule. The earlier Fly.io deployment (`fly.toml`, `.github/workflows/deploy.yml`, `rel/env.sh.eex`) and the later Sprite stage (`deploy/sprite/`) have both been removed. Repository lints keep them from coming back (see [CI and Deployment Guards](ci-and-deploy-pipeline.md)).
+The stage instance runs at `https://stage.monroecountyemcomm.org` on a DigitalOcean droplet (`mc-emcomm-stage`, `s-1vcpu-1gb`, Ubuntu 24.04, region `nyc3`). The Elixir release is built **on the droplet itself** from a Git checkout, runs as the systemd unit `app.service`, and is reached only through a Cloudflare Tunnel. The droplet's cloud firewall admits inbound SSH only. The database is a DigitalOcean **managed PostgreSQL 18** cluster (`mc-emcomm-stage-db`) in the same region and VPC, and uploads go to a private DigitalOcean **Space** (S3-compatible bucket). Deploys are **manual only**: nothing deploys on push, on CI success, or on a schedule. The earlier Fly.io deployment (`fly.toml`, `.github/workflows/deploy.yml`, `rel/env.sh.eex`) and the later Sprite stage (`deploy/sprite/`) have both been removed. A repository lint keeps any deploy workflow manual (see [CI and Deployment Guards](ci-and-deploy-pipeline.md)).
 
 Everything environment-specific is read at boot from environment variables in `config/runtime.exs`. On the droplet they live in `/etc/mc-emcomm/app.env` (root, `0600`) and are never committed. The operator reference is `DEPLOY.md`; this page explains the moving parts. For probes and metrics see [Observability and Health](observability-and-health.md). For migration authoring see [Database Migrations](../workflows/database-migrations.md). For local setup see [Dev Environment](dev-environment.md).
 
@@ -56,7 +56,7 @@ Everything environment-specific is read at boot from environment variables in `c
 | Deploy | `deploy/do/deploy.sh`, run as root by the hook |
 | App unit | `deploy/do/app.service` |
 | Tunnel unit | `deploy/do/cloudflared-stage.service` |
-| Database | DigitalOcean managed PostgreSQL 17 (no local `postgresql.service`) |
+| Database | DigitalOcean managed PostgreSQL 18 (no local `postgresql.service`) |
 | Files | DigitalOcean Space `mc-emcomm-stage` |
 
 On the droplet: app environment `/etc/mc-emcomm/app.env`, database CA certificate `/etc/mc-emcomm/ca-certificate.crt`, tunnel token `/etc/cloudflared/stage.env` (root, `0600`), code in `/opt/mc-emcomm`, bare repository `/root/mc-emcomm.git`.
@@ -82,7 +82,7 @@ Caption: a push to the deploy branch builds, migrates, and restarts in place. A 
 `SSH_KEY=<fingerprint|id> deploy/do/provision.sh [NAME]` runs from the operator machine and needs `doctl` (authenticated), `jq`, `ssh`, and the `aws` CLI (only to create the Space, since `doctl` cannot create buckets). It is idempotent: resources are found by name and reused, and an existing `/etc/mc-emcomm/app.env` is never overwritten. In order it:
 
 1. Creates the droplet (`s-1vcpu-1gb`, `ubuntu-24-04-x64`, tags `mc-emcomm,stage`, monitoring on) and a cloud firewall `NAME-fw` with inbound TCP 22 only and all outbound. The tunnel is outbound, so no web port is opened.
-2. Creates the managed cluster `NAME-db` (`--engine pg --version 17`, `db-s-1vcpu-1gb`, one node, 10240 MiB).
+2. Creates the managed cluster `NAME-db` (`--engine pg --version 18`, `db-s-1vcpu-1gb`, one node, 10240 MiB).
 3. Replaces the cluster's **trusted sources** with the droplet alone (`doctl databases firewalls replace ... --rule droplet:<id>`). Nothing else, including the operator's workstation, can connect.
 4. Creates the database `mc_emcomm_stage` and the user `mc_emcomm`.
 5. Pipes `bootstrap.sh` to the droplet over SSH. Bootstrap adds 2 GB of swap (1 GB of RAM is not enough to compile), build tools, the PostgreSQL **client** (`psql`), the pinned Erlang (prebuilt `builds.hex.pm` OTP tarball under `/usr/local/erlang/<version>`) and Elixir (under `/usr/local/elixir/<version>`), and `cloudflared` from Cloudflare's apt repository.
@@ -218,7 +218,7 @@ Prod also switches the logger to JSON (`LoggerJSON`) with `request_id`, `trace_i
 - **QR base URL must match `PHX_HOST`.** `MC_EMCOMM_QR_BASE_URL` is read separately from `PHX_HOST`, so changing the public origin means setting both to the same origin; QR codes already printed keep working only while the old host still resolves. `deploy.sh` writes both for the stage host on first run.
 - **MCP stays disabled in prod** until an operator sets `MC_EMCOMM_MCP_ENABLED=true` in `app.env` (with `MC_EMCOMM_MCP_RESOURCE_URL` and `MC_EMCOMM_OAUTH_ISSUER` for the stage host) and restarts `app`. When disabled every MCP/OAuth route 404s (stored tokens are untouched). When enabled it adds public endpoints on the main listener, not the metrics port. The resource URL must exactly equal the URL users paste into Claude. See [MCP Connector](../integrations/mcp-connector.md) and [OAuth Authorization Server](../integrations/oauth-authorization-server.md).
 - `runtime.exs` must not hold compile-time config; it is applied after compilation.
-- The MCP feature is stateless (tokens, codes, clients are hashed in Postgres), so overlapping instances or extra nodes need no coordination; only the per-minute rate limiter counts in local memory per node.
+- The MCP feature is stateless (tokens, codes, clients are hashed in Postgres), so extra nodes would need no coordination; only the per-minute rate limiter counts in local memory per node.
 
 ## Runbook
 
@@ -240,7 +240,7 @@ For a member who lost both their authenticator and all eight recovery codes, ver
 
 ### Rotating the database credential
 
-The application's database password lives only in `DATABASE_URL` in `app.env`. Rotation resets the `mc_emcomm` user's password in DigitalOcean (`doctl databases user reset <cluster-id> mc_emcomm`), reads the new password and the private host with `doctl`, rewrites `DATABASE_URL` by hand (`ecto://mc_emcomm:<percent-encoded password>@<private host>:25060/mc_emcomm_stage`), and restarts `app`. The app cannot reach the database between the reset and the restart, so do both back to back, then confirm `/healthz/ready`. Never print the password to a shared log or transcript. The CA certificate changes only if the cluster is rebuilt. The `doadmin` credential is not used by the app. (`SPEC.md` §16 still says rotation must use a `schema_admin` role; `DEPLOY.md` describes the current procedure.)
+The application's database password lives only in `DATABASE_URL` in `app.env`. Rotation resets the `mc_emcomm` user's password in DigitalOcean (`doctl databases user reset <cluster-id> mc_emcomm`), reads the new password and the private host with `doctl`, rewrites `DATABASE_URL` by hand (`ecto://mc_emcomm:<percent-encoded password>@<private host>:25060/mc_emcomm_stage`), and restarts `app`. The app cannot reach the database between the reset and the restart, so do both back to back, then confirm `/healthz/ready`. Never print the password to a shared log or transcript. The CA certificate changes only if the cluster is rebuilt. The `doadmin` credential is not used by the app. `SPEC.md` §16 states the same requirements: the app connects as `mc_emcomm` to the private host over verified TLS, and rotation replaces `DATABASE_URL`.
 
 ### Backups and rebuilds
 
@@ -250,4 +250,5 @@ DigitalOcean takes daily backups of the managed cluster, kept seven days with po
 
 - Rotating the MCP static client secret means editing `app.env` and restarting `app`; existing Claude connections must reconnect.
 - Revoking every MCP token immediately: `McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])` via `eval`; each member then reconnects through consent. Per-member revocation is done by deactivating the membership.
+- Upgrading the cluster's PostgreSQL major is done in place from the control panel or the DigitalOcean API (`doctl` cannot), which keeps host, credentials, CA and trusted sources. Before launch, a change to the migration history (such as the collapse into one baseline) is applied by starting the stage database over: stop `app`, delete and recreate `mc_emcomm_stage`, re-enable `citext`/`postgis` and give the database back to `mc_emcomm` as `doadmin`, redeploy, and create the first administrator again. This deletes all stage data.
 - Rolling back a migration uses `McEmcomm.Release.rollback/2` (repo, version) from `eval`. Rolling back code is a push of an earlier commit to the deploy branch.

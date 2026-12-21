@@ -1,11 +1,11 @@
 ---
 type: architecture concept
 title: Data Model and Persistence
-description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto schemas grouped by context, including geography columns, on_delete referential rules, fields that must never be cast, the migration history, and the expand-contract policy required because old and new code share one database during a deploy.
+description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto schemas grouped by context, including geography columns, on_delete referential rules, fields that must never be cast, the migration history, and the expand-contract policy required because a deploy migrates before it restarts, so the old release runs against the new schema.
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -53,28 +53,14 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
-  - id: openwiki-source-fa9db0a5d1888e15bf42aec5
-    resource: repo://priv/repo/migrations/20260903111135_add_totp_to_users.exs
-  - id: openwiki-source-8ae365a1feeb69556f2a928d
-    resource: repo://priv/repo/migrations/20260905204308_create_oauth_tables.exs
-  - id: openwiki-source-1e61685f7cfad244d2114086
-    resource: repo://priv/repo/migrations/20260905204309_add_idempotency_key_to_net_checkins.exs
-  - id: openwiki-source-e8e7bc06b6ca32c016c55dcc
-    resource: repo://priv/repo/migrations/20261129210509_record_user_on_sightings.exs
-  - id: openwiki-source-94347462eb46624773a2b695
-    resource: repo://priv/repo/migrations/20261129210510_index_sightings_user_id.exs
-  - id: openwiki-source-0cb3efff4e22cce0eeb04a69
-    resource: repo://priv/repo/migrations/20261130000030_create_operation_routes.exs
-  - id: openwiki-source-e6927223de2c28ec0bfbe2c9
-    resource: repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Data Model and Persistence
 
-McEmcomm persists everything in a single PostgreSQL 17 database through `McEmcomm.Repo` (a plain `Ecto.Repo` on `Ecto.Adapters.Postgres`). The database must have the `citext` and `postgis` extensions; the baseline migration creates both, so plain Postgres cannot run the app. `SPEC.md` §7 is the normative data-model specification; this page explains how the pieces fit and which rules a change must respect.
+McEmcomm persists everything in a single PostgreSQL 18 database through `McEmcomm.Repo` (a plain `Ecto.Repo` on `Ecto.Adapters.Postgres`). The database must have the `citext` and `postgis` extensions; the baseline migration creates both, so plain Postgres cannot run the app. `SPEC.md` §7 is the normative data-model specification; this page explains how the pieces fit and which rules a change must respect.
 
 Related pages: [Storage and Uploads](storage-and-uploads.md) (object keys stored in these tables), [Geofencing and Sightings](../concepts/geofencing-and-sightings.md), [Membership and Accounts](../concepts/membership-and-accounts.md), [GPX Routes](../concepts/gpx-routes.md) (`operation_routes`), [Net Logger](../concepts/net-logger.md) (`net_checkins`), [Tactical Call Signs and Nearest Stations](../concepts/tactical-call-signs-and-nearest-stations.md), and the operational procedure in [Database Migrations](../workflows/database-migrations.md).
 
@@ -220,42 +206,26 @@ When adding a column, decide first whether any user can influence it. If it gran
 
 ## Migration history
 
-All migrations live in `priv/repo/migrations/`:
+`priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history (fourteen migrations, including the later `fly_region` drop) was collapsed into it on 2026-12-20, so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
 
-| Version | Purpose | Style |
-|---|---|---|
-| `20260831000000_create_initial_schema` | Squashed pre-launch baseline; enables `citext` and `postgis`; creates the schema in its intended shape. | Fresh install only; the app had no deployments when it was squashed. |
-| `20260903111135_add_totp_to_users` | Nullable TOTP columns on `users` plus `users_recovery_codes`. | Additive; nullable columns are catalog-only. |
-| `20260903140316_add_notify_on_new_member_to_positions` | `positions.notify_on_new_member`. | Additive. |
-| `20260904000133_add_emergency_contact_to_members` | Three nullable emergency-contact columns. | Additive. |
-| `20260905204308_create_oauth_tables` | `oauth_clients`, `oauth_authorization_codes`, `oauth_tokens`. | New tables, in-transaction indexes. |
-| `20260905204309_add_idempotency_key_to_net_checkins` | Column plus partial unique index. | `concurrently: true`, outside a transaction. |
-| `20260908185657_create_operation_rsvps` | RSVP table. | New table. |
-| `20260927185812_add_user_emails_and_account_merge` | `users_emails` plus nullable `users.deactivated_at`, `merged_into_id`. | New table plus nullable columns. |
-| `20260927203010_add_directory_name_index_to_members` | Partial index `members_directory_name_index` on `(name, id)` where `status = 'approved'`. | `concurrently: true`, outside a transaction. |
-| `20261129210509_record_user_on_sightings` | Nullable `sightings.user_id` (the logged-in account that scanned the code); drops the five parsed user-agent columns. | Add and drop in one release: **not** expand-contract. |
-| `20261129210510_index_sightings_user_id` | Index on `sightings.user_id`. | `concurrently: true`, outside a transaction. |
-| `20261130000030_create_operation_routes` | `operation_routes` with `geography(MultiLineString,4326)` `path`, both foreign keys `delete_all`, btree indexes on `operation_id` and `attachment_id`. | New table only (§7.30, §31). |
-| `20261130052333_add_tactical_call_signs` | Nullable unindexed `net_checkins.tactical_call_sign` (`citext`) plus the new `operation_tactical_call_signs` table with its unique indexes. | Nullable column the old code never reads, plus a new table whose indexes are built in-transaction; no contract step (§7.17, §7.31, §33). |
-
-Every post-baseline migration except one is expand-only, through the latest two (`20261130000030` and `20261130052333`). The exception is `20261129210509_record_user_on_sightings`, which drops columns in the same release as the code that stopped using them. Its header says this was accepted only because no production database existed yet, and that the pattern must not be copied. `SPEC.md` §7.24 carries the authoritative history and says every later change must follow the expand-contract rules.
+Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "starting the database over" procedure in `DEPLOY.md` § Runbook, which deletes all stage data. `SPEC.md` §7.24 carries the authoritative history and requires every later change to follow the expand-contract rules below.
 
 ## Expand-contract policy
 
-Old and new application versions run against the same database at once (`CONTRIBUTING.md` § Database & migrations still calls this blue-green). On the DigitalOcean stage droplet, `deploy/do/deploy.sh` builds the new release, runs the migrator while the previous release is still serving, and only then restarts `app.service`, so the old code always meets the new schema. If the build or migration fails the script exits before the restart and the old release keeps running. The rules are:
+A deploy migrates the database before it restarts the app, so the old release runs against the new schema until the restart (`CONTRIBUTING.md` § Database & migrations). On the DigitalOcean stage droplet, `deploy/do/deploy.sh` builds the new release, runs the migrator while the previous release is still serving, and only then restarts `app.service`, so the old code always meets the new schema. If the build or migration fails the script exits before the restart and the old release keeps running. The rules are:
 
 1. **Never change schema and dependent code in one step.** Ship an additive migration, roll out code that uses it, and only later ship a contracting migration (drop, rename, `NOT NULL`) once no old code runs.
 2. **Indexes on live tables are built concurrently**, with `@disable_ddl_transaction true` and `@disable_migration_lock true`. Indexes on brand-new tables may be built inside the transaction because nothing reads them yet.
 3. **CHECK constraints are added `NOT VALID`** and validated by `VALIDATE CONSTRAINT` in a later migration.
 4. **Set `lock_timeout` / `statement_timeout`** for DDL that might be slow. Adding a nullable column with no default is catalog-only and needs none.
 5. The default Ecto `migration_lock` (`:table_lock`) is kept; `:pg_advisory_lock` is opt-in through `config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`.
-6. **New columns must be safe for old code.** Old code must ignore new nullable columns and tables; the account-merge migration, for example, deactivates accounts through data the old code already honours rather than relying on the new flag alone.
+6. **New columns must be safe for old code.** Old code must ignore new nullable columns and tables, and a new flag must not be the only thing that enforces a rule the old release still has to respect.
 
 ### How migrations run
 
-In production `McEmcomm.Release.migrate/0` loads the app, starts `:ssl`, and for each configured repo calls `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It is the release command, wrapped by `rel/overlays/bin/migrate`, which `deploy/do/deploy.sh` calls after building the release. The stage database is a DigitalOcean managed PostgreSQL 17 cluster; because the application user is not a superuser there, `deploy/do/provision.sh` enables the `citext` and `postgis` extensions as the cluster admin, so the baseline migration finds them already present. Never run `mix ecto.migrate` on a production box. `Release.rollback/2` exists for emergencies, but a rollback of an expand step is only safe if the running code does not use it. The same module hosts operator commands (`promote_admin/1`, `disable_totp/1`) that touch the fields excluded from `cast/3`, run on the stage host with `bin/mc_emcomm eval '...'` after loading `/etc/mc-emcomm/app.env` (`DEPLOY.md` § Runbook).
+In production `McEmcomm.Release.migrate/0` loads the app, starts `:ssl`, and for each configured repo calls `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It is the release command, wrapped by `rel/overlays/bin/migrate`, which `deploy/do/deploy.sh` calls after building the release. The stage database is a DigitalOcean managed PostgreSQL 18 cluster; because the application user is not a superuser there, `deploy/do/provision.sh` enables the `citext` and `postgis` extensions as the cluster admin, so the baseline migration finds them already present. Never run `mix ecto.migrate` on a production box. `Release.rollback/2` exists for emergencies, but a rollback of an expand step is only safe if the running code does not use it. The same module hosts operator commands (`promote_admin/1`, `disable_totp/1`) that touch the fields excluded from `cast/3`, run on the stage host with `bin/mc_emcomm eval '...'` after loading `/etc/mc-emcomm/app.env` (`DEPLOY.md` § Runbook).
 
-In development, `mix setup` / `mix ecto.setup` creates, migrates and seeds. `priv/repo/seeds.exs` is idempotent and creates an admin, members, catalogs, operations and assets; it is the only source of the nine-seat positions catalog, because production ships `positions` empty and admins manage it at `/admin/positions`. Tests use the Ecto SQL Sandbox against the same PostGIS-enabled Postgres 17 (CI uses a `postgis/postgis:17-3.5` service container).
+In development, `mix setup` / `mix ecto.setup` creates, migrates and seeds. `priv/repo/seeds.exs` is idempotent and creates an admin, members, catalogs, operations and assets; it is the only source of the nine-seat positions catalog, because production ships `positions` empty and admins manage it at `/admin/positions`. Tests use the Ecto SQL Sandbox against the same PostGIS-enabled PostgreSQL 18 (local `postgis/postgis:18-3.7-alpine` under podman; CI uses a `postgis/postgis:18-3.7` service container).
 
 ## Retention and privacy at the data layer
 

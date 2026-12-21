@@ -4,8 +4,8 @@ title: Tactical call signs and nearest stations
 description: How tactical call signs (names such as SAG1) are assigned to stations on nets and planned per member on operations, and how the "nearest to" ranking of stations by distance works on the net page, the operation page, and the nearest_stations MCP tool, including the ActiveNet.attach_before/3 hook ordering the operation page depends on.
 tags: [tactical-call-signs, nearest-stations, nets, operations, mcp, liveview, postgis]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-07T22:04:48.804Z
+  - by: openwiki/0.10.1
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -35,9 +35,9 @@ sources:
     resource: repo://lib/mc_emcomm/operations/operation_tactical_call_sign.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
-  - id: openwiki-source-e6927223de2c28ec0bfbe2c9
-    resource: repo://priv/repo/migrations/20261130052333_add_tactical_call_signs.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+  - id: openwiki-source-576ccf87137431d982546b3e
+    resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 # Tactical call signs and nearest stations
@@ -59,7 +59,7 @@ They are documented together because the ranking is where the tactical name matt
 - `same?/2` compares two names case-insensitively.
 - `validate/2` applies `normalize/1` to a changeset field and caps it at 32 characters (`max_length/0`, also used for the MCP input schemas).
 
-The database column is `citext`, so uniqueness checks are case-insensitive. The migration `20261130052333_add_tactical_call_signs` is expand-only. It adds a nullable `net_checkins.tactical_call_sign` and a new `operation_tactical_call_signs` table.
+The database column is `citext`, so uniqueness checks are case-insensitive. The baseline migration `20260831000000_create_initial_schema` creates the nullable `net_checkins.tactical_call_sign` column and the `operation_tactical_call_signs` table.
 
 ### Two places a name lives
 

@@ -5,7 +5,7 @@ description: How the app stores files in a private S3-compatible bucket (Digital
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -55,8 +55,8 @@ sources:
     resource: repo://lib/mc_emcomm/storage/client.ex
   - id: openwiki-source-da3b2fb04bbdf24e7254f5e9
     resource: repo://lib/mc_emcomm/storage/s3.ex
-  - id: openwiki-source-0cb3efff4e22cce0eeb04a69
-    resource: repo://priv/repo/migrations/20261130000030_create_operation_routes.exs
+  - id: openwiki-source-576ccf87137431d982546b3e
+    resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-2d669061c2cf3341e39e3752
     resource: repo://test/mc_emcomm_web/live/admin_live/operation_index_test.exs
   - id: openwiki-source-850a1c73d2ccd98a22ae6e83

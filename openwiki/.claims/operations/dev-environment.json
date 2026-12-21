@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3953c7e230cf2249443c2958c38a7815119fbfc99be0e3b16538ec4164df96ba",
+  "pageVersion": "sha256:9ce9298cf72cf30c6446c4aa6d5e91d13e1cdb204907e2a6606900add890d894",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
@@ -28,15 +28,15 @@
     },
     {
       "id": "claim_27c087d0f56643c3ba87ff75abf726cc",
-      "statement": "mix podman.up creates, starts, or leaves alone two containers: mc-emcomm-pg (postgis/postgis:17-3.6-alpine, pinned linux/amd64, postgres/postgres on port 5432, volume mc-emcomm-pgdata) and mc-emcomm-s3 (adobe/s3mock on 9090 with bucket mc-emcomm-dev), then waits up to 60 seconds for readiness, probing Postgres via pg_isready over TCP and S3Mock via a TCP connect.",
+      "statement": "mix podman.up creates, starts, or leaves alone two containers: mc-emcomm-pg (postgis/postgis:18-3.7-alpine, pinned linux/amd64, postgres/postgres on port 5432, volume mc-emcomm-pgdata mounted at /var/lib/postgresql) and mc-emcomm-s3 (adobe/s3mock on 9090 with bucket mc-emcomm-dev), then waits up to 60 seconds for readiness, probing Postgres via pg_isready over TCP and S3Mock via a TCP connect.",
       "evidence": [
         {
           "resource": "repo://dev/mix/podman.ex#L1-L20",
           "version": "repo-lines-v1:sha256:e69b8735248e086fc05c817f35fceaf1b9b157743aea995229e25987aa2bc96d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyOTMxNDdmNDg1MTg3MTc5NWNmYTIwNDRiMDllNzU2ZmNkNjZhZTljMDJlNGUxNGYyN2Y3OTRiNmU4NzBkZWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiYjAwNjgzZDY5ZWMyM2QxOTE2YzAyNzg0MTVlOTc4NzkyYjgxZjI4YTA3N2I0YTYzYmRlMGIzOTJkMjRjYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlN2ExNDgzOThkM2IwMjdiOTAwYWY3MmI4ZTIxODYxMzdhMzI1YWY3Y2EwMTA2NmI2YWQ5ZmVmNWNjY2ExMjAifQ"
         },
         {
-          "resource": "repo://dev/mix/tasks/podman.up.ex#L25-L135",
-          "version": "repo-lines-v1:sha256:027e9447de189bc11de322140bc845fccd913fef8b1e8f053e6596a54dde3212:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNTkzYWJkNjkwMjk0OGE0MzY5YTYwZmEyOWI3M2UzYTA1MjBmN2ViMDcwOTQ5NzFjMTBhY2Y0NTVhZTE3MGI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkODQ1ZDlhMzdiMGYzMjcyMDI5Y2I1NTJiOTlmOWMyNzc2MjNmMGViZDE5NWUxMzlmZTRkMTdmNTZkYzMwODE3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1Yjg2OGVjMzQwOThjMDZjNGY0Zjc0ZTE4MmZiZDQ1ODMwNWM4MTFkMGVmODU4OTYyNGYxNDNjZmViNWMxNGY4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkOTJhOGM5NWI5N2IwNzhhNTBmODhjOGY5YjFmYTYxMGVhMzE4NTU1NmRmZTkxNThjNzk3OTY1Y2IwMDAxZjRmIn0"
+          "resource": "repo://dev/mix/tasks/podman.up.ex#L25-L137",
+          "version": "repo-lines-v1:sha256:1873f0766f46015935ef1bb5e55c7808207fbfa3333c7bb6dceff3490ab5592c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNTkzYWJkNjkwMjk0OGE0MzY5YTYwZmEyOWI3M2UzYTA1MjBmN2ViMDcwOTQ5NzFjMTBhY2Y0NTVhZTE3MGI4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkODQ1ZDlhMzdiMGYzMjcyMDI5Y2I1NTJiOTlmOWMyNzc2MjNmMGViZDE5NWUxMzlmZTRkMTdmNTZkYzMwODE3IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1Yjg2OGVjMzQwOThjMDZjNGY0Zjc0ZTE4MmZiZDQ1ODMwNWM4MTFkMGVmODU4OTYyNGYxNDNjZmViNWMxNGY4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkOTJhOGM5NWI5N2IwNzhhNTBmODhjOGY5YjFmYTYxMGVhMzE4NTU1NmRmZTkxNThjNzk3OTY1Y2IwMDAxZjRmIn0"
         }
       ]
     },
@@ -56,7 +56,7 @@
       "evidence": [
         {
           "resource": "repo://config/dev.exs#L1-L86",
-          "version": "repo-lines-v1:sha256:50f14e310eed626d0517adb0ce13942038bf8fddeb7701c91e86298f68504b68:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiMjE1ZWViODE4ODljNmMyMTNkNzY5NTJmMmQ1MzI0NWQzZDY0NDM2MGMxNTNhMGRiNjBmNmVkZjYyZGRmY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMzUyYzY5Njk2YzFjOTFjZThkMjQ0MDNhMDdhYjc0ZTkwNDExZmZhMWY0YmNjMGUzOTIzYWQwNmE0M2FmZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:61f333000fbef68b00a426fd2d52e954309dda74b2c85fe178075b76201db7e1:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiMjE1ZWViODE4ODljNmMyMTNkNzY5NTJmMmQ1MzI0NWQzZDY0NDM2MGMxNTNhMGRiNjBmNmVkZjYyZGRmY2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwMzUyYzY5Njk2YzFjOTFjZThkMjQ0MDNhMDdhYjc0ZTkwNDExZmZhMWY0YmNjMGUzOTIzYWQwNmE0M2FmZjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -109,10 +109,20 @@
           "version": "repo-lines-v1:sha256:4329c682343ed187056cc4b15069da28c1447f47da37c5fb97e90655033cb830:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNmJlYTA1ZmU1MGE3M2E2NDVkOGZiMTJkYzI4MmYyNTM2MzQ0MzI2NmQ5MDE3MzcyZWFmODg0NTk0NjM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZThiMDYxYmY2OTk1YjgxNjQ5MDlkOWFiMGE3YjgzZWQ3OWYwMTAxNTQ5NWViOThiYTA2YTgzZDFhMGNiYjI2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_2a71caaf5e6e4d57821c930f04dc8feb",
+      "statement": "A local volume from an older PostgreSQL major will not start under 18; it is recreated with mix podman.down then mix podman.up, which deletes the local database.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md#L30-L33",
+          "version": "repo-lines-v1:sha256:e837c324401d1fc29ac113254b877714e6989546daf6a84aff193cc40e68f125:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZmOTA1ZDRjM2NjNTZkMjFlMjc4Zjk3YTI5MDUyNTY2ZWRjM2FkZmQxMzBjZTU4MTFmYTM3NmUxMGM4MGU4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc4Zjc3ZTE3NzRiNzViMGY0YjdmNWE4Njg5YjlhM2QzN2NlMTUxNWU4YjFmMjhiNjFlYmI2OTE2OGJiYjQzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNlOTZjMWI5ZGU0MDAzZDcxMGNjNWIxMTFiMDAwNGFiNjRkNmU1ZTM3YjgyMzQ1YzhmNThkZmUxOTE5YTIzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTJhZDk1ZWZlYzUyNDJhMjZhMWYxNGQ1MjQwMWRiYzcxYmE3N2U1Yzc2NzM4Nzk2NGZmOTQzMmRlYjcyNTViZSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-20T23:50:05.766Z"
+    "at": "2026-12-21T00:31:14.807Z"
   }
 }

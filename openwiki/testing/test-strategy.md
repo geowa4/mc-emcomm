@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -81,7 +81,7 @@ sources:
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 
@@ -225,7 +225,7 @@ When you add UI, add an ID and an ARIA assertion in the same change.
 
 ## Real PostGIS requirement
 
-Geography columns (member QTH points, operation locations, sighting points, net check-in locations) and the `ST_DWithin`-style geofence matching only work on PostGIS, so the suite never fakes the database. Fixtures build real `%Geo.Point{srid: 4326}` values and insert them. CI runs against a `postgis/postgis:17-3.5` service container, and local dev uses a nearby PostGIS minor (the difference is deliberately tolerated). Running `mix test` without a PostGIS-enabled Postgres on the configured host and port will fail at migration time. See [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md) for the CI service definition.
+Geography columns (member QTH points, operation locations, sighting points, net check-in locations) and the `ST_DWithin`-style geofence matching only work on PostGIS, so the suite never fakes the database. Fixtures build real `%Geo.Point{srid: 4326}` values and insert them. CI runs against a `postgis/postgis:18-3.7` service container, and local dev uses the Alpine variant of the same image (`18-3.7-alpine`). Running `mix test` without a PostGIS-enabled Postgres on the configured host and port will fail at migration time. See [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md) for the CI service definition.
 
 ## Coverage gate
 
@@ -259,7 +259,7 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Dev tooling and repo lint | `test/mix/tasks/sync_test.exs`, `test/deploy_workflow_test.exs`, `test/deploy_scripts_test.exs` |
 | Production runtime config | `test/config/runtime_config_test.exs` |
 
-`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. The Fly.io deployment is gone and stage deploys are manual, so it scans every `.github/workflows/*.yml` and fails if any mentions `flyctl`, `FLY_APP`, `FLY_API_TOKEN`, `fly.toml`, `fly.dev` or `dev.monroecountyemcomm.org`, and fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`, and the absence of `deploy/sprite`. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
+`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. Stage deploys are manual, so it fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`; that is its only check. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
 
 `runtime_config_test.exs` evaluates `config/runtime.exs` as `:prod` with `Config.Reader.read!/2` and a controlled set of environment variables, checking the database TLS branches (plain TCP by default, `verify_peer` against `DATABASE_CA_CERT_FILE` with SNI set to the `DATABASE_URL` host, or the OS trust store with `DATABASE_SSL=true`) and that `BUCKET_NAME` becomes `s3_bucket`. It is `async: false` because it mutates the OS environment, and it restores every variable it touched afterwards.
 

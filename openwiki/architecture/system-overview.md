@@ -5,7 +5,7 @@ description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView 
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T23:50:05.766Z
+    at: 2026-12-21T00:31:14.807Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -69,7 +69,7 @@ sources:
     resource: repo://mix.lock
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
 ---
 
 
@@ -190,7 +190,7 @@ Caption: children of `McEmcomm.Supervisor` in start order. Dashed edges are conf
 - **`DNSCluster`** takes `:dns_cluster_query` (`DNS_CLUSTER_QUERY`) from the environment and is `:ignore` when unset. Nothing in the single-node DigitalOcean stage droplet sets it since `rel/env.sh.eex` (the Fly clustering hook) was removed.
 - **`Phoenix.PubSub`** is named `McEmcomm.PubSub`. It carries net-session broadcasts and the global nets-changed topic, and the endpoint's `pubsub_server` points at it.
 - **`Task.Supervisor`** is named `McEmcomm.TaskSupervisor`. It runs fire-and-forget work such as emails and webhook persistence.
-- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. It sweeps counters from past windows each minute. Because it is node-local, the effective ceiling scales with the number of app nodes while old and new instances overlap.
+- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. It sweeps counters from past windows each minute. Because it is node-local, the effective ceiling would scale with the number of app nodes if more than one ever ran; the stage droplet runs one.
 - **`McEmcommWeb.Endpoint`** is the public server. Bandit is wired in through `adapter: Bandit.PhoenixAdapter`.
 - A **second Bandit listener** serves `McEmcommWeb.MetricsEndpoint` (`GET /metrics` via `PromEx.Plug`, everything else 404) on `:metrics_port` (default 9091). It is never exposed publicly; on the stage droplet the cloud firewall admits inbound SSH only and port 4000 is reached solely through the outbound Cloudflare Tunnel. PromEx's own Cowboy metrics server and Grafana integration are disabled in config.
 
@@ -206,13 +206,13 @@ Three singletons are included only when an application-env flag is truthy. Each 
 
 Because the tree is `:one_for_one`, a crash in one child restarts only that child. One consequence is that `Aprs.Client` and the retention scrubber are plain supervised GenServers rather than a job queue, so they hold no durable job state.
 
-`Aprs.Client` does not hold state about nets itself. It rebuilds its filter from the database on every refresh. If two instances ever overlap (a second node, or old and new code side by side) both receive the same packets, so `Net.record_aprs_position/1` is idempotent.
+`Aprs.Client` does not hold state about nets itself. It rebuilds its filter from the database on every refresh. The same position report can arrive more than once (a late digipeated copy, a beacon repeated unchanged), so `Net.record_aprs_position/1` is idempotent: each net is updated in its own transaction under a row lock on the session, and a repeat only rewrites the point already recorded. The stage deploy restarts a single app instance, so two instances do not normally run side by side.
 
 ## Technology constraints
 
 These are deliberate and enforced by `mix.exs`, `AGENTS.md` and `SPEC.md` §2. Respect them when changing the system.
 
-- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI, the Dockerfile, and `deploy/do/bootstrap.sh` / `deploy/do/deploy.sh` on the same versions), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 17 with PostGIS and citext (on stage a DigitalOcean managed cluster reached over verified TLS). `geo` and `geo_postgis` supply geography types.
+- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI, the Dockerfile, and `deploy/do/bootstrap.sh` / `deploy/do/deploy.sh` on the same versions), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 18 with PostGIS and citext (on stage a DigitalOcean managed cluster reached over verified TLS). `geo` and `geo_postgis` supply geography types.
 - **One web server, one HTTP client:** Bandit is the only web server, and the same dependency is used for the private metrics listener. `Req` is the only HTTP client. `:httpoison`, `:tesla` and `:httpc` are forbidden. Swoosh uses `Swoosh.ApiClient.Req`, and `req_s3` builds on Req for S3 presigning. `hackney` is not a direct dependency. It appears in `mix.lock` only as an optional dependency of Swoosh.
 - **Parsing dependencies are single-purpose:** `saxy` was added for GPX uploads and `McEmcomm.Gpx` is its only caller. It is a SAX parser with no DTD or external entity processing and no atoms created from element names, which matters because the file is an untrusted upload. `aprs` is used only by `McEmcomm.Aprs.Packet`. `ua_inspector` (and with it `hackney` and its advisories) was removed along with user-agent parsing: the sighting page now requires login and records the account instead.
 - **No background job framework:** there is no Oban. Periodic work must be a supervised GenServer or task on a timer, as `RetentionScrubber`, `Health.Probe` and `Aprs.Client` are.
