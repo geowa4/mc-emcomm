@@ -5,7 +5,7 @@ defmodule Mix.Tasks.Podman.Up do
   Runs the two podman containers local development depends on, exactly as
   documented in CONTRIBUTING.md § Setup:
 
-    * `mc-emcomm-pg` — PostGIS-enabled PostgreSQL 17
+    * `mc-emcomm-pg` — PostGIS-enabled PostgreSQL 18
       (`postgres`/`postgres` on `localhost:5432`, matching config's default,
       data in the `mc-emcomm-pgdata` volume). The official image has no
       arm64 build, so it is pinned to `linux/amd64` and runs under emulation
@@ -27,7 +27,7 @@ defmodule Mix.Tasks.Podman.Up do
 
   alias Mix.Podman
 
-  @pg_image "postgis/postgis:17-3.6-alpine"
+  @pg_image "postgis/postgis:18-3.7-alpine"
   @s3_image "adobe/s3mock"
   @attempts 60
 
@@ -67,7 +67,9 @@ defmodule Mix.Tasks.Podman.Up do
       "-p",
       "#{Podman.pg_port()}:5432",
       "-v",
-      "#{Podman.pg_volume()}:/var/lib/postgresql/data",
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/<major>/,
+      # so the volume mounts at the parent directory.
+      "#{Podman.pg_volume()}:/var/lib/postgresql",
       @pg_image
     ]
   end

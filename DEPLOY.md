@@ -22,7 +22,7 @@ and deploys it on receipt (see "Delivering a release").
 | Resource | Spec |
 | --- | --- |
 | Droplet | `mc-emcomm-stage`, `s-1vcpu-1gb`, 25 GB disk, Ubuntu 24.04, region `nyc3`, tags `mc-emcomm`, `stage` |
-| Managed PostgreSQL | `mc-emcomm-stage-db`, PostgreSQL 17, `db-s-1vcpu-1gb`, 10 GiB, 1 node, same region and VPC |
+| Managed PostgreSQL | `mc-emcomm-stage-db`, PostgreSQL 18, `db-s-1vcpu-1gb`, 10 GiB, 1 node, same region and VPC |
 | Database / user | database `mc_emcomm_stage`, application user `mc_emcomm` (owner of the database) |
 | Extensions | `citext`, `postgis` (enabled in `mc_emcomm_stage`) |
 | Spaces | private bucket `mc-emcomm-stage` in `nyc3`, endpoint `https://nyc3.digitaloceanspaces.com`, one read/write key scoped to that bucket |
@@ -73,7 +73,7 @@ existing `/etc/mc-emcomm/app.env` is never overwritten. It:
 1. Creates the droplet (`s-1vcpu-1gb`, `ubuntu-24-04-x64`, monitoring on) and a
    cloud firewall that allows inbound SSH only. The tunnel is outbound, so the
    droplet needs no public web port.
-2. Creates the managed PostgreSQL 17 cluster (`db-s-1vcpu-1gb`, 10240 MiB, one
+2. Creates the managed PostgreSQL 18 cluster (`db-s-1vcpu-1gb`, 10240 MiB, one
    node) and waits for it.
 3. Sets the database's **trusted sources** to the droplet alone
    (`doctl databases firewalls replace ... --rule droplet:<id>`). Nothing else,
@@ -101,7 +101,7 @@ It ends by printing the next command, `deploy/do/git-push.sh <host>`.
 
 To create the same things by hand, the equivalent `doctl` calls are
 `doctl compute droplet create`, `doctl databases create ... --engine pg
---version 17 --size db-s-1vcpu-1gb --num-nodes 1 --storage-size-mib 10240`,
+--version 18 --size db-s-1vcpu-1gb --num-nodes 1 --storage-size-mib 10240`,
 `doctl databases firewalls replace`, `doctl databases db create`,
 `doctl databases user create`, `doctl spaces keys create`, and
 `CREATE EXTENSION citext; CREATE EXTENSION postgis;` as the admin user.
@@ -422,7 +422,7 @@ in this repository schedules backups. Inspect and restore:
 
 ```sh
 doctl databases backups <cluster-id>                 # available restore points
-doctl databases create mc-emcomm-stage-db-restore --engine pg --version 17 \
+doctl databases create mc-emcomm-stage-db-restore --engine pg --version 18 \
   --region nyc3 --size db-s-1vcpu-1gb --num-nodes 1 \
   --restore-from-cluster-name mc-emcomm-stage-db \
   --restore-from-timestamp <RFC3339 time>             # new cluster; the original is untouched
@@ -435,6 +435,43 @@ old cluster only when you are sure. For an off-platform copy, run `pg_dump`
 from the droplet using the `psql` connection settings above and store the dump
 outside the repository; it contains member PII. Spaces objects are not backed
 up by DigitalOcean; versioning or a copy to another bucket is a manual choice.
+
+### Upgrading PostgreSQL or starting the database over
+
+`doctl` cannot change a cluster's major version. Upgrade in place from the
+control panel (the cluster's **Settings → Upgrade version**) or the API, which
+keeps the host, credentials, CA certificate and trusted sources, so
+`app.env` does not change. Check the versions offered first:
+
+```sh
+doctl databases options versions          # the pg row lists the majors on offer
+curl -fsS -X PUT -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"version": "18"}' \
+  https://api.digitalocean.com/v2/databases/<cluster-id>/upgrade
+doctl databases get <cluster-id> --format Version,Status   # wait for 18, online
+```
+
+Before the app is live, a change to the migration history (such as collapsing
+it into one baseline, SPEC.md §7.24) is applied by starting the database over,
+which deletes all stage data, including the administrator account. Stop the
+app, recreate the database, then redeploy:
+
+```sh
+ssh root@HOST systemctl stop app
+doctl databases db delete <cluster-id> mc_emcomm_stage --force
+doctl databases db create <cluster-id> mc_emcomm_stage
+```
+
+Then, from the droplet, enable the extensions and give the database back to
+the app user as the admin user (`doadmin`), exactly as `provision.sh` step 7
+does: `CREATE EXTENSION citext; CREATE EXTENSION postgis; ALTER DATABASE
+mc_emcomm_stage OWNER TO mc_emcomm;` (`GRANT mc_emcomm TO doadmin` survives,
+since it belongs to the cluster). Use the `doadmin` connection string from
+`doctl databases connection <cluster-id> --private --show` with the path
+changed to `/mc_emcomm_stage`, fed to `psql` on stdin as `provision.sh` does,
+never as a command-line argument. Finally redeploy (`deploy/do/git-push.sh HOST`, or
+`/opt/mc-emcomm/deploy/do/deploy.sh` on the droplet), which migrates and
+starts the app, and create the first administrator again (above).
 
 ### Rebuilding the droplet
 

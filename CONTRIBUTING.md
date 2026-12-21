@@ -12,7 +12,7 @@ live in AGENTS.md; this file holds the detail those rules point to.
   (`mix podman.up`), create/migrate/seed, then `mix phx.server` with the
   S3Mock storage environment defaulted (already exported variables win). The rest of this section describes what that runs
   and how to do each piece by hand.
-- Database: PostGIS-enabled PostgreSQL 17 with `postgres`/`postgres` on
+- Database: PostGIS-enabled PostgreSQL 18 with `postgres`/`postgres` on
   `localhost:5432` (config's default). Plain Postgres will not run this app:
   the first migration creates the `postgis` extension, and the app stores
   `geography(Point,4326)` columns and geofence-matches with
@@ -25,10 +25,14 @@ live in AGENTS.md; this file holds the detail those rules point to.
 
       podman run -d --name mc-emcomm-pg --platform linux/amd64 \
         -e POSTGRES_PASSWORD=postgres -p 5432:5432 \
-        -v mc-emcomm-pgdata:/var/lib/postgresql/data postgis/postgis:17-3.6-alpine
+        -v mc-emcomm-pgdata:/var/lib/postgresql postgis/postgis:18-3.7-alpine
 
-  CI runs the same Postgres 17 major via its `postgis/postgis:17-3.5` service
-  container. If 5432 is taken — say, by a host-installed Postgres — publish
+  The volume mounts at `/var/lib/postgresql`, not `.../data`: PostgreSQL 18
+  images keep their data in a versioned subdirectory. A volume left from an
+  older major will not start under 18; recreate it with `mix podman.down`
+  then `mix podman.up` (this deletes the local database). CI runs the same
+  versions via its `postgis/postgis:18-3.7` service container, and stage
+  runs PostgreSQL 18 (the newest DigitalOcean offers). If 5432 is taken — say, by a host-installed Postgres — publish
   the container on another port and `export PGPORT` to match, once per shell.
 - Uploads: presigning raises unless `AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, and `BUCKET_NAME` are set —

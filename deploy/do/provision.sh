@@ -7,7 +7,7 @@
 #
 # Creates, in one region and the region's default VPC:
 #   - Droplet NAME            s-1vcpu-1gb, ubuntu-24-04-x64 (25 GB disk)
-#   - Managed PostgreSQL 17   NAME-db, db-s-1vcpu-1gb, 10 GiB, 1 node,
+#   - Managed PostgreSQL 18   NAME-db, db-s-1vcpu-1gb, 10 GiB, 1 node,
 #                             trusted sources = the droplet only
 #   - database mc_emcomm_stage + user mc_emcomm, extensions citext and postgis
 #   - Cloud firewall          inbound SSH only (the tunnel is outbound)
@@ -73,7 +73,7 @@ if [ -n "$db_id" ]; then
   log "database cluster $DB_CLUSTER exists ($db_id)"
 else
   log "creating database cluster $DB_CLUSTER (several minutes)"
-  db_id=$(doctl databases create "$DB_CLUSTER" --engine pg --version 17 \
+  db_id=$(doctl databases create "$DB_CLUSTER" --engine pg --version 18 \
     --region "$REGION" --size db-s-1vcpu-1gb --num-nodes 1 --storage-size-mib 10240 \
     --wait --format ID --no-header)
 fi
