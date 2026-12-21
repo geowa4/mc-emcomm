@@ -1,6 +1,6 @@
 defmodule McEmcomm.RetentionScrubber do
   @moduledoc """
-  Periodic retention task for raw sighting telemetry (§20, §21). A supervised
+  Periodic retention task for raw sighting telemetry (§20). A supervised
   GenServer on a timer — explicitly NOT Oban or any other background job
   framework, per the spec's non-goals.
 
