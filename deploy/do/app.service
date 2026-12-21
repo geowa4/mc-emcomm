@@ -1,7 +1,7 @@
 # systemd unit for the mc-emcomm Phoenix release on the DigitalOcean droplet.
-# Runs as root (by design), starts on boot, restarts on failure. The database
+# Runs as root (by design), starts on boot, always restarts when it exits. The database
 # is DigitalOcean Managed PostgreSQL, so there is no local postgresql unit.
-# Install: sudo cp deploy/do/app.service /etc/systemd/system/ && sudo systemctl daemon-reload
+# Installed by deploy/do/deploy.sh.
 # Secrets and runtime config: /etc/mc-emcomm/app.env (root-only, never committed).
 [Unit]
 Description=mc-emcomm Phoenix app (release)

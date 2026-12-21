@@ -186,8 +186,9 @@ does, in order:
 - Refuses to continue if `DATABASE_URL`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY` or `AWS_ENDPOINT_URL_S3` is missing (run
   `provision.sh`).
-- Builds the release: `mix deps.get --only prod`, `mix compile`,
-  `mix assets.deploy`, `mix release --overwrite`.
+- Builds the release: `mix local.hex --force --if-missing`,
+  `mix local.rebar --force --if-missing`, `mix deps.get --only prod`,
+  `mix compile`, `mix assets.deploy`, `mix release --overwrite`.
 - Runs the migrator, `_build/prod/rel/mc_emcomm/bin/migrate`.
 - Records `GIT_SHA` in `app.env` for `/healthz/version`. A manual run of
   `deploy.sh` without `GIT_SHA` keeps the recorded value.
@@ -214,7 +215,7 @@ curl -s https://stage.monroecountyemcomm.org/healthz/ready     # => ready
 | Unit | Source | Purpose |
 | --- | --- | --- |
 | `app.service` | `deploy/do/app.service` | Runs the release (`bin/server`) as root from `/opt/mc-emcomm`, env from `/etc/mc-emcomm/app.env`. Always restarts when it exits (`Restart=always`), starts on boot. Installed by `deploy.sh`. |
-| `cloudflared-stage.service` | `deploy/do/cloudflared-stage.service` | Runs `cloudflared tunnel run` with `TUNNEL_TOKEN` from `/etc/cloudflared/stage.env`. Always restarts when it exits (`Restart=always`), starts on boot. Installed by `deploy.sh` once the token file exists. |
+| `cloudflared-stage.service` | `deploy/do/cloudflared-stage.service` | Runs `cloudflared tunnel --no-autoupdate run` with `TUNNEL_TOKEN` from `/etc/cloudflared/stage.env`. Always restarts when it exits (`Restart=always`), starts on boot. Installed by `deploy.sh` once the token file exists. |
 
 There is no local PostgreSQL service: the database is the managed cluster.
 Inspect with `systemctl status app cloudflared-stage` and
@@ -472,9 +473,9 @@ keeps the host, credentials, CA certificate and trusted sources, so
 ```sh
 doctl databases options versions          # the pg row lists the majors on offer
 curl -fsS -X PUT -H "Authorization: Bearer $DIGITALOCEAN_TOKEN" \
-  -H 'Content-Type: application/json' -d '{"version": "18"}' \
+  -H 'Content-Type: application/json' -d '{"version": "<target major>"}' \
   https://api.digitalocean.com/v2/databases/<cluster-id>/upgrade
-doctl databases get <cluster-id> --format Version,Status   # wait for 18, online
+doctl databases get <cluster-id> --format Version,Status   # wait for <target major>, online
 ```
 
 Before the app is live, a change to the migration history (such as collapsing
