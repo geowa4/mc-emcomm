@@ -5,12 +5,18 @@ description: How to stand up the mc_emcomm development environment locally (mise
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+    at: 2026-12-21T01:15:08.455Z
 sources:
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-91b4cf076019f5e7fc6dbce5
     resource: repo://config/dev.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-c3724d9f0b166a3da716cd2e
+    resource: repo://deploy/do/bootstrap.sh
+  - id: openwiki-source-2a2101abb0d68047b8e73cb5
+    resource: repo://deploy/do/deploy.sh
   - id: openwiki-source-228fa6c63c58ce25d80cf36a
     resource: repo://dev/mix/podman.ex
   - id: openwiki-source-c7dd6d30edf660319c1518db
@@ -27,7 +33,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-dd5be40e8a7ee0b8660334b5
     resource: repo://priv/repo/seeds.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-21T01:15:08.455Z" }
 ---
 
 # Local Dev Environment
@@ -36,7 +42,7 @@ This page covers how a contributor gets a working copy of the app running: the p
 
 ## Toolchain
 
-`mise.toml` pins Erlang `29.2` and Elixir `1.20.5-otp-29`, plus the `cloudflare-cf` and `doctl` CLIs at `latest` (`doctl` is only needed by operators running the DigitalOcean deploy scripts); `mise install` provisions them. CI, the Dockerfile and the stage bootstrap and deploy scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) use the same versions ([mise.toml](../../mise.toml)). `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
+`mise.toml` pins Erlang `29.2` and Elixir `1.20.5-otp-29`, plus the `cloudflare-cf` and `doctl` CLIs at `latest` (`doctl` is only needed by operators running the DigitalOcean deploy scripts); `mise install` provisions them. CI (`.github/workflows/ci.yml`, which does not read `mise.toml`) and the stage bootstrap and deploy scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) pin the same versions separately ([mise.toml](../../mise.toml)); there is no Dockerfile. `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
 
 ## Dev-only tooling in `dev/`
 

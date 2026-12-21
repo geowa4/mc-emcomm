@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7d88c4857bb19295e67e04fb0221f31fb9b66630fe22e3c69828fe35e61a83cf",
+  "pageVersion": "sha256:73dd52b1e8fb56d85fa0d680c6974ef493fe20d15bc0dfd686a0341a6a6ffbf8",
   "claims": [
     {
       "id": "claim_613eca36dfdf4c12b6713dce953bccd5",
@@ -15,11 +15,11 @@
           "version": "repo-lines-v1:sha256:27b8f2e1c373187a37d6885eb9218cd315cfd8f5acea01c31bccfe89a2e227e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjAwYjI2ZTM2Mjg5NDc2ZDFkMjA4NmJhZTMxNzQ2MTk0Zjc5ODcxMmY0MWIzYmRiYTFkNWZmMzEzNDJkOTg3YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjU5Njg0YTY5ZWEyYTZjYzQ0NmQ5YWU5OGNmMWY5ZGFjOWI4ZjY4M2Q3ODlhMjExZGNlNGU2OGNiZDBkNjUyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzE2NzdhN2YxNjIyOWExNjlmZjEzYmFmZjk4MzM4ZmQxNzUzYTI3NTc1YTQyMDJhNDI4ZWJlNTcxMzJiYzI3ZCJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L206-L213",
+          "resource": "repo://config/runtime.exs#L242-L249",
           "version": "repo-lines-v1:sha256:0bdd88118483f770de93c440e988634ae5beeafefdd97fa0920a56bdfe58e8bf:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDM0MjFiMmNkNjk3ZWZiMTgxMjdlMmQ0MzJmMzZkNjIzM2RmY2VmNTJlMjY1NGQ0Y2VjYzIyZmNkNzM1YTM0ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGE3YTQ4ZjkwOGRjY2E5MTY4YzEzNTYyYWJmZmZmODMyMDQ3M2RlMjViOWUzYTBhYjNhYWZiZmJlZTAwOGRmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzVhOWNmOTQ4YjJkMzcyYjZhOWYzNjkwNDJjMzAxNWRjOWQxN2RmYmQ3NjJkMWI0OTAxM2U3Y2I2MjhkNGFiNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmVkOGY5OThhNjBlMTk4NThiZGZlNjQxMzIzNjBiYTMxY2MwZDM2ODM5MjZmMTJkYTQxYjY4ZTM2MDAxODQ1NSJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L244-L248",
+          "resource": "repo://config/runtime.exs#L282-L286",
           "version": "repo-lines-v1:sha256:4bd2b64e35edf7a335c8c602065a15ce360389063a03b289b7371462590c6679:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY3NTQ1ZWNlMWQyNTRhZWY5MzlmMTk1MjUxNmJmNjUyN2Y0NzlmNGI4N2ZmMWIzODA3Zjc2NGVlZGE1Y2VmYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTY3OThiZWZlNTc2MWJiMWE2NzIyMDA0MjE2NDE0N2ZlNzE0Yjc0MDhhYWRmYmI3ZjlhOWY3MzJhZjdiNzJjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDRjODZjMjViNjc2NDU1Y2I3OTQ2YjdhOWZlMjQ4ZmM5YmIxNDkzNDhjMTAzZDc4MWM4NjQ1YTUzNzA4ZDQyZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
         },
         {
@@ -111,7 +111,7 @@
       "statement": "VerifyResendSignature manually implements Svix verification (no svix dependency, by design): requires svix-id, svix-timestamp and svix-signature headers, timestamp within 300 seconds either direction, HMAC-SHA256 over id.timestamp.body using the base64-decoded whsec_-stripped secret, constant-time comparison against any v1-tagged space-separated signature, and any failure yields 401 invalid signature and halts.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L107-L123",
+          "resource": "repo://CONTRIBUTING.md#L114-L130",
           "version": "repo-lines-v1:sha256:9bf05e7afb72658f7ed35faa2503832ce5af2555a9fdaa69a0cc2c4a2be77eda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NzI0Nzc2MWU2OTU0ZmE5NDhjNWM0YTY4NjQwYWExOGU0OGM5ZWY5ZDhhOWFmODA1NDRmZTA2OGM4OTQyNDYifQ"
         },
         {
@@ -125,11 +125,11 @@
       "statement": "POST /webhooks/resend is routed through a :resend_webhook pipeline (accepts json plus VerifyResendSignature) rather than session/browser pipelines, because webhooks are authenticated by signature.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L166-L172",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L165-L171",
           "version": "repo-lines-v1:sha256:4c6b0c73ea3d63c5251e3302bb84e453f4070c12a69437767c362d4f8e8ae6d2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc4YWJmOGJhNGM5YmE3ZGQ4ZWU1YjJkYTU0ODEwYjgwNjk1NGU1NjU3YjFlZWJhZDczNmY2YTc0YzcyNzcyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQxOTA0OGE2MWM1ZGQ2NWQ1ZjkyZThmOGZjZjhlMDI1MTc1OTdiN2NmYWYyZmRjOWNhYjRiNDM5ODQ3ZDlmMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmQxMDdhMmNiMzRlYTFkNGM1Y2JkOTQxMjY5NmI5Y2U2ZGRmNWZkNzNmZmY4MmY2M2VhNjgwZGUxMTJlZDE5OSJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L47-L51",
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L46-L50",
           "version": "repo-lines-v1:sha256:e67478a42c97c280635c56a16e3ce29cdcbfa7ee568c85b7acbfd32bcd386b7e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIzMGUyN2U1ZWZmYWE4NmM5MzdjNmIyMmMxODQ5ZDA4MmYxMzIwOTYyYjcwZjlhOGRjMzRhZjI2YzY5MDNmNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDhkNWUyODg1ZTk3MGVmMDAzZmRmZGQ5MjBlM2JiNmE4YjJmNjIxNGYxODZjYWM3ZWI2M2I5ZGVmYjM3NzYyMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRkOWI5NjAyMzhlN2M1MDJiZjc3OGFlZmFiMTQyNTMzZDI5M2JiMzhmMmRhYTc5OWYxZWYwMDAxM2U5MzRiNyJ9"
         }
       ]
@@ -151,7 +151,7 @@
           "version": "repo-file-v1:sha256:2d1433194255d4e23b91d38beb591560d12142910bc56628f70535374aa0cf2f"
         },
         {
-          "resource": "repo://priv/repo/migrations/20260831000000_create_initial_schema.exs#L44-L50",
+          "resource": "repo://priv/repo/migrations/20260831000000_create_initial_schema.exs#L130-L136",
           "version": "repo-lines-v1:sha256:f36b4af09728e0d6bf403e5222b847969b46f104979ae5081c990be08fbd8ecf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjNlMzU3M2ZjYWY4MTkzMmMxNjk0Y2RkZjkxZThmNWVkOGUzODY3MTA5MTQzZGQ3YjRlOGI5NzFlYzZkMTkzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGI3ODljZDYyODYzYmM4ZTI0NzQ1ZTZhNjI3OTZjNmM4NGNmZjJlN2JiODJiMWE0NmNiMTdlMDUxN2E0MjM2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTM5ZTcxZmNhOTVhODUxNjkzNjA4NDI4OTczYjBlOWE3ZWZjMjVlMjU4ZjY5NWNmOWI0YzQxYjM2ZDI1ZTM4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDY5N2MwMDE3MWI2NGQ5YmIzMDVmMmEwNGUzOWNkYzRiMTcyNWZlN2YzMjViMTFjOWQ4ZGQ2NWFhY2ZhMmI3NiJ9"
         }
       ]
@@ -161,7 +161,7 @@
       "statement": "Only svix_id and event_type (plus inserted timestamp) are persisted for inbound webhooks; email metadata is never stored, and Inbound.handle_event/1 is currently a no-op extension point for future processing such as Receiving API fetches.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L107-L123",
+          "resource": "repo://CONTRIBUTING.md#L114-L130",
           "version": "repo-lines-v1:sha256:9bf05e7afb72658f7ed35faa2503832ce5af2555a9fdaa69a0cc2c4a2be77eda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMWFjMDdkOWQ4MmIxN2Q0ZWJkZGVkMGI3Njk4NDBmM2IwZWNmMTU5ZTFkOTYxYjliOTc4YTY5OTYyMDk0YmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NzI0Nzc2MWU2OTU0ZmE5NDhjNWM0YTY4NjQwYWExOGU0OGM5ZWY5ZDhhOWFmODA1NDRmZTA2OGM4OTQyNDYifQ"
         },
         {
@@ -191,6 +191,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-20T22:36:13.717Z"
+    "at": "2026-12-21T01:15:08.455Z"
   }
 }

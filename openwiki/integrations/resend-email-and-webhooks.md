@@ -5,7 +5,7 @@ description: How McEmcomm sends mail through Swoosh and Resend (account and memb
 tags: [resend, swoosh, email, webhooks, svix, inbound, security]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-20T22:36:13.717Z
+    at: 2026-12-21T01:15:08.455Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
