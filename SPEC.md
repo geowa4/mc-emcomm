@@ -91,7 +91,7 @@ Documentation is split by audience and MUST stay that way:
 - `AGENTS.md` — conventions for humans and coding agents plus the managed `usage_rules` block; `CLAUDE.md` and `GEMINI.md` each contain the single line `@AGENTS.md`; CI and `mix prepush` verify both bridges.
 - `openwiki/` — a generated evidence index, optional context for agents; never hand-edited (§17, AGENTS.md § OpenWiki).
 
-Toolchain versions are pinned in `mise.toml` (Erlang 29.2, Elixir 1.20.5-otp-29); CI (`ci.yml`), the stage scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`), and the Dockerfile MUST pin the same versions (DEPLOY.md § Toolchain pins). The old Hugo site lives at `monroecountyemcomm.org/` in the working tree as its own git repository, gitignored, kept only as a content reference.
+Toolchain versions are pinned in `mise.toml` (Erlang 29.2, Elixir 1.20.5-otp-29); CI (`ci.yml`), and the stage scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) MUST pin the same versions (DEPLOY.md § Toolchain pins). The old Hugo site lives at `monroecountyemcomm.org/` in the working tree as its own git repository, gitignored, kept only as a content reference.
 
 ## 6. Architecture & contexts
 
@@ -530,7 +530,7 @@ Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator pro
 
 **Object storage.** A private S3-compatible bucket; credentials are supplied through the environment (`AWS_*`, `BUCKET_NAME`).
 
-**Release.** The stage release is built on the droplet from a Git checkout by `deploy/do/deploy.sh` (`mix release`, with the Erlang/Elixir `bootstrap.sh` installs) and runs as root under systemd. `GIT_SHA`, recorded in the stage `app.env` by `deploy.sh` after a successful build and migration, is exposed at `/healthz/version` and as the OTel `service.version`. Release `mc_emcomm` with `opentelemetry_exporter: :permanent` before `opentelemetry: :temporary`; `rel/overlays/bin/migrate` runs `McEmcomm.Release.migrate/0` before the app restarts, `bin/server` starts with `PHX_SERVER=true`. The repository's multi-stage Dockerfile (hexpm/elixir on Debian trixie, runner user `nobody`) is not used by the stage deploy.
+**Release.** The stage release is built on the droplet from a Git checkout by `deploy/do/deploy.sh` (`mix release`, with the Erlang/Elixir `bootstrap.sh` installs) and runs as root under systemd. `GIT_SHA`, recorded in the stage `app.env` by `deploy.sh` after a successful build and migration, is exposed at `/healthz/version` and as the OTel `service.version`. Release `mc_emcomm` with `opentelemetry_exporter: :permanent` before `opentelemetry: :temporary`; `rel/overlays/bin/migrate` runs `McEmcomm.Release.migrate/0` before the app restarts, `bin/server` starts with `PHX_SERVER=true`.
 
 **Process supervision.** The app and the Cloudflare Tunnel (`cloudflared`) run as systemd units on the stage host; there is no local PostgreSQL unit. Readiness `GET /healthz/ready` and liveness `GET /healthz/live` are the health endpoints; the application MUST stay running continuously (the health probe, PromEx, the scrubber, and the APRS client are background processes). Metrics on `METRICS_PORT` (9091) are private and never published: the listener binds every interface, so the droplet's cloud firewall, which admits inbound SSH only, is what keeps it private.
 

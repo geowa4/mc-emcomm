@@ -140,7 +140,7 @@ migrations then find them already present.
 
 ### Toolchain pins
 
-The versions are pinned in four places that must agree:
+The versions are pinned in three places that must agree:
 
 - `mise.toml`: `erlang = "29.2"`, `elixir = "1.20.5-otp-29"`, for local
   development.
@@ -149,10 +149,8 @@ The versions are pinned in four places that must agree:
 - `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh`: `ERLANG_VERSION` and
   `ELIXIR_VERSION` (overridable by environment variable). Bootstrap installs
   exactly those prebuilt versions and `deploy.sh` puts them first on `PATH`.
-- `Dockerfile`: `ELIXIR_VERSION` and `OTP_VERSION`. The stage deploy does not
-  use the Dockerfile; keep it in step so it still builds.
 
-When you bump the pin, change all four in the same commit, then re-run `bootstrap.sh` on the droplet (`ssh root@HOST bash -s <
+When you bump the pin, change all three in the same commit, then re-run `bootstrap.sh` on the droplet (`ssh root@HOST bash -s <
 deploy/do/bootstrap.sh`).
 
 ### Delivering a release
