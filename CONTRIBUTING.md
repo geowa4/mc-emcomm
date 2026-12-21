@@ -35,9 +35,10 @@ live in AGENTS.md; this file holds the detail those rules point to.
   versions via its `postgis/postgis:18-3.7` service container, and stage
   runs PostgreSQL 18 (the newest DigitalOcean offers). If 5432 is taken — say, by a host-installed Postgres — publish
   the container on another port and `export PGPORT` to match, once per shell.
-- Uploads: presigning raises unless `AWS_ACCESS_KEY_ID`,
-  `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, and `BUCKET_NAME` are set —
-  fine for browsing everything else. Locally, [S3Mock](https://github.com/adobe/S3Mock)
+- Uploads: presigning raises unless `AWS_ACCESS_KEY_ID` and
+  `AWS_SECRET_ACCESS_KEY` are set; without `AWS_ENDPOINT_URL_S3` the URLs point
+  at AWS, and `BUCKET_NAME` defaults to `mc-emcomm-dev` in dev (it is required
+  in prod). Browsing everything else works without any of them. Locally, [S3Mock](https://github.com/adobe/S3Mock)
   covers every operation the app performs (presigned POST form, presigned
   GET, presigned DELETE, and the signed server-side copy used when an
   operation is copied) with path-style URLs. `mix podman.up`
@@ -47,7 +48,7 @@ live in AGENTS.md; this file holds the detail those rules point to.
         -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=mc-emcomm-dev \
         -t adobe/s3mock
 
-      AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=us-east-1 \
+      AWS_ACCESS_KEY_ID=s3mock AWS_SECRET_ACCESS_KEY=s3mock AWS_REGION=us-east-1 \
         AWS_ENDPOINT_URL_S3=http://localhost:9090 BUCKET_NAME=mc-emcomm-dev \
         mix phx.server
 
@@ -61,9 +62,10 @@ live in AGENTS.md; this file holds the detail those rules point to.
   called.
 - Create/migrate/seed the database: `mix ecto.setup`. The seeds
   (`mix run priv/repo/seeds.exs`, idempotent — safe to re-run) create an
-  admin account, members across roles/quadrants, the capabilities/courses/
-  certifications catalogs, two operations (single- and multi-location), and
-  a few sample assets. The seed output prints the admin login.
+  admin account, members across leadership positions (with QTH points), the
+  four quadrant rally-point default locations (NW/NE/SW/SE), the capabilities/
+  courses/certifications catalogs, two operations (single- and multi-location),
+  and a few sample assets. The seed output prints the admin login.
 - Drop and recreate the database: `mix ecto.reset`
 - Run the app: `mix phx.server` (or `iex -S mix phx.server`)
 - Quality gate: `mix precommit` (steps defined by the alias in `mix.exs`).
@@ -92,8 +94,8 @@ live in AGENTS.md; this file holds the detail those rules point to.
 - Stack: ExUnit, Ecto SQL Sandbox, Mox, StreamData, `Phoenix.LiveViewTest`,
   PhoenixTest. External HTTP dependencies are stubbed behind behaviours with
   Mox mocks (defined in `test/support/mocks.ex`). MCP requests are built with
-  `McEmcommWeb.MCPHelpers` and OAuth fixtures with `McEmcomm.OAuthFixtures`
-  (both in `test/support`).
+  `McEmcommWeb.MCPHelpers` (`test/support/mcp_helpers.ex`) and OAuth fixtures
+  with `McEmcomm.OAuthFixtures` (`test/support/fixtures/oauth_fixtures.ex`).
 
 ## Database & migrations
 
@@ -240,7 +242,8 @@ which the authorization server accepts on any port.
   from the `GIT_SHA` environment variable, which `deploy/do/deploy.sh` records
   in the stage `app.env` (`unknown` when unset, e.g. locally). The
   same value is the OpenTelemetry `service.version` resource attribute.
-- Prometheus metrics are served on port 9091 (`METRICS_PORT`). Nothing scrapes
+- Prometheus metrics are served on the port in `METRICS_PORT` (default 9091,
+  prod only; dev is fixed at 9091 and test uses an ephemeral port). Nothing scrapes
   them on stage today. The listener binds every interface; it stays private
   because the droplet's cloud firewall admits inbound SSH only, so never open
   that port in the firewall.
@@ -287,8 +290,8 @@ rotating the database credential). What a contributor needs to know:
 
 ## Configuration
 
-Application-specific environment variables, all read in `config/runtime.exs`.
-The standard template variables (`DATABASE_URL`, `SECRET_KEY_BASE`,
+Application-specific environment variables, read in `config/runtime.exs`
+unless noted. The standard template variables (`DATABASE_URL`, `SECRET_KEY_BASE`,
 `PHX_HOST`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM`, …) are
 unchanged from the template; see the same file.
 
@@ -310,8 +313,9 @@ unchanged from the template; see the same file.
 | `MC_EMCOMM_MCP_AUTH_CODE_TTL` | Authorization code lifetime, seconds | `60` |
 | `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute per IP on every connector route (`/mcp` included), and per token on `/mcp` | `120` |
 | `MC_EMCOMM_MCP_STATIC_CLIENT_ID`, `MC_EMCOMM_MCP_STATIC_CLIENT_SECRET` | Optional pre-registered OAuth client for Claude's Advanced settings | unset |
-| `BUCKET_NAME`, `AWS_*` | S3-compatible bucket + credentials (`ReqS3`) | — |
-| `PGPORT` | Local/CI Postgres port | `5432` |
+| `BUCKET_NAME`, `AWS_*` | S3-compatible bucket + credentials (`ReqS3`). `BUCKET_NAME` is read in `config/runtime.exs` (required in prod) and defaults to `mc-emcomm-dev` in `config/dev.exs`; `AWS_*` is read by `req_s3` itself | `BUCKET_NAME`: `mc-emcomm-dev` (dev only) |
+| `METRICS_PORT` | Prometheus listener port, prod only (`config/runtime.exs`) | `9091` |
+| `PGPORT` | Local/CI Postgres port, read in `config/dev.exs` and `config/test.exs` only | `5432` |
 
 ## Privacy & retention
 
