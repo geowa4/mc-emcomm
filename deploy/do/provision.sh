@@ -19,7 +19,10 @@
 # Requires: doctl (authenticated), jq, aws CLI (to create the Space), ssh.
 # Optional environment (all names only; values come from your shell):
 #   DO_REGION        default nyc3 (Droplet, database and Space share it)
+#   DROPLET_NAME     default NAME when no argument is given
 #   BUCKET_NAME      Space name, default NAME
+#   DB_CLUSTER       managed database cluster, default NAME-db
+#   APP_HOST         public host, the bucket CORS origin; default stage.monroecountyemcomm.org
 #   TUNNEL_TOKEN     Cloudflare Tunnel token -> /etc/cloudflared/stage.env
 #   RESEND_API_KEY, RESEND_WEBHOOK_SECRET, MAIL_FROM (bare address, no display name)   -> app.env
 # After it finishes, run deploy/do/git-push.sh HOST (see DEPLOY.md).
@@ -41,7 +44,7 @@ log() { printf '==> %s\n' "$*"; }
 # listed NAME: true when NAME is a whole line on stdin (avoids grep -q in a pipe).
 listed() { local out; out=$(cat); grep -qx -- "$1" <<<"$out"; }
 
-for tool in doctl jq ssh; do
+for tool in doctl jq aws ssh; do
   command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }
 done
 

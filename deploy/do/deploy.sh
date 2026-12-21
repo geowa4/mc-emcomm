@@ -3,7 +3,7 @@
 # Run on the droplet as root (the git hook calls it). Idempotent.
 # /etc/mc-emcomm/app.env is written by deploy/do/provision.sh (database, Spaces);
 # this script only fills in missing defaults and never overwrites existing keys,
-# except GIT_SHA.
+# except GIT_SHA after a successful build and migration.
 set -euo pipefail
 
 APP_DIR=/opt/mc-emcomm
@@ -17,6 +17,10 @@ export PATH="/usr/local/elixir/$ELIXIR_VERSION/bin:/usr/local/erlang/$ERLANG_VER
 unset GIT_DIR GIT_WORK_TREE
 
 [ "$(id -u)" -eq 0 ] || { echo "deploy.sh must run as root" >&2; exit 1; }
+
+# Captured before app.env is sourced below, which would replace it with the
+# previously recorded value.
+deployed_sha="${GIT_SHA:-}"
 
 install -d -m 0700 /etc/mc-emcomm
 (umask 077 && touch "$ENV_FILE")
@@ -38,15 +42,6 @@ ensure_var RESEND_WEBHOOK_SECRET whsec_placeholder
 ensure_var MAIL_FROM noreply@example.invalid
 chmod 0600 "$ENV_FILE"
 
-# Record the deployed commit in the env file so /healthz/version reports it.
-# The post-receive hook passes GIT_SHA; a manual run reports "unknown".
-GIT_SHA=${GIT_SHA:-unknown}
-if grep -q '^GIT_SHA=' "$ENV_FILE"; then
-  sed -i "s/^GIT_SHA=.*/GIT_SHA=$GIT_SHA/" "$ENV_FILE"
-else
-  echo "GIT_SHA=$GIT_SHA" >> "$ENV_FILE"
-fi
-
 set -a
 # shellcheck source=/dev/null
 . "$ENV_FILE"
@@ -65,6 +60,18 @@ mix assets.deploy
 mix release --overwrite
 
 _build/prod/rel/mc_emcomm/bin/migrate
+
+# Record the deployed commit for /healthz/version, only once the build and
+# migration succeeded. The post-receive hook passes GIT_SHA; a manual run
+# without it keeps the recorded value.
+if [ -n "$deployed_sha" ]; then
+  if grep -q '^GIT_SHA=' "$ENV_FILE"; then
+    sed -i "s/^GIT_SHA=.*/GIT_SHA=$deployed_sha/" "$ENV_FILE"
+  else
+    echo "GIT_SHA=$deployed_sha" >> "$ENV_FILE"
+  fi
+fi
+
 install -m 0644 /opt/mc-emcomm/deploy/do/app.service /etc/systemd/system/app.service
 if [ -f /etc/cloudflared/stage.env ]; then
   install -m 0644 /opt/mc-emcomm/deploy/do/cloudflared-stage.service /etc/systemd/system/cloudflared-stage.service

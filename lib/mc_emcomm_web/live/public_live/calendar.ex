@@ -79,11 +79,11 @@ defmodule McEmcommWeb.PublicLive.Calendar do
         ></iframe>
       </div>
 
-      <p class="text-sm text-base-content/70">
+      <p class="text-sm text-base-content/60">
         ICS feed: <a class="link break-all" href={@calendar_ics_url}>{@calendar_ics_url}</a>
       </p>
 
-      <p class="mt-4 text-sm text-base-content/70">
+      <p class="mt-4 text-sm text-base-content/60">
         See also the <.link navigate={~p"/operations"} class="link">operation schedule</.link>.
       </p>
     </Layouts.app>

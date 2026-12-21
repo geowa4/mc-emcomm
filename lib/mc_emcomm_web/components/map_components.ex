@@ -66,7 +66,7 @@ defmodule McEmcommWeb.MapComponents do
 
   def map_picker(assigns) do
     ~H"""
-    <p id={"#{@id}-instructions"} class="text-sm text-base-content/70 mb-1">{@instructions}</p>
+    <p id={"#{@id}-instructions"} class="text-sm text-base-content/60 mb-1">{@instructions}</p>
     <div
       id={@id}
       phx-hook="LeafletPicker"
@@ -164,7 +164,7 @@ defmodule McEmcommWeb.MapComponents do
                 class={[
                   "font-mono",
                   if(@tactical_call_signs[row.member.id],
-                    do: "text-base-content/70",
+                    do: "text-base-content/60",
                     else: "font-semibold"
                   )
                 ]}
@@ -173,18 +173,18 @@ defmodule McEmcommWeb.MapComponents do
               </span>
               <span :if={row.member.call_sign}>&middot;</span>
               {row.member.name}
-              <span class="text-base-content/70">&middot; at QTH</span>
+              <span class="text-base-content/60">&middot; at QTH</span>
             </div>
             <span class="tabular-nums">{MapHelpers.distance_label(row.distance_m)}</span>
           </li>
         </ol>
-        <p :if={@nearest.members == []} id="nearest-empty" class="text-base-content/70 mt-2">
+        <p :if={@nearest.members == []} id="nearest-empty" class="text-base-content/60 mt-2">
           No member has set a home location.
         </p>
         <p
           :if={@nearest.unlocated_count > 0}
           id="nearest-unlocated"
-          class="text-sm text-base-content/70 mt-1"
+          class="text-sm text-base-content/60 mt-1"
         >
           {no_qth_label(@nearest.unlocated_count)}
         </p>
@@ -214,27 +214,27 @@ defmodule McEmcommWeb.MapComponents do
               <span class={[
                 "font-mono",
                 if(station.checkin.tactical_call_sign,
-                  do: "text-base-content/70",
+                  do: "text-base-content/60",
                   else: "font-semibold"
                 )
               ]}>
                 {station.checkin.call_sign}
               </span>
               <span :if={station.checkin.member}>&middot; {station.checkin.member.name}</span>
-              <span :if={station.checkin.location_name} class="text-base-content/70">
+              <span :if={station.checkin.location_name} class="text-base-content/60">
                 &middot; at {station.checkin.location_name}
               </span>
             </div>
             <span class="tabular-nums">{MapHelpers.distance_label(station.distance_m)}</span>
           </li>
         </ol>
-        <p :if={@nearest.stations == []} id="nearest-empty" class="text-base-content/70 mt-2">
+        <p :if={@nearest.stations == []} id="nearest-empty" class="text-base-content/60 mt-2">
           No station on the net has a known position.
         </p>
         <p
           :if={@nearest.unlocated_count > 0}
           id="nearest-unlocated"
-          class="text-sm text-base-content/70 mt-1"
+          class="text-sm text-base-content/60 mt-1"
         >
           {unlocated_label(@nearest.unlocated_count)}
         </p>

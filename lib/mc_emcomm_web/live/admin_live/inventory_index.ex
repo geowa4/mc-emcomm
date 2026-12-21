@@ -87,7 +87,7 @@ defmodule McEmcommWeb.AdminLive.InventoryIndex do
 
       <div :if={@qr_for} id="qr-code" class="mt-6 max-w-xs" tabindex="-1" phx-mounted={JS.focus()}>
         <h2 class="text-lg font-semibold">QR code &mdash; {@qr_for.name}</h2>
-        <p class="text-sm text-base-content/70 font-mono break-all">{sighting_url(@qr_for)}</p>
+        <p class="text-sm text-base-content/60 font-mono break-all">{sighting_url(@qr_for)}</p>
         <div role="img" aria-label={"QR code linking to the sighting page for #{@qr_for.name}"}>
           {raw(qr_svg(@qr_for))}
         </div>

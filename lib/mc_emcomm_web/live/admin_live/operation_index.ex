@@ -139,7 +139,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       </.table>
 
       <div :if={@live_action in [:new, :edit, :copy]} class="max-w-lg">
-        <p :if={@copy_source} id="copy-source-note" class="mb-4 text-base-content/70">
+        <p :if={@copy_source} id="copy-source-note" class="mb-4 text-base-content/60">
           Copying <strong>{@copy_source.title}</strong>. The locations and attachments listed
           below are copied to the new operation, along with the routes drawn from its GPX
           attachments; set its start and end times.
@@ -167,7 +167,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
                 <strong>{loc.name}</strong> &middot; {loc.geofence_radius_m}m
               </div>
             </li>
-            <li :if={@operation.locations == []} class="list-row text-base-content/70">
+            <li :if={@operation.locations == []} class="list-row text-base-content/60">
               No locations.
             </li>
           </ul>
@@ -177,10 +177,10 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             <li :for={att <- @operation.attachments} class="list-row">
               <div class="flex-1">
                 <div class="font-semibold">{att.filename}</div>
-                <div class="text-sm text-base-content/70">{att.description}</div>
+                <div class="text-sm text-base-content/60">{att.description}</div>
               </div>
             </li>
-            <li :if={@operation.attachments == []} class="list-row text-base-content/70">
+            <li :if={@operation.attachments == []} class="list-row text-base-content/60">
               No attachments.
             </li>
           </ul>
@@ -195,7 +195,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             tile_url={@tile_url}
             instructions="Click the map, or enter coordinates below, to place the point for the new location."
           />
-          <p id="location-pending-point" class="text-sm text-base-content/70 mt-1" aria-live="polite">
+          <p id="location-pending-point" class="text-sm text-base-content/60 mt-1" aria-live="polite">
             <%= if @pending_point do %>
               Point set to <span class="font-mono">({elem(@pending_point, 0)}, {elem(@pending_point, 1)})</span>.
             <% else %>
@@ -244,7 +244,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             <div class="fieldset mb-2">
               <.upload_field upload={@uploads.attachment} label="File" />
             </div>
-            <p id="attachment-gpx-note" class="text-sm text-base-content/70 mb-2">
+            <p id="attachment-gpx-note" class="text-sm text-base-content/60 mb-2">
               A GPX file (.gpx) also draws its routes on the operation map and offers its
               waypoints as locations. Members download the file exactly as uploaded: a recorded
               ride keeps its timestamps and any heart-rate or other sensor data, so upload a
@@ -263,7 +263,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             <li :for={att <- @operation.attachments} class="list-row">
               <div class="flex-1">
                 <div class="font-semibold">{att.filename}</div>
-                <div class="text-sm text-base-content/70">{att.description}</div>
+                <div class="text-sm text-base-content/60">{att.description}</div>
               </div>
               <button
                 :if={Operations.gpx_attachment?(att)}
@@ -301,7 +301,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             <h3 id="waypoint-import-heading" class="font-semibold">
               Waypoints in {@pending_waypoints.filename}
             </h3>
-            <p class="text-sm text-base-content/70 mt-1">
+            <p class="text-sm text-base-content/60 mt-1">
               Choose the waypoints to add as locations. Some apps export every turn as a
               waypoint, so nothing is added until you choose it.
             </p>
@@ -343,10 +343,10 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
                   />
                   <span>
                     <strong>{waypoint.name}</strong>
-                    <span class="font-mono text-base-content/70">
+                    <span class="font-mono text-base-content/60">
                       ({MapHelpers.lat(waypoint.point)}, {MapHelpers.lng(waypoint.point)})
                     </span>
-                    <span :if={waypoint.description} class="text-base-content/70">
+                    <span :if={waypoint.description} class="text-base-content/60">
                       &mdash; {waypoint.description}
                     </span>
                     <span
@@ -385,7 +385,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           </form>
 
           <h2 class="text-lg font-semibold mt-8">Routes</h2>
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-base-content/60">
             Read from the GPX attachments above and drawn on the operation map for members.
             Delete the attachment to remove its routes.
           </p>
@@ -394,7 +394,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
               <div class="flex-1">
                 <strong>{route.name}</strong>
                 &middot; {MapHelpers.distance_label(route.length_m)}
-                <div class="text-sm text-base-content/70">
+                <div class="text-sm text-base-content/60">
                   {route_filename(@operation, route)}
                 </div>
               </div>
@@ -402,14 +402,14 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             <li
               :if={@operation.routes == []}
               id="operation-routes-empty"
-              class="list-row text-base-content/70"
+              class="list-row text-base-content/60"
             >
               No routes. Upload a GPX file as an attachment to add one.
             </li>
           </ul>
 
           <h2 class="text-lg font-semibold mt-8">Tactical call signs</h2>
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-base-content/60">
             What a member is called on the net for this operation, such as SAG1 or Rest Stop 2.
             A member takes theirs when they check in to a net assigned to this operation; net
             control can still change it there. Changing it here does not rename a station that
@@ -467,7 +467,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             <li
               :if={@operation.tactical_call_signs == []}
               id="tactical-call-signs-empty"
-              class="list-row text-base-content/70"
+              class="list-row text-base-content/60"
             >
               No tactical call signs assigned.
             </li>

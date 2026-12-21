@@ -40,12 +40,12 @@ defmodule McEmcommWeb.PublicLive.About do
         <li :for={position <- @positions} id={"position-#{position.id}"} class="list-row">
           <div>
             <div class="font-semibold">{position.name}</div>
-            <div :if={position.members == []} class="text-sm text-base-content/70 italic">
+            <div :if={position.members == []} class="text-sm text-base-content/60 italic">
               Vacant
             </div>
             <div
               :for={member <- position.members}
-              class="text-sm text-base-content/70"
+              class="text-sm text-base-content/60"
             >
               {member.name}
               <span :if={member.call_sign}>· {member.call_sign}</span>
@@ -76,7 +76,7 @@ defmodule McEmcommWeb.PublicLive.About do
           <dt class="font-semibold">70 cm — W2ARM</dt>
           <dd>444.450 MHz, +5 MHz offset, PL 110.9 Hz</dd>
         </dl>
-        <p class="text-sm text-base-content/70 mt-2">
+        <p class="text-sm text-base-content/60 mt-2">
           The primary repeater's callsign changed from N2MPE to W2ARM; older listings may still
           show N2MPE.
         </p>

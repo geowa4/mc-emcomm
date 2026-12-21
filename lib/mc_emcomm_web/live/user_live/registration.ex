@@ -46,7 +46,7 @@ defmodule McEmcommWeb.UserLive.Registration do
             label="Call sign (optional)"
             autocomplete="off"
           />
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-base-content/60">
             Your account starts as <strong>pending</strong> until an EmComm admin approves it.
           </p>
 

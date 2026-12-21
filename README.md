@@ -2,8 +2,9 @@
 
 The website and member portal for **Monroe County EmComm**, the volunteer
 amateur-radio emergency communications group (ARES/RACES) serving Monroe
-County, New York. It is live at
-[monroecountyemcomm.org](https://monroecountyemcomm.org).
+County, New York. It runs on a stage instance at
+[stage.monroecountyemcomm.org](https://stage.monroecountyemcomm.org) and is
+meant to replace the group's static site at monroecountyemcomm.org.
 
 When phones, internet, and power fail, licensed radio operators keep
 hospitals, shelters, and emergency managers talking. This application is how
@@ -57,8 +58,9 @@ retention period.
   application implements.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — local setup, testing, database
   changes, configuration, and everything else a contributor needs.
-- [`DEPLOY.md`](DEPLOY.md) — the operator reference: first deploy, custom
-  domain, continuous deployment, and the runbook.
+- [`DEPLOY.md`](DEPLOY.md) — the operator reference: provisioning and
+  deploying stage on DigitalOcean (manual deploys only), Cloudflare Tunnel
+  and DNS, and the runbook.
 - [`AGENTS.md`](AGENTS.md) — conventions for coding agents and humans working
   in this repository.
 

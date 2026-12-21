@@ -66,7 +66,7 @@ defmodule McEmcommWeb.PublicLive.Resources do
         </li>
         <li>Additional resources: training materials, guides, and reference documents</li>
       </ul>
-      <p class="text-base-content/70">
+      <p class="text-base-content/60">
         If you have trouble accessing the folder or need additional materials, please contact <a
           class="link"
           href="mailto:secretary@monroecountyemcomm.org"
@@ -79,7 +79,7 @@ defmodule McEmcommWeb.PublicLive.Resources do
         <li :for={doc <- @documents} class="list-row items-center">
           <div class="flex-1">
             <div class="font-semibold">{doc.title}</div>
-            <div class="text-sm text-base-content/70">
+            <div class="text-sm text-base-content/60">
               {doc.filename}
               <span :if={doc.members_only} class="badge badge-sm badge-ghost ml-2">Members only</span>
             </div>
@@ -97,9 +97,9 @@ defmodule McEmcommWeb.PublicLive.Resources do
           </div>
         </li>
       </ul>
-      <p :if={@documents == []} class="text-base-content/70 mt-4">No resources published yet.</p>
+      <p :if={@documents == []} class="text-base-content/60 mt-4">No resources published yet.</p>
 
-      <p :if={!@can_download?} id="members-only-note" class="text-sm text-base-content/70 mt-4">
+      <p :if={!@can_download?} id="members-only-note" class="text-sm text-base-content/60 mt-4">
         Approved members have further operational resources.
         <.link navigate={~p"/users/log-in"} class="link">Log in</.link> to see them.
       </p>

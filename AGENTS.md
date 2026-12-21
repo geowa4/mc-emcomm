@@ -14,7 +14,7 @@ section referenced below before working in that area.
 
 - Run `mix precommit` when you are done with changes and fix everything it
   reports. Its steps are defined by the `precommit` alias in `mix.exs`.
-- Dialyzer runs in CI only, not in `precommit`.
+- Dialyzer runs in CI and in `mix prepush` (the pre-push hook), not in `precommit`.
 
 ## Testing
 
@@ -38,7 +38,8 @@ section referenced below before working in that area.
 
 - Never commit secrets. Runtime configuration comes from environment variables read
   in `config/runtime.exs`; CONTRIBUTING.md § Deployment lists them. Operator
-  procedures (first deploy, custom domain, runbook) are in DEPLOY.md.
+  procedures (provisioning and deploying stage, Cloudflare Tunnel and DNS,
+  runbook) are in DEPLOY.md.
 - Both magic-link and password login are first-class. Login is required at
   confirmation as pre-stuffing defense — do not weaken this.
 - Inbound webhook signature verification is manual by design (no `svix` dependency);

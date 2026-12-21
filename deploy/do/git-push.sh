@@ -9,7 +9,7 @@ set -euo pipefail
 
 host=${1:?usage: git-push.sh HOST [REF]}
 ref=${2:-HEAD}
-user="${DEPLOY_USER:-root}"
+user=root
 remote="do-stage"
 DEPLOY_BRANCH="${DEPLOY_BRANCH:-trunk}"
 

@@ -157,7 +157,7 @@ member_specs = [
 
 # The positions table ships empty (admins manage it at /admin/positions);
 # seed the catalog the member specs above reference. The Secretary is flagged
-# to receive new-member notices so a seeded registration + confirmation shows
+# to receive new-member notices so a new registration shows
 # the email in /dev/mailbox.
 position_specs = [
   {"President", 1, false},

@@ -60,7 +60,7 @@ defmodule McEmcommWeb.PublicLive.Donations do
         for meeting details and location.
       </p>
 
-      <p class="mt-6 text-base-content/70">
+      <p class="mt-6 text-base-content/60">
         Questions? Contact
         <a class="link" href="mailto:secretary@monroecountyemcomm.org">secretary@monroecountyemcomm.org</a>
         or <a class="link" href="mailto:webmaster@monroecountyemcomm.org">webmaster@monroecountyemcomm.org</a>.

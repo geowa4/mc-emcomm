@@ -15,7 +15,7 @@ defmodule McEmcommWeb.HealthController do
       else: send_resp(conn, 503, "not ready")
   end
 
-  @doc "Build identity: the git commit baked into the release image."
+  @doc "Build identity: the deployed git commit (`GIT_SHA`)."
   def version(conn, _params) do
     json(conn, %{version: Application.fetch_env!(:mc_emcomm, :git_sha)})
   end

@@ -172,7 +172,7 @@ defmodule McEmcomm.Repo.Migrations.CreateInitialSchema do
       add :name, :string, null: false
       add :sort_order, :integer, null: false
       add :grants_admin, :boolean, null: false, default: false
-      # Holders are emailed when a new member confirms.
+      # Holders are emailed when a new member registers.
       add :notify_on_new_member, :boolean, null: false, default: false
 
       timestamps(type: :utc_datetime)

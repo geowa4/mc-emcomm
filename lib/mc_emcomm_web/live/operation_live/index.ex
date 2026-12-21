@@ -23,14 +23,14 @@ defmodule McEmcommWeb.OperationLive.Index do
             >
               {operation.title}
             </.link>
-            <div class="text-sm text-base-content/70">
+            <div class="text-sm text-base-content/60">
               {Calendar.strftime(operation.starts_at, "%B %d, %Y %I:%M %p")}
               <span class="badge badge-sm badge-ghost ml-2">{operation.visibility}</span>
             </div>
           </div>
         </li>
       </ul>
-      <p :if={@operations == []} class="text-base-content/70 mt-4">No operations yet.</p>
+      <p :if={@operations == []} class="text-base-content/60 mt-4">No operations yet.</p>
     </Layouts.app>
     """
   end

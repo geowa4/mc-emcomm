@@ -50,7 +50,7 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
             label="Call sign (optional)"
             autocomplete="off"
           />
-          <p class="text-sm text-base-content/70">
+          <p class="text-sm text-base-content/60">
             The member is <strong>approved</strong>
             right away and is emailed instructions for logging in. Someone who already
             registered and is pending is approved as they registered.

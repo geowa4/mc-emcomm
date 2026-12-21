@@ -106,7 +106,7 @@ defmodule McEmcommWeb.PublicLive.Training do
         Approved members can record completed courses and certifications, with evidence
         uploads, from their <.link navigate={~p"/app/profile"} class="link link-primary">profile</.link>.
       </p>
-      <p class="text-base-content/70">
+      <p class="text-base-content/60">
         For questions about training requirements or to share your completed certifications
         with the organization, please contact <a
           class="link"

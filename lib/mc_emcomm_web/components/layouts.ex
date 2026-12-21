@@ -232,7 +232,7 @@ defmodule McEmcommWeb.Layouts do
     </main>
 
     <footer id="site-footer" class="px-4 py-8 sm:px-6 lg:px-8 border-t border-base-300">
-      <div class="mx-auto max-w-4xl text-center space-y-3 text-sm text-base-content/70">
+      <div class="mx-auto max-w-4xl text-center space-y-3 text-sm text-base-content/60">
         <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
           <li>
             <a class="link link-hover" href="mailto:webmaster@monroecountyemcomm.org">Email Us</a>

@@ -53,8 +53,9 @@ repository `/root/mc-emcomm.git`.
 
 Requirements on the operator machine: `doctl` (authenticated with a token that
 can manage droplets, databases, firewalls and Spaces keys), `jq`, the `aws` CLI
-(only to create the Space through its S3 API, since `doctl` cannot create
-buckets), `ssh`, and `git`. The droplet is created with an SSH key already
+(to create the Space through its S3 API, since `doctl` cannot create
+buckets), `ssh`, and `git`. The script checks for `doctl`, `jq`, `aws` and
+`ssh` before it creates anything. The droplet is created with an SSH key already
 registered in your account (`doctl compute ssh-key list`). From the repository
 root:
 
@@ -63,8 +64,10 @@ SSH_KEY=<ssh-key fingerprint or id> deploy/do/provision.sh [NAME]   # default mc
 ```
 
 Optional environment variables (set them in your shell; names only here):
-`DO_REGION` (default `nyc3`), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER`
-(default `NAME-db`), `TUNNEL_TOKEN`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`,
+`DROPLET_NAME` (the default `NAME` when no argument is given), `DO_REGION`
+(default `nyc3`), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER` (default
+`NAME-db`), `APP_HOST` (default `stage.monroecountyemcomm.org`; the bucket's
+CORS origin), `TUNNEL_TOKEN`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`,
 `MAIL_FROM`. If a value is unset it is simply not written, so you can add it to
 `app.env` afterwards.
 
@@ -83,13 +86,19 @@ existing `/etc/mc-emcomm/app.env` is never overwritten. It:
 5. Bootstraps the droplet (`bootstrap.sh`): 2 GB swap (the droplet has 1 GB of
    RAM and builds the release itself), build tools, the PostgreSQL client
    (`psql`), the pinned Erlang/Elixir, and `cloudflared`.
-6. On a first run (no `app.env` yet): creates the private Space with a
-   short-lived full-access key that it then deletes, and creates a separate key
-   scoped read/write to that one bucket for the app.
+
+Steps 6–8 run only on a first run, when the droplet has no `app.env` yet;
+re-running `provision.sh` later skips them.
+
+6. Creates the private Space (or reuses one of that name) with a short-lived
+   full-access key that it then deletes, sets the bucket's CORS origin to
+   `https://APP_HOST`, and creates a separate key, `NAME-app`, scoped
+   read/write to that one bucket for the app.
 7. Over SSH from the droplet (the only trusted source), enables the
-   `citext` and `postgis` extensions in `mc_emcomm_stage`, makes `mc_emcomm` the
-   database owner, and installs the cluster CA certificate. The admin
-   connection string travels over SSH stdin, never as a command-line argument.
+   `citext` and `postgis` extensions in `mc_emcomm_stage`, grants
+   `mc_emcomm` to `doadmin`, makes `mc_emcomm` the database owner, and installs
+   the cluster CA certificate. The admin connection string travels over SSH
+   stdin, never as a command-line argument.
 8. Writes `/etc/mc-emcomm/app.env` with `DATABASE_URL` (the private-network
    host, as the `mc_emcomm` user), `DATABASE_CA_CERT_FILE`, `BUCKET_NAME`,
    `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`,
@@ -131,16 +140,19 @@ migrations then find them already present.
 
 ### Toolchain pins
 
-The versions are pinned in two places that must agree:
+The versions are pinned in four places that must agree:
 
-- `mise.toml`: `erlang = "29.2"`, `elixir = "1.20.5-otp-29"`. This is what CI
-  and local development use.
+- `mise.toml`: `erlang = "29.2"`, `elixir = "1.20.5-otp-29"`, for local
+  development.
+- `.github/workflows/ci.yml`: `otp-version` and `elixir-version` for
+  `erlef/setup-beam` (CI does not read `mise.toml`).
 - `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh`: `ERLANG_VERSION` and
   `ELIXIR_VERSION` (overridable by environment variable). Bootstrap installs
   exactly those prebuilt versions and `deploy.sh` puts them first on `PATH`.
+- `Dockerfile`: `ELIXIR_VERSION` and `OTP_VERSION`. The stage deploy does not
+  use the Dockerfile; keep it in step so it still builds.
 
-When you bump the pin, change `mise.toml` and the scripts in the same commit,
-then re-run `bootstrap.sh` on the droplet (`ssh root@HOST bash -s <
+When you bump the pin, change all four in the same commit, then re-run `bootstrap.sh` on the droplet (`ssh root@HOST bash -s <
 deploy/do/bootstrap.sh`).
 
 ### Delivering a release
@@ -153,14 +165,15 @@ deploy/do/git-push.sh HOST [REF]
 
 - `HOST` is the droplet's address
   (`doctl compute droplet get mc-emcomm-stage --format PublicIPv4 --no-header`).
-  You need root SSH access (`DEPLOY_USER` overrides the user).
+  You need root SSH access; the bare repository lives in `/root` and
+  `deploy.sh` runs as root.
 - `REF` defaults to `HEAD`. It is pushed to the branch named by `DEPLOY_BRANCH`
   (default `trunk`); set `DEPLOY_BRANCH` to deploy another branch. The hook is
   installed for that one branch, so only a push to it deploys. Pushing any
   other branch stores it without deploying.
-- On first run the script creates `/root/mc-emcomm.git` (bare) and
-  `/opt/mc-emcomm`, installs the post-receive hook, and adds a Git remote named
-  `do-stage` to your local clone.
+- Every run makes sure `/root/mc-emcomm.git` (bare) and `/opt/mc-emcomm`
+  exist, rewrites the post-receive hook, and re-creates the Git remote named
+  `do-stage` in your local clone.
 
 The hook checks the pushed commit out into `/opt/mc-emcomm` and runs
 `deploy/do/deploy.sh` as root with `GIT_SHA` set. `deploy.sh` is idempotent and
@@ -171,20 +184,25 @@ does, in order:
   `PHX_HOST=stage.monroecountyemcomm.org`, `PORT=4000`, a generated
   `SECRET_KEY_BASE`, `MC_EMCOMM_QR_BASE_URL`, and placeholders for
   `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `MAIL_FROM`. Placeholders must be
-  replaced by hand (see Resend). It records `GIT_SHA` for `/healthz/version`.
+  replaced by hand (see Resend).
 - Refuses to continue if `DATABASE_URL`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY` or `AWS_ENDPOINT_URL_S3` is missing (run
   `provision.sh`).
 - Builds the release: `mix deps.get --only prod`, `mix compile`,
   `mix assets.deploy`, `mix release --overwrite`.
 - Runs the migrator, `_build/prod/rel/mc_emcomm/bin/migrate`.
+- Records `GIT_SHA` in `app.env` for `/healthz/version`. A manual run of
+  `deploy.sh` without `GIT_SHA` keeps the recorded value.
 - Installs `app.service`, reloads systemd, enables and restarts it. If
   `/etc/cloudflared/stage.env` exists it also installs, enables and restarts
   `cloudflared-stage.service`.
 
-If the build or migration fails, `deploy.sh` exits non-zero and the running
-service is not restarted. Read the output of `git push`, fix the cause, and
-push again.
+If the build or migration fails, `deploy.sh` exits non-zero: the running
+service is not restarted and `GIT_SHA` is not updated. A migration failure
+comes after `mix release --overwrite`, though, so the release on disk is
+already the new code; if the app restarts for any other reason (a crash or a
+reboot) before you fix it, it runs that new release against the unmigrated
+schema. Read the output of `git push`, fix the cause, and push again promptly.
 
 Confirm a deploy:
 
@@ -197,8 +215,8 @@ curl -s https://stage.monroecountyemcomm.org/healthz/ready     # => ready
 
 | Unit | Source | Purpose |
 | --- | --- | --- |
-| `app.service` | `deploy/do/app.service` | Runs the release (`bin/server`) as root from `/opt/mc-emcomm`, env from `/etc/mc-emcomm/app.env`. Restarts on failure, starts on boot. Installed by `deploy.sh`. |
-| `cloudflared-stage.service` | `deploy/do/cloudflared-stage.service` | Runs `cloudflared tunnel run` with `TUNNEL_TOKEN` from `/etc/cloudflared/stage.env`. Restarts on failure, starts on boot. Installed by `deploy.sh` once the token file exists. |
+| `app.service` | `deploy/do/app.service` | Runs the release (`bin/server`) as root from `/opt/mc-emcomm`, env from `/etc/mc-emcomm/app.env`. Always restarts when it exits (`Restart=always`), starts on boot. Installed by `deploy.sh`. |
+| `cloudflared-stage.service` | `deploy/do/cloudflared-stage.service` | Runs `cloudflared tunnel run` with `TUNNEL_TOKEN` from `/etc/cloudflared/stage.env`. Always restarts when it exits (`Restart=always`), starts on boot. Installed by `deploy.sh` once the token file exists. |
 
 There is no local PostgreSQL service: the database is the managed cluster.
 Inspect with `systemctl status app cloudflared-stage` and
@@ -227,8 +245,10 @@ public web port (the firewall allows SSH only).
 
 If you move the tunnel from another host, stop the old connector first.
 
-Canonical URLs, the sitemap and account-email links are built from `PHX_HOST`
-and `MC_EMCOMM_QR_BASE_URL`; keep them in step if the host ever changes.
+Canonical URLs, the sitemap and account-email links are built from
+`PHX_HOST`. Asset QR codes and sighting links use `MC_EMCOMM_QR_BASE_URL`, and
+the bucket's CORS origin is `APP_HOST` from `provision.sh`; if the host ever
+changes, update all three.
 
 ### Spaces (file storage)
 
@@ -294,9 +314,11 @@ leaves. After editing the values run `systemctl restart app`.
 ### Operating the stage instance
 
 - Deploy: run `deploy/do/git-push.sh HOST` by hand. Nothing else deploys.
-- Roll back: push an earlier commit to the deploy branch with
-  `git push do-stage <sha>:refs/heads/trunk` (a manual, operator-chosen
-  action; mind migrations, which are not reversed).
+- Roll back: force-push an earlier commit to the deploy branch with
+  `git push do-stage +<sha>:refs/heads/trunk` (use the `DEPLOY_BRANCH` you
+  deploy, if not `trunk`). The `+` is required because the rollback is not a
+  fast-forward. It is a manual, operator-chosen action; mind migrations,
+  which are not reversed.
 - Secrets: edit `/etc/mc-emcomm/app.env` on the droplet, then
   `ssh root@HOST systemctl restart app`.
 - Console: `doctl compute ssh mc-emcomm-stage`.
@@ -310,6 +332,11 @@ prefix, which loads the app's environment before calling the release:
 set -a; . /etc/mc-emcomm/app.env; set +a
 /opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '<EXPR>'
 ```
+
+`eval` starts a fresh VM without the application or its Repo, so it suits only
+the `McEmcomm.Release` functions, which start the Repo themselves. Anything
+else that touches the database runs on the live node with `rpc` in place of
+`eval`.
 
 ### Database
 
@@ -468,8 +495,8 @@ the app user as the admin user (`doadmin`), exactly as `provision.sh` step 7
 does: `CREATE EXTENSION citext; CREATE EXTENSION postgis; ALTER DATABASE
 mc_emcomm_stage OWNER TO mc_emcomm;` (`GRANT mc_emcomm TO doadmin` survives,
 since it belongs to the cluster). Use the `doadmin` connection string from
-`doctl databases connection <cluster-id> --private --show` with the path
-changed to `/mc_emcomm_stage`, fed to `psql` on stdin as `provision.sh` does,
+`doctl databases connection <cluster-id> --private --show --format URI
+--no-header` with the path changed to `/mc_emcomm_stage`, fed to `psql` on stdin as `provision.sh` does,
 never as a command-line argument. Finally redeploy (`deploy/do/git-push.sh HOST`, or
 `/opt/mc-emcomm/deploy/do/deploy.sh` on the droplet), which migrates and
 starts the app, and create the first administrator again (above).
@@ -477,11 +504,28 @@ starts the app, and create the first administrator again (above).
 ### Rebuilding the droplet
 
 The droplet holds no data that is not elsewhere (database and Spaces are
-managed). To replace it: create a new one with `provision.sh NEWNAME`
-(a new name, since an existing droplet name is reused), update the database trusted sources, copy
-`/etc/mc-emcomm/app.env` and the tunnel token from the old host (or re-create
-them), and run `git-push.sh`. Stop the old tunnel connector before the new one
-starts.
+managed). To replace it, provision a new droplet under a new name (an existing
+droplet name is reused) but point it at the existing cluster and Space; without
+`DB_CLUSTER` and `BUCKET_NAME` the script would create a second, empty cluster
+and a second bucket:
+
+```sh
+DB_CLUSTER=mc-emcomm-stage-db BUCKET_NAME=mc-emcomm-stage \
+  SSH_KEY=<key> TUNNEL_TOKEN=... RESEND_API_KEY=... RESEND_WEBHOOK_SECRET=... MAIL_FROM=... \
+  deploy/do/provision.sh NEWNAME
+```
+
+This writes a fresh `app.env` on the new droplet that uses the existing
+database and a new bucket key, `NEWNAME-app`. It also **replaces the cluster's
+trusted sources with the new droplet**, so the old droplet loses database
+access at that moment: stage is down until the new one is deployed. Then:
+
+1. Optionally copy `SECRET_KEY_BASE` from the old `app.env` to the new one so
+   existing sessions stay valid (otherwise `deploy.sh` generates a new one).
+2. Stop the old host: `ssh root@OLDHOST systemctl stop cloudflared-stage app`.
+3. Deploy: `deploy/do/git-push.sh NEWHOST`.
+4. Delete the old droplet, its firewall (`OLDNAME-fw`) and its Spaces key
+   (`OLDNAME-app`).
 
 ## MCP connector
 
@@ -523,9 +567,12 @@ call re-checks the live role) or, immediately, from the release:
 
 ```sh
 set -a; . /etc/mc-emcomm/app.env; set +a
-/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval \
+/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm rpc \
   'McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])'
 ```
+
+(`rpc` runs on the live node, where the Repo is started; `eval` starts no
+Repo.)
 
 which revokes every connector token for every member (each reconnects through
 consent).

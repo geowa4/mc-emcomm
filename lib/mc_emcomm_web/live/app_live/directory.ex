@@ -108,7 +108,7 @@ defmodule McEmcommWeb.AppLive.Directory do
 
       <section aria-labelledby="directory-map-heading" class="mt-4">
         <h2 id="directory-map-heading" class="text-lg font-semibold">Map</h2>
-        <p id="directory-map-summary" class="text-sm text-base-content/70 mb-1">
+        <p id="directory-map-summary" class="text-sm text-base-content/60 mb-1">
           {map_summary(@located_count, @total_count, @search)} The list below gives the same locations as coordinates.
         </p>
         <.static_map
@@ -121,7 +121,7 @@ defmodule McEmcommWeb.AppLive.Directory do
 
       <section aria-labelledby="directory-list-heading" class="mt-8">
         <h2 id="directory-list-heading" class="text-lg font-semibold">Members</h2>
-        <p id="directory-count" role="status" class="text-sm text-base-content/70">
+        <p id="directory-count" role="status" class="text-sm text-base-content/60">
           {count_summary(@page, @per_page, @shown_count, @total_count)}
         </p>
         <p :if={@total_count == 0} id="directory-empty" class="mt-2">
@@ -147,7 +147,7 @@ defmodule McEmcommWeb.AppLive.Directory do
           </:col>
           <:col :let={{_id, m}} label="Home location">
             <span :if={m.qth_point} class="font-mono text-sm">{coordinates(m.qth_point)}</span>
-            <span :if={!m.qth_point} class="text-base-content/70">Not set</span>
+            <span :if={!m.qth_point} class="text-base-content/60">Not set</span>
           </:col>
         </.table>
 

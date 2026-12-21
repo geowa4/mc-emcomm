@@ -141,7 +141,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         <li :for={loc <- @operation.locations} id={"operation-location-#{loc.id}"} class="text-sm">
           <strong>{loc.name}</strong>
           &middot; geofence {loc.geofence_radius_m}m
-          <span :if={loc.notes} class="text-base-content/70"> &mdash; {loc.notes}</span>
+          <span :if={loc.notes} class="text-base-content/60"> &mdash; {loc.notes}</span>
           <button
             id={"nearest-location-#{loc.id}"}
             type="button"
@@ -158,7 +158,7 @@ defmodule McEmcommWeb.OperationLive.Show do
       </ul>
       <div :if={@operation.locations != []} id="nearest-to">
         <.nearest_stations nearest={@nearest} tactical_call_signs={@tactical_call_signs} />
-        <p :if={@nearest && @nets != []} id="nearest-nets" class="text-sm text-base-content/70 mt-1">
+        <p :if={@nearest && @nets != []} id="nearest-nets" class="text-sm text-base-content/60 mt-1">
           From
           <span :for={{net, index} <- Enum.with_index(@nets)}>
             <span :if={index > 0}>, </span><.link
@@ -169,7 +169,7 @@ defmodule McEmcommWeb.OperationLive.Show do
           &middot; updates as stations check in and move.
         </p>
       </div>
-      <p :if={@operation.locations == []} id="operation-locations-empty" class="text-base-content/70">
+      <p :if={@operation.locations == []} id="operation-locations-empty" class="text-base-content/60">
         No locations.
       </p>
 
@@ -187,10 +187,10 @@ defmodule McEmcommWeb.OperationLive.Show do
               aria-hidden="true"
             ></span>
             <strong>{route.name}</strong>
-            <span class="text-base-content/70">{MapHelpers.distance_label(route.length_m)}</span>
+            <span class="text-base-content/60">{MapHelpers.distance_label(route.length_m)}</span>
           </li>
         </ul>
-        <p class="text-sm text-base-content/70 mt-1">
+        <p class="text-sm text-base-content/60 mt-1">
           Each route's GPX file is under Attachments.
         </p>
       </div>
@@ -203,7 +203,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         <li :for={att <- @operation.attachments} class="list-row items-center">
           <div class="flex-1">
             <div class="font-semibold">{att.filename}</div>
-            <div class="text-sm text-base-content/70">{att.description}</div>
+            <div class="text-sm text-base-content/60">{att.description}</div>
           </div>
           <button
             type="button"
@@ -216,11 +216,11 @@ defmodule McEmcommWeb.OperationLive.Show do
           </button>
         </li>
       </ul>
-      <p :if={@operation.attachments == []} class="text-base-content/70">No attachments.</p>
+      <p :if={@operation.attachments == []} class="text-base-content/60">No attachments.</p>
 
       <div :if={@operation.tactical_call_signs != []}>
         <h2 class="text-lg font-semibold mt-6">Tactical call signs</h2>
-        <p class="text-sm text-base-content/70">
+        <p class="text-sm text-base-content/60">
           What each station is called on the net for this operation.
         </p>
         <ul
@@ -235,7 +235,7 @@ defmodule McEmcommWeb.OperationLive.Show do
             <div class="flex-1">
               <strong>{t.tactical_call_sign}</strong>
               &middot; {t.member.name}
-              <span :if={t.member.call_sign} class="font-mono text-base-content/70">
+              <span :if={t.member.call_sign} class="font-mono text-base-content/60">
                 {t.member.call_sign}
               </span>
             </div>
@@ -244,7 +244,7 @@ defmodule McEmcommWeb.OperationLive.Show do
       </div>
 
       <h2 class="text-lg font-semibold mt-6">RSVPs</h2>
-      <p id="rsvp-counts" class="text-sm text-base-content/70">
+      <p id="rsvp-counts" class="text-sm text-base-content/60">
         <span id="rsvp-count-yes">Going: {@rsvp_counts.yes}</span>
         &middot; <span id="rsvp-count-maybe">Maybe: {@rsvp_counts.maybe}</span>
         &middot; <span id="rsvp-count-no">Not going: {@rsvp_counts.no}</span>
@@ -281,7 +281,7 @@ defmodule McEmcommWeb.OperationLive.Show do
             </.button>
           </.form>
         <% @member && @member.status == :approved -> %>
-          <p id="rsvp-closed" class="text-sm text-base-content/70 mt-2">
+          <p id="rsvp-closed" class="text-sm text-base-content/60 mt-2">
             RSVPs closed when the operation ended.
           </p>
         <% true -> %>
@@ -303,11 +303,11 @@ defmodule McEmcommWeb.OperationLive.Show do
             >
               <span class="sr-only">Tactical call sign</span> {@tactical_call_signs[r.member_id]}
             </span>
-            <div :if={r.note} class="text-sm text-base-content/70">{r.note}</div>
+            <div :if={r.note} class="text-sm text-base-content/60">{r.note}</div>
           </div>
         </li>
       </ul>
-      <p :if={@rsvps == []} id="rsvps-empty" class="text-base-content/70">No RSVPs yet.</p>
+      <p :if={@rsvps == []} id="rsvps-empty" class="text-base-content/60">No RSVPs yet.</p>
 
       <h2 class="text-lg font-semibold mt-6">Attendance</h2>
       <ul
@@ -319,7 +319,7 @@ defmodule McEmcommWeb.OperationLive.Show do
           <span class="badge badge-sm badge-ghost ml-2">{a.source}</span>
         </li>
       </ul>
-      <p :if={@operation.attendance == []} class="text-base-content/70">
+      <p :if={@operation.attendance == []} class="text-base-content/60">
         No recorded attendance yet.
       </p>
 

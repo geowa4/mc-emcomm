@@ -58,7 +58,7 @@ defmodule McEmcommWeb.AdminLive.PositionIndex do
         </.form>
       </.modal>
 
-      <p id="positions-reorder-help" class="text-sm text-base-content/70">
+      <p id="positions-reorder-help" class="text-sm text-base-content/60">
         Drag a row, or use its move buttons, to change the order positions are listed in.
       </p>
       <div class="overflow-x-auto">
@@ -124,7 +124,7 @@ defmodule McEmcommWeb.AdminLive.PositionIndex do
                   phx-value-id={p.id}
                   aria-label={"Change holder of #{p.name}"}
                 >
-                  <span :if={p.members == []} class="text-base-content/70 italic">Vacant</span>
+                  <span :if={p.members == []} class="text-base-content/60 italic">Vacant</span>
                   <span :for={member <- p.members}>
                     {member.name}
                     <span :if={member.status != :approved} class="badge badge-sm">
@@ -169,7 +169,7 @@ defmodule McEmcommWeb.AdminLive.PositionIndex do
       >
         <p class="text-sm mb-4">
           Current holder:
-          <span :if={@holder_for.members == []} class="text-base-content/70 italic">Vacant</span>
+          <span :if={@holder_for.members == []} class="text-base-content/60 italic">Vacant</span>
           <span :for={member <- @holder_for.members} class="font-semibold">
             {member.name}<span :if={member.call_sign}> &middot; {member.call_sign}</span>
           </span>

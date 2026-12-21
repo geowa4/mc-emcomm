@@ -9,8 +9,8 @@ import Config
 
 # ## Build identity
 #
-# GIT_SHA is baked into the release image by the Dockerfile (`--build-arg
-# GIT_SHA=...`); a release built without it reports `unknown`. It is served at
+# GIT_SHA is read at runtime; on stage deploy/do/deploy.sh records it in
+# /etc/mc-emcomm/app.env. Unset, it reports `unknown`. It is served at
 # /healthz/version and attached to every trace as service.version.
 git_sha = System.get_env("GIT_SHA", "unknown")
 config :mc_emcomm, git_sha: git_sha

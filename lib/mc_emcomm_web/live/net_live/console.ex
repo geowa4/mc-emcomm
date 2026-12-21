@@ -68,7 +68,7 @@ defmodule McEmcommWeb.NetLive.Console do
           </.link>
         </li>
       </ul>
-      <p :if={@sessions == []} class="text-base-content/70">No active net right now.</p>
+      <p :if={@sessions == []} class="text-base-content/60">No active net right now.</p>
 
       <h2 class="text-lg font-semibold mt-8">Past nets</h2>
       <ul :if={@past_sessions != []} class="list bg-base-100 rounded-box border border-base-300">

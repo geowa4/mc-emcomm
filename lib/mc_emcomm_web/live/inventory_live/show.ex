@@ -133,7 +133,7 @@ defmodule McEmcommWeb.InventoryLive.Show do
         <:col :let={s} :if={@admin?} label="IP">{s.remote_ip}</:col>
         <:col :let={s} :if={@admin?} label="Seen by">{seen_by(s)}</:col>
       </.table>
-      <p :if={@sightings == []} class="text-base-content/70">No sightings recorded yet.</p>
+      <p :if={@sightings == []} class="text-base-content/60">No sightings recorded yet.</p>
     </Layouts.app>
     """
   end

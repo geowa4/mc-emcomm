@@ -29,13 +29,13 @@ defmodule McEmcommWeb.OperationLive.PublicIndex do
             <.link navigate={~p"/operations/#{operation.id}"} class="font-semibold link link-hover">
               {operation.title}
             </.link>
-            <div class="text-sm text-base-content/70">
+            <div class="text-sm text-base-content/60">
               {Calendar.strftime(operation.starts_at, "%B %d, %Y %I:%M %p")}
             </div>
           </div>
         </li>
       </ul>
-      <p :if={@operations == []} class="text-base-content/70 mt-4">No upcoming public operations.</p>
+      <p :if={@operations == []} class="text-base-content/60 mt-4">No upcoming public operations.</p>
 
       <.link id="member-operations-link" navigate={~p"/app/operations"} class="btn btn-primary mt-4">
         View all operations in the member portal

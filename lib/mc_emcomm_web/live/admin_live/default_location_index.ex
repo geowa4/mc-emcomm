@@ -31,7 +31,7 @@ defmodule McEmcommWeb.AdminLive.DefaultLocationIndex do
         </:actions>
       </.header>
 
-      <p class="text-sm text-base-content/70">
+      <p class="text-sm text-base-content/60">
         Named map points any net control can select as a check-in's location.
       </p>
 
@@ -45,7 +45,7 @@ defmodule McEmcommWeb.AdminLive.DefaultLocationIndex do
         />
         <p
           id="default-location-pending-point"
-          class="text-sm text-base-content/70 mt-1"
+          class="text-sm text-base-content/60 mt-1"
           aria-live="polite"
         >
           <%= if @pending_point do %>

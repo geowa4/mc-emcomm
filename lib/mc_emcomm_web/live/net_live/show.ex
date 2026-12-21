@@ -90,7 +90,7 @@ defmodule McEmcommWeb.NetLive.Show do
         <span :if={@session.net_control_member}>
           {@session.net_control_member.name}<span :if={@session.net_control_member.call_sign}> &middot; <span class="font-mono">{@session.net_control_member.call_sign}</span></span>
         </span>
-        <span :if={is_nil(@session.net_control_member)} class="text-base-content/70 italic">
+        <span :if={is_nil(@session.net_control_member)} class="text-base-content/60 italic">
           Vacant
         </span>
         <%= if is_nil(@session.ended_at) do %>
@@ -153,7 +153,7 @@ defmodule McEmcommWeb.NetLive.Show do
               {@session.operation.title}
             </.link>
           </span>
-          <span :if={is_nil(@session.operation)} class="text-base-content/70 italic">None</span>
+          <span :if={is_nil(@session.operation)} class="text-base-content/60 italic">None</span>
           <button
             :if={is_nil(@session.ended_at)}
             id="edit-net-operation"
@@ -204,7 +204,7 @@ defmodule McEmcommWeb.NetLive.Show do
           >
             <.icon name="hero-pencil-square" class="size-4" />
           </button>
-          <span class="text-sm text-base-content/70">
+          <span class="text-sm text-base-content/60">
             Stations beaconing it in an APRS position comment are checked in here.
           </span>
         <% end %>
@@ -339,7 +339,7 @@ defmodule McEmcommWeb.NetLive.Show do
           >
             {c.tactical_call_sign}
           </span>
-          <span class={["font-mono", c.tactical_call_sign && "text-base-content/70"]}>
+          <span class={["font-mono", c.tactical_call_sign && "text-base-content/60"]}>
             {c.call_sign}
           </span>
           <span
@@ -388,7 +388,7 @@ defmodule McEmcommWeb.NetLive.Show do
 
       <section :if={is_nil(@session.ended_at)} id="nearest-to" aria-labelledby="nearest-to-heading">
         <h2 id="nearest-to-heading" class="text-lg font-semibold mt-8">Nearest to</h2>
-        <p class="text-sm text-base-content/70">
+        <p class="text-sm text-base-content/60">
           Choose a place to rank the stations on the net by how close they are to it.
         </p>
         <form id="nearest-form" phx-change="nearest_target" phx-submit="nearest_target" class="mt-2">
@@ -415,7 +415,7 @@ defmodule McEmcommWeb.NetLive.Show do
       </section>
 
       <h2 class="text-lg font-semibold mt-8">On-net map</h2>
-      <p class="text-sm text-base-content/70">
+      <p class="text-sm text-base-content/60">
         <%= if is_nil(@session.ended_at) do %>
           Operators currently on the net with a known location.
         <% else %>

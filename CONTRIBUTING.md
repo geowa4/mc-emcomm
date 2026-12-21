@@ -9,8 +9,9 @@ live in AGENTS.md; this file holds the detail those rules point to.
 - Install and set up everything: `mix setup` (deps, database create/migrate/seed,
   assets). Requires the containers below to be running.
 - Run everything for local dev in one command: `mix dev.server` — containers
-  (`mix podman.up`), create/migrate/seed, then `mix phx.server` with the
-  S3Mock storage environment defaulted (already exported variables win). The rest of this section describes what that runs
+  (`mix podman.up`), create and migrate, then `mix phx.server` with the
+  S3Mock storage environment defaulted (already exported variables win); the
+  seeds run once the server is up. The rest of this section describes what that runs
   and how to do each piece by hand.
 - Database: PostGIS-enabled PostgreSQL 18 with `postgres`/`postgres` on
   `localhost:5432` (config's default). Plain Postgres will not run this app:
@@ -37,8 +38,9 @@ live in AGENTS.md; this file holds the detail those rules point to.
 - Uploads: presigning raises unless `AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, and `BUCKET_NAME` are set —
   fine for browsing everything else. Locally, [S3Mock](https://github.com/adobe/S3Mock)
-  covers all three operations the app performs (presigned POST form,
-  presigned GET, presigned DELETE) with path-style URLs. `mix podman.up`
+  covers every operation the app performs (presigned POST form, presigned
+  GET, presigned DELETE, and the signed server-side copy used when an
+  operation is copied) with path-style URLs. `mix podman.up`
   starts it and `mix dev.server` exports the matching environment; by hand:
 
       podman run -d --name mc-emcomm-s3 -p 9090:9090 \
@@ -105,8 +107,9 @@ live in AGENTS.md; this file holds the detail those rules point to.
 - Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
 - The Ecto `migration_lock` default (`:table_lock`) is kept; `:pg_advisory_lock`
   is an opt-in for teams that need it (`config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`).
-- Migrations run in prod via `McEmcomm.Release.migrate/0` (the release command),
-  never `mix ecto.migrate` on a prod box.
+- Migrations run in prod via `McEmcomm.Release.migrate/0` (`bin/migrate`,
+  which `deploy/do/deploy.sh` runs before restarting the app), never
+  `mix ecto.migrate` on a prod box.
 
 ## Inbound webhooks
 
@@ -234,14 +237,17 @@ which the authorization server accepts on any port.
 - `GET /healthz/ready` — readiness from a periodic `SELECT 1` probe cached in
   `:persistent_term`.
 - `GET /healthz/version` — `{"version": "<git sha>"}` of the deployed build,
-  from the `GIT_SHA` build arg (`unknown` when not passed, e.g. locally). The
+  from the `GIT_SHA` environment variable, which `deploy/do/deploy.sh` records
+  in the stage `app.env` (`unknown` when unset, e.g. locally). The
   same value is the OpenTelemetry `service.version` resource attribute.
-- Prometheus metrics are served on private port 9091 (`METRICS_PORT`) and
-  scraped over the private network; the port is never exposed as a public service.
+- Prometheus metrics are served on port 9091 (`METRICS_PORT`). Nothing scrapes
+  them on stage today. The listener binds every interface; it stays private
+  because the droplet's cloud firewall admits inbound SSH only, so never open
+  that port in the firewall.
 - OpenTelemetry is wired for Phoenix (incl. LiveView), Bandit, and Ecto;
   `trace_id`/`span_id` appear in the JSON logs. Tracing exports over OTLP when
   `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
-- LiveDashboard: `/dev/dashboard` (requires login). Mailbox preview (dev): `/dev/mailbox`.
+- LiveDashboard: `/dev/dashboard` (administrators only). Mailbox preview (dev): `/dev/mailbox`.
 
 ## Deployment
 
@@ -250,26 +256,34 @@ Standing up and operating a stage instance is documented in DEPLOY.md
 promoting the first administrator, resetting two-factor authentication, and
 rotating the database credential). What a contributor needs to know:
 
-- Deploys are manual (DEPLOY.md). The release runs its migrations via
-  `McEmcomm.Release.migrate/0`. Old and new code can run side by side during a
-  rolling restart or a second instance, which is why "Database &
-  migrations" above requires expand-contract.
+- Deploys are manual (DEPLOY.md). Stage is one droplet: a deploy builds the
+  new release, runs its migrations via `McEmcomm.Release.migrate/0` while the
+  old release is still serving, then restarts the app in place. The old code
+  meets the new schema in that window, which is why "Database & migrations"
+  above requires expand-contract.
 - Runtime configuration is read from environment variables in
   `config/runtime.exs`. Secrets (set in the stage environment, see DEPLOY.md): `SECRET_KEY_BASE`,
   `DATABASE_URL` (with `DATABASE_CA_CERT_FILE` for DigitalOcean managed
-  PostgreSQL), `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (a Spaces key;
+  PostgreSQL, or `DATABASE_SSL=true` to verify against the OS trust store
+  instead), `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (a Spaces key;
   also `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, `BUCKET_NAME`), `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM`
   (sender for account emails; must be on a domain verified in Resend), and
   optionally `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS`.
   `PHX_HOST` and `MC_EMCOMM_QR_BASE_URL` name the public origin; anything
-  that builds an absolute URL (emails, canonical links, the sitemap, QR
-  codes) must derive from them rather than from the request. The
+  that builds an absolute URL must derive from them rather than from the
+  request (emails, canonical links and the sitemap use `PHX_HOST`; QR codes and
+  sighting links use `MC_EMCOMM_QR_BASE_URL`). Also read in prod: `PORT`,
+  `PHX_SERVER`, `POOL_SIZE` (default 10), `ECTO_IPV6`, and
+  `DNS_CLUSTER_QUERY` (unset: the release runs as one unclustered node). The
   application-specific variables are tabulated under "Configuration" below.
 - The application must keep running continuously: nothing may stop the
   background GenServers (health probe, PromEx, schedulers).
 - No CI workflow deploys. Stage deploys are manual only (DEPLOY.md).
 - Operator commands live in `McEmcomm.Release` and run from the release with
-  `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '...'` on the droplet; add new ones there.
+  `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '...'` on the
+  droplet; add new ones there. `eval` starts no Repo, so each function must
+  wrap its database work in `Ecto.Migrator.with_repo/2`, as the existing ones
+  do; ad-hoc database expressions need `rpc` against the running node instead.
 
 ## Configuration
 
@@ -294,7 +308,7 @@ unchanged from the template; see the same file.
 | `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` | Access token lifetime, seconds | `900` |
 | `MC_EMCOMM_MCP_REFRESH_TOKEN_TTL` | Refresh token lifetime, seconds | `2592000` |
 | `MC_EMCOMM_MCP_AUTH_CODE_TTL` | Authorization code lifetime, seconds | `60` |
-| `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute per token on `/mcp` and per IP on the OAuth endpoints | `120` |
+| `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute per IP on every connector route (`/mcp` included), and per token on `/mcp` | `120` |
 | `MC_EMCOMM_MCP_STATIC_CLIENT_ID`, `MC_EMCOMM_MCP_STATIC_CLIENT_SECRET` | Optional pre-registered OAuth client for Claude's Advanced settings | unset |
 | `BUCKET_NAME`, `AWS_*` | S3-compatible bucket + credentials (`ReqS3`) | — |
 | `PGPORT` | Local/CI Postgres port | `5432` |
@@ -316,8 +330,9 @@ unchanged from the template; see the same file.
   (Unrelated to the app's own OAuth 2.1 *server* for the MCP connector, which
   is hand-rolled by design.)
 - **Cachex** (`4.1.x`) — add when a real caching need appears.
-- **logger_json** — other formatters (`GoogleCloud`, `Datadog`, `Elastic`) for
-  non-cloud log sinks.
+- `logger_json` is installed and uses its `Basic` formatter; its other
+  formatters (`GoogleCloud`, `Datadog`, `Elastic`) are a config change if a
+  log sink ever needs one.
 - Community agent skills/plugins (`claude-code-elixir`, `claude-elixir-phoenix`,
   `bmad-elixir`, HexDocs MCP, ElixirLS MCP) are references only; skills are
   executable instructions — review before adopting.
