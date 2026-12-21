@@ -1,5 +1,5 @@
 // Client-side driver for LiveView's `external:` upload contract: posts each
-// entry straight to the presigned Tigris/S3 form URL (spec §11), reporting
+// entry straight to the presigned S3 (DigitalOcean Spaces) form URL (spec §11), reporting
 // progress back to the entry so the upload UI reflects real progress.
 const Uploaders = {}
 

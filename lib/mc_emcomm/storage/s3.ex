@@ -1,6 +1,6 @@
 defmodule McEmcomm.Storage.S3 do
   @moduledoc """
-  Real Tigris bucket access (§11) via `ReqS3`. `LiveView.allow_upload` uses
+  Real S3 bucket (DigitalOcean Spaces) access (§11) via `ReqS3`. `LiveView.allow_upload` uses
   `external:` with a presigned POST form from `ReqS3.presign_form/1`;
   viewing uses short-lived URLs from `ReqS3.presign_url/1`. Standard
   `AWS_*`/`AWS_ENDPOINT_URL_S3` env vars drive `ReqS3`.

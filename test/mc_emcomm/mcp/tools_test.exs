@@ -98,7 +98,7 @@ defmodule McEmcomm.MCP.ToolsTest do
       key = attachment.key
 
       expect(StorageMock, :presign_download_url, fn ^key ->
-        "https://tigris.example.com/signed"
+        "https://bucket.example.com/signed"
       end)
 
       assert call!(ctx, "get_op_attachment_url", %{
@@ -111,7 +111,7 @@ defmodule McEmcomm.MCP.ToolsTest do
                  "content_type" => "application/gpx+xml",
                  "description" => "Course"
                },
-               "url" => "https://tigris.example.com/signed",
+               "url" => "https://bucket.example.com/signed",
                "expires_in_seconds" => 300
              }
 

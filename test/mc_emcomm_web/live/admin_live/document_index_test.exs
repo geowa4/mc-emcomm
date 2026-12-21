@@ -19,7 +19,7 @@ defmodule McEmcommWeb.AdminLive.DocumentIndexTest do
     {:ok, lv, _html} = live(conn, ~p"/admin/documents")
 
     expect(StorageMock, :presign_upload, fn key, _content_type ->
-      %{url: "https://tigris.example.com/upload", fields: %{"key" => key}}
+      %{url: "https://bucket.example.com/upload", fields: %{"key" => key}}
     end)
 
     file =

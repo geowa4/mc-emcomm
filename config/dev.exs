@@ -56,7 +56,7 @@ config :mc_emcomm, McEmcommWeb.Endpoint,
 # Enable dev routes for dashboard and mailbox
 config :mc_emcomm, dev_routes: true
 
-# Object storage: point at a real Tigris/S3-compatible bucket by setting
+# Object storage: point at a real S3-compatible bucket (DigitalOcean Spaces) by setting
 # AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_ENDPOINT_URL_S3 / BUCKET_NAME
 # in the environment; uploads simply fail without them until you do.
 config :mc_emcomm, s3_bucket: System.get_env("BUCKET_NAME", "mc-emcomm-dev")

@@ -31,7 +31,7 @@ config :mc_emcomm, McEmcomm.Mailer, adapter: Swoosh.Adapters.Test
 config :mc_emcomm, resend_webhook_secret: "whsec_" <> Base.encode64("test-webhook-secret")
 
 # Storage: ReqS3.presign_form/1 and presign_url/1 are always stubbed in tests (§18)
-# via a Mox mock instead of reaching Tigris.
+# via a Mox mock instead of reaching the bucket.
 config :mc_emcomm, s3_bucket: "mc-emcomm-test"
 config :mc_emcomm, :storage_client, McEmcomm.StorageMock
 

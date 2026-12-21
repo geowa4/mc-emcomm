@@ -15,7 +15,7 @@ defmodule McEmcommWeb.Plugs.ContentSecurityPolicy do
 
     * the OSM tile endpoint (`MC_EMCOMM_MAP_TILE_URL`), which Leaflet loads as
       images (§12);
-    * the Tigris bucket (`AWS_ENDPOINT_URL_S3`), which serves presigned image
+    * the Spaces bucket (`AWS_ENDPOINT_URL_S3`), which serves presigned image
       URLs (`img-src`) and receives `external:` uploads posted straight from
       the browser by XHR (`connect-src`, §11).
 

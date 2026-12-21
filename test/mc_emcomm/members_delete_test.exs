@@ -16,7 +16,7 @@ defmodule McEmcomm.MembersDeleteTest do
   setup :verify_on_exit!
 
   describe "delete_member/1 — cascade (§20)" do
-    test "purges Tigris uploads, removes catalog join rows, de-links sightings and net_checkins" do
+    test "purges Spaces uploads, removes catalog join rows, de-links sightings and net_checkins" do
       member = McEmcommFixtures.member_fixture(%{call_sign: "W2DEL"})
 
       course = insert_course!()

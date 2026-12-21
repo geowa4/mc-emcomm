@@ -753,7 +753,7 @@ defmodule McEmcomm.Members do
 
   @doc """
   Deletes a member's profile and cascades sensibly (§20): deletes the
-  `members` row, then purges their Tigris uploads (course evidence, task
+  `members` row, then purges their Spaces uploads (course evidence, task
   books, certificates). Everything else is handled declaratively by each FK's
   `on_delete` (membership_audit rows go with them; sightings are de-linked;
   `net_checkins` keep the call sign text with the member link nulled).

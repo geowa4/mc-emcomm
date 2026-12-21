@@ -261,7 +261,7 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
 
     expect(StorageMock, :presign_download_url, fn key ->
       assert key == attachment.key
-      "https://tigris.example.com/plan.pdf?signed=1"
+      "https://bucket.example.com/plan.pdf?signed=1"
     end)
 
     {:ok, lv, html} =
@@ -269,7 +269,7 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
 
     assert html =~ "Operations plan"
 
-    assert {:error, {:redirect, %{to: "https://tigris.example.com/plan.pdf?signed=1"}}} =
+    assert {:error, {:redirect, %{to: "https://bucket.example.com/plan.pdf?signed=1"}}} =
              lv |> element("button", "Download") |> render_click()
   end
 

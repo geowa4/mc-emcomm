@@ -128,7 +128,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
     {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
 
     expect(StorageMock, :presign_upload, fn key, "text/plain" ->
-      %{url: "https://tigris.example.com/upload", fields: %{"key" => key}}
+      %{url: "https://bucket.example.com/upload", fields: %{"key" => key}}
     end)
 
     file =
@@ -168,7 +168,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
 
       # A browser that does not know `.gpx` reports no type at all.
       expect(StorageMock, :presign_upload, fn key, "application/gpx+xml" ->
-        %{url: "https://tigris.example.com/upload", fields: %{"key" => key}}
+        %{url: "https://bucket.example.com/upload", fields: %{"key" => key}}
       end)
 
       expect(StorageMock, :get_object, fn "operation-attachments/" <> _ ->
@@ -298,7 +298,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
       {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
 
       expect(StorageMock, :presign_upload, fn key, _type ->
-        %{url: "https://tigris.example.com/upload", fields: %{"key" => key}}
+        %{url: "https://bucket.example.com/upload", fields: %{"key" => key}}
       end)
 
       expect(StorageMock, :get_object, fn _key -> {:ok, "<html>an error page</html>"} end)

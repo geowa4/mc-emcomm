@@ -1,6 +1,6 @@
 defmodule McEmcomm.Storage do
   @moduledoc """
-  Public entry point for private Tigris bucket access (§11). Dispatches to
+  Public entry point for private S3 bucket (DigitalOcean Spaces) access (§11). Dispatches to
   `:storage_client` (`McEmcomm.Storage.S3` in dev/prod, `McEmcomm.StorageMock`
   in test — see `config/test.exs` and §18 "Tests MUST stub the presign
   functions") so every call site here works unchanged under either.

@@ -54,12 +54,12 @@ defmodule McEmcommWeb.PublicLive.ResourcesTest do
 
     expect(StorageMock, :presign_download_url, fn key ->
       assert key == document.key
-      "https://tigris.example.com/#{key}?signed=1"
+      "https://bucket.example.com/#{key}?signed=1"
     end)
 
     {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/resources")
 
-    assert {:error, {:redirect, %{to: "https://tigris.example.com/" <> _}}} =
+    assert {:error, {:redirect, %{to: "https://bucket.example.com/" <> _}}} =
              lv |> render_click("download", %{"id" => to_string(document.id)})
   end
 

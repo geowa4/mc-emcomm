@@ -4,7 +4,7 @@ defmodule McEmcomm.Storage.Client do
   a read, delete, and a server-side copy.
   Tests stub this behaviour (`McEmcomm.StorageMock`, see
   `test/support/mocks.ex` and `:storage_client` in `config/test.exs`) instead
-  of hitting Tigris.
+  of hitting the bucket.
   """
 
   @callback presign_upload(key :: String.t(), content_type :: String.t() | nil) :: map()

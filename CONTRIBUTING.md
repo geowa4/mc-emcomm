@@ -51,7 +51,8 @@ live in AGENTS.md; this file holds the detail those rules point to.
 
   Two things S3Mock does not do: validate signatures (any credentials pass),
   or enforce POST policy conditions — an upload over the presign's
-  `content-length-range` cap is accepted where Tigris rejects it with 400.
+  `content-length-range` cap is accepted where a real bucket enforcing the
+  policy rejects it with 400.
   Its store lives in the container's tmpdir and is wiped when it stops.
   Tests never touch real storage: `McEmcomm.Storage` dispatches to
   `McEmcomm.StorageMock` in test (`config/test.exs`), so `ReqS3` is never
