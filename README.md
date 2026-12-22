@@ -35,7 +35,8 @@ Every tracked asset, from a go-kit radio to the repeater trailer, carries a
 QR code. Scanning it opens the sighting page, which is behind login: an anonymous
 scan is sent to sign in first and comes back to the page. Once signed in, the
 page records the sighting, then asks the member for permission to share their
-location and finally their call sign. A sighting from a member inside an active operation's geofence
+location and offers a short form for a note. The sighting is tied to the
+signed-in account. A sighting from a member inside an active operation's geofence
 counts as attendance automatically, so nobody has to keep a paper sign-in
 sheet in the field.
 

@@ -105,23 +105,20 @@ defmodule McEmcomm.SightingsTest do
       sighting = visited_sighting_fixture()
 
       assert {:ok, updated} =
-               Sightings.submit(sighting, %{"call_sign" => "w2abc", "note" => "all good"},
-                 current_member: member
-               )
+               Sightings.submit(sighting, %{"note" => "all good"}, current_member: member)
 
       assert updated.member_id == member.id
-      assert updated.call_sign == "W2ABC"
       refute is_nil(updated.submitted_at)
     end
 
-    test "a typed call sign never links another member" do
-      other = McEmcommFixtures.member_fixture(%{call_sign: "W2OTH"})
+    test "a submitted call sign is ignored and links nobody" do
+      McEmcommFixtures.member_fixture(%{call_sign: "W2OTH"})
       sighting = visited_sighting_fixture()
 
       assert {:ok, updated} = Sightings.submit(sighting, %{"call_sign" => "W2OTH"})
 
       assert is_nil(updated.member_id)
-      assert updated.call_sign == other.call_sign
+      assert is_nil(updated.call_sign)
     end
 
     test "uses current_member, ignoring a mismatched call sign" do
@@ -221,24 +218,26 @@ defmodule McEmcomm.SightingsTest do
         Sightings.record_geolocation(sighting, %{"point" => @in_radius, "accuracy" => 5.0})
 
       {:ok, _sighting} =
-        Sightings.submit(sighting, %{"call_sign" => "W2SEE", "note" => "visible note"})
+        Sightings.submit(sighting, %{"note" => "visible note"},
+          current_member: McEmcommFixtures.member_fixture(%{call_sign: "W2SEE"})
+        )
 
       [member_row] = Sightings.list_for_asset_member_view(asset.id)
       [admin_row] = Sightings.list_for_asset_admin_view(asset.id)
 
       # Submission-group fields (allowed) come through on both projections.
       assert member_row.call_sign == "W2SEE"
-      assert admin_row.call_sign == "W2SEE"
+      assert admin_row.member.call_sign == "W2SEE"
+      assert member_row.email == admin_row.member.user.email
 
       # Admin-only columns are absent from the member projection at the
       # query layer (never selected, not merely hidden in the template) —
       # while the admin projection has them populated.
-      assert member_row.remote_ip == nil
-      assert member_row.user_agent == nil
-      assert member_row.session_token == nil
-      assert member_row.timezone == nil
-      assert member_row.point == nil
-      assert member_row.visited_at == nil
+      for column <- [:remote_ip, :user_agent, :session_token, :timezone, :point, :user_id] do
+        refute Map.has_key?(member_row, column)
+      end
+
+      refute Map.has_key?(member_row, :visited_at)
 
       assert admin_row.remote_ip != nil
       assert admin_row.user_agent == "SecretAgent/1.0"
@@ -320,7 +319,7 @@ defmodule McEmcomm.SightingsTest do
         })
 
       {:ok, old_sighting} = Sightings.record_geolocation(old_sighting, %{"point" => @in_radius})
-      {:ok, _old_sighting} = Sightings.submit(old_sighting, %{"call_sign" => "W2OLD"})
+      {:ok, _old_sighting} = Sightings.submit(old_sighting, %{"note" => "old note"})
 
       {:ok, recent_sighting} =
         Sightings.record_visit(AccountsFixtures.user_fixture(), %{
@@ -339,7 +338,7 @@ defmodule McEmcomm.SightingsTest do
       assert scrubbed.point == nil
       refute is_nil(scrubbed.scrubbed_at)
       # Submission-group fields survive the scrub.
-      assert scrubbed.call_sign == "W2OLD"
+      assert scrubbed.note == "old note"
 
       untouched = Sightings.get!(recent_sighting.id)
       assert untouched.remote_ip != nil

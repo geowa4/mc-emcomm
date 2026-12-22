@@ -37,6 +37,7 @@ defmodule McEmcomm.Sightings.Sighting do
 
     # Submission (update point 2, form submit)
     field :submitted_at, :utc_datetime_usec
+    # No longer written or displayed; the column stays until a later release.
     field :call_sign, :string
     field :claimed_responsibility, :boolean, default: false
     field :note, :string
@@ -98,7 +99,6 @@ defmodule McEmcomm.Sightings.Sighting do
   def submit_changeset(sighting, attrs) do
     sighting
     |> cast(attrs, [
-      :call_sign,
       :note,
       :claimed_responsibility,
       :member_id,
@@ -106,10 +106,6 @@ defmodule McEmcomm.Sightings.Sighting do
       :operation_id,
       :operation_location_id
     ])
-    |> update_change(:call_sign, fn
-      nil -> nil
-      call_sign -> call_sign |> String.trim() |> String.upcase()
-    end)
     |> foreign_key_constraint(:member_id)
     |> foreign_key_constraint(:operation_id)
     |> foreign_key_constraint(:operation_location_id)

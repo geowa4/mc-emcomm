@@ -10,10 +10,10 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
   setup do
     asset = McEmcommFixtures.asset_fixture(%{name: "Field Go-Kit"})
 
-    visitor = AccountsFixtures.user_fixture()
+    submitter = McEmcommFixtures.member_fixture(%{call_sign: "W2SEE"})
 
     {:ok, sighting} =
-      Sightings.record_visit(visitor, %{
+      Sightings.record_visit(submitter.user, %{
         asset_id: asset.id,
         session_token: "tok",
         visited_at: DateTime.utc_now(),
@@ -21,15 +21,16 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
         user_agent: "SecretAgent/1.0"
       })
 
-    {:ok, _sighting} = Sightings.submit(sighting, %{"call_sign" => "W2SEE", "note" => "spotted"})
+    {:ok, _sighting} =
+      Sightings.submit(sighting, %{"note" => "spotted"}, current_member: submitter)
 
-    %{asset: asset, visitor: visitor}
+    %{asset: asset, submitter: submitter}
   end
 
   test "a member sees the submission log but no map and no admin-only columns", %{
     conn: conn,
     asset: asset,
-    visitor: visitor
+    submitter: submitter
   } do
     member = McEmcommFixtures.member_fixture()
 
@@ -38,16 +39,53 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
 
     assert html =~ "Recent activity"
     assert html =~ "W2SEE"
+    assert html =~ submitter.user.email
     refute html =~ "Sighting map"
     refute html =~ "203.0.113.5"
     refute html =~ "SecretAgent"
-    refute html =~ visitor.email
+  end
+
+  for status <- [:pending, :rejected, :inactive] do
+    test "a member sees no email or call sign for a #{status} submitter", %{
+      conn: conn,
+      asset: asset,
+      submitter: submitter
+    } do
+      submitter
+      |> Ecto.Changeset.change(status: unquote(status))
+      |> McEmcomm.Repo.update!()
+
+      [sighting] = Sightings.list_for_asset_admin_view(asset.id)
+
+      {:ok, _} =
+        Sightings.record_geolocation(sighting, %{
+          "point" => %Geo.Point{coordinates: {-77.6090, 43.1568}, srid: 4326}
+        })
+
+      member = McEmcommFixtures.member_fixture()
+
+      {:ok, lv, _html} =
+        conn |> log_in_user(member.user) |> live(~p"/app/inventory/#{asset.public_id}")
+
+      assert has_element?(lv, "#sightings td", "spotted")
+      refute has_element?(lv, "#sightings td", "W2SEE")
+      refute has_element?(lv, "#sightings td", submitter.user.email)
+
+      scope = McEmcommFixtures.admin_scope_fixture()
+
+      {:ok, admin_lv, _html} =
+        build_conn() |> log_in_user(scope.user) |> live(~p"/app/inventory/#{asset.public_id}")
+
+      assert has_element?(admin_lv, "#sightings td", "W2SEE")
+      assert has_element?(admin_lv, "#sightings td", submitter.user.email)
+      assert has_element?(admin_lv, "#asset-map[data-markers*='#{submitter.user.email}']")
+    end
   end
 
   test "an admin sees the full sighting log, map, and admin-only columns", %{
     conn: conn,
     asset: asset,
-    visitor: visitor
+    submitter: submitter
   } do
     scope = McEmcommFixtures.admin_scope_fixture()
 
@@ -59,7 +97,7 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
     assert html =~ "W2SEE"
     assert html =~ "203.0.113.5"
     # Who was logged in for the scan.
-    assert html =~ visitor.email
+    assert html =~ submitter.user.email
   end
 
   test "the map filter defaults to the last seen date and supports last-N modes", %{

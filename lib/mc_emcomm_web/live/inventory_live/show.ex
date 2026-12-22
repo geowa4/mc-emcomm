@@ -11,6 +11,7 @@ defmodule McEmcommWeb.InventoryLive.Show do
   alias McEmcomm.Accounts.Scope
   alias McEmcomm.Assets
   alias McEmcomm.Sightings
+  alias McEmcomm.Sightings.Sighting
   alias McEmcomm.Storage
   alias McEmcommWeb.MapHelpers
 
@@ -121,7 +122,8 @@ defmodule McEmcommWeb.InventoryLive.Show do
         {if @admin?, do: "Sighting log", else: "Recent activity"}
       </h2>
       <.table :if={@sightings != []} id="sightings" rows={@sightings}>
-        <:col :let={s} label="Call sign">{s.call_sign}</:col>
+        <:col :let={s} label="Email">{email(s)}</:col>
+        <:col :let={s} label="Call sign">{call_sign(s)}</:col>
         <:col :let={s} label="Submitted">
           {s.submitted_at && Calendar.strftime(s.submitted_at, "%Y-%m-%d %H:%M")}
         </:col>
@@ -136,6 +138,24 @@ defmodule McEmcommWeb.InventoryLive.Show do
       <p :if={@sightings == []} class="text-base-content/60">No sightings recorded yet.</p>
     </Layouts.app>
     """
+  end
+
+  # The admin log names everyone. Member-view rows already carry an email and
+  # call sign only for an approved member.
+  defp email(%Sighting{member: %{user: %{email: email}}}), do: email
+  defp email(%Sighting{user: %{email: email}}), do: email
+  defp email(%Sighting{}), do: nil
+  defp email(row), do: row.email
+
+  defp call_sign(%Sighting{member: %{call_sign: call_sign}}), do: call_sign
+  defp call_sign(%Sighting{}), do: nil
+  defp call_sign(row), do: row.call_sign
+
+  defp marker_title(sighting) do
+    case Enum.reject([call_sign(sighting), email(sighting)], &is_nil/1) do
+      [] -> "sighting"
+      parts -> Enum.join(parts, " — ")
+    end
   end
 
   # Who was logged in for the scan (admin projection only): the member's
@@ -153,7 +173,7 @@ defmodule McEmcommWeb.InventoryLive.Show do
 
     asset_id
     |> Sightings.list_located_for_asset(opts)
-    |> Enum.map(&%{point: &1.point, title: &1.call_sign || "sighting"})
+    |> Enum.map(&%{point: &1.point, title: marker_title(&1)})
     |> MapHelpers.markers_json()
   end
 end

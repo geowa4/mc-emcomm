@@ -458,14 +458,16 @@ defmodule McEmcomm.MCP.Schemas do
       %{
         "id" => id("Sighting id."),
         "submitted_at" => datetime("When the form was submitted (UTC)."),
-        "call_sign" => nullable_string("Call sign entered."),
+        "email" => nullable_string("Submitter's email; null unless an approved member."),
+        "call_sign" =>
+          nullable_string("Submitter's call sign; null unless an approved member with one."),
         "note" => nullable_string("Note entered."),
         "claimed_responsibility" =>
           boolean("Whether the submitter took responsibility for the asset."),
         "verified" => boolean("Verified by an administrator."),
         "operation_id" => nullable_integer("Operation matched by geofence, if any.")
       },
-      ~w(id submitted_at call_sign note claimed_responsibility verified operation_id)
+      ~w(id submitted_at email call_sign note claimed_responsibility verified operation_id)
     )
   end
 

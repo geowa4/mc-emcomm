@@ -926,8 +926,10 @@ defmodule McEmcomm.MCP.ToolsTest do
           user_agent: "Mozilla/5.0"
         })
 
+      submitter = McEmcommFixtures.member_fixture(%{call_sign: "W2SEE"})
+
       {:ok, _} =
-        McEmcomm.Sightings.submit(sighting, %{"call_sign" => "w2see", "note" => "at the EOC"})
+        McEmcomm.Sightings.submit(sighting, %{"note" => "at the EOC"}, current_member: submitter)
 
       listed = call!(ctx.member_ctx, "list_assets")
       assert Enum.map(listed["assets"], & &1["name"]) == ["Go Kit"]
@@ -946,7 +948,19 @@ defmodule McEmcomm.MCP.ToolsTest do
       refute Map.has_key?(seen, "user_agent")
 
       assert Map.keys(seen) |> Enum.sort() ==
-               ~w(call_sign claimed_responsibility id note operation_id submitted_at verified)
+               ~w(call_sign claimed_responsibility email id note operation_id submitted_at verified)
+
+      assert seen["email"] == submitter.user.email
+
+      # Approval is read now, not when the sighting was made, and applies to admins too.
+      submitter |> Ecto.Changeset.change(status: :inactive) |> McEmcomm.Repo.update!()
+
+      for ctx <- [ctx.member_ctx, ctx.admin_ctx] do
+        detail = call!(ctx, "get_asset", %{"public_id" => asset.public_id})
+
+        assert [%{"email" => nil, "call_sign" => nil, "note" => "at the EOC"}] =
+                 detail["sightings"]
+      end
 
       assert error!(ctx.member_ctx, "create_asset", %{"name" => "x"}) =~ "administrator"
       created = call!(ctx.admin_ctx, "create_asset", %{"name" => "Trailer"})

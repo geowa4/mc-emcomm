@@ -30,7 +30,7 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     refute has_element?(lv, "#sightings")
   end
 
-  test "prefills the call sign for a member", %{conn: conn} do
+  test "the form asks for no call sign or other identity", %{conn: conn} do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2PRE"})
     asset = McEmcommFixtures.asset_fixture()
 
@@ -39,21 +39,8 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
       |> log_in_user(member.user)
       |> live(~p"/a/#{asset.public_id}/s")
 
-    assert has_element?(lv, "#sighting-form input[name='sighting[call_sign]'][value='W2PRE']")
-  end
-
-  test "leaves the call sign empty for an account without a member profile", %{conn: conn} do
-    asset = McEmcommFixtures.asset_fixture()
-
-    {:ok, lv, _html} =
-      conn
-      |> log_in_user(AccountsFixtures.user_fixture())
-      |> live(~p"/a/#{asset.public_id}/s")
-
-    refute has_element?(
-             lv,
-             "#sighting-form input[name='sighting[call_sign]'][value]:not([value=''])"
-           )
+    assert has_element?(lv, "#sighting-form textarea[name='sighting[note]']")
+    refute has_element?(lv, "#sighting-form [name='sighting[call_sign]']")
   end
 
   test "redirects for an unknown public_id", %{conn: conn} do
@@ -83,7 +70,7 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     render_hook(lv, "geolocation", %{"lat" => 43.1568, "lng" => -77.6090, "accuracy" => 5.0})
 
     lv
-    |> form("#sighting-form", sighting: %{call_sign: "w2sit", note: "all clear"})
+    |> form("#sighting-form", sighting: %{note: "all clear"})
     |> render_submit()
 
     assert has_element?(lv, "#sighting-submitted")
@@ -101,7 +88,7 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     assert attendance.source == :asset_checkin
   end
 
-  test "typing another member's call sign does not credit that member", %{conn: conn} do
+  test "a forged call sign does not credit that member", %{conn: conn} do
     operation = McEmcommFixtures.operation_fixture()
     other = McEmcommFixtures.member_fixture(%{call_sign: "W2OTH"})
     user = AccountsFixtures.user_fixture()
@@ -112,12 +99,13 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     render_hook(lv, "geolocation", %{"lat" => 43.1568, "lng" => -77.6090, "accuracy" => 5.0})
 
     lv
-    |> form("#sighting-form", sighting: %{call_sign: other.call_sign})
-    |> render_submit()
+    |> form("#sighting-form")
+    |> render_submit(%{sighting: %{call_sign: other.call_sign}})
 
     [sighting] = Sightings.list_for_asset_admin_view(asset.id)
     assert sighting.user_id == user.id
     assert is_nil(sighting.member_id)
+    assert is_nil(sighting.call_sign)
     assert Operations.list_attendance(operation.id) == []
   end
 

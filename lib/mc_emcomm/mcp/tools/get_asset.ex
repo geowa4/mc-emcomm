@@ -16,9 +16,9 @@ defmodule McEmcomm.MCP.Tools.GetAsset do
   @impl true
   def description,
     do:
-      "Returns one asset with its recent submitted sightings (call sign, time, note, " <>
-        "verified). Raw sighting telemetry is admin-only on the website and is never " <>
-        "returned here."
+      "Returns one asset with its recent submitted sightings (approved submitter's " <>
+        "email and call sign, time, note, verified). Raw sighting telemetry is admin-only " <>
+        "on the website and is never returned here."
 
   @impl true
   def input_schema do

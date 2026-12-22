@@ -242,6 +242,7 @@ defmodule McEmcomm.MCP.Tools.Present do
     %{
       "id" => sighting.id,
       "submitted_at" => datetime(sighting.submitted_at),
+      "email" => sighting.email,
       "call_sign" => sighting.call_sign,
       "note" => sighting.note,
       "claimed_responsibility" => sighting.claimed_responsibility,

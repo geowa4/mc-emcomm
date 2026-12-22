@@ -321,7 +321,9 @@ unchanged from the template; see the same file.
 
 - Member PII (call signs, addresses, QTH points) never renders on public
   routes. Sighting IP/user-agent/client-hint/geolocation columns are
-  admin-only, gated at the query layer as well as the template.
+  admin-only, gated at the query layer as well as the template. Outside the
+  admin sighting log, a sighting shows its submitter's email and call sign only
+  while that member is approved.
 - A supervised `McEmcomm.RetentionScrubber` GenServer (no Oban — see the
   spec's non-goals) periodically nulls raw sighting telemetry older than
   `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS`.

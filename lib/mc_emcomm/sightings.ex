@@ -13,14 +13,16 @@ defmodule McEmcomm.Sightings do
 
   Admin-only columns (identity/visit, client environment, geolocation) are
   gated at the query layer: `list_for_asset_member_view/1` selects only the
-  submission fields members and admins may both see;
-  `list_for_asset_admin_view/1` selects everything.
+  submission fields members and admins may both see, plus the email and call
+  sign of an approved submitter; `list_for_asset_admin_view/1` selects
+  everything.
   """
 
   import Ecto.Query, warn: false
 
   alias McEmcomm.Accounts.User
   alias McEmcomm.Members
+  alias McEmcomm.Members.Member
   alias McEmcomm.Operations
   alias McEmcomm.Repo
   alias McEmcomm.Sightings.Sighting
@@ -56,7 +58,7 @@ defmodule McEmcomm.Sightings do
   ## Update point 2 — form submit
 
   # The only fields the sighting form itself owns; see `submit/3`.
-  @submitter_fields ~w(call_sign note claimed_responsibility)
+  @submitter_fields ~w(note claimed_responsibility)
 
   @doc """
   Applies the sighting-form submission: links the submitter's member profile
@@ -65,9 +67,9 @@ defmodule McEmcomm.Sightings do
   approved member matched to a location — records `operation_attendance`
   with `source: :asset_checkin` carrying the `sighting_id`.
 
-  The call sign on the form is display text only. It never selects the
-  member: the submitter is logged in, so typing someone else's call sign
-  must not credit that member with the sighting or the attendance.
+  The form names nobody: the submitter is the logged-in account, so no
+  client-supplied value can credit another member with the sighting or the
+  attendance.
   """
   @spec submit(Sighting.t(), map(), keyword()) ::
           {:ok, Sighting.t()} | {:error, Ecto.Changeset.t()}
@@ -81,7 +83,7 @@ defmodule McEmcomm.Sightings do
       attrs
       |> Map.new(fn {k, v} -> {to_string(k), v} end)
       # `attrs` is the submitter's own form payload, which a client can shape
-      # freely over the socket. Only the three fields the form owns survive;
+      # freely over the socket. Only the two fields the form owns survive;
       # everything else on the sighting is resolved here or is admin-only.
       |> Map.take(@submitter_fields)
       |> Map.merge(%{
@@ -159,30 +161,37 @@ defmodule McEmcomm.Sightings do
     sighting |> Ecto.Changeset.change(verified: verified) |> Repo.update()
   end
 
-  @member_view_fields ~w(id asset_id submitted_at call_sign member_id claimed_responsibility
+  @member_view_fields ~w(id asset_id submitted_at member_id claimed_responsibility
                           note verified operation_id operation_location_id inserted_at updated_at)a
 
-  @doc "Member/admin-safe projection: excludes identity/visit, client-env, and geolocation columns."
+  @doc """
+  Member/admin-safe projection: maps that exclude identity/visit, client-env,
+  and geolocation columns. `:email` and `:call_sign` come from the linked
+  member as it is now, and are nil unless that member is approved.
+  """
   def list_for_asset_member_view(asset_id) do
     Sighting
     |> where([s], s.asset_id == ^asset_id and not is_nil(s.submitted_at))
+    |> join(:left, [s], m in Member, on: m.id == s.member_id and m.status == :approved)
+    |> join(:left, [_s, m], u in User, on: u.id == m.user_id)
     |> order_by([s], desc: s.submitted_at)
-    |> select(^@member_view_fields)
+    |> select([s], map(s, ^@member_view_fields))
+    |> select_merge([_s, m, u], %{call_sign: m.call_sign, email: u.email})
     |> Repo.all()
   end
 
-  @doc "Full projection with the visiting user and member, admin-only."
+  @doc "Full projection with the visiting user and member (with its account), admin-only."
   def list_for_asset_admin_view(asset_id) do
     Sighting
     |> where([s], s.asset_id == ^asset_id)
     |> order_by([s], desc: s.visited_at)
-    |> preload([:user, :member])
+    |> preload([:user, member: :user])
     |> Repo.all()
   end
 
   @doc """
   Located sightings (those with a geolocation point) for the admin map,
-  newest first. Options (mutually exclusive):
+  newest first, with the visiting user and member preloaded. Options (mutually exclusive):
 
     * `limit: n` — only the n most recent
     * `since: %Date{}` — only those visited on or after that UTC date
@@ -191,6 +200,7 @@ defmodule McEmcomm.Sightings do
     Sighting
     |> where([s], s.asset_id == ^asset_id and not is_nil(s.point))
     |> order_by([s], desc: s.visited_at)
+    |> preload([:user, member: :user])
     |> located_filter(opts)
     |> Repo.all()
   end

@@ -62,7 +62,6 @@ defmodule McEmcommWeb.SightingLive.Show do
            form:
              to_form(
                %{
-                 "call_sign" => known_call_sign(socket.assigns.current_scope),
                  "note" => "",
                  "claimed_responsibility" => false
                },
@@ -71,11 +70,6 @@ defmodule McEmcommWeb.SightingLive.Show do
          )}
     end
   end
-
-  defp known_call_sign(%{member: %{call_sign: call_sign}}) when is_binary(call_sign),
-    do: call_sign
-
-  defp known_call_sign(_scope), do: ""
 
   @impl true
   def render(assigns) do
@@ -93,7 +87,6 @@ defmodule McEmcommWeb.SightingLive.Show do
         </div>
 
         <.form :if={!@submitted} for={@form} id="sighting-form" phx-submit="submit" class="mt-6">
-          <.input field={@form[:call_sign]} label="Call sign" required />
           <.input field={@form[:note]} type="textarea" label="Note (optional)" />
           <.input
             field={@form[:claimed_responsibility]}
