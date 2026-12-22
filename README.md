@@ -9,8 +9,8 @@ meant to replace the group's static site at monroecountyemcomm.org.
 When phones, internet, and power fail, licensed radio operators keep
 hospitals, shelters, and emergency managers talking. This application is how
 the group organizes that work: who is trained for what, what equipment is
-where, and who showed up when it counted. It replaced a static website and a
-handful of spreadsheets with one Phoenix LiveView app.
+where, and who showed up when it counted. It is built to replace a static website
+and a handful of spreadsheets with one Phoenix LiveView app.
 
 ## What it does
 
