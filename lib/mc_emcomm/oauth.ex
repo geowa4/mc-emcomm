@@ -35,7 +35,10 @@ defmodule McEmcomm.OAuth do
   @spec auth_code_ttl() :: pos_integer()
   def auth_code_ttl, do: config(:auth_code_ttl)
 
-  @doc "Requests per minute allowed per token on `/mcp` and per IP on the OAuth endpoints."
+  @doc """
+  Requests per minute allowed per IP on every `:mcp_api` route (`/mcp` included)
+  and, in addition, per token on `POST /mcp`.
+  """
   @spec rate_limit() :: pos_integer()
   def rate_limit, do: config(:rate_limit)
 

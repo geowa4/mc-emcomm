@@ -1,13 +1,14 @@
 defmodule McEmcomm.MCP.RateLimiter do
   @moduledoc """
   A fixed-window request limiter on `:ets` (SPEC.md §28): one counter per
-  `{key, window}` where the window is the current minute. Keys are a token id
-  on `/mcp` and a client IP on the OAuth endpoints. The table is owned by
-  this process, which also sweeps counters from past windows once a minute.
+  `{key, window}` where the window is the current minute. Keys are a client IP
+  on every `:mcp_api` route (the OAuth endpoints, the `.well-known` documents
+  and `/mcp`) and, in addition, a token id on `POST /mcp` once the bearer
+  token is authenticated. The table is owned by this process, which also
+  sweeps counters from past windows once a minute.
 
-  The counter is node-local by design — each app node enforces the limit
-  for the traffic it sees — so the ceiling scales with the node count
-  during an overlap of old and new instances. That is acceptable for an abuse brake; it is
+  The counter is node-local by design: it lives in this node's ETS table and
+  starts empty after a restart. That is acceptable for an abuse brake; it is
   not a quota.
   """
   use GenServer
