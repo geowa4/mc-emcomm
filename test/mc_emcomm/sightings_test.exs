@@ -118,7 +118,6 @@ defmodule McEmcomm.SightingsTest do
       assert {:ok, updated} = Sightings.submit(sighting, %{"call_sign" => "W2OTH"})
 
       assert is_nil(updated.member_id)
-      assert is_nil(updated.call_sign)
     end
 
     test "uses current_member, ignoring a mismatched call sign" do

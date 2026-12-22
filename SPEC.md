@@ -210,11 +210,11 @@ Lifecycle fields are grouped by the update point that writes them (§9.1).
 
 **Geolocation (update point 1, after permission)** — `located_at`; `point` geography; `accuracy`, `altitude`, `heading`, `speed` floats; `geo_denied` boolean not null default `false`.
 
-**Submission (update point 2, form submit)** — `submitted_at`; `call_sign` citext (no longer written or read; kept until a later migration drops it); `member_id` FK → members (nilify_all); `claimed_responsibility` boolean not null default `false`; `note` text; `verified` boolean not null default `false` (admin-only, written through `Sightings.verify/2`); `operation_id` FK → operations (nilify_all); `operation_location_id` FK → operation_locations (nilify_all).
+**Submission (update point 2, form submit)** — `submitted_at`; `member_id` FK → members (nilify_all); `claimed_responsibility` boolean not null default `false`; `note` text; `verified` boolean not null default `false` (admin-only, written through `Sightings.verify/2`); `operation_id` FK → operations (nilify_all); `operation_location_id` FK → operation_locations (nilify_all).
 
 **Retention** — `scrubbed_at` utc_datetime_usec nullable.
 
-Indexes: `asset_id`; `user_id`; `member_id`; `operation_id`; `session_token`; `visited_at`; GiST `point`. Columns in the first three groups are admin-only in every query and view: `Sightings.list_for_asset_member_view/1` MUST select only the submission group without `call_sign` (plus ids and timestamps) and only rows with a non-null `submitted_at`, adding the linked member's `call_sign` and account `email`, both null unless that member is approved at read time; `list_for_asset_admin_view/1` returns whole rows with the visiting `user` and linked `member` (with its account) preloaded. A submitter MUST NOT be able to set `verified`, `member_id`, `operation_id`, or `operation_location_id` (`submit/3` allow-lists `note`, `claimed_responsibility`).
+Indexes: `asset_id`; `user_id`; `member_id`; `operation_id`; `session_token`; `visited_at`; GiST `point`. Columns in the first three groups are admin-only in every query and view: `Sightings.list_for_asset_member_view/1` MUST select only the submission group (plus ids and timestamps) and only rows with a non-null `submitted_at`, adding the linked member's `call_sign` and account `email`, both null unless that member is approved at read time; `list_for_asset_admin_view/1` returns whole rows with the visiting `user` and linked `member` (with its account) preloaded. A submitter MUST NOT be able to set `verified`, `member_id`, `operation_id`, or `operation_location_id` (`submit/3` allow-lists `note`, `claimed_responsibility`).
 
 ### 7.12 `operations`
 

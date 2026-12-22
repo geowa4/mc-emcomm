@@ -105,7 +105,6 @@ defmodule McEmcommWeb.SightingLive.ShowTest do
     [sighting] = Sightings.list_for_asset_admin_view(asset.id)
     assert sighting.user_id == user.id
     assert is_nil(sighting.member_id)
-    assert is_nil(sighting.call_sign)
     assert Operations.list_attendance(operation.id) == []
   end
 

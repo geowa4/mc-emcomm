@@ -374,7 +374,6 @@ defmodule McEmcomm.Repo.Migrations.CreateInitialSchema do
 
       # Submission (update point 2, form submit)
       add :submitted_at, :utc_datetime_usec
-      add :call_sign, :citext
       add :member_id, references(:members, on_delete: :nilify_all)
       add :claimed_responsibility, :boolean, null: false, default: false
       add :note, :text
