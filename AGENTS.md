@@ -48,10 +48,11 @@ section referenced below before working in that area.
   explicitly when building the struct.
 - TOTP two-factor authentication (`nimble_totp`) is optional per user. The secret is
   `users.totp_secret` (redacted); recovery codes are stored SHA-256-hashed and are
-  single-use. Codes are verified and sessions minted only in
-  `UserSessionController.verify_two_factor/2`; LiveViews never verify codes. The
-  parked login in the session (`:pending_two_factor`) carries no secrets. Operator
-  reset: `McEmcomm.Release.disable_totp/1` (DEPLOY.md § Runbook).
+  single-use. Login-challenge codes are verified and sessions minted only in
+  `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is
+  the enrollment confirmation (`UserLive.TwoFactor`, via `Accounts.enable_totp/3`).
+  The parked login in the session (`:pending_two_factor`) carries no secrets.
+  Operator reset: `McEmcomm.Release.disable_totp/1` (DEPLOY.md § Runbook).
 - A user may hold several email addresses (`users_emails`, SPEC.md §29); look users
   up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`.
   Claiming an address another account holds merges that account in
