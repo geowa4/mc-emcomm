@@ -4,8 +4,8 @@ title: Maps and Client-Side Hooks
 description: How Leaflet maps (static_map markers and GPX route lines, map_picker), MapHelpers payload and coordinate validation, JS and colocated LiveView hooks, the OSM tile and CSP policy, and keyboard/screen-reader coordinate-form equivalents fit together.
 tags: [maps, leaflet, liveview-hooks, accessibility, osm, csp, geolocation]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:45:55.866Z
 sources:
   - id: openwiki-source-01eba2bb730584b725b997f1
     resource: repo://assets/css/app.css
@@ -55,7 +55,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "pi", at: "2026-12-22T23:45:55.866Z" }
 ---
 
 # Maps and Client-Side Hooks
@@ -182,7 +182,7 @@ Since each page chooses its own submit event, new picker pages must handle both 
 
 ## `SightingClient` and other hooks
 
-`SightingClient` is mounted on the public sighting page (`<div id="sighting-client" phx-hook="SightingClient" class="hidden">` in `SightingLive.Show`). It runs once on mount and pushes:
+`SightingClient` is mounted on the sighting page, which requires login (`<div id="sighting-client" phx-hook="SightingClient" class="hidden">` in `SightingLive.Show`). It runs once on mount and pushes:
 
 1. `client_env`: timezone, screen size, device pixel ratio, languages, connection type, touch support. The server stores it via `Sightings.record_client_env/2`, stamping `connected_at` itself.
 2. Geolocation: when `navigator.geolocation` is missing or the request fails or is refused, it pushes `geolocation_denied`. Otherwise it pushes `geolocation` with lat, lng, accuracy, altitude, heading and speed. It requests `enableHighAccuracy: true` with a 10 s timeout.
