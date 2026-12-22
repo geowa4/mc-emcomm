@@ -33,9 +33,4 @@ defmodule McEmcomm.Courses.MemberCourse do
     |> foreign_key_constraint(:course_id)
     |> unique_constraint([:member_id, :course_id])
   end
-
-  @doc "Admin-only verification flag."
-  def verify_changeset(member_course, attrs) do
-    cast(member_course, attrs, [:verified])
-  end
 end

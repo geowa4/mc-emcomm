@@ -43,9 +43,4 @@ defmodule McEmcomm.Certifications.MemberCertification do
     |> foreign_key_constraint(:certification_id)
     |> unique_constraint([:member_id, :certification_id])
   end
-
-  @doc "Admin-only verification flag."
-  def verify_changeset(member_certification, attrs) do
-    cast(member_certification, attrs, [:verified])
-  end
 end

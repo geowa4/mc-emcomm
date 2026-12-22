@@ -82,9 +82,6 @@ defmodule McEmcomm.MCP.Tools.Support do
   def format_error(:not_on_net),
     do: "That call sign has no open check-in on this net; check the station in first."
 
-  def format_error(:has_started_net_sessions),
-    do: "The member has started net sessions and cannot be deleted."
-
   def format_error(atom) when is_atom(atom), do: "The request failed: #{atom}."
   def format_error(other), do: "The request failed: #{inspect(other)}."
 

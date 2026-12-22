@@ -460,7 +460,7 @@ defmodule McEmcomm.OperationsTest do
 
       other = McEmcommFixtures.operation_fixture()
       {:ok, _} = Operations.rsvp(other, member.id, %{"response" => "maybe"})
-      {:ok, _} = McEmcomm.Members.delete_member(member)
+      McEmcomm.Repo.delete!(member)
       assert Operations.list_rsvps(other.id) == []
     end
   end

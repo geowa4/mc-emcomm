@@ -90,9 +90,8 @@ defmodule McEmcomm.Sightings.Sighting do
   Update point 2 — form submission.
 
   `attrs` carries the submitter's own form params, so only fields the
-  submitter may set are cast here. `verified` is admin-only and is written
-  through `McEmcomm.Sightings.verify/2`; `member_id`, `operation_id` and
-  `operation_location_id` are resolved server-side in
+  submitter may set are cast here, so `verified` is not; `member_id`,
+  `operation_id` and `operation_location_id` are resolved server-side in
   `McEmcomm.Sightings.submit/3` and put on the attrs there.
   """
   def submit_changeset(sighting, attrs) do

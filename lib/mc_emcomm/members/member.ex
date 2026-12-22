@@ -22,7 +22,6 @@ defmodule McEmcomm.Members.Member do
     field :emergency_contact_relation, :string
 
     belongs_to :user, McEmcomm.Accounts.User
-    has_many :started_net_sessions, McEmcomm.Net.NetSession, foreign_key: :started_by_member_id
 
     many_to_many :positions, McEmcomm.Members.Position,
       join_through: McEmcomm.Members.MemberPosition,

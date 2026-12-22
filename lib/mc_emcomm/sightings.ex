@@ -156,11 +156,6 @@ defmodule McEmcomm.Sightings do
 
   defp session_token_matches?(_sighting, _token), do: false
 
-  @doc "Admin-only mark of sighting legitimacy."
-  def verify(%Sighting{} = sighting, verified) when is_boolean(verified) do
-    sighting |> Ecto.Changeset.change(verified: verified) |> Repo.update()
-  end
-
   @member_view_fields ~w(id asset_id submitted_at member_id claimed_responsibility
                           note verified operation_id operation_location_id inserted_at updated_at)a
 

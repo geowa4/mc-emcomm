@@ -32,7 +32,7 @@ defmodule McEmcomm.Storage do
   @spec get_object(String.t()) :: {:ok, binary()} | {:error, term()}
   def get_object(key), do: client().get_object(key)
 
-  @doc "Permanently deletes an object (used when purging a member's uploads on deletion, §20)."
+  @doc "Permanently deletes an object (used when purging uploads no record references any longer, §20)."
   def delete_object(key), do: client().delete_object(key)
 
   @doc """

@@ -17,15 +17,12 @@ defmodule McEmcomm.Members do
   require Logger
 
   alias McEmcomm.Accounts.User
-  alias McEmcomm.Certifications
-  alias McEmcomm.Courses
   alias McEmcomm.Members.Member
   alias McEmcomm.Members.MemberNotifier
   alias McEmcomm.Members.MemberPosition
   alias McEmcomm.Members.MembershipAudit
   alias McEmcomm.Members.Position
   alias McEmcomm.Repo
-  alias McEmcomm.Storage
 
   @legal_transitions %{
     "pending" => ["approved", "rejected"],
@@ -749,49 +746,5 @@ defmodule McEmcomm.Members do
     |> where([a], a.member_id == ^member_id)
     |> order_by([a], desc: a.inserted_at)
     |> Repo.all()
-  end
-
-  @doc """
-  Deletes a member's profile and cascades sensibly (§20): deletes the
-  `members` row, then purges their Spaces uploads (course evidence, task
-  books, certificates). Everything else is handled declaratively by each FK's
-  `on_delete` (membership_audit rows go with them; sightings are de-linked;
-  `net_checkins` keep the call sign text with the member link nulled).
-  The underlying `users` account is untouched — `membership_audit.actor_user_id`
-  must keep resolving for audit rows on *other* members.
-
-  Returns `{:error, :has_started_net_sessions}` if the member has started a
-  net session (net history is kept intact rather than orphaned).
-  """
-  @spec delete_member(Member.t()) ::
-          {:ok, Member.t()} | {:error, :has_started_net_sessions | Ecto.Changeset.t()}
-  def delete_member(%Member{} = member) do
-    # Read before the delete cascades the rows; purge only once it succeeds.
-    courses = Courses.list_member_courses(member.id)
-    certifications = Certifications.list_member_certifications(member.id)
-
-    member
-    |> Ecto.Changeset.change()
-    |> Ecto.Changeset.no_assoc_constraint(:started_net_sessions,
-      message: "has started net sessions and cannot be deleted"
-    )
-    |> Repo.delete()
-    |> case do
-      {:ok, member} ->
-        Storage.delete_unreferenced(courses, [], [:evidence_key])
-        Storage.delete_unreferenced(certifications, [], [:task_book_key, :certificate_key])
-        {:ok, member}
-
-      {:error, changeset} ->
-        delete_error(changeset)
-    end
-  end
-
-  defp delete_error(changeset) do
-    if Keyword.has_key?(changeset.errors, :started_net_sessions) do
-      {:error, :has_started_net_sessions}
-    else
-      {:error, changeset}
-    end
   end
 end

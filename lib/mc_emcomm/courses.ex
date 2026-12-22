@@ -69,10 +69,6 @@ defmodule McEmcomm.Courses do
     end
   end
 
-  def verify_member_course(%MemberCourse{} = mc, verified) when is_boolean(verified) do
-    mc |> MemberCourse.verify_changeset(%{verified: verified}) |> Repo.update()
-  end
-
   def remove_member_course(%MemberCourse{} = mc) do
     with {:ok, removed} <- Repo.delete(mc) do
       Storage.delete_unreferenced([mc], [], [:evidence_key])

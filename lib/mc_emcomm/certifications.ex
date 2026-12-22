@@ -81,11 +81,6 @@ defmodule McEmcomm.Certifications do
     end
   end
 
-  def verify_member_certification(%MemberCertification{} = mc, verified)
-      when is_boolean(verified) do
-    mc |> MemberCertification.verify_changeset(%{verified: verified}) |> Repo.update()
-  end
-
   def remove_member_certification(%MemberCertification{} = mc) do
     with {:ok, removed} <- Repo.delete(mc) do
       Storage.delete_unreferenced([mc], [], [:task_book_key, :certificate_key])
