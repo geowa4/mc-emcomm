@@ -37,7 +37,6 @@ defmodule McEmcomm.Sightings.Sighting do
 
     # Submission (update point 2, form submit)
     field :submitted_at, :utc_datetime_usec
-    # No longer written or displayed; the column stays until a later release.
     field :claimed_responsibility, :boolean, default: false
     field :note, :string
     field :verified, :boolean, default: false
