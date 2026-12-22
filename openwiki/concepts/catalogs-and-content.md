@@ -4,8 +4,8 @@ title: Catalogs, Documents and Public Pages
 description: How admin-managed catalogs (capabilities, courses, certifications, positions, default locations), member-recorded records with verified flags, Resources documents, fixed public page copy, and robots/sitemap SEO behavior fit together in McEmcomm.
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -63,7 +63,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-20T14:12:00.793Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -105,7 +105,7 @@ Members record their own data on `AppLive.Profile` (`/app/profile`). The profile
 - **Courses**: a member sets `completed_on` and may upload evidence. `MemberCourse` is unique per `(member_id, course_id)`. Saving creates the row or updates the existing one.
 - **Certifications**: a member sets `issued_on` and may upload a task book and a certificate. `MemberCertification` is unique per `(member_id, certification_id)` and also has `expires_on` and `notes`.
 - **Prerequisite display**: a certification with a prerequisite course shows "met" or "not yet". It is met when the member has that course with a non-nil `completed_on`. `Certifications.prerequisite_met?/2` implements this, and the profile LiveView repeats the check over its already-loaded rows. It is a display aid only; nothing in these contexts blocks saving a certification when the prerequisite is unmet.
-- **Verified flag**: `MemberCourse` and `MemberCertification` each have `verified`, default `false`. The changesets are split on purpose. `member_changeset/2` does **not** cast `verified`, so members cannot self-verify. `verify_changeset/2` casts only `verified`, and the contexts expose it as `verify_member_course/2` and `verify_member_certification/2`, which require a boolean. The profile shows a "Verified" badge when the flag is set. In the current source no web LiveView calls the verify functions, so they are the extension point for an admin verification UI.
+- **Verified flag**: `MemberCourse` and `MemberCertification` each have `verified`, default `false`. `member_changeset/2` does **not** cast `verified`, so members cannot self-verify, and no other application code writes it. The profile shows a "Verified" badge when the flag is set, but today nothing sets it. Admin verification is future work (`SPEC.md` §22) and would need its own changeset and context function.
 - **Empty catalogs**: if a catalog has no active entries, the section shows a friendly note. Admins also get a link to the matching admin page.
 
 ### Evidence uploads

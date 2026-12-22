@@ -4,8 +4,8 @@ title: System Overview
 description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView app behind the Monroe County EmComm site. Covers the McEmcomm and McEmcommWeb namespaces, domain contexts and their dependencies (including GPX routes, tactical call signs, the net logger and account merge), web pipelines, the supervision tree with its config-gated singletons, and the enforced technology constraints and dependency choices.
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -69,7 +69,7 @@ sources:
     resource: repo://mix.lock
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 
@@ -144,7 +144,7 @@ Points worth knowing:
 - **Tactical call signs** (SPEC.md §33) are free-text names such as "SAG1" that a station uses instead of its call sign. `McEmcomm.TacticalCallSign` holds the shared normalization (trim, collapse whitespace, 32-character cap, case-insensitive comparison). `Operations` stores the planned assignment per member (`OperationTacticalCallSign`). `Net` stores the live one on each check-in, enforces that one name belongs to one station on the air at a time, and has a new check-in inherit its last stint's name or the operation's plan. Assigning a net to an operation backfills stations that have none. The MCP tools `set_net_tactical_call_sign` and `set_op_tactical_call_sign` call these same context functions.
 - **GPX routes** (SPEC.md §31): `McEmcomm.Gpx` is a pure parser on `saxy`'s SAX reader that returns routes (`trk`/`rte`) and waypoints (`wpt`) and never touches the database. `Operations.import_gpx/1` reads a `.gpx` attachment through `Storage`, replaces that attachment's stored `OperationRoute` lines in one transaction (simplified in PostGIS for the map) and returns waypoints without saving them. `Operations.import_waypoints/3` then turns the admin's chosen waypoints into operation locations. See [GPX Routes](../concepts/gpx-routes.md).
 - `Aprs.Client` is a consumer and producer around `Net`. It subscribes to the nets topic, rebuilds its server-side filter from `Net.aprs_filter_inputs/0` and feeds every position report to `Net.record_aprs_position/1`. With no active net it idles disconnected.
-- `Sightings` records the logged-in account on every sighting. It does not match a member from the typed call sign: the submitter's own member profile is passed in by the caller, and `Operations` supplies the geofence match and attendance. See [Geofencing and Sightings](../concepts/geofencing-and-sightings.md).
+- `Sightings` records the logged-in account on every sighting. The sighting form asks for no identity: the submitter's own member profile is passed in by the caller, and `Operations` supplies the geofence match and attendance. See [Geofencing and Sightings](../concepts/geofencing-and-sightings.md).
 - `AccountMerge` (SPEC.md §29) is the cross-cutting writer for merging two accounts of one person. `plan/2` describes the merge for the review page, and `merge/3` runs it in one transaction with both account rows locked in id order. It moves or retires records across users and emails, member profiles and positions, net sessions and check-ins, operation attendance, RSVPs and tactical call signs, sightings, OAuth tokens and authorization codes, and removes replaced evidence objects from `Storage` after the commit. The survivor inherits approved standing and the admin flag, the other account is deactivated, and an account with two-factor authentication cannot be absorbed. See [Membership and Accounts](../concepts/membership-and-accounts.md).
 - The `MCP.Tools.*` modules call existing context functions and re-check `Accounts.Scope` on every call. Business logic and authorization are not duplicated in the connector (`AGENTS.md`, MCP connector section).
 - Slow or failure-prone side effects (approval, invitation and new-member emails, Resend webhook persistence) run under `McEmcomm.TaskSupervisor`. A mail outage therefore cannot fail the request that triggered it (`Members`, `WebhookController`).
@@ -190,7 +190,7 @@ Caption: children of `McEmcomm.Supervisor` in start order. Dashed edges are conf
 - **`DNSCluster`** takes `:dns_cluster_query` (`DNS_CLUSTER_QUERY`) from the environment and is `:ignore` when unset. Nothing in the single-node DigitalOcean stage droplet sets it since `rel/env.sh.eex` (the Fly clustering hook) was removed.
 - **`Phoenix.PubSub`** is named `McEmcomm.PubSub`. It carries net-session broadcasts and the global nets-changed topic, and the endpoint's `pubsub_server` points at it.
 - **`Task.Supervisor`** is named `McEmcomm.TaskSupervisor`. It runs fire-and-forget work such as emails and webhook persistence.
-- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. It sweeps counters from past windows each minute. Because it is node-local, the effective ceiling would scale with the number of app nodes if more than one ever ran; the stage droplet runs one.
+- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. Counters are keyed by client IP on every connector route and also by token id on `POST /mcp`. It sweeps counters from past windows each minute. The table is in memory, so counters start empty after a restart.
 - **`McEmcommWeb.Endpoint`** is the public server. Bandit is wired in through `adapter: Bandit.PhoenixAdapter`.
 - A **second Bandit listener** serves `McEmcommWeb.MetricsEndpoint` (`GET /metrics` via `PromEx.Plug`, everything else 404) on `:metrics_port` (default 9091). It is never exposed publicly; on the stage droplet the cloud firewall admits inbound SSH only and port 4000 is reached solely through the outbound Cloudflare Tunnel. PromEx's own Cowboy metrics server and Grafana integration are disabled in config.
 

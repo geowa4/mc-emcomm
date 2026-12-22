@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:42dc87cdd5170f8739a4a41aac9668df9ff5964ac6775b1f94a282c2075e2240",
+  "pageVersion": "sha256:93bf5784ad9bff2af1129cf04a783c99230719884d5a9b54903878528fd6c521",
   "claims": [
     {
       "id": "claim_6113aee6e0e342f6a7f492621f6ab571",
@@ -105,7 +105,7 @@
       "statement": "Side effects that must not fail the triggering request (approval, invitation and new-member emails, and Resend webhook persistence) are run under McEmcomm.TaskSupervisor.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L92-L113",
+          "resource": "repo://lib/mc_emcomm/members.ex#L89-L110",
           "version": "repo-lines-v1:sha256:373069e0d0fe8ee29648c7f0366bcc86432443fa984e9e37d82413b7595c8d66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlYzlhNDNmZTY1NGViMjkyNTljYWQ2OTNiODE1M2Y4NzgzN2I3Yzk5MDBhOGM4OGVlYjU4NTcyOGI3MTI4OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZjU1YjUzMTFiNjg0M2RmMmIyZTgxNWNjM2U3ZDEyN2FjNDhhODA2NTQwN2IxZTlkNTRhMTU1ZDBlZWEzM2UifQ"
         },
         {
@@ -116,15 +116,19 @@
     },
     {
       "id": "claim_01baf64bd6bb4d8b8fc99309f77f5ead",
-      "statement": "MCP.RateLimiter is a supervised GenServer that owns a node-local public ETS table of fixed-window per-minute counters (keyed by token id on /mcp and client IP on OAuth endpoints); being node-local, the effective limit scales with the number of app nodes while old and new instances overlap.",
+      "statement": "MCP.RateLimiter is a supervised GenServer that owns a node-local ETS table of fixed-window per-minute counters, keyed by client IP on every :mcp_api route and additionally by token id on POST /mcp; the counters start empty after a restart.",
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm/application.ex#L20-L21",
           "version": "repo-lines-v1:sha256:3d0ab2191d4e3d7f718c7ccf3abeebcc7bff4c201b8225487b69b15ad9a56dcb:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNiNzc4NGQzNWFkMTZiY2NiY2VkOWQyMDc4MTNlNjk4NmU3ZDVmM2U2NzViMTg4ZGFiZmQ3M2Q3ZjlmZjZmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NkNjNkYjg1NjRlMjIzNjgyODk2NjA0OWFmYWUzOGRmNjhkZmY4MDcyMGJjYzgyMzZkOWMwODI3ZWNkY2VmMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWM1NDFmMzhlNmVhM2FmZTI3ZjI2NmUzM2Y4NTU4NzYxZDk3MzgyMmY3MzNhOTg1MDVkODNmNmIxMzJmMWYzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTMzYzM4NzRkMGFjYjEyMWVjNGEyMjAzN2I5YjhiZjVmOTQyZmM5NTQ5Yjc4MzcxMDUzYmRjMjhhNGRmODA3NiJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex#L1-L12",
-          "version": "repo-lines-v1:sha256:cc2a7a65d268ec56031d1af26a1aa664b02d49bd45fa77c2bf3f87b1eb371241:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZTQ5NTczMmU0NGU0ZGQ2N2U2OWIyMDJlNjY2M2YzZDhiNTU0ZjQ2OTg2ZjBlMjVmMTQwMGMxMjUxYTdiOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI5ZjFiNjAyN2RiZDhjMDMzNjgzYWUxZTllOTRmZjg5YTRlZjczNGU4NGZhNzUwMjFlMzhlMGU5OGVkMTlkNDIifQ"
+          "resource": "repo://lib/mc_emcomm/mcp/rate_limiter.ex#L1-L39",
+          "version": "repo-lines-v1:sha256:59a1f4c42b9346377f2523336e77504b71b0dbae76f245272890c4fde28f81bd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZTQ5NTczMmU0NGU0ZGQ2N2U2OWIyMDJlNjY2M2YzZDhiNTU0ZjQ2OTg2ZjBlMjVmMTQwMGMxMjUxYTdiOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3YTdjYWM0MTFjY2Q5ODM2MTkyYWU4MTUxOGVmNTY3YWMyYjg3MTc4M2I4MzgyYWEwNzBhNmMxMzMzNGM1NjkifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L30-L45",
+          "version": "repo-lines-v1:sha256:41272dcb582d892d7d072187de26a3f650c6e9c47e5c593f0acf0e72e157c697:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMzM3MmI3MTVmZGU1YjBjMmM0NmNmYjM1MTk5MmQxZjRiYjdhNDFkYzZlZTVmNTQ2NmNkZTQ5NjQ4ZmQ4NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNGUwMmIxYTNkNDRiNDUzMGY0ZTMxYjEyMGFjMzE5MjA2Y2FmNjk1YmE5OTNiNmY2NDMyYmVkMmVkNDBhYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzYjY1MWIzNWIzMzEwMzBhMTI3MDZlZTllNGQxZjViOTkxM2Q5OTUyNjQ5ODFmMTNiMWVhZjg1NzJlY2JkNDkifQ"
         }
       ]
     },
@@ -219,7 +223,7 @@
       "statement": "The MCP server and its OAuth 2.1 authorization server are hand-rolled on Plug/Phoenix with no MCP or OAuth framework dependency (anubis_mcp, Boruta, ExOauth2Provider and similar excluded); the server speaks MCP revision 2026-07-28 only; new dependencies must be MIT, Apache-2.0 or BSD; jsv is the only approved dependency if full JSON Schema validation is ever needed, never ex_json_schema.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L62-L72",
+          "resource": "repo://AGENTS.md#L63-L73",
           "version": "repo-lines-v1:sha256:f2555add2edf9b455ab2d493c556601a403ede8cc6a0ff73b95f569adc336587:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMzk4ZDhlMmJhNmJjM2JkMzgxZjE5OTI4M2ZlYWQwZDgyYWRmNGM1YzNkZjE1MjFkNjQ3NzA2OGMxNzFjYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2OGJkMDlmMmYxMmEyMDFhNDc0ZGFkNTE1MDg2MGQ4MmFlM2QyNDVhODJkOTMyOWI2ZjIwZGJiNzJjYTgzMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2M2VkYzNkNTk0ZGUzNzMyODBiZGM3ODRkMjljNjE5MjM1YjYzYzY1MGI2ZGUwMGRmODNlYmNjZjA4YTUwOTUifQ"
         },
         {
@@ -233,7 +237,7 @@
       "statement": "MCP tools call existing context functions and re-check Accounts.Scope / OAuth scopes on every call rather than duplicating business logic or authorization; the connector and its OAuth routes are always on in every environment, with no setting that disables them.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L63-L76",
+          "resource": "repo://AGENTS.md#L64-L77",
           "version": "repo-lines-v1:sha256:67425102b6efa02d472a348fdde9876cf1391e19d398728ec7d83a099c0e08f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTExODZiNzc5N2Q4YWQ4NDBkYzQ2OGIzNDE4M2FjNTQ1NGUzMzMxNmQ0Yjk5OTNlNTNmZWQzNzRmOTJiODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlNzZkNzUwOTZjNjU2MTlkNmJkMTYyZjdjNjA4MWIyZjYzOTI5NWNmMjczZTkwNzBlOTNjNzJjNDk0ODY3OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZjlmZjMxNjlhMThiNjdjNDBiM2U2YTUyNDhmZTRhN2FhODEwOGZmM2Q1NGFmMDA2OTY4NmU2MTFlZjUzYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhOTU3OGI0OTJkOTgxNWMxNzg5ZjhjYmExODJiZGE1Nzc2MDdjY2JjMDJhMmUwYjkyM2ZiNzRmNGM5YmNkODcifQ"
         },
         {
@@ -262,7 +266,7 @@
     },
     {
       "id": "claim_0c0fe91ad7f54317a8ac68f9bbd4abe2",
-      "statement": "Net is the main integration context for the live-net domain: it depends on Locations (rally points), Operations (operation locations and planned tactical call signs), Members (call-sign matching) and TacticalCallSign, and publishes over PubSub; Sightings depends on Operations for geofence matching and attendance and receives the logged-in submitter's member profile from the caller rather than matching a member by typed call sign; AccountMerge merges two accounts in one transaction across users and emails, members and positions, net sessions and check-ins, operation attendance/RSVPs/tactical call signs, sightings, OAuth tokens and authorization codes, and storage objects.",
+      "statement": "Net is the main integration context for the live-net domain: it depends on Locations (rally points), Operations (operation locations and planned tactical call signs), Members (call-sign matching) and TacticalCallSign, and publishes over PubSub; Sightings depends on Operations for geofence matching and attendance and receives the logged-in submitter's member profile from the caller, since the form names nobody; AccountMerge merges two accounts in one transaction across users and emails, members and positions, net sessions and check-ins, operation attendance/RSVPs/tactical call signs, sightings, OAuth tokens and authorization codes, and storage objects.",
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm/account_merge.ex#L1-L60",
@@ -281,8 +285,8 @@
           "version": "repo-lines-v1:sha256:9bc32488de2a83023d17ffb43a75c874bd5059f609aca9b74058424c3e49b9ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZDgwMzM2ZmNlMGY2ZDU0YzIyY2ZmZTRiMTFiN2JhMmVmYzEwMzJiMDdkMjExMTQzYmU5YjA2NDY2MzFjY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcwMjVmNTYzYzUxYmFkMDlmYWVjNTdmYTAyNDk4MDIwZmY2MGM3ZmIzY2VjM2NhZjM5YTY2ZGJjOGYzNTQzMjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyOTExNjZkY2ZlYzRmZmQxMmJiZTc1NTU3ZDEzMWEyZGYwNWIyZjA1MGM4YmMwYjgzMGQxYjU4MjM5YjIzODQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L1-L125",
-          "version": "repo-lines-v1:sha256:fdc399bf425be40a04a85e35e3e6dd5eeb524400274fdcaeaf04f8feb799e5bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMTdiOTIzNjVhYTg3OTNjNjgyZTEwZTFjYzdlMjgyNGMzMDcyZmZiMGE1ZTM5YzYwZjkzY2ExMmRhYjE0YzM1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjYjc3OGIzZTllODhmNDhmMTNhMzMyMmEyOGMyZmRmMDIwZmE4YzE0MWFkZDdiZTY2YjI0MGZjOGZhNjg0MmUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3ZjBkZjhmZmIxZjliYzMzYjU4MGU3MjJjOTQ0ZGU4ODUzOGJjOWRlODQxOTJiMzIxMTgwNGE2ZjUyYjY0N2Y0In0"
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L58-L125",
+          "version": "repo-lines-v1:sha256:1ecf519f2cfd664a8cf9038dbfd669e6f5623f5e0807e98192092222f9b8a897:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGQwMzA0Yzk0ODUyZTdkMTU2ZmFlYjI3MzJhMmRmMGUxOTFiODlhNWUxZTg0ODg5ZWVkMmE5OTFlNjc3NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTllMjQyZjRmNzI3YjVmZjZiNjljZjJmMDgzNmEwM2FjOTIyZTc5MzAwNWIzMGIxOWZmNGZlMTFmYWQxYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOThmM2NjNWQ1MTYwY2IyMzZkYmY4NzA5YzEwODg1MTQ3YjNkY2IxYjEzNzlhMDBkNDUwNTY3OWNhOTYyMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMDhlZWJjYmIwN2QxNzNlYjJkYjJlZWI3MjY5YWI3OWNmNjQ4NGFlNDI2MGQ5NWMzOTZlMThhMTc0ZTUzMjQifQ"
         }
       ]
     },
@@ -369,8 +373,8 @@
       "statement": "The toolchain is pinned to Elixir 1.20.5 and Erlang/OTP 29.2 in mise.toml, and CI and the DigitalOcean bootstrap and deploy scripts use the same versions; the repository has no Dockerfile.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L30-L34",
-          "version": "repo-lines-v1:sha256:6aa65ea367a660c319a97bde6e02304735b55686f58075aea82bbdbd9d89dc66:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWNhY2Y0OWJhNjBkZGU3ZDU1MTU0MmJlOTY1YTVlNzcwYWNiNDVmOWMyNzVjMWUwNmZiMjgwZDVkYzc2MTIwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNmYzM0Mjg2YjcyYTI5NWMzNDZmZGFiZmI3MTJiMTYwOGU2MjhmNWY5ZThlNzFlZmIwZTQ1NjY1YTk1N2E1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJmOTA0YjA1YmNlY2U1OTFkOWMyNGEwZjA3Y2JkY2E2NzBkYTgyNDdkN2M5OWYzYzQ4YmM1NDI0ZTU0MDMzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc0MGU3ZTMwNGU4MTgzOWQ1ODAwOTRlNzU5MTljMTA1ZGMzNzkzYTQyYmNiODgzMTcxZDQ0ZjEzNTY5MWQ5NiJ9"
+          "resource": "repo://.github/workflows/ci.yml#L30-L33",
+          "version": "repo-lines-v1:sha256:d3f19102a8da51ea6b1f93c0ef223ed21de14dbaef5e3f01464fe083a8ed0b0e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFjZWI2MGQ3ZTQyNjIyYTlhNDZjZTQyNzU1NWM4OGM0ZDFhNzI1M2NiODc5MjVjMDc4Nzk3NWEzOTI5MzAzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNmYzM0Mjg2YjcyYTI5NWMzNDZmZGFiZmI3MTJiMTYwOGU2MjhmNWY5ZThlNzFlZmIwZTQ1NjY1YTk1N2E1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmRjMTYxNmFhY2NhYzUzMzlhYzMxNmI0ODRmNzVhZDU5YzhhNDFlYjAyMmVjMzZjZGIzYjU5OWQ1MTk4YzVmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc0MGU3ZTMwNGU4MTgzOWQ1ODAwOTRlNzU5MTljMTA1ZGMzNzkzYTQyYmNiODgzMTcxZDQ0ZjEzNTY5MWQ5NiJ9"
         },
         {
           "resource": "repo://DEPLOY.md#L141-L155",
@@ -392,7 +396,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

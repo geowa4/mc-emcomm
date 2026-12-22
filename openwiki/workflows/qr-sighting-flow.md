@@ -4,8 +4,8 @@ title: "Workflow: QR Scan to Attendance"
 description: End-to-end trace of a QR scan on /a/:public_id/s through the login requirement, the RecordSighting plug, the SightingLive.Show mount, the SightingClient JS hook, form submit, geofence matching and automatic operation attendance.
 tags: [sightings, qr, geofencing, attendance, liveview, workflow]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js
@@ -27,7 +27,7 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Workflow: QR Scan to Attendance
@@ -105,7 +105,7 @@ The `asset_id` check stops a session from an earlier scan of a different asset a
 
 - **Unknown or inactive asset:** flash "That asset couldn't be found." and `push_navigate` to `/`.
 - **No matching sighting:** flash asking the visitor to rescan the QR code, then redirect to `/`.
-- **Success:** assign the asset, a presigned image URL, the sighting and `submitted`. `submitted` is true when `submitted_at` is already set. The form is prefilled with the member's call sign if `current_scope.member` has one. The page also sets `noindex: true`.
+- **Success:** assign the asset, a presigned image URL, the sighting and `submitted`. `submitted` is true when `submitted_at` is already set. The form starts empty and asks for no identity. The page also sets `noindex: true`.
 
 The page renders only the asset image, name, description and the form, plus a hidden `#sighting-client` element carrying `phx-hook="SightingClient"`. It does not render a sighting log, a map or metadata. Those live in the member and admin inventory views. Once `submitted` is true the form is replaced by a "sighting has been recorded" notice.
 
@@ -122,13 +122,13 @@ A geolocation handler updates the socket's `sighting` assign with the returned r
 
 ## Update point 2: submit, geofence match, attendance
 
-The form has `call_sign`, an optional `note` and a `claimed_responsibility` checkbox. The `submit` event calls `Sightings.submit/3`, passing the logged-in account's member profile as `current_member` (nil when the account has none).
+The form has an optional `note` and a `claimed_responsibility` checkbox. The `submit` event calls `Sightings.submit/3`, passing the logged-in account's member profile as `current_member` (nil when the account has none).
 
 `submit/3` proceeds as follows:
 
-1. **Member link.** The linked member is `current_member` and nothing else. The typed call sign is display text only: it is trimmed, upcased and stored on the sighting, but it never selects a member, so typing another member's call sign credits nobody. An account with no member profile links no member; the sighting still names the user.
+1. **Member link.** The linked member is `current_member` and nothing else. The form asks for no call sign, and a forged `call_sign` param is dropped, so nobody else can be credited. An account with no member profile links no member; the sighting still names the user.
 2. **Geofence match.** `geofence_match/2` runs only if the sighting has a `Geo.Point`. It calls `Operations.match_location(point, now)`. That query joins `OperationLocation` to `Operation` and keeps operations whose `starts_at..ends_at` window contains the submit time. It requires `ST_DWithin(location.point, point, geofence_radius_m)`, orders by `ST_Distance` and takes one row. The result is the nearest location of a currently running operation, or `nil`. If the visitor denied location, no operation is matched.
-3. **Attribute whitelist.** The form payload comes over the socket and a client can shape it freely. `submit/3` keeps only `call_sign`, `note` and `claimed_responsibility`. It then adds server-resolved `submitted_at`, `member_id`, `operation_id` and `operation_location_id`. `verified` is never writable here. An admin sets it through `Sightings.verify/2`.
+3. **Attribute whitelist.** The form payload comes over the socket and a client can shape it freely. `submit/3` keeps only `note` and `claimed_responsibility`. It then adds server-resolved `submitted_at`, `member_id`, `operation_id` and `operation_location_id`. `verified` is never writable here, and no other application code sets it.
 4. **Persist.** `Sighting.submit_changeset/2` casts those fields and the repo updates the row.
 5. **Attendance.** `maybe_record_attendance/3` fires only if the update succeeded, the matched member has `status: :approved` and an `operation_id` was found. It calls `Operations.record_attendance(operation_id, member.id, :asset_checkin, sighting_id: ..., recorded_at: submitted_at)`. That insert uses `on_conflict: :nothing` on `[:operation_id, :member_id]`. Repeated check-ins, or an earlier manual record, never duplicate or overwrite attendance.
 
@@ -144,7 +144,7 @@ Attendance is therefore gated by three conditions: a logged-in account whose own
 - **Invalid session:** any mismatch of id, token, asset or account sends the visitor home with a rescan message.
 - **Re-visit after submit:** a fresh scan creates a new sighting and a new token. A LiveView reconnect with the same session reuses the existing row and shows the submitted state.
 - **Retention:** `Sightings.scrub_before/1` nulls raw telemetry (IP, UA, client hints, point, accuracy and so on) and sets `scrubbed_at`. It keeps submission fields, so attendance links survive. See [Privacy and Retention](../operations/privacy-and-retention.md).
-- **Visibility:** `list_for_asset_member_view/1` selects only the submission fields. Identity (including the visiting account, shown to admins as "Seen by"), client-environment and geolocation columns are admin-only, enforced at the query layer.
+- **Visibility:** `list_for_asset_member_view/1` selects only the submission fields, plus the submitter's email and call sign while that member is approved. Identity (including the visiting account, shown to admins as "Seen by"), client-environment and geolocation columns are admin-only, enforced at the query layer.
 
 ## Changing this flow
 
@@ -156,5 +156,5 @@ Attendance is therefore gated by three conditions: a logged-in account whose own
 ## Tests worth running
 
 - `test/mc_emcomm_web/plugs/record_sighting_test.exs`: a logged-in scan records a row naming the account, an anonymous scan records nothing and is sent to log in, and a retired asset records nothing.
-- `test/mc_emcomm_web/live/sighting_live/show_test.exs`: sends an anonymous visitor to log in, renders only image, name and form, prefills the call sign, redirects for an unknown asset, runs the full three-point flow, shows that typing another member's call sign credits nobody, and records a geolocation denial.
+- `test/mc_emcomm_web/live/sighting_live/show_test.exs`: sends an anonymous visitor to log in, renders only image, name and form, asks for no call sign or other identity, redirects for an unknown asset, runs the full three-point flow, shows that a forged call sign credits nobody, and records a geolocation denial.
 - `test/mc_emcomm/sightings_test.exs`: the visiting `user_id`, member linking, geofence attendance with `source: :asset_checkin`, no attendance without a match, the submitter-field whitelist, the member-view projection, `get_for_session/4` and the retention scrub.

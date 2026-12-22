@@ -4,8 +4,8 @@ title: File Storage and Uploads
 description: How the app stores files in a private S3-compatible bucket (DigitalOcean Spaces on stage), including the bucket CORS rule that browser uploads need, presigned external LiveView uploads, the object key layout, reading, copying and deleting objects, GPX processing when an operation attachment is saved, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -45,8 +45,6 @@ sources:
     resource: repo://lib/mc_emcomm/courses.ex
   - id: openwiki-source-5c6efe41ad0b66b1673f8acd
     resource: repo://lib/mc_emcomm/mcp/tools/get_op_attachment_url.ex
-  - id: openwiki-source-68120bc981fe8db39036d319
-    resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-44a1ee6ac714bb94da35c5b8
     resource: repo://lib/mc_emcomm/operations.ex
   - id: openwiki-source-33d5629953d63ec6ef5e131d
@@ -59,13 +57,13 @@ sources:
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-2d669061c2cf3341e39e3752
     resource: repo://test/mc_emcomm_web/live/admin_live/operation_index_test.exs
-  - id: openwiki-source-850a1c73d2ccd98a22ae6e83
-    resource: repo://test/mc_emcomm/members_delete_test.exs
+  - id: openwiki-source-a181d4cb6e2d594e0edc387f
+    resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-9f05fb0514367a4b7893f24a
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "claude-code", at: "2026-12-20T23:50:05.766Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # File Storage and Uploads
@@ -213,11 +211,12 @@ The only user is `Operations.copy_operation/3`, which duplicates an operation wi
 
 ## Deletion
 
-`Storage.delete_object(key)` presigns a DELETE URL (60 s) and calls `Req.delete!/1`. Callers do not invoke it directly for course and certification files. They go through `Storage.delete_unreferenced(before, remaining, fields)`, which deletes each key held by a `before` record and by none of the `remaining` records. Passing the record's key fields (`evidence_key`, `task_book_key`, `certificate_key`) makes it a no-op for any key that is still referenced, so a file shared across records is never removed early. `delete_object/1` is reached in three ways:
+`Storage.delete_object(key)` presigns a DELETE URL (60 s) and calls `Req.delete!/1`. Callers do not invoke it directly for course and certification files. They go through `Storage.delete_unreferenced(before, remaining, fields)`, which deletes each key held by a `before` record and by none of the `remaining` records. Passing the record's key fields (`evidence_key`, `task_book_key`, `certificate_key`) makes it a no-op for any key that is still referenced, so a file shared across records is never removed early. `delete_object/1` is reached in two ways:
 
-- `Members.delete_member/1` reads the member's course and certification records, deletes the member row, and only then calls `delete_unreferenced/3` with an empty `remaining` list. Every course evidence file, task book, and certificate for the member is removed.
 - `Courses` and `Certifications` call `delete_unreferenced/3` after a successful `Repo.delete` or `Repo.update` of a member's record. Removing a member's course or certification record, deleting the course or certification itself, or replacing a file on a record (the old key is no longer in the updated record) deletes the superseded object.
 - `AccountMerge.merge/3` collects the keys of records replaced during the merge and deletes them **after** the database transaction commits, so a rolled-back merge never destroys files.
+
+The application never deletes a member record, so there is no member-deletion purge: a deactivated member keeps their uploaded files.
 
 Deleting an operation attachment (`Operations.delete_operation_attachment/1`) removes only the database row (and, by cascade, its routes). It does not call `delete_object`, so that object stays in the bucket. Copies made by `copy_operation/3` have their own objects, so deleting one never affects another.
 
@@ -243,7 +242,7 @@ Tests `import Mox` and set per-test expectations. They never hit the real bucket
 - `Operations.copy_operation/3` expects `copy_object` with the source key and asserts the new key matches `operation-attachments/<uuid>.pdf` and differs from the source (`test/mc_emcomm/operations_test.exs`).
 - GPX import tests expect `get_object` to return XML, `{:error, {:http_status, 404}}`, or non-GPX content to cover the success, `:unavailable` and `:invalid_gpx` paths (`operations_test`, `admin_live/operation_index_test`; the MCP, public and member operation page tests also stub it).
 - LiveView tests expect `presign_upload` (checking the content type passed through) and `presign_download_url` (`document_index_test`, `operation_index_test`, `operation_live/show_test`, `resources_test`).
-- Deletion tests use `expect(StorageMock, :delete_object, n, ...)` or `stub` (`members_delete_test`, `account_merge_test`).
+- Deletion tests use `expect(StorageMock, :delete_object, n, ...)` or `stub` (for example `account_merge_test`).
 
 See [Test Strategy](../testing/test-strategy.md) for wider conventions.
 

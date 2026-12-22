@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5a5b4fc5e97f3950be3300d0e3a613ab67d33d6e3d3cec85bcfea17091be243d",
+  "pageVersion": "sha256:86e461d1c83d5962f0ef9941b85ed3541f1788bf3808d256580b50ccd12b32e6",
   "claims": [
     {
       "id": "claim_7ae2438c5b204feaa9ba047ca15710aa",
       "statement": "`mix precommit` is defined by the `precommit` alias in mix.exs (AGENTS.md defers to it rather than listing steps) and runs format --check-formatted, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, then test; Dialyzer is not part of it and runs as a separate CI job and in mix prepush, which (the prepush.ci alias) mirrors all of CI (audits, sobelow, bridge and usage_rules drift guards, coverage, dialyzer).",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L60-L79",
+          "resource": "repo://.github/workflows/ci.yml#L59-L78",
           "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmQyZWI2OGM3NDM3OTYyZTU0NjQxOTE3MzQ1OTFhOGM5ZmJiMGRiMDM2ZDkxNDNhN2ZlNjExZTdlNTBkNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -43,7 +43,7 @@
       "statement": "Local development requires PostGIS-enabled PostgreSQL 18 (the first migration creates the postgis extension and the app uses geography(Point,4326) with ST_DWithin/ST_Distance; the container image is pinned to linux/amd64 and the volume mounts at /var/lib/postgresql). `mix dev.server` starts podman containers (PostGIS + S3Mock), creates and migrates the DB, runs the server with S3Mock storage env defaulted (already-exported variables win) and seeds once the server is up. Uploads presign only with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY set (BUCKET_NAME defaults to mc-emcomm-dev in dev and is required in prod). AGENTS.md summarizes podman.up/down and dev.server and points to CONTRIBUTING.md § Setup.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L101-L105",
+          "resource": "repo://AGENTS.md#L102-L106",
           "version": "repo-lines-v1:sha256:97e93b2c92be03a2f807b30b5bd97e95eeecc2ee903ce6d3970fd46b5f377700:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM3ZWEyYWRlNWUwNDIxOWZlMTcwMGQwMjczNDE5ZmM1OTczYjAzOGY4MmFjMjA1MzVhOWNjMDg5MmQ5MmI5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM2MmY1ZmNmYjRhYmI0NzgwYWUzMmIzYTI1MjFkNDg0MjIxZGNkYTNmNDBiNWY3NjRhMDQzMjI3MzEyZmM1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDZlMzEzMTBiNDVkOTM0NjZlZjE4MThlNjdmYzgzNjNlNDI2YTgxNmJjNjk2NjQxMTMwNDNiMjMyNjllYWE0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFmZjRlZmIwODA5NWI5Y2EyNTI5MzZkOWJhZmUyZTYyZWFmMmQ4NGY3Y2VkYjk5YTk0YTE5MGQ4ZDMwZTkyYiJ9"
         },
         {
@@ -103,7 +103,7 @@
       "statement": "The MCP and OAuth endpoints (/mcp, /oauth/token, /oauth/register, /oauth/revoke and the .well-known documents) run in the always-on :mcp_api pipeline (CORS, per-IP rate limit, no browser session or CSRF); POST /mcp additionally passes :mcp_auth (bearer auth and per-token rate limit), and only /oauth/authorize (consent LiveView) uses the browser pipeline.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L63-L80",
+          "resource": "repo://AGENTS.md#L64-L81",
           "version": "repo-lines-v1:sha256:4e415b3a773f7b00d20fae2ac98e3f87b7e37e30a0b1b670916a310102a3c5e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTExODZiNzc5N2Q4YWQ4NDBkYzQ2OGIzNDE4M2FjNTQ1NGUzMzMxNmQ0Yjk5OTNlNTNmZWQzNzRmOTJiODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTU5MDJlMGZjYmNlNjdkOGNlMzE0OGM2ZjBkNmJmZWY4OGJkMzZlN2ZhMjVmOTA2NDIxZGQ0OGMzZGQ5NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZjlmZjMxNjlhMThiNjdjNDBiM2U2YTUyNDhmZTRhN2FhODEwOGZmM2Q1NGFmMDA2OTY4NmU2MTFlZjUzYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjN2VhM2ExYmU1MGQ2ZWQ4YzRjMDM3MDZiZDdmMDYyNTMxODQxZThkMjU5YzkxMzhmMDc5ODJjNmM5OTI2MzkifQ"
         },
         {
@@ -135,7 +135,7 @@
       "statement": "The MCP server is hand-rolled (no MCP/OAuth framework dependencies; new dependencies must be MIT, Apache-2.0 or BSD), speaks only MCP revision 2026-07-28 (stateless, no initialize/sessions/SSE, no legacy fallback), and its tools reuse existing context functions and re-check McEmcomm.Accounts.Scope on every call; tokens, codes, client secrets and PKCE verifiers are stored SHA-256-hashed and never logged or returned.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L63-L80",
+          "resource": "repo://AGENTS.md#L64-L81",
           "version": "repo-lines-v1:sha256:4e415b3a773f7b00d20fae2ac98e3f87b7e37e30a0b1b670916a310102a3c5e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTExODZiNzc5N2Q4YWQ4NDBkYzQ2OGIzNDE4M2FjNTQ1NGUzMzMxNmQ0Yjk5OTNlNTNmZWQzNzRmOTJiODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0MTU5MDJlMGZjYmNlNjdkOGNlMzE0OGM2ZjBkNmJmZWY4OGJkMzZlN2ZhMjVmOTA2NDIxZGQ0OGMzZGQ5NTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZjlmZjMxNjlhMThiNjdjNDBiM2U2YTUyNDhmZTRhN2FhODEwOGZmM2Q1NGFmMDA2OTY4NmU2MTFlZjUzYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjN2VhM2ExYmU1MGQ2ZWQ4YzRjMDM3MDZiZDdmMDYyNTMxODQxZThkMjU5YzkxMzhmMDc5ODJjNmM5OTI2MzkifQ"
         },
         {
@@ -146,11 +146,11 @@
     },
     {
       "id": "claim_e55d8a2525be4bea8fc6a3002736711c",
-      "statement": "Auth invariants: TOTP codes are verified only in UserSessionController.verify_two_factor/2 (never in a LiveView), users are looked up via Accounts.get_user_by_email/1 because users may hold several emails, account merge never absorbs a 2FA-enabled account, and inbound Resend webhook signatures are verified manually (Svix scheme) without a svix dependency, as detailed in CONTRIBUTING.md § Inbound webhooks.",
+      "statement": "Auth invariants: login-challenge TOTP codes are verified only in UserSessionController.verify_two_factor/2 (the one code a LiveView checks is the enrollment confirmation), users are looked up via Accounts.get_user_by_email/1 because users may hold several emails, account merge never absorbs a 2FA-enabled account, and inbound Resend webhook signatures are verified manually (Svix scheme) without a svix dependency, as detailed in CONTRIBUTING.md § Inbound webhooks.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L45-L61",
-          "version": "repo-lines-v1:sha256:d07612fb6c15e725a4af7de3f5e65658a3fd23298f4c44b35a9a7aae729f19cb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZWI2NWE0Yjk3NTY3NjkzNWM1ZGEzN2MxYTk0M2EyNDc2YWZhMzFlOTBiZWM1NmQ1ZjgyMTk0YWFmZGM5ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNTVkMGM2NmE5MWM1ODYwYTA3MzM5ZDQ0ZjllYTQ2OTFiYzAxMTRiMDc5ZmM2OWU1NWMzZjcxYjMzN2RmZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNTdjZGE5YWQzN2RiZTRkMWRhNGY2M2E2MjNkNjg5N2ExM2ZjMTBhMTBhYzU2MmRkYmE0YTIxZWM3OGZkNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODNmYTVhMGEyOGMxZTliMTE4ZDczNTdmZTY4MzlkNGJjZGY2ZWJjZTI5ODc2MjVjNDE2NmQ0MDMwY2I5YzEifQ"
+          "resource": "repo://AGENTS.md#L45-L62",
+          "version": "repo-lines-v1:sha256:f65be6cfe63032eab461fc4646799fab7e87d0ac7006107d1da7638f8a436d1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ZWI2NWE0Yjk3NTY3NjkzNWM1ZGEzN2MxYTk0M2EyNDc2YWZhMzFlOTBiZWM1NmQ1ZjgyMTk0YWFmZGM5ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNTVkMGM2NmE5MWM1ODYwYTA3MzM5ZDQ0ZjllYTQ2OTFiYzAxMTRiMDc5ZmM2OWU1NWMzZjcxYjMzN2RmZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNTdjZGE5YWQzN2RiZTRkMWRhNGY2M2E2MjNkNjg5N2ExM2ZjMTBhMTBhYzU2MmRkYmE0YTIxZWM3OGZkNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODNmYTVhMGEyOGMxZTliMTE4ZDczNTdmZTY4MzlkNGJjZGY2ZWJjZTI5ODc2MjVjNDE2NmQ0MDMwY2I5YzEifQ"
         },
         {
           "resource": "repo://CONTRIBUTING.md#L116-L132",
@@ -160,19 +160,15 @@
     },
     {
       "id": "claim_96dfce4eeb544b89957f65980850af83",
-      "statement": "Member PII never renders on public routes; raw sighting telemetry is admin-only, gated at query and template layers, and nulled by the supervised RetentionScrubber after MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS (default 90).",
+      "statement": "Member PII never renders on public routes; raw sighting telemetry is admin-only, gated at query and template layers, and nulled by the supervised RetentionScrubber after MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS (default 90); outside the admin log a sighting shows its submitter's email and call sign only while that member is approved.",
       "evidence": [
         {
           "resource": "repo://CONTRIBUTING.md#L301-L301",
           "version": "repo-lines-v1:sha256:9ddd0e6c66af3f374e0dd62a6896fb18812461198e5bd3e066801ff5155dd8a7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRkZDBlNmM2NmFmM2YzNzRlMGRkNjJhNjg5NmZiMTg4MTI0NjExOThlNWJkM2UwNjY4MDFmZjUxNTVkZDhhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRkZDBlNmM2NmFmM2YzNzRlMGRkNjJhNjg5NmZiMTg4MTI0NjExOThlNWJkM2UwNjY4MDFmZjUxNTVkZDhhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGFkZTc1ZjA4NjE1M2EwNDY5NDAzMjVjOWVmM2NiNzI1ZGQ5OWU4YzYxYjk4Zjk4YWU0MjUzZjRiMDRjZjdlYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOThlNTVjYjNkMzFhYmExNjUyYjQ1M2Y3NGRjODY3ZTQ0MDNjZjM4YWM0MTczNzYwMzlmODQxYWY2YTQwMDZjNCJ9"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L320-L328",
-          "version": "repo-lines-v1:sha256:b2c7fe05cf31cd749f6bfbd6cadefc97f5a775bd1f15123ce0b5da745f6dae92:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDIxZmRhM2FiNzM3YjI4YzMzODVhZjczZDQ0YTg0YzhkY2M0MTA4NGVkMGVhMGY4YjBlMjI5Y2M3MzZiNWNlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDAxNjdjY2Q2YjJhNWNjNDM1YjMyZmViZDdlYTYyNjQ0MDhhNDBkNTVmNjYxYjlmY2RjYTU1M2FkNTY2ZDE1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGY0YTc5YzA3Y2FkNzQwM2Y0NWEyNjFhZTNjZjU3NjFiZTQxM2EwZDc1NzhiOGNmNzE3YmVhZDQ4NmViOTk4OSJ9"
-        },
-        {
-          "resource": "repo://README.md#L42-L47",
-          "version": "repo-lines-v1:sha256:f48bdb1c0483da12f8157b998ab1fc237b5388a1bf9b04e768816a12e16b7d02:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWE5ZTlmNDU3YWI4Mzc0MjgzNmYzNWYxNWQyNmViYjlhYWMzMTg0ZmUzZDQ0MWY4MWVjNjViZTkxYmMxNjA3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTNkMjdhMzdlYzQxNjU4NTkwOWUwNWEzMTY3NjY1YmM0NDFkMDYyMTg4MDI0YTM0ZGUyZmY3ZDYyYWYxYTkwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgzMzk2OGU0YzIzMTA1ZTFjNjVlYjEyZGE0OTVhZmUwY2UyMDJjYWZjOGIyMWRhMGJjZDgwMDBiYTVjYzZiOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTUzNzBiYTIzOTUzMTAwZWE3Y2M1NmNkYzE2MTk0NmIyY2ZjNDg0Nzk1YzE2ODc1NTNmMDJiYTUzYjBiZTg5ZSJ9"
+          "resource": "repo://CONTRIBUTING.md#L322-L329",
+          "version": "repo-lines-v1:sha256:11143b01bf48fbd47fc00d0f505cff9e2900bb3d58090e3efd531ff6fff5ea68:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3M2FhZDI5MzhmZGI1MDhjZWQzZTQ3YjFjZDQ3NDA5MzhkODM5NDY3MGM1MmU0MDFjMTk0YTE2NmQ2MDdlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhNWU4YTdlZmE1ZDcxYjM1M2IwZDk1ZGIwMzcwNDg5NGIyZjU3ZDVjMGM4YjUxM2I5ODg3N2JlNzcwNWU5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGViY2E2NDEyOWZlMDhkMTMyOTc1YzI4ZTFhMTI4NjU5OTZkZjc0MjFhNDYyNjIwZjFlNGU0NTNlZTM1ODVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNkOGZiMTkyM2RiMjkzMTZkOTRjM2Y3YTMyMzQwNTU1NmIyM2IzOWRkNTdiOGE3N2EyZDllOWRhY2IwZjhkZCJ9"
         }
       ]
     },
@@ -191,8 +187,8 @@
       "statement": "SPEC.md sections 31, 32 and 33 define GPX routes, nearest stations and tactical call signs; the wiki documents GPX routes in concepts/gpx-routes.md and tactical call signs plus nearest stations together in concepts/tactical-call-signs-and-nearest-stations.md.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L798-L839",
-          "version": "repo-lines-v1:sha256:5c1ce96f727d066f6f3a61ac21d158c3e24c593f33409c1a1950ae2989426179:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwM2JlMzgyM2FiZjI2MTliMTA0ZmY1MTE0NmI0NDUzYzA4OTA1NDI1ZTJjZGNlNTg2OGY4MzljMmViNTUxY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZTIwY2NlM2QzNDRiYjY5ZjIwOGVhMTg4ZGZlODllNWQ2ODExOWZjY2VmMGUzN2IwYTM4NTlhZmQxMjk2NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNDIyNTQzYjc5MjBmZmI3YWU2ODhhMjdjOTUyYTk0ZWJkZDQ3NzFhMWYwMTNhNGY5YmJhOWJiMWRmMDAzNjUifQ"
+          "resource": "repo://SPEC.md#L800-L836",
+          "version": "repo-lines-v1:sha256:c9aecd111a88a217ce8fdb1f4dd4a72bb515addf4cf8e97a70a39e7cd15993ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwM2JlMzgyM2FiZjI2MTliMTA0ZmY1MTE0NmI0NDUzYzA4OTA1NDI1ZTJjZGNlNTg2OGY4MzljMmViNTUxY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NjdmOTAwY2IwOGE3OGYzNGIyYzE1ZjAwZWM1YzU4OGY4ZmVhMzg3NDc4ZTFlZDVlZTA3ZmZiZWRmZmJjZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyZTIwY2NlM2QzNDRiYjY5ZjIwOGVhMTg4ZGZlODllNWQ2ODExOWZjY2VmMGUzN2IwYTM4NTlhZmQxMjk2NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NWQwMjg2NDk5ZWNjYmU1M2VlN2MxYzVmZTMyOWJlN2M1MTdiMTQzZGExYzkyYzY0ODhlODI4OTU1NjZlOTAifQ"
         }
       ]
     },
@@ -216,7 +212,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-22T15:41:13.548Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

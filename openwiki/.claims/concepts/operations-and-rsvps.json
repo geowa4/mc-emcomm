@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f384256fd4a278dcc24fab247c1721881a1c1139db27a68411ce8789bc7c9e31",
+  "pageVersion": "sha256:b73850468d5b3a421bb1521c15322faf0115fb70add66cf5dd6f053cdaade246",
   "claims": [
     {
       "id": "claim_126aec8d034b4a5aa8502bff9219cb78",
@@ -49,8 +49,8 @@
           "version": "repo-lines-v1:sha256:be11972bf917c6315c963c7e35fe6e611c881450133436837c352eb9bd3dda08:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmNjY4YmM5OGVhYjc1YWViZThlM2I3MzM4Y2QxZjA0NDM3MGRiNmUyM2RiMmFjZTA0MjBkMGQ0MTlmMWYwOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L56-L123",
-          "version": "repo-lines-v1:sha256:9a43ce2b3b4cf8fdd592843ba57877c6dc75dad0593ba493be71443b5928ba7f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGQwMzA0Yzk0ODUyZTdkMTU2ZmFlYjI3MzJhMmRmMGUxOTFiODlhNWUxZTg0ODg5ZWVkMmE5OTFlNjc3NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTllMjQyZjRmNzI3YjVmZjZiNjljZjJmMDgzNmEwM2FjOTIyZTc5MzAwNWIzMGIxOWZmNGZlMTFmYWQxYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOThmM2NjNWQ1MTYwY2IyMzZkYmY4NzA5YzEwODg1MTQ3YjNkY2IxYjEzNzlhMDBkNDUwNTY3OWNhOTYyMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMDhlZWJjYmIwN2QxNzNlYjJkYjJlZWI3MjY5YWI3OWNmNjQ4NGFlNDI2MGQ5NWMzOTZlMThhMTc0ZTUzMjQifQ"
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L63-L125",
+          "version": "repo-lines-v1:sha256:6fef22388d315d13c300d39b2cefd5c04ae053844b618d027a8db74aad1d17ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTllMjQyZjRmNzI3YjVmZjZiNjljZjJmMDgzNmEwM2FjOTIyZTc5MzAwNWIzMGIxOWZmNGZlMTFmYWQxYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjYjAwZTA3YWU3YWNhMTNlNTljZWYzODE5MWNmYzY3OTZmY2MyYTlmZjNlYmIwMTNjNTZhYjVhYjZlZTc2OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMDhlZWJjYmIwN2QxNzNlYjJkYjJlZWI3MjY5YWI3OWNmNjQ4NGFlNDI2MGQ5NWMzOTZlMThhMTc0ZTUzMjQifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L358-L371",
@@ -285,7 +285,7 @@
       "statement": "The member operation page's Nearest stations button ranks, for a chosen location, the open positioned check-ins of the nets on the air for that operation via Net.nearest_stations (ST_Distance, ties by call sign, limit 10, one row per call sign, with an unlocated count), and falls back to Members.nearest_members (approved members' QTH) when no net is on the air; it re-ranks on check-in and net-change broadcasts.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L433-L472",
+          "resource": "repo://lib/mc_emcomm/members.ex#L430-L469",
           "version": "repo-lines-v1:sha256:98daac40af7094675415686dbb37cd6b054f56ff7bba037dba4f99b734aa1948:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZWQ4MjIyNWMzMTI1MjQxZjgwMGYzMDdlNDg2YzhlNzVmMGM1N2RhNjE0NTNmY2I3ZjcwZGFiNzk4MjhjZTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4OTAzYjdhNTRlZDQwYmE1ZTNmMjAwMmI0OTdjZjAwZWQzNDQxZjMxYTIzMmZmOTBhMTY0ZjJlM2Y2Yjg1N2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgxNWU5OGE5YWUxNjQxNWEyYTFiM2Y1ODkxYjIwYWExMjc4Njk3YzRiNjRiNjc2MjVmZGM1MDA1ZTZmZDFhZjMifQ"
         },
         {
@@ -326,7 +326,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

@@ -4,8 +4,8 @@ title: Testing the MCP and OAuth Layer
 description: How the MCP connector and its OAuth server are tested - the layered suites, the MCPHelpers and OAuthFixtures helpers, transport and header rules, PKCE, refresh rotation and reuse cases, per-tool role and scope denial sweeps, and the rate limiter and telemetry tests.
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
@@ -49,7 +49,7 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -168,7 +168,7 @@ The denial tests encode these rules:
   - *Net logger:* the `start_net` → `add_checkin` → `list_net_checkins` → `end_net` flow (ending twice is idempotent, checking in after the end is refused), location name resolution against catalog and operation locations (an unknown name lists the valid ones), `idempotency_key` on `add_checkin` (a repeated key returns the same row; `Net.check_in/2` is also tested without an MCP context), and `nearest_stations`, which ranks checked-in stations by distance from a default location, operation location or raw point, counts unlocated stations, and refuses an ambiguous (zero or two targets), foreign, unknown or ended-net target.
   - *Tactical call signs:* naming at check-in, uniqueness among stations on the air, renaming and clearing with `set_net_tactical_call_sign`, and admin-only planning with `set_op_tactical_call_sign` (members read the plan through `get_op`; a planned name is applied when the member checks in to the operation's net; duplicates and non-approved members are refused).
   - *Operation routes and attachments:* `list_op_routes` and `get_op_attachment_url` use GPX routes imported from `gpx_fixture/1` and a Mox `StorageMock` (`verify_on_exit!`) for the stored object and the presigned URL (300 s). An attachment belonging to another operation is not signed, and an account with no approved membership is denied.
-  - *Operations and members:* admin-only operation CRUD with date-window validation, RSVP (refused once the operation has ended) and caller-only attendance, member invitation and status transitions with audit entries, the removed `list_members` tool answering `{:error, :unknown_tool}` (replaced by `search_members`), and privacy projections (sighting results never include `remote_ip` or `user_agent`; the exact key set is asserted).
+  - *Operations and members:* admin-only operation CRUD with date-window validation, RSVP (refused once the operation has ended) and caller-only attendance, member invitation and status transitions with audit entries, the removed `list_members` tool answering `{:error, :unknown_tool}` (replaced by `search_members`), and privacy projections (sighting results never include `remote_ip` or `user_agent`, the exact key set is asserted, and `email` and `call_sign` turn null for members and admins alike once the submitter is no longer approved).
 - **Pagination.** List tools return pages of 50 with opaque `next_cursor` values (55 assets gives 50 then 5); a garbage cursor or a cursor encoded for the wrong offset is an error mentioning "cursor", while an offset past the end returns an empty page. `cursor_test.exs` covers the codec itself.
 
 When adding a tool, the sweeps pick it up automatically; add a focused describe block only for its behaviour, its argument errors and its role boundary.

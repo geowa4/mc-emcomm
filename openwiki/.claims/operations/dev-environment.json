@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:43730c25ca2790939e4b0f6561f2ce0bcd94ad0405c75e790647941ad9d592da",
+  "pageVersion": "sha256:8a146aa9b3ed924040d5eb1b0a2a4935f0afee747e37023417af41945c3b4d8b",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
@@ -133,8 +133,8 @@
       "statement": "The Erlang 29.2 / Elixir 1.20.5 toolchain is pinned separately in mise.toml (local development), in .github/workflows/ci.yml via setup-beam (CI does not read mise.toml), and in the deploy/do bootstrap and deploy scripts; there is no Dockerfile.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L30-L34",
-          "version": "repo-lines-v1:sha256:6aa65ea367a660c319a97bde6e02304735b55686f58075aea82bbdbd9d89dc66:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWNhY2Y0OWJhNjBkZGU3ZDU1MTU0MmJlOTY1YTVlNzcwYWNiNDVmOWMyNzVjMWUwNmZiMjgwZDVkYzc2MTIwYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNmYzM0Mjg2YjcyYTI5NWMzNDZmZGFiZmI3MTJiMTYwOGU2MjhmNWY5ZThlNzFlZmIwZTQ1NjY1YTk1N2E1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJmOTA0YjA1YmNlY2U1OTFkOWMyNGEwZjA3Y2JkY2E2NzBkYTgyNDdkN2M5OWYzYzQ4YmM1NDI0ZTU0MDMzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc0MGU3ZTMwNGU4MTgzOWQ1ODAwOTRlNzU5MTljMTA1ZGMzNzkzYTQyYmNiODgzMTcxZDQ0ZjEzNTY5MWQ5NiJ9"
+          "resource": "repo://.github/workflows/ci.yml#L30-L33",
+          "version": "repo-lines-v1:sha256:d3f19102a8da51ea6b1f93c0ef223ed21de14dbaef5e3f01464fe083a8ed0b0e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFjZWI2MGQ3ZTQyNjIyYTlhNDZjZTQyNzU1NWM4OGM0ZDFhNzI1M2NiODc5MjVjMDc4Nzk3NWEzOTI5MzAzOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNmYzM0Mjg2YjcyYTI5NWMzNDZmZGFiZmI3MTJiMTYwOGU2MjhmNWY5ZThlNzFlZmIwZTQ1NjY1YTk1N2E1ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmRjMTYxNmFhY2NhYzUzMzlhYzMxNmI0ODRmNzVhZDU5YzhhNDFlYjAyMmVjMzZjZGIzYjU5OWQ1MTk4YzVmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc0MGU3ZTMwNGU4MTgzOWQ1ODAwOTRlNzU5MTljMTA1ZGMzNzkzYTQyYmNiODgzMTcxZDQ0ZjEzNTY5MWQ5NiJ9"
         },
         {
           "resource": "repo://deploy/do/bootstrap.sh#L13-L14",
@@ -152,7 +152,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-22T15:41:13.548Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

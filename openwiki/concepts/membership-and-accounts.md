@@ -1,11 +1,11 @@
 ---
 type: concept
 title: Membership, Accounts, Two-Factor and Account Merge
-description: How McEmcomm models users versus members, the audited membership state machine, leadership positions, registration and invitation, magic-link/password/TOTP login, sudo mode, multiple emails with account merge, the member directory, and member deletion.
+description: How McEmcomm models users versus members, the audited membership state machine, leadership positions, registration and invitation, magic-link/password/TOTP login, sudo mode, multiple emails with account merge, the member directory, and why members are deactivated rather than deleted.
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -45,11 +45,13 @@ sources:
     resource: repo://lib/mc_emcomm/members/membership_audit.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
   - id: openwiki-source-a181d4cb6e2d594e0edc387f
     resource: repo://test/mc_emcomm/account_merge_test.exs
-  - id: openwiki-source-850a1c73d2ccd98a22ae6e83
-    resource: repo://test/mc_emcomm/members_delete_test.exs
-generated: { by: "claude-code", at: "2026-12-20T22:36:13.717Z" }
+  - id: openwiki-source-8552b20f6d4a78456ea108f5
+    resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -195,9 +197,11 @@ The row is kept so audit rows keep resolving. Deactivated users are filtered out
 - Sort by name or call sign, either direction; call signs sort nulls last; `id` breaks ties so ordering is stable and can use the partial `members_directory_name_index`. Unknown sort or direction falls back to defaults. 25 per page; a page past the end returns the last page.
 - `list_directory_locations/1` returns every approved matching member with a `qth_point`, unpaged, for the map.
 
-## Member deletion
+## Leaving: deactivation, not deletion
 
-`Members.delete_member/1` deletes the `members` row and, only once that succeeds, deletes that member's storage uploads (course evidence, task books, certificates) through `Storage.delete_unreferenced/3`. Other data follows each foreign key's `on_delete`: audit rows go with the member, sightings are de-linked, and net check-ins keep the call-sign text with the link nulled, and a net session's `net_control_member_id` is nulled (the role is vacated). The underlying **user is kept**, since `membership_audit.actor_user_id` must keep resolving for audit rows on other members. If the member has started net sessions the call returns `{:error, :has_started_net_sessions}` (via `no_assoc_constraint`) so net history is not orphaned. Uploads are purged only after the delete succeeds, so a refused delete leaves the files in place. In this snapshot no code under `lib/` calls it; it is exercised by `test/mc_emcomm/members_delete_test.exs`.
+The application has no way to delete a member record. A member who leaves is moved from `approved` to `inactive` through `Members.transition_status/4`, which vacates their positions, clears the admin flag and keeps the profile, its records and its uploaded files, so it can be reversed. Account merge is the one path that erases personal details, from the retired profile.
+
+The schema still defines what a direct row delete would do, and `test/mc_emcomm/member_foreign_keys_test.exs` pins it: sightings and net check-ins are de-linked (a check-in keeps its call sign text), net control is vacated, and the database refuses to delete a member who started a net (`net_sessions.started_by_member_id` is `on_delete: :nothing`).
 
 ## Operations and extension points
 
@@ -208,4 +212,4 @@ The row is kept so audit rows keep resolving. Deactivated users are filtered out
 
 ## Tests worth reading
 
-`test/mc_emcomm/members_test.exs` and `members/directory_test.exs` (transitions, positions, directory), `members_delete_test.exs`, `account_merge_test.exs` (plan, 2FA refusal, re-pointing, deactivation), `accounts_emails_test.exs`, `mc_emcomm_web/controllers/user_session_controller_test.exs` (parked login, lockout, recovery codes), `user_live/email_claim_test.exs`, `two_factor_test.exs`, and `two_factor_challenge_test.exs`.
+`test/mc_emcomm/members_test.exs` and `members/directory_test.exs` (transitions, positions, directory), `member_foreign_keys_test.exs`, `account_merge_test.exs` (plan, 2FA refusal, re-pointing, deactivation), `accounts_emails_test.exs`, `mc_emcomm_web/controllers/user_session_controller_test.exs` (parked login, lockout, recovery codes), `user_live/email_claim_test.exs`, `two_factor_test.exs`, and `two_factor_challenge_test.exs`.

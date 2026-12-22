@@ -4,8 +4,8 @@ title: Asset Inventory, QR Sightings and Geofence Attendance
 description: How a QR scan of an inventory asset becomes a sighting row across three update points, how login and session binding record who made the scan, how member and admin views differ at the query layer, how PostGIS geofence matching turns a sighting into operation attendance, and how raw telemetry is scrubbed.
 tags: [sightings, assets, qr, geofence, postgis, attendance, retention, privacy]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -29,14 +29,16 @@ sources:
     resource: repo://lib/mc_emcomm/sightings.ex
   - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
+  - id: openwiki-source-4c9e3c380b2a75d14fc5a43e
+    resource: repo://test/mc_emcomm_web/live/inventory_live/show_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Asset Inventory, QR Sightings and Geofence Attendance
 
-Every inventory asset carries a short public id that is printed in a QR code. Scanning it opens a public page (`/a/:public_id/s`) that records a **sighting**: a row in `sightings` built up in stages as more is learned about the visitor. If the submitter is an approved member and was physically inside an active operation's geofence, the submission also records **operation attendance**.
+Every inventory asset carries a short public id that is printed in a QR code. Scanning it opens a page behind login (`/a/:public_id/s`) that records a **sighting**: a row in `sightings` built up in stages as more is learned about the visitor. If the submitter is an approved member and was physically inside an active operation's geofence, the submission also records **operation attendance**.
 
 The end-to-end user flow is described in [QR Sighting Flow](../workflows/qr-sighting-flow.md). The map rendering and JS hooks are covered in [Maps and Client Hooks](../architecture/maps-and-client-hooks.md), operations in [Operations and RSVPs](operations-and-rsvps.md), and the retention policy in [Privacy and Retention](../operations/privacy-and-retention.md). This page covers the domain logic in `McEmcomm.Assets`, `McEmcomm.Sightings`, `McEmcomm.Operations.match_location/2` and `McEmcomm.RetentionScrubber`.
 
@@ -74,7 +76,7 @@ Caption: the plug creates the row at HTTP time; the LiveView enriches it over th
 | 0 | HTTP request, before the LiveView plug | `McEmcommWeb.Plugs.RecordSighting` → `Sightings.record_visit/2` | `user_id` (the logged-in account), `asset_id`, `session_token`, `visited_at`, remote IP, raw user-agent, client-hint headers, `accept-language`, `referer` |
 | 1a | Socket connect (`client_env` event from the `SightingClient` hook) | `Sightings.record_client_env/2` | `connected_at`, timezone, screen size, pixel ratio, languages, connection type, touch |
 | 1b | Browser Geolocation prompt resolves (`geolocation` or `geolocation_denied`) | `Sightings.record_geolocation/2` | `point` (PostGIS geometry), accuracy, altitude, heading, speed, `located_at`; or `geo_denied: true` with no point |
-| 2 | Form submit | `Sightings.submit/3` | `call_sign`, `note`, `claimed_responsibility`, `submitted_at`, plus server-resolved `member_id`, `operation_id`, `operation_location_id` |
+| 2 | Form submit | `Sightings.submit/3` | `note`, `claimed_responsibility`, `submitted_at`, plus server-resolved `member_id`, `operation_id`, `operation_location_id` |
 
 Each point has its own changeset in `McEmcomm.Sightings.Sighting` (`visit_changeset`, `client_env_changeset`, `geolocation_changeset`, `submit_changeset`), each casting only its own field group. Point 0 requires `asset_id`, `session_token` and `visited_at`. `user_id` is never cast: `record_visit/2` sets it on the struct from the `%User{}` it is given, so attributes cannot name a different account. The user agent and client hints are stored raw; nothing parses them and there are no derived browser, OS or device columns.
 
@@ -107,8 +109,8 @@ The asset check stops a session left over from scanning asset A from attaching a
 
 `Sightings.submit/3`:
 
-1. **Allow-lists the payload.** The form payload is client-shaped over the socket, so only `call_sign`, `note` and `claimed_responsibility` are taken. `verified`, `member_id`, `operation_id` and `operation_location_id` cannot be supplied by the submitter. Tests assert a submitter cannot self-verify or choose the member, operation or location.
-2. **Links a member.** It uses the `current_member` the LiveView passes, which is the logged-in account's member profile, or nil when the account has none. The typed call sign is display text only and never selects a member: typing another member's call sign credits nobody. With no profile, `member_id` stays nil and the sighting is still recorded against the user. The submit changeset trims and upcases `call_sign`.
+1. **Allow-lists the payload.** The form payload is client-shaped over the socket, so only `note` and `claimed_responsibility` are taken. `verified`, `member_id`, `operation_id` and `operation_location_id` cannot be supplied by the submitter. Tests assert a submitter cannot self-verify or choose the member, operation or location.
+2. **Links a member.** It uses the `current_member` the LiveView passes, which is the logged-in account's member profile, or nil when the account has none. The form asks for no call sign or other identity, and a forged `call_sign` param is dropped, so nobody else can be credited. With no profile, `member_id` stays nil and the sighting is still recorded against the user.
 3. **Geofence-matches** (see below) only when the sighting captured a point.
 4. **Updates the row** with `submitted_at` and the resolved ids.
 5. **Records attendance** only if the update succeeded, the matched member has status `:approved`, and an operation was matched.
@@ -130,14 +132,14 @@ Results are ordered by `ST_Distance` ascending with `limit 1`, so the **nearest*
 
 Admin-only data (identity and visit, client environment, geolocation) is excluded **in the query**, not merely hidden by templates, so it never reaches a member's socket.
 
-- `Sightings.list_for_asset_member_view/1` uses `select(^@member_view_fields)` with a fixed list: `id, asset_id, submitted_at, call_sign, member_id, claimed_responsibility, note, verified, operation_id, operation_location_id, inserted_at, updated_at`. It returns only submitted sightings (`submitted_at` not null), newest submission first. Unselected struct fields come back as `nil`, which the tests assert for `remote_ip`, `user_agent`, `session_token`, `timezone`, `point` and `visited_at`.
-- `Sightings.list_for_asset_admin_view/1` returns full structs for all visits, including unsubmitted ones, ordered by `visited_at` descending, with the visiting `user` and linked `member` preloaded.
+- `Sightings.list_for_asset_member_view/1` returns plain maps with a fixed list of columns (`@member_view_fields`): `id, asset_id, submitted_at, member_id, claimed_responsibility, note, verified, operation_id, operation_location_id, inserted_at, updated_at`. It returns only submitted sightings (`submitted_at` not null), newest submission first. It adds `call_sign` and `email` from the linked member and its account through left joins that match only an **approved** member. Both are read at query time, so they turn `nil` when the submitter is deactivated and return on reactivation. Excluded columns are absent from the map, which the tests assert for `remote_ip`, `user_agent`, `session_token`, `timezone`, `point`, `user_id` and `visited_at`.
+- `Sightings.list_for_asset_admin_view/1` returns full structs for all visits, including unsubmitted ones, ordered by `visited_at` descending, with the visiting `user` and linked `member` (with its account) preloaded.
 
-`InventoryLive.Show` (`/app/inventory/:public_id`) picks the projection by `Scope.admin?/1`. Admins additionally get a sighting map and extra table columns (visited time, IP, and "Seen by": the linked member's name, otherwise the visiting account's email). The map data comes from `Sightings.list_located_for_asset/2`, which returns only sightings with a point, newest first, with mutually exclusive `limit: n` or `since: date` options. `last_seen_on/1` gives the UTC date of the latest located sighting, and the map defaults to that day for admins. Members get `"[]"` as marker JSON.
+`InventoryLive.Show` (`/app/inventory/:public_id`) picks the projection by `Scope.admin?/1`. Everyone sees email, call sign, submission time, note and verified columns; for a member the email and call sign are blank unless the submitter is approved, while the admin log names everyone whatever their status. Admins additionally get a sighting map, whose markers are titled with the call sign and email, and extra table columns (visited time, IP, and "Seen by": the linked member's name, otherwise the visiting account's email). The map data comes from `Sightings.list_located_for_asset/2`, which returns only sightings with a point, newest first, with mutually exclusive `limit: n` or `since: date` options. `last_seen_on/1` gives the UTC date of the latest located sighting, and the map defaults to that day for admins. Members get `"[]"` as marker JSON.
 
 Caveat for maintainers: the `filter_map` event handler in `InventoryLive.Show` has no admin check of its own. It is safe today only because the map markup is rendered under `:if={@admin?}`. If you add map data for members, guard the query rather than the template. The sighting page itself deliberately shows only the asset image, name and the form, with no log, map or metadata.
 
-`Sightings.verify/2` is the only writer of the `verified` flag and is described as admin-only. It does not check the caller itself, so authorization is the calling layer's job.
+The `verified` flag is displayed but nothing in the application writes it, so it stays `false`. Admin verification of sightings is future work (`SPEC.md` §22).
 
 ## Retention scrub
 
@@ -148,14 +150,14 @@ Caveat for maintainers: the `filter_map` event handler in `InventoryLive.Show` h
 - `remote_ip`, `user_agent`, `sec_ch_ua`, `sec_ch_ua_platform`, `sec_ch_ua_mobile`, `accept_language`, `referer`
 - `point`, `accuracy`, `altitude`, `heading`, `speed`
 
-Submission fields (`call_sign`, `note`, `claimed_responsibility`, member and operation links, `verified`) survive, as do `user_id` and the client-environment columns, which the scrub does not touch. Scrubbing is idempotent because already-scrubbed rows are skipped. Scrubbing the point means a scrubbed sighting drops off the admin map and out of `last_seen_on/1`, since both filter on a non-null point. The attendance record already derived from the geofence remains.
+Submission fields (`note`, `claimed_responsibility`, member and operation links, `verified`) survive, as do `user_id` and the client-environment columns, which the scrub does not touch. Scrubbing is idempotent because already-scrubbed rows are skipped. Scrubbing the point means a scrubbed sighting drops off the admin map and out of `last_seen_on/1`, since both filter on a non-null point. The attendance record already derived from the geofence remains.
 
 ## Tests worth reading
 
 `test/mc_emcomm/sightings_test.exs` covers the contract:
 
 - per-point recording, including the visiting `user_id` (which attributes cannot override) and the grant and deny geolocation paths;
-- member linking from `current_member` only, a typed call sign never linking another member, and rejection of submitter-supplied `verified`, `member_id` and `operation_id`;
+- member linking from `current_member` only, a submitted call sign being ignored, and rejection of submitter-supplied `verified`, `member_id` and `operation_id`;
 - geofence match producing `asset_checkin` attendance with the `sighting_id`, and no attendance when there is no match;
 - member versus admin projection field exposure;
 - located-sighting filters and `last_seen_on/1`;

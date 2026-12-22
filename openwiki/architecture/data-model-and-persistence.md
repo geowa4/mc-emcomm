@@ -4,8 +4,8 @@ title: Data Model and Persistence
 description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto schemas grouped by context, including geography columns, on_delete referential rules, fields that must never be cast, the migration history, and the expand-contract policy required because a deploy migrates before it restarts, so the old release runs against the new schema.
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-22T15:41:13.548Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -47,6 +47,8 @@ sources:
     resource: repo://lib/mc_emcomm/release.ex
   - id: openwiki-source-6abfd0229d5a3f38ba317f10
     resource: repo://lib/mc_emcomm/repo.ex
+  - id: openwiki-source-ed000add9b11fc12a00da059
+    resource: repo://lib/mc_emcomm/sightings.ex
   - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
@@ -55,7 +57,9 @@ sources:
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
+  - id: openwiki-source-8552b20f6d4a78456ea108f5
+    resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Data Model and Persistence
@@ -166,6 +170,7 @@ Foreign-key behaviour is chosen per relationship (`SPEC.md` §7.23):
 - **`delete_all`** for owned children: tokens, recovery codes and additional emails of a user; `members.user_id`; positions and catalog join rows; `membership_audit.member_id`; `operation_locations`, attachments, attendance, RSVPs, routes (by both `operation_id` and `attachment_id`) and tactical call sign plan rows (both sides) of an operation; `sightings.asset_id`; `net_checkins.net_session_id`; OAuth codes and tokens by `user_id`. Deleting a user therefore removes their member profile and everything under it.
 - **`nilify_all`** where history should survive the referent: `sightings.{user_id, member_id, operation_id, operation_location_id}`, `operation_attendance.sighting_id`, `net_sessions.{net_control_member_id, operation_id}`, `net_checkins.member_id`, `certifications.prerequisite_course_id`, and `users.merged_into_id`.
 - **`nothing`** (the delete is blocked) where deletion would orphan authorship: `membership_audit.actor_user_id`, `operations.created_by_id`, `operation_attachments.uploaded_by_id`, and `net_sessions.started_by_member_id`.
+- The application never deletes a `members` row (a member who leaves is set `inactive`), but the member foreign keys still define what a direct delete would do. `test/mc_emcomm/member_foreign_keys_test.exs` pins it: sightings and check-ins are de-linked, a check-in keeps its call sign text, net control is vacated, and a member who started a net cannot be deleted.
 - OAuth `client_id` on codes and tokens is a plain string, not a foreign key, because the optional static client configured from the environment has no row.
 
 Beyond foreign keys the database enforces invariants that application code relies on:
@@ -190,11 +195,11 @@ Fields that must never appear in `cast/3`:
 | `members.status` | `Member.status_changeset/2`, driven by the transition flow that also writes `membership_audit` in one `Ecto.Multi`. Invitations set `user_id` and `status` on the struct, never cast. |
 | `net_sessions.net_control_member_id` | `NetSession.net_control_changeset/2` uses `change/2`; "the id is never cast from user input". |
 | `net_checkins.aprs_call_sign` and the location snapshot on update | `NetCheckin.aprs_position_changeset/3` uses `change/2` to set `aprs_call_sign`, `location_name: "APRS"` and the point. `update_changeset/2` casts only `call_sign`, `tactical_call_sign` and `notes`; `member_id` is re-matched and the snapshot resolved in the context. |
-| `sightings.verified` | Admin-only, via `Sightings.verify/2`. The submitter's `submit/3` allow-lists `call_sign`, `note`, `claimed_responsibility`; `member_id`, `operation_id`, `operation_location_id` are resolved server-side. |
+| `sightings.verified` | No application code writes it; it is shown, and stays at its default `false`. The submitter's `submit/3` allow-lists `note` and `claimed_responsibility`; `member_id`, `operation_id`, `operation_location_id` are resolved server-side. |
 | `sightings.user_id` | `visit_changeset/2` does not cast it; `Sightings.record_visit/2` sets it from the logged-in user. It is `nil` only for rows that predate the login requirement or whose account was later deleted (`nilify_all`). |
 | `operation_routes` (every field) | `OperationRoute.changeset/1` casts nothing; only `Operations.import_gpx/1` and `copy_operation/3` build rows. |
 | `operation_tactical_call_signs.operation_id`, `member_id` | The context sets them; `OperationTacticalCallSign.changeset/2` casts only `tactical_call_sign`. |
-| `member_courses.verified`, `member_certifications.verified` | Separate admin `verify_changeset/2`; the member-facing changesets do not cast it. |
+| `member_courses.verified`, `member_certifications.verified` | No changeset casts them and no application code writes them, so they stay at the default `false`. An admin verification feature is listed as future work (`SPEC.md` §22). |
 | `oauth_clients.client_id`, `hashed_secret` | Set by `OAuth.Clients.register/1`; `Client.registration_changeset/2` casts only RFC 7591 metadata. |
 | Every column of `oauth_authorization_codes` and `oauth_tokens` | Written only by the OAuth modules; stored as SHA-256 digests (`hashed_code`, `hashed_token`) and returned raw once. |
 | `operation_rsvps.operation_id`, `member_id`, `responded_at` | Set by `Operations.rsvp/3`; only `response` and `note` are cast. |
@@ -229,7 +234,7 @@ In development, `mix setup` / `mix ecto.setup` creates, migrates and seeds. `pri
 
 ## Retention and privacy at the data layer
 
-`sightings` is the one table with raw telemetry (IP, user agent, client hints, geolocation), alongside the `user_id` of the account that made the scan. `McEmcomm.RetentionScrubber` periodically applies `Sighting.scrub_changeset/1`, nulling those columns and stamping `scrubbed_at`; the horizon is `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` (default 90). Member-facing queries select only the submission columns of rows with a non-null `submitted_at`, while admin views return whole rows. `webhook_events` stores only the delivery id and event type.
+`sightings` is the one table with raw telemetry (IP, user agent, client hints, geolocation), alongside the `user_id` of the account that made the scan. `McEmcomm.RetentionScrubber` periodically applies `Sighting.scrub_changeset/1`, nulling those columns and stamping `scrubbed_at`; the horizon is `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` (default 90). `sightings` has no call sign column: who submitted comes from the linked member and account. Member-facing queries select only the submission columns of rows with a non-null `submitted_at`, plus the linked member's call sign and email while that member is approved; admin views return whole rows. `webhook_events` stores only the delivery id and event type.
 
 ## Safe-change checklist
 

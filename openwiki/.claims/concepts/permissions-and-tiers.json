@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:edc8d36aa3001a7f4b5dc9896fd297826ace4f47da741bc3263ebec712f5cfa1",
+  "pageVersion": "sha256:e55d81ab408ed5a330abd5b0ea0cdd35d4a4a16077595232f3e7712a8cf824c1",
   "claims": [
     {
       "id": "claim_cccb1be089174de7a665b1e40e10ffe4",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:ace7cfa4880a5eaddbc7ccb4c942fe1d68478b7e6acf632a64dffa54ff4ba9ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1N2ZiOTI3NGFiNzM4ODliODIxNWVlZjgyNjY0YzAyNmRhNDhhYzU0NmZkNjYyZDkxYWYxMGIxMTc0ZTUxNDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhMGJkMGVmMzYxY2ZmZmRlYWYyYzBlYzU2MTg4MmFhMjRjYzY3ZTQ5ODZjZGQyNDQzZGM0MjMyZDU2MjgyNDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L56-L70",
+          "resource": "repo://lib/mc_emcomm/members.ex#L53-L67",
           "version": "repo-lines-v1:sha256:2dcc467f00a40aea96056d57876fb44d5ec7f67688ba239f883b88cf77e6b2bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFlYzQxOTI5MDhhOTM5NDJlN2RkZjFlYjNhYWM5MmMwYmRlZTE2MDM5MTMyYjZlOTdkYzkyZWMyOTdlMzUzZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmMzA5ZjMzMzhmMTA1MjM2NWM1ZmRiNGYxY2JkYmI4NjgzZmMzMWMxYzk1ZDNiZjVkZGM3OWM0ODU4ZGNkMzUifQ"
         }
       ]
@@ -68,15 +68,19 @@
     },
     {
       "id": "claim_62912ae1368e4e56b19ff29f9c11ca2d",
-      "statement": "Admin-only sighting columns are gated at the query layer: Sightings.list_for_asset_member_view/1 selects only an allowlist of submission fields for submitted sightings, while list_for_asset_admin_view/1 returns full rows; InventoryLive.Show chooses the admin data, map markers and columns only when Scope.admin? is true.",
+      "statement": "Admin-only sighting columns are gated at the query layer: Sightings.list_for_asset_member_view/1 selects only an allowlist of submission fields for submitted sightings, plus the submitter's email and call sign when that member is approved, while list_for_asset_admin_view/1 returns full rows; InventoryLive.Show chooses the admin data, map markers and columns only when Scope.admin? is true.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L162-L181",
-          "version": "repo-lines-v1:sha256:76480bb3163b238512d67dd78e2dca7b2456fb0ff3b981f53f4879ec9cac9eac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0YjVmZGZhZDdmYWVjNGRiMTVkZTA2OWM2Y2FmNmZlMThjMTgxMDcyNDA4ZmI1YTNmM2VkMjNmYzk1ZTJjZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMDc4YmY5NDhkMTRjNTE5YmFjMjM5YjFhZDMxNmVlYThhMTEyNzY1ZWZkZjdkYTYwOThjMTJhNzg5ZmU3ZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L159-L185",
+          "version": "repo-lines-v1:sha256:26a694675d1093b273c9edfda3c7b3ae73d3e037b5a85cc5b114fc82b6e080a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NTI1MWQ2YjcxYjEyYTYzNWNmZTk1YmM4MTdiNzg4M2Y0ZDJhNzE1ZjIxZjhiZWRkYmVmNDdiN2UzYjc4YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NzY3Njg3MDVlODhkYWVhMGJjZmUyNWZhOTdhMmVkM2YwMmY2MzZkZjVjMjBjOWE4MDY3MWQ5ZDQ0MTUwZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/inventory_live/show.ex#L20-L50",
-          "version": "repo-lines-v1:sha256:920921f727a4f527a448ad1848b3db76109b4f0888048459603d5708a39d401c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjYjNmMmM0M2UwMDY4MmM5ZjFkZThjOTBhMDc4ZjQzZjAxYWI2YjFlODc4MDBiNTZhOTA4MjY2ZjMxZDZlZjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1ZTE3ZWM5ODYzMWI2ZjE2NzE3NmQ2ZjIyNTY5NGY2MWNmZWM1ZTQxMGMxOGMwMTU5YmQ1YzJmNDBjNmQ3MjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1OTdkN2E3NmJkOWVmOGUyYzBmODM1MTg5YmExM2FlNDAzMWZiNDFkYTc4MjY5YTU1NTAxNDBjMDBhMDk0MjkifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/inventory_live/show.ex#L124-L137",
+          "version": "repo-lines-v1:sha256:391ece4e2184c18026d87ac79cfef2a0e6df689c6e91526af5be6ba306521caa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiMDMwZDBhNGJlNTE1ODExYjhlYjY2ODU2NmVkNDgzZDMyOTIzODdkNWJlNDVjYjdlOGYyZjI2ZmVlMGFhYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2OGE4MGI2MjcxODdhZmNmYWFkMGI1Njc4NTgxZmI2NjcyYmM2NDg0OTk0MGI2YmUzY2UzNDcyZjg3NmRhMDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhZmNhNDkwNTI1YzM1OWYxOTc2ODNmOGI1NjdiNDQ1MjVkMTJjYmE2YzMyYmYzMjcxNDAwZTk0NmFmZWYzOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5YTk2ZjdjZjhhYjFjZmQwODJmYTFlYmYwNWM0YzQyYWVlYTU3ODEwOWQwMDNmZjNhOTQxNDVjNDg2NTlmN2QifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/inventory_live/show.ex#L25-L47",
+          "version": "repo-lines-v1:sha256:fe5904bf746230f2e7020a23ae6f2eff0217b292b3a870e5ea2bb60d814401f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjZDI2MjZjNDZlNWRhOTIzZDI0MzgzMmFmMzc2ZmIzMDQ3ZmQ3NzAzNDI5ZmIyYTVkNDQ0MWMyZjhkMmI1Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NjY4MDc0ZWFjZjU4ZTM0MTJiYTE1NTc5Y2Q5NmQ2NTY1MmY4ZjEzNDk0MGQxOTlkMGJkNTg5MTk2YTM0OTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxNTAzYjFlMmU5MjUyNDg1NGZlYWMyODA5MGYyYWVhMDllMzQ5NDY1ZTI3NWJiMWUwZGQxMzdmYzA3NTRmOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
         }
       ]
     },
@@ -248,7 +252,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

@@ -4,8 +4,8 @@ title: CI and Deployment Guards
 description: How the GitHub Actions CI workflow (test and dialyzer jobs), the repository lint that forbids any automatic deploy workflow (stage deploys are manual), the scheduled OpenWiki update workflow that commits regenerated docs and a static docs/ export straight to trunk through a Workload Identity Federation proxy for the Claude API and then asks GitHub Pages to rebuild, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -33,7 +33,7 @@ sources:
     resource: repo://test/deploy_scripts_test.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # CI and Deployment Guards
@@ -65,7 +65,7 @@ CI and the stage deploy are not connected: a green CI run deploys nothing, and n
 
 ### `test` job
 
-The job runs on `ubuntu-latest` with `MIX_ENV=test` and a `DATABASE_URL` pointing at a service container. The container is `postgis/postgis:18-3.7`, so geofence tests run against real PostGIS, not a mock. Toolchain is pinned through `erlef/setup-beam` (Elixir 1.20.5, OTP 29.2, matching `mise.toml`), and `deps` and `_build` are cached keyed on `mix.lock`.
+The job runs on `ubuntu-latest` with `MIX_ENV=test` and a PostgreSQL service container on port 5432, which the defaults in `config/test.exs` reach without a `DATABASE_URL`. The container is `postgis/postgis:18-3.7`, so geofence tests run against real PostGIS, not a mock. Toolchain is pinned through `erlef/setup-beam` (Elixir 1.20.5, OTP 29.2, matching `mise.toml`), and `deps` and `_build` are cached keyed on `mix.lock`.
 
 Steps run in this order, and any failure fails the job:
 

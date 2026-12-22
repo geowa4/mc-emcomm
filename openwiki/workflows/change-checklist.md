@@ -4,8 +4,8 @@ title: "Making a Change: Checklist"
 description: End-to-end checklist for an agent or contributor changing this repository. It covers reproducing with the narrowest test, following conventions, running mix precommit, syncing usage_rules, the precommit vs prepush vs CI differences, the CLAUDE.md/GEMINI.md bridge check, commit rules, and which docs to keep in sync.
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit

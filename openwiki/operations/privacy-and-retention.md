@@ -1,11 +1,11 @@
 ---
 type: operations
 title: Privacy and Retention
-description: How member PII and sighting telemetry (recorded against the authenticated user_id, with raw unparsed user agent) are partitioned between public, member and admin audiences, how the hourly RetentionScrubber nulls raw sighting telemetry after 90 days, what Members.delete_member/1 cascades, how the member directory restricts columns, and which logging redaction rules apply.
+description: How member PII and sighting telemetry (recorded against the authenticated user_id, with raw unparsed user agent) are partitioned between public, member and admin audiences, how the hourly RetentionScrubber nulls raw sighting telemetry after 90 days, why member records are deactivated rather than deleted, how the member directory restricts columns, and which logging redaction rules apply.
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -39,15 +39,15 @@ sources:
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-  - id: openwiki-source-850a1c73d2ccd98a22ae6e83
-    resource: repo://test/mc_emcomm/members_delete_test.exs
+  - id: openwiki-source-8552b20f6d4a78456ea108f5
+    resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-20f7d70514d3a175873cd714
     resource: repo://test/mc_emcomm/members/directory_test.exs
   - id: openwiki-source-e4ed56ee732f6bf5a283213c
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Privacy and Retention
@@ -65,7 +65,8 @@ Related pages: [Geofencing and Sightings](../concepts/geofencing-and-sightings.m
 | Directory subset: name, call sign, primary email, license class, positions, home location (QTH point) | No | Yes | Yes |
 | Street address, additional email addresses, training records, membership status history | No | Own only | Yes |
 | Emergency contacts | No | Own only | Yes |
-| Sighting submission fields (call sign, note, claimed responsibility, verified, operation link) | No | Yes | Yes |
+| Sighting submission fields (note, claimed responsibility, verified, operation link) | No | Yes | Yes |
+| Email and call sign of a sighting's submitter | No | Only while the submitter is an approved member | Yes |
 | Sighting identity/visit (including the account that made the scan), client-environment and geolocation columns | No | No | Yes |
 
 The rule that member PII never renders on public routes is a hard invariant (SPEC.md §20). Everything above the directory subset stays with the member and administrators.
@@ -74,16 +75,16 @@ The rule that member PII never renders on public routes is a hard invariant (SPE
 
 A sighting is built up across three update points (HTTP visit, socket connect/geolocation, form submit). The visit and geolocation steps capture `remote_ip`, `user_agent`, the `sec_ch_ua*` client hints, `accept_language`, `referer`, and the geolocation group (`point`, `accuracy`, `altitude`, `heading`, `speed`). Those are admin-only.
 
-**Who made the sighting.** The sighting page is behind login, so `Sightings.record_visit/2` takes the authenticated `%User{}` and sets `sightings.user_id` itself; `Sighting.visit_changeset/2` does not cast `user_id`, so a request cannot choose it. An anonymous scan is redirected to log in and records nothing. The `user_id` foreign key is `on_delete: :nilify_all` (baseline migration `20260831000000_create_initial_schema`), so the column is null only for rows that predate the login requirement or whose account was later deleted. It is identity data: it appears in the admin view (`preload([:user, :member])`) and is not in the member projection.
+**Who made the sighting.** The sighting page is behind login, so `Sightings.record_visit/2` takes the authenticated `%User{}` and sets `sightings.user_id` itself; `Sighting.visit_changeset/2` does not cast `user_id`, so a request cannot choose it. An anonymous scan is redirected to log in and records nothing. The `user_id` foreign key is `on_delete: :nilify_all` (baseline migration `20260831000000_create_initial_schema`), so the column is null only for rows that predate the login requirement or whose account was later deleted. It is identity data: it appears in the admin view (`preload([:user, member: :user])`) and is not in the member projection.
 
-**No user-agent parsing.** `user_agent` and the `sec_ch_ua*` hints are stored raw and never parsed. The schema has no derived browser/OS/device columns (the baseline creates none), and the `ua_inspector` dependency and crawler detection were removed (SPEC.md §7.11, §9.1). There is nothing derived from the user agent to scrub or to keep, so retention only has to null the raw columns. A typed call sign on the sighting form is display text and never links a member; `member_id` comes from the logged-in account's own profile.
+**No user-agent parsing.** `user_agent` and the `sec_ch_ua*` hints are stored raw and never parsed. The schema has no derived browser/OS/device columns (the baseline creates none), and the `ua_inspector` dependency and crawler detection were removed (SPEC.md §7.11, §9.1). There is nothing derived from the user agent to scrub or to keep, so retention only has to null the raw columns. The sighting form asks for no call sign or other identity; `member_id` comes from the logged-in account's own profile.
 
 `McEmcomm.Sightings` exposes two projections:
 
-- `list_for_asset_member_view/1` selects an explicit allow-list (`@member_view_fields`: id, asset, submitted_at, call sign, member link, claimed responsibility, note, verified, operation/location links, timestamps) and only rows with a non-null `submitted_at`. The raw columns are never selected, so they never leave the database for a member.
-- `list_for_asset_admin_view/1` returns whole rows.
+- `list_for_asset_member_view/1` selects an explicit allow-list (`@member_view_fields`: id, asset, submitted_at, member link, claimed responsibility, note, verified, operation/location links, timestamps) and only rows with a non-null `submitted_at`. It adds the submitter's `email` and `call_sign`, joined from the linked member as it is now and nil unless that member is approved. The raw columns are never selected, so they never leave the database for a member.
+- `list_for_asset_admin_view/1` returns whole rows with the visiting account and linked member, so the admin log and map name the submitter whatever their status.
 
-Callers choose the projection by role: `McEmcommWeb.InventoryLive.Show` picks the admin view only when `Scope.admin?/1` is true (and builds map markers only for admins), and the MCP `get_asset` tool uses the member view. When adding another consumer of sightings, use the member projection unless the audience is administrators; filtering in the template alone is not the contract.
+Callers choose the projection by role: `McEmcommWeb.InventoryLive.Show` picks the admin view only when `Scope.admin?/1` is true (and builds map markers only for admins), and the MCP `get_asset` tool uses the member view for everyone, admins included. When adding another consumer of sightings, use the member projection unless the audience is administrators; filtering in the template alone is not the contract.
 
 ## Retention scrub
 
@@ -109,52 +110,31 @@ Caption: one hourly scrub cycle of `McEmcomm.RetentionScrubber`.
 - `user_id` (the account that made the scan; the sighting page requires login), and `session_token`,
 - the client environment (timezone, screen, languages, connection type, touch),
 - `geo_denied` and all timestamps (`visited_at`, `connected_at`, `located_at`),
-- the whole submission group (call sign, note, claimed responsibility, verified, member/operation links).
+- the whole submission group (note, claimed responsibility, verified, member/operation links).
 
 Because the filter requires `scrubbed_at` to be null, the scrub is idempotent: scrubbed rows are not revisited. Note that the cutoff is based on `visited_at`, not `submitted_at`, so a submission made late still has its raw telemetry removed on the visit-time schedule. The scrub runs row by row and ignores individual update results, so a failing row does not stop the others or crash the process.
 
 **Operational notes.**
 - `McEmcomm.Application` starts the scrubber only when `:start_retention_scrubber` is not false. Test config disables it so a timer-driven scrub from an unowned process cannot race the SQL sandbox; tests call `Sightings.scrub_before/1` directly or start their own instance and `Ecto.Adapters.SQL.Sandbox.allow/3` it.
 - Lowering the retention-days value applies retroactively on the next hourly tick; raising it cannot restore already-scrubbed data.
-- Production needs at least one machine always running (`min_machines_running = 1`) so the timer process is not stopped with auto-stop machines.
+- The timer lives inside the app process, so the release must run continuously; on stage systemd keeps `app.service` up.
 - Other housekeeping (expired OAuth authorization codes and tokens) is **not** done by the scrubber; see the OAuth page's note that purge functions exist but are unscheduled.
 
-**Tests.** `test/mc_emcomm/sightings_test.exs` ("scrub_before/1 — retention") checks that an old sighting loses `remote_ip`, `user_agent` and `point`, gets `scrubbed_at`, keeps `call_sign`, and that a recent sighting is untouched. `test/mc_emcomm/retention_scrubber_test.exs` is only a liveness test: it starts the server with a 24-hour interval, sends `:scrub`, and asserts the process survives.
+**Tests.** `test/mc_emcomm/sightings_test.exs` ("scrub_before/1 — retention") checks that an old sighting loses `remote_ip`, `user_agent` and `point`, gets `scrubbed_at`, keeps its `note`, and that a recent sighting is untouched. `test/mc_emcomm/retention_scrubber_test.exs` is only a liveness test: it starts the server with a 24-hour interval, sends `:scrub`, and asserts the process survives.
 
-## Member deletion cascade
+## Members are deactivated, never deleted
 
-`McEmcomm.Members.delete_member/1` removes a member profile (not the account) and relies on foreign-key `on_delete` actions for most of the cascade.
+The application never deletes a member record (SPEC.md §20). A member who leaves goes from `approved` to `inactive`, which keeps the profile, its records and its uploaded files and can be reversed. While they are inactive, their email and call sign no longer show on sightings outside the admin log. Account merge is the one path that erases personal details, from the retired profile.
 
-```mermaid
-flowchart TD
-    A["delete_member(member)"] --> C["Repo.delete members row"]
-    C -->|"started a net session"| D["error has_started_net_sessions"]
-    C -->|"ok"| B["delete_unreferenced: delete bucket objects"]
-    C -->|"ok"| E["FK actions run"]
-    E --> F["delete_all: audit rows, positions, capabilities, courses, certifications, RSVPs, attendance"]
-    E --> G["nilify: sightings.member_id, net_checkins.member_id, net_control_member_id"]
-    E --> H["users row untouched"]
-```
+Uploaded training files are still deleted from the bucket when no record references them any longer: when a file is replaced, a record is removed, or a course or certification is deleted (`Storage.delete_unreferenced/3`).
 
-Caption: order of effects in `Members.delete_member/1`.
+The foreign keys still say what would happen if a `members` row were deleted directly in the database (baseline migration `20260831000000_create_initial_schema.exs`):
 
-Step by step:
+- `delete_all`: `membership_audit` rows about the member, `member_positions`, capability, course and certification records, `operation_attendance`, `operation_rsvps` and planned `operation_tactical_call_signs`.
+- `nilify_all`: `sightings.member_id`, `net_checkins.member_id` (the `call_sign` and `tactical_call_sign` text remain) and `net_sessions.net_control_member_id`.
+- `nothing`: `net_sessions.started_by_member_id`, so the database refuses to delete a member who started a net.
 
-1. **Read the file keys first.** `delete_member/1` loads the member's course and certification records before the delete, because the cascade removes them. Their `evidence_key`, `task_book_key` and `certificate_key` values are kept for step 3.
-2. **Delete the `members` row** with `no_assoc_constraint(:started_net_sessions)`. `net_sessions.started_by_member_id` is `on_delete: :nothing`, so a member who started any net cannot be deleted: the function returns `{:error, :has_started_net_sessions}` and keeps net history intact. Any other changeset failure is returned as `{:error, changeset}`.
-3. **Purge uploads after a successful delete.** Only when step 2 succeeds, the kept keys go to `Storage.delete_unreferenced/3` with no remaining records, which calls `McEmcomm.Storage.delete_object/1` (a presigned DELETE against the S3-compatible bucket, DigitalOcean Spaces on stage) for each key. Nothing is deleted when the row delete is refused.
-4. **Database FKs do the rest** (baseline migration `20260831000000_create_initial_schema.exs`):
-   - `delete_all`: `membership_audit` rows about the member, `member_positions`, member capability/course/certification join rows, `operation_attendance`, `operation_rsvps` and the member's planned `operation_tactical_call_signs`.
-   - `nilify_all`: `sightings.member_id` (the sighting and its submitted call sign remain; `sightings.user_id` is unaffected because the account stays), `net_checkins.member_id` (the `call_sign` and `tactical_call_sign` text remain), and `net_sessions.net_control_member_id` (net control is vacated).
-5. **The `users` account is untouched.** `membership_audit.actor_user_id` is `on_delete: :nothing` and must keep resolving for audit rows the person wrote about *other* members.
-
-Things to know before changing this:
-
-- Uploads are purged only after the row delete succeeds, so a refused deletion (member started a net) leaves the member's files in place, and the course and certification rows still point at them.
-- The purge is not transactional with the delete. The row is already gone when `Req.delete!` runs, so a transport failure there raises after the database change and can leave orphaned objects. Nothing retries it.
-- The web admin UI and the MCP connector do not currently expose member deletion (SPEC.md lists it as pending for the connector); the function is the domain entry point for callers such as release tasks or future admin screens.
-
-**Tests.** `test/mc_emcomm/members_delete_test.exs` covers three cases: the full cascade (three storage deletions, join rows gone, sighting and check-in de-linked with `call_sign` preserved, audit rows gone, member gone, user retained); refusal with `:has_started_net_sessions`; and deletion of a net-control holder nulling `net_control_member_id`.
+Such a delete would not purge the member's files from the bucket. `test/mc_emcomm/member_foreign_keys_test.exs` covers the de-linking, the vacated net control and the refusal.
 
 ## Directory column restrictions
 
@@ -182,12 +162,12 @@ The approved-member directory (SPEC §30; web and MCP `search_members`) is built
 
 ## Backups and copies
 
-Scrubbing and deletion act on the live database only. On stage, DigitalOcean keeps daily backups of the managed PostgreSQL cluster for seven days, so scrubbed telemetry and deleted members remain recoverable from a restore point until it ages out. Nothing in the repository schedules backups. An operator's off-platform `pg_dump` contains member PII and must be kept outside the repository (`DEPLOY.md` § Backups and restore). Spaces objects are not backed up by DigitalOcean, so a purged upload is gone.
+Scrubbing and deletion act on the live database only. On stage, DigitalOcean keeps daily backups of the managed PostgreSQL cluster for seven days, so scrubbed telemetry remains recoverable from a restore point until it ages out. Nothing in the repository schedules backups. An operator's off-platform `pg_dump` contains member PII and must be kept outside the repository (`DEPLOY.md` § Backups and restore). Spaces objects are not backed up by DigitalOcean, so a purged upload is gone.
 
 ## Checklist for changes
 
 - New member-visible query touching sightings: use or extend `list_for_asset_member_view/1`; never `select` raw telemetry columns for non-admins.
 - New raw telemetry column on `sightings`: add it to `Sighting.scrub_changeset/1` and the SPEC §20 list, and decide whether it belongs in `@member_view_fields` (default no).
-- New table with a member FK: choose `on_delete` deliberately and extend the delete-cascade test; if it stores object keys, extend `purge_uploads/1`.
+- New table with a member FK: choose `on_delete` deliberately and extend `member_foreign_keys_test.exs` when history must survive; if it stores object keys, delete superseded objects through `Storage.delete_unreferenced/3`.
 - New directory field: add it to `@directory_fields`, review search exposure, and update the directory test.
 - Retention window is `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` (integer days, default 90), read at runtime by `config/runtime.exs`.

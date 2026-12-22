@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:aadc34788d3162c7008e74c5d786dc245db491a8607f981d61bb4df2633c9929",
+  "pageVersion": "sha256:3116cb1d9f77c2503a77513da18e789da75a30914f4979b3f1c5cec03e36da41",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
       "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2, uses a postgis/postgis:18-3.7 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md/GEMINI.md @AGENTS.md bridge check, usage_rules.sync --check, and mix test --cover.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L1-L58",
-          "version": "repo-lines-v1:sha256:f01f7028bc8c903560e3d7ac7718e900572654ccc20c8f11e8af04f95c5d28fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L1-L57",
+          "version": "repo-lines-v1:sha256:6808643a9a65b28f89f509b97ced81c4f194852aaad6ca03f68144392900e7fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
         }
       ]
     },
@@ -17,7 +17,7 @@
       "statement": "A separate dialyzer CI job runs in MIX_ENV=dev, caches priv/plts keyed on mix.lock, and runs `mix dialyzer --format github`; dialyzer is not part of `mix precommit`, only CI and `mix prepush`.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L60-L79",
+          "resource": "repo://.github/workflows/ci.yml#L59-L78",
           "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmQyZWI2OGM3NDM3OTYyZTU0NjQxOTE3MzQ1OTFhOGM5ZmJiMGRiMDM2ZDkxNDNhN2ZlNjExZTdlNTBkNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -101,7 +101,7 @@
           "version": "repo-file-v1:sha256:a482221994c2a3637d0d1fc9bb45c3ed4b6d7200928a53d29d509782f4b036a6"
         },
         {
-          "resource": "repo://.github/workflows/ci.yml#L43-L43",
+          "resource": "repo://.github/workflows/ci.yml#L42-L42",
           "version": "repo-lines-v1:sha256:2d69f64789e28823a23d008a5b44deb2e615aebcbd01b18240088fe654180317:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ2OWY2NDc4OWUyODgyM2EyM2QwMDhhNWI0NGRlYjJlNjE1YWViY2JkMDFiMTgyNDAwODhmZTY1NDE4MDMxNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ2OWY2NDc4OWUyODgyM2EyM2QwMDhhNWI0NGRlYjJlNjE1YWViY2JkMDFiMTgyNDAwODhmZTY1NDE4MDMxNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDZmODM5NGEzMTc0NGViZmM4NWU5YWQ4OGM2YzRmNzFlOTJjOTk2ODNiMDEzNzFjODE3ZDA4YWUxY2MyYjBjNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI4NzQyYmU3MTNjMzEzNTQ5YTQwOGUyNjViMzNkN2Y0NjcyN2NlMzg0YmFiNmFjM2M3NzA4YmQ5ZjExMTg5MyJ9"
         }
       ]
@@ -151,11 +151,11 @@
       "statement": "AGENTS.md has an OpenWiki-owned block delimited by OPENWIKI:START/END after the usage-rules-end marker, separate from the usage_rules-managed section that ci.yml and prepush.ci guard with `mix usage_rules.sync --check`, which targets AGENTS.md per usage_rules/0 in mix.exs.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L50-L58",
+          "resource": "repo://.github/workflows/ci.yml#L49-L57",
           "version": "repo-lines-v1:sha256:da72574e479d871731bb8f0249f68e641ce4db2be49b0854425b326bab2bcf40:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZTIzZDhlN2FhZjA2ZjhhMGY5ZGM1NWYxNWY4YWEyN2JlMDU1NzY4NWEwYmI2MThkZTRiY2MxZGE0ZDVjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBiYzJlYWU1YWI1NWNjOWMwYTY2NGViOWM3MjQ3YWY4N2I4MmQzZmVkZDI0MjBiMGY4OTY3MTU3NTI3NTlhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJkZWY1MWM5YTUxYjliMjdlZDBlNDFjNDZiOTlhNGVjMmI4OGI0MDg2YTcxMWRkMWZhYTIwYjA3NTliMzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzZlMjk2OTc2MGYwNmMyMTM0MmVmOTQ5ZTAzZTRiNWIwOGVhMGYxYTQwMjc2NjMyY2MyNmIzYjgwMzVhYjk3NSJ9"
         },
         {
-          "resource": "repo://AGENTS.md#L647-L664",
+          "resource": "repo://AGENTS.md#L648-L665",
           "version": "repo-lines-v1:sha256:a682fc75ed90792dab1c119227e963c0c24383eda2669d75e5adba684dd41550:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZmQyMmU4NTJhY2NiMzVlOWI2Y2E2Y2Q3MTY4ZjZjOWQ2NmQwMWIzMjBjZjhkY2Q0OGUwNTIwOGE4ZWExNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZTNiNGY1YzQ5MWE4NWVkNWFiZGFiMzRlNjQzZDhhNmEzMzMxZjRjZmY1OWVmYzFmMzI4NzdjZGViOGFhODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -169,7 +169,7 @@
       "statement": "The `@AGENTS.md` bridge check requires CLAUDE.md and GEMINI.md to each contain a line exactly equal to `@AGENTS.md`; CLAUDE.md currently contains just that line.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L50-L56",
+          "resource": "repo://.github/workflows/ci.yml#L49-L55",
           "version": "repo-lines-v1:sha256:bb82ff179ba87a30ebd5abe7e4dadca1bda88e3ea0f3aa7bae29f2bbb161b87c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZTIzZDhlN2FhZjA2ZjhhMGY5ZGM1NWYxNWY4YWEyN2JlMDU1NzY4NWEwYmI2MThkZTRiY2MxZGE0ZDVjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IwY2VhMjViYTg1NzdiNWIwZjg5NjY5NTg2ZTdjZjI4MWJkMzlhYWZmZjdiOTQ2NGIzMWJkNjU2NzQ1ZTg2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJkZWY1MWM5YTUxYjliMjdlZDBlNDFjNDZiOTlhNGVjMmI4OGI0MDg2YTcxMWRkMWZhYTIwYjA3NTliMzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjU3MTY3ZTE3M2FlYzJlZjlhMDU1MGNhZTNjZDZiNjY4ZjYzMDBlODdhNjUyZDhhYTlmZjQyOWVlYTY5MTUxNCJ9"
         },
         {
@@ -276,7 +276,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bf299faf7595c24bcee27762c4b7bb95f4a1882979e1908b3fa2f9dd5eb5b299",
+  "pageVersion": "sha256:c05c0b02444698d6ea19ab8ce2bce9fac33df75f2fd68a9e3b1c99f4a9ea294f",
   "claims": [
     {
       "id": "claim_c70f34345bb347eda6eadc2f28d66755",
@@ -42,33 +42,33 @@
     },
     {
       "id": "claim_3a172be6afb845cb9d016a33f3253a5a",
-      "statement": "In production, force_ssl excludes /healthz/live and /healthz/ready and the hosts localhost and 127.0.0.1 so plain-HTTP probes are not redirected; on the DigitalOcean stage no platform check gates routing, systemd restarts app.service on failure, and operators verify deploys with /healthz/version and /healthz/ready.",
+      "statement": "In production, force_ssl excludes /healthz/live and /healthz/ready and the hosts localhost and 127.0.0.1 so plain-HTTP health checks made on the host are not redirected; on the DigitalOcean stage no platform check gates routing, systemd always restarts app.service when it exits, and operators verify deploys with /healthz/version and /healthz/ready.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L205-L210",
-          "version": "repo-lines-v1:sha256:7086d8d7a640814f807eab9d3b17ee2b38f9ea5f303bfaa827ce6a10c0536f7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0YTUxY2FkYWM5N2U1ZTFjNmI3N2E0NWM4ZDQ1MzgyNGQzMjc4M2RkN2MyNDZjZTA4ZjUwNGIyZmE3YjRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThhZjkzNjVkNTVkYmI3M2U3YTdhYmE4ZGZmZWU5ZjgzMGY3MmQ5MjgxNzI1NDZhMWE1YTNhOGJiMzcyYmFlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI2YTFjMjdjNzNkY2IzYTIxY2MwODA2M2RlNmI1ZmU5M2FlNDVlOTI3MzQ4MDI5ZDYwOTE0YzQ2MTQwYTJhYyJ9"
+          "resource": "repo://DEPLOY.md#L206-L211",
+          "version": "repo-lines-v1:sha256:7086d8d7a640814f807eab9d3b17ee2b38f9ea5f303bfaa827ce6a10c0536f7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0YTUxY2FkYWM5N2U1ZTFjNmI3N2E0NWM4ZDQ1MzgyNGQzMjc4M2RkN2MyNDZjZTA4ZjUwNGIyZmE3YjRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU2MDM1YjY3MTQ2YzgwZThkZmZmNDZlOGJlZmJiN2FhY2Q3YzZkM2MxNTExODdlMGJmNmZkMDI1MDViZDgzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI2YTFjMjdjNzNkY2IzYTIxY2MwODA2M2RlNmI1ZmU5M2FlNDVlOTI3MzQ4MDI5ZDYwOTE0YzQ2MTQwYTJhYyJ9"
         },
         {
-          "resource": "repo://config/prod.exs#L13-L22",
-          "version": "repo-lines-v1:sha256:6ccfb3d4f75e206aac5c661f11a041ad36a65b1ee9558b827c0377d45293bdf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE3OWMxZGZhMDMxOGRkMzViMjEwNjJlYTE5ZDYyZjUyNWUwMmRmZTFmYmMxOTg0MzRjNDBlYzZkN2NiMGYwNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YjQ4MmI3MTY2ZWY3ZmQyYWRiYWI1NmNkZjY2MjllNjlhNDlmZmI2NDNhMjk5NmQwODk2NjljNTQzZThjNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjZmQzYjU3NjcwNTkyZTk0OGJkMjg2YzM0ZTNlYzYxMWRmNGIxYjJmMzVlMjgyYmU1ZGI2YjZhMzNjNjQzNDkifQ"
+          "resource": "repo://config/prod.exs#L13-L21",
+          "version": "repo-lines-v1:sha256:ccc48ba83812169c8e2114163b3db4156f490619c6932b3cd2af38e71338c5eb:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc5YzFkZmEwMzE4ZGQzNWIyMTA2MmVhMTlkNjJmNTI1ZTAyZGZlMWZiYzE5ODQzNGM0MGVjNmQ3Y2IwZjA0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA2NDhmNzdmZDVhOWM2M2IzY2RkMGFmNDlkYWExMjk5MjIwYjc1NDFlODhjYTE3ZWZlMWE2YTExNGI5ZmYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODliNDgyYjcxNjZlZjdmZDJhZGJhYjU2Y2RmNjYyOWU2OWE0OWZmYjY0M2EyOTk2ZDA4OTY2OWM1NDNlOGM0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjYwY2IzYzBmMGI1Y2QwOTRjN2M0MTA3ZWQ3YTc5NzE2YmU4NTQyZjA3MjkxZDQ2ZWRmZmNmNDgyMjNiNjU2NyJ9"
         },
         {
-          "resource": "repo://deploy/do/app.service#L11-L21",
-          "version": "repo-lines-v1:sha256:970fe10dc1e68e70ba5312c5c86dcb1d5bc5ec00f4259b64a7ddeba73e59dc0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwZDhiYWFhYmFjODVhZDhhYzVhMmVjNDBkZDA2NWI0ZWEwZmI0N2MyNWNlM2RkYWQ0YzI5MGQyMjUwM2M5MGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzQ5YzMxYmI3ZGMzODEwMmQxZmZjZGE1MjZlNWU1ZTZmNjZjYjk1ZGMzZDE4NzI3YWE4NDM4ZWUxYTJiNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlNDQzYjZmNTIwNzUxOTE5Mjc1NDkzZjNiMDdhNDYwZDM1M2VkM2E1YzBhOGQzNjNhOTExMTFkOWMwODUwNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://deploy/do/app.service#L1-L21",
+          "version": "repo-lines-v1:sha256:ea48af209252160ce2b4d8c68fea7607f739609d483c9dc9f80920cd06000df0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0YWE0ODRmMGQwZjI2ZmUwOGMzMGUyMmM1NmY4MGU1YWEwYjVjMjAwYmU2ZDcxYTc2ZmYzZmY0ZjcxZDVlZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5NzQ5YzMxYmI3ZGMzODEwMmQxZmZjZGE1MjZlNWU1ZTZmNjZjYjk1ZGMzZDE4NzI3YWE4NDM4ZWUxYTJiNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_74a53a8000454da8bc99a5aaf7a3b248",
-      "statement": "Prometheus metrics are served by a dedicated Bandit listener on a private port (default 9091, METRICS_PORT in prod) running McEmcommWeb.MetricsEndpoint, where PromEx.Plug serves GET /metrics and all else returns 404; PromEx's own Cowboy metrics server and Grafana integration are disabled, and the port is never published.",
+      "statement": "Prometheus metrics are served by a dedicated Bandit listener (default port 9091, METRICS_PORT in prod) running McEmcommWeb.MetricsEndpoint, where PromEx.Plug serves GET /metrics and all else returns 404; PromEx's own Cowboy metrics server and Grafana integration are disabled, and the listener binds every interface but stays private on stage because the cloud firewall admits inbound SSH only.",
       "evidence": [
         {
           "resource": "repo://config/config.exs#L69-L79",
           "version": "repo-lines-v1:sha256:4cda47c1a6ade34ed95a1f04e7b04559e6a357e4a3e7ac5f15c1b6cb5cec4482:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZDIyZWI0ZjYxMDhiNjk3MjFhMWM2NmU0ODJmNmUyNWFjNDc5OWNmM2QxNjBkZGI1ZmVlMzk1ZWY5ZDViYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmM2I0ZmU3Y2MxODAyMGFhZjMwNjZkYTk1NWY3ZWE1YTFhNTk5MWYyMzdlYTE3MDlhNjhmNjM0MTgwYzQ2NTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjEwMjRlOTQwYjYxYTVjMTVjNTM4NmM3YTE5NGNlZDhlYzk5OTA4YTA0MTljNWY3MmYwODE0ZTA2MTc5YzRmMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdmOWY1YTU3NzMwMjY1MmE1MjJmYTQ0YjYxZTBmNGFhZWRhMDBhN2Y3Mzc2MTViYTVjMTBkZDBmYTFhNDFhODEifQ"
         },
         {
-          "resource": "repo://config/runtime.exs#L260-L263",
-          "version": "repo-lines-v1:sha256:ac3d4e4ebb41cb7a86b10c7f9d47b61b47f044a3b4a8736b1bf541279782284e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0MzI1MTU0Mzc2YjQxMDRmOTMyNTE4ZWU1YWNkOGJhZTU4MjIyYWJhZDVhNmFhNmM4NmE2OTM1NjkzZDAxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTEwNjczNzQ0NjMxOTlhZjc2N2QxNzU3OGM3ZjgwMzIyYmM2ZDRlNTU5NmJlOTE3NmZhZTFlMTJiZjI4NzgzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDdlNDZjMTAxYjU5MTI2OWQ5NDNjNTI0NzA5NThiMTE0ZjllMDA0MGYyYjgyOTVhN2UzNDI5YjY2ZDE2NDI3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGM4MTMxNzBjZGViNWIwYmQzMzZiOTZiOGYxNjFjMTY3YWU1ODczMjMxOGZlZDhjZTM2YmYzYjI2Y2UxNWU3MiJ9"
+          "resource": "repo://config/runtime.exs#L260-L264",
+          "version": "repo-lines-v1:sha256:94942442db61b8ef9683d11351c3c42834c267313eb006550189302dc6b9b160:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0MzI1MTU0Mzc2YjQxMDRmOTMyNTE4ZWU1YWNkOGJhZTU4MjIyYWJhZDVhNmFhNmM4NmE2OTM1NjkzZDAxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTEwNjczNzQ0NjMxOTlhZjc2N2QxNzU3OGM3ZjgwMzIyYmM2ZDRlNTU5NmJlOTE3NmZhZTFlMTJiZjI4NzgzMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjUyMDdlMWEyMWM0NDhiMjZkODFiZDFhN2I2ZTZkODAwMDc2MjI3ODg1ZGFmNjgxMDViY2QyOGZlZWFlMmQzOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGM4MTMxNzBjZGViNWIwYmQzMzZiOTZiOGYxNjFjMTY3YWU1ODczMjMxOGZlZDhjZTM2YmYzYjI2Y2UxNWU3MiJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm/application.ex#L26-L33",
@@ -149,7 +149,7 @@
           "version": "repo-lines-v1:sha256:58511d09ffa029af5fc48f5ffa78a48ae82cfa9fc89cc82d297487b0c0b0606b:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODUwYzgwOTFhZTM5Njg0MGJlYjg2MTM1ZTI5MmQyODdhMTE2N2QzMmY2Yzg5MDVjNWFhMTE3MTg4YjI1NjUwNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFmODQ2ODY0NmFkOTIyODBjYzgxMjZlOWU1MmM2YTRlZDYyNjZhZjMwMWUyYWVhYjYyMmM3OGNhOTdlMDQ4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDE1MGQwYTI4MGIyZTFmMTNhMTFkZTg1ZDRhYWFmNTYxMGZkMzdiYmRkOWQwMjVlYWVjMGM3MzE1ZTAzOGFlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTE2NGVkNmNhNjFiM2FiMmM0YWZmZTg5ODI2YzQyM2EwZWNjMjZmOWUyZGYxM2E1OWY3ZDQ5YWQ4NmRiZGQ1OSJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L263-L272",
+          "resource": "repo://config/runtime.exs#L264-L273",
           "version": "repo-lines-v1:sha256:0365c022e26574568e44564c665472a5a95c8c15b12eeb0ae40cdd6f72520e5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMDY3Mzc0NDYzMTk5YWY3NjdkMTc1NzhjN2Y4MDMyMmJjNmQ0ZTU1OTZiZTkxNzZmYWUxZTEyYmYyODc4MzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzMmU5MmY4MDI2ZjBkZGU3MGJmYWZlZGVmMjE2MWMwYmZiMzM3ZmU3ZTcwMDNhM2MyMjI2MWE0Nzc1NDUxZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5Yzg0NTc0MGY2MGU5NWRiNWQzZGU0ODg0NTg3NWFiNWEzMmYyZGM1MjJkMWM2ZjZhZGZmYjQ1M2U3YzZhNGIifQ"
         },
         {
@@ -191,7 +191,7 @@
           "version": "repo-lines-v1:sha256:a1cc4f5226b2e475b057ada85f1a227595ded72d6a83bd5efeb212dd9aa45e16:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg0MGQzNGU5ODUwYzYzNmY3NmRjNTJiMmFmODRlOWEwYjhmODU2NGE5MGEzYThkZjVkYzVhM2UxNDNhNzY3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzAyYzQxNGI1NGNmODZkZmI0ZjkwZGZlN2Q3YmRiZmE2NjZiN2RkZGQzMmYxMjg2ZjIzMGE1YjUzMjQxODE4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTNkMjAyMGNiMDI2NTdiMjE2OWRmY2MyN2M4NzE5ODZhMzNjNDY3ZGZiM2JiMjdjMjI1ZjE0MTMzMzg2ZGFhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDU5ZGM1YjBkM2FjM2Q4NGQ5YWYxZmQwODkyOGQ5OGFhMDFlZmNkNTEyMThkZGY0MTQyYjVlYjdiZGY3NzlkNSJ9"
         },
         {
-          "resource": "repo://config/runtime.exs#L274-L278",
+          "resource": "repo://config/runtime.exs#L275-L279",
           "version": "repo-lines-v1:sha256:a5f9eacb45b0e1ef69985ae1f2442327ba35fc6e7a3751283043a6b949476e03:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2IyZGFmNTQ1YTFjMDFjNDZiNzQ2NzFkZGVhZjljNTQ5ZDI1MjE1Njc2NGFlNjUyODY2NjJiZjgwMGMzYzdkYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDFjNjlkMWQzYTAxMGMyMjZmNzdhODY2M2RkMjRlN2Q0NWFmNGJhOGM3NTE0ZWVmMDI1NWI3MDBjOWU1YzYwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTdkZTk4MjBjNzc3YjI4ZTMxYTJiZjgxYWJkMzE0Zjk3M2NjOGM4MDZkMmRkOGI3ZmFiMDA4MmZjZjM1N2FkOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDRjODZjMjViNjc2NDU1Y2I3OTQ2YjdhOWZlMjQ4ZmM5YmIxNDkzNDhjMTAzZDc4MWM4NjQ1YTUzNzA4ZDQyZCJ9"
         },
         {
@@ -230,7 +230,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

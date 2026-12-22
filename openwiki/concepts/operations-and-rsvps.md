@@ -4,8 +4,8 @@ title: Operations and RSVPs
 description: How operations (events with a time window, visibility, geofenced locations, attachments, GPX routes and planned tactical call signs) are modelled, copied, shown to the public, members and admins, and how RSVPs (intent) differ from attendance (who showed up). Also covers the nearest-stations view, account-merge behavior and the default-location catalog.
 tags: [operations, rsvp, attendance, geofence, visibility, routes, tactical-call-signs, nearest-stations, default-locations, liveview]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex
@@ -55,7 +55,7 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Operations and RSVPs
@@ -90,7 +90,7 @@ Caption: the operation aggregate and its member-linked children. RSVP, attendanc
 - **OperationAttendance**: a `source` of `manual`, `asset_checkin` or `admin`, `recorded_at`, and an optional `sighting_id` linking to the scan that produced it.
 - **OperationTacticalCallSign**: the tactical name planned for one member on the operation (see below).
 
-Deleting or merging members touches these tables. `McEmcomm.AccountMerge` moves a retired profile's attendance, RSVP and planned tactical call sign rows to the survivor, but where both profiles already have a row for the same operation, the survivor's row stands and the other stays on the retired profile. The same step re-points sightings, net check-ins and net sessions unconditionally.
+Merging members touches these tables. `McEmcomm.AccountMerge` moves a retired profile's attendance, RSVP and planned tactical call sign rows to the survivor, but where both profiles already have a row for the same operation, the survivor's row stands and the other stays on the retired profile. The same step re-points sightings, net check-ins and net sessions unconditionally.
 
 ## RSVP versus attendance
 
@@ -107,7 +107,7 @@ The moduledocs draw the line explicitly: an RSVP is intent to attend, recorded b
 | Source | Producer |
 | --- | --- |
 | `manual` | The "Mark my attendance" button on the member operation page, and the MCP tool `mark_op_attendance` (idempotent, requires an approved member). |
-| `asset_checkin` | `Sightings.submit/3`, when a scanned asset's point geofence-matches an active operation location and the logged-in submitter's own member profile is approved (a typed call sign never selects the member). It carries `sighting_id` and the sighting's `submitted_at`. |
+| `asset_checkin` | `Sightings.submit/3`, when a scanned asset's point geofence-matches an active operation location and the logged-in submitter's own member profile is approved (the form names nobody, so it cannot credit another member). It carries `sighting_id` and the sighting's `submitted_at`. |
 | `admin` | Declared in the schema's source list. No UI in the reviewed files writes it. |
 
 ```mermaid

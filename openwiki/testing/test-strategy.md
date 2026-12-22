@@ -4,8 +4,8 @@ title: Test Strategy and Support
 description: How the mc_emcomm test suite is organized and run, including the Ecto SQL sandbox, Mox storage mock, Swoosh test adapter, disabled config-gated processes, LiveView and PhoenixTest conventions, and the precommit and prepush quality gates.
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -81,7 +81,7 @@ sources:
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 
@@ -148,7 +148,7 @@ Fixtures call the real context functions, never raw inserts, so they exercise pr
 
 `test/support/mocks.ex` defines `McEmcomm.StorageMock` with `Mox.defmock(..., for: McEmcomm.Storage.Client)`. The behaviour has five callbacks: `presign_upload/2`, `presign_download_url/1`, `get_object/1` (returns `{:ok, binary}` or `{:error, term}`), `delete_object/1` and `copy_object/2`. `McEmcomm.Storage` is a thin facade that resolves its client on every call with `Application.get_env(:mc_emcomm, :storage_client, McEmcomm.Storage.S3)`, so the test config swaps in the mock and call sites need no changes. The mock is defined in `test/support`, not `test_helper.exs`, so it exists at compile time for `compile --warnings-as-errors`.
 
-Tests that touch storage use `import Mox`, `setup :verify_on_exit!`, and `expect/3` or `stub/3`. They sit in the document, operation-attachment, member-delete, account-merge, resources, operations (GPX import and copy), operation LiveView and MCP tools tests. A missing expected call fails the test, and an unexpected call raises.
+Tests that touch storage use `import Mox`, `setup :verify_on_exit!`, and `expect/3` or `stub/3`. They sit in the document, operation-attachment, account-merge, resources, operations (GPX import and copy), operation LiveView and MCP tools tests. A missing expected call fails the test, and an unexpected call raises.
 
 The `get_object` callback is what lets GPX import be tested without a bucket. Because `Operations.import_gpx/1` is the only production reader, tests express each outcome through the stubbed return: GPX XML for success, `{:error, {:http_status, 404}}` for an unreadable object (`{:error, :unavailable}`), and non-GPX content such as `"<html>not gpx</html>"` for `{:error, :invalid_gpx}`. `McEmcomm.Storage.S3` (the real ReqS3 client) is never exercised and is excluded from coverage. Mox is not used anywhere else. Other external boundaries are replaced differently, as described next.
 
@@ -185,7 +185,8 @@ A test may be `async: true` only if it shares no mutable global state. `SPEC.md`
 | Mailer adapter swap (global app env) | `live/user_live/mail_failure_test.exs`, `login_local_mail_test.exs` |
 | Storage URL env (`:storage_url`) | `plugs/content_security_policy_test.exs` |
 | Working directory, Mix shell, git env | `test/mix/tasks/sync_test.exs` |
-| MCP config toggles (`:mcp` env) | `plugs/mcp_rate_limit_test.exs` |
+| MCP rate-limit override (`:mcp` env) | `plugs/mcp_rate_limit_test.exs` |
+| OS environment variables | `test/config/runtime_config_test.exs` |
 
 Rules of thumb that follow from the code:
 

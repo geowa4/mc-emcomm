@@ -4,8 +4,8 @@ title: Security Hardening and Invariants
 description: Cross-cutting security rules of the Phoenix app - per-request nonce CSP, no-store caching, Secure/SameSite cookies, mass-assignment and event-param narrowing, auth and 2FA invariants, manual Svix webhook verification, secrets handling, and CI supply-chain audits (Sobelow, mix audit).
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
@@ -29,6 +29,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
   - id: openwiki-source-a2f2d896f3d61c0e2c8413e4
     resource: repo://lib/mc_emcomm_web/live/param_helpers.ex
+  - id: openwiki-source-261217f2975e148683a53ed5
+    resource: repo://lib/mc_emcomm_web/live/user_live/two_factor.ex
   - id: openwiki-source-be986e8f8e2a129d00d57f1d
     resource: repo://lib/mc_emcomm_web/plugs/cache_raw_body.ex
   - id: openwiki-source-abcd2dbcc077255d582ffb87
@@ -57,7 +59,7 @@ sources:
     resource: repo://test/mc_emcomm_web/client_ip_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Security Hardening and Invariants
@@ -109,7 +111,7 @@ The only browser-session part of the OAuth server is the consent screen `/oauth/
 
 ### Mass assignment
 
-Fields set programmatically (for example `user_id`) must **not** be listed in `cast/3`; set them explicitly when building the struct (`AGENTS.md`). The sighting schema is the worked example: `user_id` is set on the struct by `Sightings.record_visit/2` and never cast, only submitter-settable fields are cast, and `verified` is admin-only, written through `Sightings.verify/2` with `Ecto.Changeset.change/2` rather than cast from params (`lib/mc_emcomm/sightings/sighting.ex`, `lib/mc_emcomm/sightings.ex`).
+Fields set programmatically (for example `user_id`) must **not** be listed in `cast/3`; set them explicitly when building the struct (`AGENTS.md`). The sighting schema is the worked example: `user_id` is set on the struct by `Sightings.record_visit/2` and never cast, `Sightings.submit/3` keeps only `note` and `claimed_responsibility` from the submitted params before adding the ids it resolved itself, and `verified` is never cast. Nothing in the application writes `verified`, on sightings or on member courses and certifications (`lib/mc_emcomm/sightings/sighting.ex`, `lib/mc_emcomm/sightings.ex`).
 
 ### LiveView event params
 
@@ -125,7 +127,7 @@ Admin member/operation/position pages, the directory pagination, the operation p
 `AGENTS.md` states these as rules not to weaken:
 
 - Magic-link and password login are both first-class; **login is required at confirmation** as a pre-stuffing defense.
-- Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use. Codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; LiveViews never verify codes. The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Operator reset is `McEmcomm.Release.disable_totp/1`.
+- Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use. Login-challenge codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation (`UserLive.TwoFactor`, via `Accounts.enable_totp/3`). The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Operator reset is `McEmcomm.Release.disable_totp/1`.
 - Multiple emails: look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: …)`. When claiming an address another account holds, that account is merged (`McEmcomm.AccountMerge`). Do not weaken: the emailed link works only from the session of the requesting account; the add-email form answers identically whether or not the address is taken; and an account with 2FA enabled is never absorbed.
 - Authorization: members-only resources are hidden from anonymous visitors, and MCP tools re-check `McEmcomm.Accounts.Scope` on every call (see [Permissions and Tiers](permissions-and-tiers.md)).
 

@@ -4,8 +4,8 @@ title: MCP Connector and Tool Catalog
 description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp works - plug pipeline, protocol/header rules, JSON-RPC error codes, the Registry tools/call pipeline, schema subset, OAuth scopes, rate limiting, telemetry, and how to add or change a tool.
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -39,6 +39,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/add_checkin.ex
   - id: openwiki-source-cfe7f6d06dfc9af5a0f266e5
     resource: repo://lib/mc_emcomm/mcp/tools/end_net.ex
+  - id: openwiki-source-d633b8aae5bda6a6bd226f73
+    resource: repo://lib/mc_emcomm/mcp/tools/get_asset.ex
   - id: openwiki-source-5c6efe41ad0b66b1673f8acd
     resource: repo://lib/mc_emcomm/mcp/tools/get_op_attachment_url.ex
   - id: openwiki-source-f1de90c8c172f14e39eacd45
@@ -63,7 +65,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # MCP Connector and Tool Catalog
@@ -197,8 +199,8 @@ Each tool module `use McEmcomm.MCP.Tool` and implements the `McEmcomm.MCP.Tool` 
 - Names are `snake_case`, at most 30 characters, unique.
 - `annotations/0` uses `Tool.read_only/0` or `Tool.write/1` (`destructive:`, `idempotent:`); `Tool.definition/1` adds the `title` annotation for `tools/list`.
 - Schemas are built with the helpers in `McEmcomm.MCP.Schemas` (`object/2`, `id/1`, `string/2`, `nullable/2`, `page/2`, `no_arguments/0`, shared record shapes such as `net/0`, `checkin/0`, `operation/0`, `operation_route/0`, `tactical_assignment/0`, `nearest_station/0`, `member/0`). `nullable/2` is expressed as `anyOf` of single-type branches rather than `type: [..., "null"]`, because several MCP clients read `type` as one string. Composite shapes (`operation`, `nearest_station`, `directory_page`, `member`) extend a base object by merging properties and appending to `required`.
-- `McEmcomm.MCP.Tools.Present` is the other half of each output schema: it projects context structs into the exact string-keyed maps those schemas describe (`net/1`, `checkin/1`, `nearest_station/1`, `operation/1`, `operation_route/2`, `tactical_assignment/1`, `directory_member/1`, ...). It is also where PII is bounded: member-tier views omit addresses, coordinates and emergency contacts, sightings use the member projection only, and the full `member/2` view is for admin tools. Output schemas use `additionalProperties: false`, so adding a field to a presenter without adding it to `Schemas` makes the call fail as a server-bug tool error.
-- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance, tactical call sign and profile tools), `fetch/3` (uniform "<noun> <id> was not found." or "<noun> id must be an integer."), `page/4` (cursor pagination as `{key => items, "next_cursor"}`; a bad cursor is a tool error asking the caller to restart, unlike `tools/list` where it is `-32602`), `parse_datetime/2`, `parse_date/2`, `to_point/1`, `take_attrs/2`, and `format_error/1` (strings pass through, changesets become one `Validation failed:` sentence, and known atoms such as `:illegal_transition`, `:ended` (a net that has ended), `:not_approved`, `:operation_ended`, `:not_on_net` and `:has_started_net_sessions` get friendly text; other atoms and terms fall back to a generic "The request failed" message).
+- `McEmcomm.MCP.Tools.Present` is the other half of each output schema: it projects context structs into the exact string-keyed maps those schemas describe (`net/1`, `checkin/1`, `nearest_station/1`, `operation/1`, `operation_route/2`, `tactical_assignment/1`, `directory_member/1`, ...). It is also where PII is bounded: member-tier views omit addresses, coordinates and emergency contacts, sightings use the member projection only (even for admins, so `email` and `call_sign` are null unless the submitter is an approved member), and the full `member/2` view is for admin tools. Output schemas use `additionalProperties: false`, so adding a field to a presenter without adding it to `Schemas` makes the call fail as a server-bug tool error.
+- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance, tactical call sign and profile tools), `fetch/3` (uniform "<noun> <id> was not found." or "<noun> id must be an integer."), `page/4` (cursor pagination as `{key => items, "next_cursor"}`; a bad cursor is a tool error asking the caller to restart, unlike `tools/list` where it is `-32602`), `parse_datetime/2`, `parse_date/2`, `to_point/1`, `take_attrs/2`, and `format_error/1` (strings pass through, changesets become one `Validation failed:` sentence, and known atoms such as `:illegal_transition`, `:ended` (a net that has ended), `:not_approved`, `:operation_ended` and `:not_on_net` get friendly text; other atoms and terms fall back to a generic "The request failed" message).
 - Idempotence is designed in where retries are likely: `end_net` on an ended net is a no-op, and `add_checkin` honours an `idempotency_key`.
 
 ### Route, station, and tactical call sign tools
@@ -223,7 +225,7 @@ These tools were added for GPX routes (§31), nearest-station ranking (§32) and
 
 `McEmcomm.MCP.RateLimiter` is a fixed-window counter on a public named `:ets` table, one counter per `{key, current_minute}`, started in the application supervision tree. `check/3` returns `:ok` while the count is at most the limit, else `{:error, retry_after_seconds}`. A GenServer sweeps past-window counters each minute.
 
-`McEmcommWeb.Plugs.MCPRateLimit` applies it twice on `/mcp`: first per client IP before authentication (the address from `McEmcommWeb.ClientIP.from_conn/1`: `CF-Connecting-IP` from a loopback peer such as the stage's `cloudflared`, else `conn.remote_ip`; `X-Forwarded-For` is never consulted here), then per token id after authentication so one credential can't spend another's budget. Over limit returns HTTP 429 `rate_limited` with `Retry-After`. The OAuth endpoints use the IP key. The limit is `MC_EMCOMM_MCP_RATE_LIMIT` requests per minute (default 120; effectively unlimited in test). Counters are node-local, so if several app nodes ever ran the ceiling would scale with the node count (the stage droplet runs one) - an abuse brake, not a quota.
+`McEmcommWeb.Plugs.MCPRateLimit` applies it twice on `/mcp`: first per client IP before authentication (the address from `McEmcommWeb.ClientIP.from_conn/1`: `CF-Connecting-IP` from a loopback peer such as the stage's `cloudflared`, else `conn.remote_ip`; `X-Forwarded-For` is never consulted here), then per token id after authentication so one credential can't spend another's budget. Over limit returns HTTP 429 `rate_limited` with `Retry-After`. The OAuth endpoints and `.well-known` documents use the IP key only. The limit is `MC_EMCOMM_MCP_RATE_LIMIT` requests per minute (default 120; effectively unlimited in test). Counters are node-local and start empty after a restart: an abuse brake, not a quota.
 
 ## Telemetry and tracing
 
@@ -241,7 +243,7 @@ Set under `config :mc_emcomm, :mcp` in `config/runtime.exs` (test config is auth
 | --- | --- | --- |
 | `MC_EMCOMM_MCP_RESOURCE_URL` | Canonical `/mcp` URL and required token audience | public origin + `/mcp` |
 | `MC_EMCOMM_OAUTH_ISSUER` | Authorization server issuer | public origin |
-| `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute per token/IP | 120 |
+| `MC_EMCOMM_MCP_RATE_LIMIT` | Requests per minute per IP on every connector route, and per token on `POST /mcp` | 120 |
 | `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` / `..._REFRESH_TOKEN_TTL` / `..._AUTH_CODE_TTL` | Token lifetimes in seconds | 900 / 2592000 / 60 |
 
 ## Adding or changing a tool

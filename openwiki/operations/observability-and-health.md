@@ -4,8 +4,8 @@ title: Observability and Health
 description: How McEmcomm exposes liveness/readiness/version endpoints, the cached database Health.Probe, Prometheus metrics via PromEx on a private listener, Telemetry metrics, OpenTelemetry tracing, JSON logs, the MCP telemetry plugin, and the dev/admin diagnostic tools.
 tags: [observability, health, prometheus, promex, telemetry, opentelemetry, logging, mcp, operations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -47,7 +47,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Observability and Health
@@ -66,7 +66,7 @@ Routes live in an unauthenticated `/healthz` scope in `lib/mc_emcomm_web/router.
 
 All three responses carry `cache-control: no-store`, so a CDN or proxy cannot replay a stale 200 and mask an unready instance. The git SHA comes from the `GIT_SHA` env var (read at runtime; on stage `deploy/do/deploy.sh` records it in `/etc/mc-emcomm/app.env` after a successful build and migration; defaults to `"unknown"`) in `config/runtime.exs`, and is also used as the OpenTelemetry `service.version`.
 
-In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/healthz/ready` so probes over plain HTTP from the private network or from the host itself (the excluded hosts `localhost` and `127.0.0.1`) are not redirected to HTTPS. `/healthz/version` is not excluded.
+In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/healthz/ready` so health checks made over plain HTTP on the host itself are not redirected to HTTPS; the hosts `localhost` and `127.0.0.1` are excluded too. `/healthz/version` is not excluded.
 
 ### Health.Probe
 
@@ -93,7 +93,7 @@ PromEx's own Cowboy metrics server and Grafana integration are disabled in `conf
 {Bandit, plug: McEmcommWeb.MetricsEndpoint, port: Application.fetch_env!(:mc_emcomm, :metrics_port)}
 ```
 
-`McEmcommWeb.MetricsEndpoint` is a minimal `Plug.Builder` pipeline: `PromEx.Plug` serves `GET /metrics` (Prometheus text), and everything else gets a 404. The port defaults to 9091 (`METRICS_PORT` in prod runtime config). It is never exposed publicly: the stage tunnel routes only port 4000, and no scraper is configured in the repository, so collecting these metrics means pointing a Prometheus at the private port yourself. `test/mc_emcomm_web/metrics_endpoint_test.exs` checks the text/plain 200 and the 404 fallthrough.
+`McEmcommWeb.MetricsEndpoint` is a minimal `Plug.Builder` pipeline: `PromEx.Plug` serves `GET /metrics` (Prometheus text), and everything else gets a 404. The port defaults to 9091 (`METRICS_PORT` in prod runtime config). The listener binds every interface and stays private on stage because the cloud firewall admits inbound SSH only, so never open that port there. The stage tunnel routes only port 4000, and no scraper is configured in the repository, so collecting these metrics means pointing a Prometheus at the private port yourself. `test/mc_emcomm_web/metrics_endpoint_test.exs` checks the text/plain 200 and the 404 fallthrough.
 
 `McEmcomm.PromEx` is the first child in the supervision tree, ahead of `McEmcommWeb.Telemetry` and the Repo.
 

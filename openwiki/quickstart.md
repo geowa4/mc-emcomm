@@ -4,8 +4,8 @@ title: Quickstart
 description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveView portal. Covers what the app is, the commands to run and test it, the non-negotiable rules, and a task-to-page routing map into the wiki.
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-22T15:41:13.548Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -29,13 +29,11 @@ sources:
     resource: repo://lib/mc_emcomm/application.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Quickstart
@@ -88,12 +86,12 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 
 - **Schema changes are expand-contract.** A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart (`deploy/do/deploy.sh`): ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first. Prod migrates only via `McEmcomm.Release.migrate/0`. The history is a single baseline migration (the pre-launch history was collapsed); databases from before the collapse are recreated, not upgraded. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
 - **Programmatic fields stay out of `cast/3`.** Fields such as `user_id` are set explicitly on the struct.
-- **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. TOTP codes are verified only in `UserSessionController.verify_two_factor/2`, never in a LiveView. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`; account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
+- **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. Login-challenge TOTP codes are verified only in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`; account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
 - **Webhook signatures are verified by hand** (Svix scheme) with no `svix` dependency; do not add one. See [Resend and Webhooks](integrations/resend-email-and-webhooks.md).
 - **MCP is hand-rolled** on Plug/Phoenix. Do not add an MCP or OAuth framework; new dependencies must be MIT, Apache-2.0 or BSD. The server speaks MCP revision 2026-07-28 only (stateless, no `initialize`, no sessions, no SSE, no legacy fallback). Tools call existing context functions and re-check `McEmcomm.Accounts.Scope` on every call. Tokens, codes, client secrets and PKCE verifiers are never logged or returned and are stored SHA-256-hashed.
 - **HTTP client is `Req`** (never `:httpoison`, `:tesla`, `:httpc`).
 - **Secrets never get committed.** Runtime config comes from env vars in `config/runtime.exs`. Absolute URLs (emails, canonical links, sitemap, QR codes) derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, never the request.
-- **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period.
+- **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period. Members see a sighting submitter's email and call sign only while that submitter is approved.
 - **Deploys are manual.** Merging to trunk ships nothing; an operator pushes to the stage droplet with `deploy/do/git-push.sh HOST`. No workflow may deploy automatically (`test/deploy_workflow_test.exs`), and `test/deploy_scripts_test.exs` lints the deploy scripts. The app must run continuously because the health probe, PromEx, scrubber and APRS client are in-process.
 - **Client IP.** Derive visitor addresses only through `McEmcommWeb.ClientIP`; it trusts `CF-Connecting-IP` only from a loopback peer (the tunnel). See [Security Hardening](concepts/security-hardening.md).
 - Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets. `mix sync` (dev/test only) fetches and rebases the current branch onto origin's default branch and leaves a conflicting rebase in progress for you to resolve; the task then fails.

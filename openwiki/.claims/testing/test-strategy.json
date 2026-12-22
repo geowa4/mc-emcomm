@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:aaa445cd79207e7f6f6ad4f96535399b8b2dabbb5daa126a41978ee9fc4b8599",
+  "pageVersion": "sha256:62688be3b68d70ad5458754ac7406842ab9f6a5561559410742dd73aa693170e",
   "claims": [
     {
       "id": "claim_5de1c7626f0548e4b37a0c161dca7fcc",
@@ -58,7 +58,7 @@
         },
         {
           "resource": "repo://lib/mc_emcomm/storage.ex",
-          "version": "repo-file-v1:sha256:7916b2da0ee80e20482ca291026fd1f16233d144543774e7115a7bec9cf8c847"
+          "version": "repo-file-v1:sha256:e143d68f31fc65c545a0d595141140998f32847375feaf8066c92cdaad37526a"
         },
         {
           "resource": "repo://lib/mc_emcomm/storage/client.ex#L1-L15",
@@ -176,7 +176,7 @@
         },
         {
           "resource": "repo://SPEC.md#L584-L585",
-          "version": "repo-lines-v1:sha256:01b1db2850f33bd0eafe566314be207ca60b2bf33399db1b16a335fd00c46729:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTEyYTM5MzllN2YxYmUxYTg1ZGNlM2E2ZGEzODZjODk4NzFmNWU1NWQ4ODNiZjE2N2I5ZGI2OTBhMzEwYmRkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA2NTNjOTU4NzBhMGE4ZmQyZWYyNDZiMmM3MTIyZWNiNWZmMzFkYWQwOTQ0OWNkYjQwYTIxYzJlOGY5ZDM4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzliNWY0ZTIwZjdiMWZkMTdhNjYyZDFiZWUxNDE2NGJkYTZhNDQzNWQ3ZDc4Y2JjMTM4Yjk4MzIyYjIwMTk5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYzZDUzZDM1NTczNDk4MTdmN2I1MWE0MjY4NGZiNGFjMDE3Y2I5ZTljYTI5YWVkOGM0YTEyYmY4YzgzMzM0NyJ9"
+          "version": "repo-lines-v1:sha256:1e07e7a6256474769ab225501a100b3cec8c217f9feada3583e3e39126fedd3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk5MDc0NGJlZjdhZmQ3ZDdkYzFkYzk3MTI0OTIzNjA5YTUxYzg1OGMzM2U1ZTExNzZkYWQwNzA3MTdlNjZjNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA2NTNjOTU4NzBhMGE4ZmQyZWYyNDZiMmM3MTIyZWNiNWZmMzFkYWQwOTQ0OWNkYjQwYTIxYzJlOGY5ZDM4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzliNWY0ZTIwZjdiMWZkMTdhNjYyZDFiZWUxNDE2NGJkYTZhNDQzNWQ3ZDc4Y2JjMTM4Yjk4MzIyYjIwMTk5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmYzZDUzZDM1NTczNDk4MTdmN2I1MWE0MjY4NGZiNGFjMDE3Y2I5ZTljYTI5YWVkOGM0YTEyYmY4YzgzMzM0NyJ9"
         },
         {
           "resource": "repo://test/mc_emcomm_web/components/core_components_test.exs",
@@ -338,7 +338,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-22T23:34:12.152Z"
   }
 }

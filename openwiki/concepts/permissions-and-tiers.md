@@ -4,8 +4,8 @@ title: Permissions, Tiers and Scope
 description: How the app's three access tiers (public, member, admin) are derived from Accounts.Scope and enforced by live_session on_mount gates, including the public operation view, net and tactical call sign editing rules, the expected redirect for each failure, and the rule that admin-only sighting columns are gated in the query layer.
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-22T23:34:12.152Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -49,7 +49,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T18:26:40.254Z" }
+generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
 ---
 
 # Permissions, Tiers and Scope
@@ -123,7 +123,8 @@ Every protected group is guarded twice:
 
 `/dev/dashboard` is a non-LiveView-session route, so it uses `MemberAuth.require_admin_user/2`, a plug that checks `Scope.admin?/1`. LiveDashboard exposes process state, ETS contents, and the application environment (Resend key, webhook secret, database URL). Registration is open, so being logged in is not enough. This applies in every environment.
 
-```mermaid
+<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Heuristic: an unescaped angle bracket inside a label breaks rendering; rephrase the label. -->
+```text
 flowchart TD
     A[Request to /app or /admin] --> B{current_scope.user?}
     B -- no --> L[redirect /users/log-in<br/>flash: You must log in]
@@ -187,10 +188,10 @@ Some pages are visible to members but contain admin-only data. The inventory det
 
 `McEmcomm.Sightings` implements it with two projections:
 
-- `list_for_asset_member_view/1` uses a compile-time allowlist `@member_view_fields` (`id`, `asset_id`, `submitted_at`, `call_sign`, `member_id`, `claimed_responsibility`, `note`, `verified`, operation fields, timestamps). It returns only submitted sightings. Sensitive columns are never loaded into the member's process memory or socket assigns.
-- `list_for_asset_admin_view/1` returns full rows.
+- `list_for_asset_member_view/1` uses a compile-time allowlist `@member_view_fields` (`id`, `asset_id`, `submitted_at`, `member_id`, `claimed_responsibility`, `note`, `verified`, operation fields, timestamps). It returns only submitted sightings, as maps, and adds the submitter's `email` and `call_sign`, which are nil unless the linked member is approved at read time. Sensitive columns are never loaded into the member's process memory or socket assigns.
+- `list_for_asset_admin_view/1` returns full rows with the visiting user and linked member preloaded, so the admin log names every submitter whatever their status.
 
-The LiveView computes `admin? = Scope.admin?(current_scope)`. It loads the admin projection, the sighting map markers, and the extra table columns only when `admin?` is true. The admin map queries (`list_located_for_asset/2`, `last_seen_on/1`) and `verify/2` are admin-only operations.
+The LiveView computes `admin? = Scope.admin?(current_scope)`. It loads the admin projection, the sighting map markers, and the extra table columns only when `admin?` is true. The admin map queries (`list_located_for_asset/2`, `last_seen_on/1`) are admin-only operations.
 
 When adding a new view or MCP tool over sightings or other sensitive data, select the safe projection by default and widen the query only after an explicit `Scope.admin?/1` check. Template-only gating is not sufficient.
 
