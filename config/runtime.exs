@@ -259,7 +259,8 @@ if config_env() == :prod do
 
   # ## Metrics
   #
-  # Private Prometheus listener; scraped over the private network only.
+  # Private Prometheus listener. Nothing scrapes it on stage; it binds every
+  # interface and stays private because the cloud firewall admits SSH only.
   config :mc_emcomm, :metrics_port, String.to_integer(System.get_env("METRICS_PORT") || "9091")
 
   # ## OpenTelemetry

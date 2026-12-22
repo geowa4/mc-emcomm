@@ -14,7 +14,7 @@ config :mc_emcomm, McEmcommWeb.Endpoint,
   force_ssl: [
     rewrite_on: [:x_forwarded_proto],
     exclude: [
-      # Health probes arrive over plain HTTP from the private network or localhost.
+      # Health checks made on the host itself arrive over plain HTTP.
       paths: ["/healthz/live", "/healthz/ready"],
       hosts: ["localhost", "127.0.0.1"]
     ]
