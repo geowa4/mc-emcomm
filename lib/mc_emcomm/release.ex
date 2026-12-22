@@ -21,9 +21,10 @@ defmodule McEmcomm.Release do
   @doc """
   Grants the admin flag to the user registered under `email`.
 
-  Nothing in the deploy path seeds an administrator, so the first admin on a
-  fresh production database is created by registering normally and then
-  running this from the release on the stage host (DEPLOY.md § Runbook):
+  Nothing in the deploy path seeds an administrator. See DEPLOY.md § Runbook,
+  "First administrator", for how to create the first one on a fresh database
+  and when calling this alone is enough (an already registered and confirmed
+  account).
 
   Administrators are approved members, so this also approves the account's
   member profile. Returns `{:ok, user}`, `{:error, :not_found}` when no user
