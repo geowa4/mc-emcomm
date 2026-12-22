@@ -561,7 +561,7 @@ Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator pro
 | `MC_EMCOMM_MCP_STATIC_CLIENT_ID`, `_SECRET` | no | unset | Optional pre-registered OAuth client for Claude's Advanced settings |
 | `METRICS_PORT` | no | `9091` | Private Prometheus listener |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` (+ `_HEADERS`, `_PROTOCOL`) | no | unset | Presence enables the OTLP trace exporter, which reads the other two itself |
-| `PORT`, `PHX_SERVER`, `POOL_SIZE`, `ECTO_IPV6`, `DNS_CLUSTER_QUERY`, `GIT_SHA` | no | template defaults | Runtime plumbing |
+| `PORT`, `PHX_SERVER`, `DNS_CLUSTER_QUERY`, `GIT_SHA` | no | `4000`, unset, unset, `unknown` | Runtime plumbing |
 
 Production also uses JSON logs (`LoggerJSON.Formatters.Basic`) with `request_id`, `trace_id`, `span_id`; `force_ssl` excluding `/healthz/live` and `/healthz/ready` (§24); `Secure` cookies.
 
