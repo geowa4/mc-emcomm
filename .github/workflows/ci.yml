@@ -25,7 +25,6 @@ jobs:
           --health-timeout 5s --health-retries 5
     env:
       MIX_ENV: test
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/mc_emcomm_test
     steps:
       - uses: actions/checkout@v7
       - uses: erlef/setup-beam@v1
