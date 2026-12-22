@@ -4,8 +4,8 @@ title: Local and Cloud Dev Environment
 description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync), and what the dev-only dev/ Mix tasks are.
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:15:08.455Z
+  - by: openwiki/0.9.0
+    at: 2026-12-22T15:41:13.548Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -33,7 +33,7 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-dd5be40e8a7ee0b8660334b5
     resource: repo://priv/repo/seeds.exs
-generated: { by: "claude-code", at: "2026-12-21T01:15:08.455Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
 ---
 
 # Local Dev Environment
@@ -100,17 +100,17 @@ Every step is idempotent.
 
 ## Seed data
 
-`priv/repo/seeds.exs` is idempotent (every record is looked up by email, name, or title before creation; some catalog rows are updated in place) and also runs as part of `mix ecto.setup`. Run it alone with `mix run priv/repo/seeds.exs`. Shape of the data:
+`priv/repo/seeds.exs` is idempotent and dev-only (nothing in the deploy path runs it). It runs as part of `mix ecto.setup` (so `mix setup`) and `mix dev.server`; run it alone with `mix run priv/repo/seeds.exs`. Each record is looked up first (users by email, members by user, positions, courses, certifications, default locations and assets by name, operations by title) and only created when missing, so re-runs never duplicate or reset existing rows. The one exception is the capabilities catalog, whose descriptions are overwritten on every run. Shape of the data:
 
-- **Accounts**: an admin `admin@monroecountyemcomm.org` (member "Alex Rivera", call sign `W2ADM`, also holds Director-at-Large 3) and members across roles: president, vice-president, secretary, treasurer, two directors, two plain members (one out of county), and one left `pending`. All use the password `seed-password-12345`, are confirmed, and (except the pending one) are approved by the admin. All people are fictional analogues that mirror the real roster's shape (including one person holding Vice-President and Emergency Coordinator). Real people are entered through the admin UI, never seeded.
-- **Positions**: nine positions with sort order; the Secretary is flagged `notify_on_new_member`, so a seeded registration shows an email in `/dev/mailbox`. Assistant Emergency Coordinator is deliberately vacant to exercise the public About page's "Vacant" rendering.
-- **QTH points**: fictional `Geo.Point` (SRID 4326) locations around Monroe County for members.
-- **Catalogs**: three capabilities, five courses (AUXCOMM and FEMA IS-100/200/700/800), and certifications AUXC (prerequisite AUXCOMM course), COML, COMT, all requiring a task book.
-- **Operations**: "Spring Field Day Drill" (single location, members-only visibility, 7 days out) and "County-Wide Simulated Emergency Test" (public, three named locations with geofence radii, 30 days out).
-- **Default locations**: four quadrant rally points NW, NE, SW, SE.
+- **Accounts**: an admin `admin@monroecountyemcomm.org` (member "Alex Rivera", call sign `W2ADM`, `is_admin`, holds Director-at-Large 3, with one fictional emergency contact so the admin members page has data) plus nine members: president, vice-president (who also holds Emergency Coordinator), secretary, treasurer, Director-at-Large 1 and 2, two plain members (`member2` is out of county, west of Batavia), and `pending@...`, left in `pending` status with no QTH point. Emails follow the pattern `president@`, `vice-president@`, `secretary@`, `treasurer@`, `director1@`, `director2@`, `member1@`, `member2@monroecountyemcomm.org`. Every account is created through `Accounts.register_user`, given the shared password `seed-password-12345` and marked confirmed; the other eight members are moved to `approved` through `Members.transition_status` with the admin as actor. All people are fictional analogues that mirror the real roster's shape. Real people are entered through the admin UI, never seeded.
+- **Positions**: the `positions` table ships empty in production, so the seeds are what create the nine-seat catalog with sort orders 1-9 (President, Vice-President, Secretary, Treasurer, Emergency Coordinator, Assistant Emergency Coordinator, Director-at-Large 1-3). Only the Secretary is flagged `notify_on_new_member`, so a new registration in dev shows an email in `/dev/mailbox`. Assistant Emergency Coordinator is deliberately left vacant to exercise the public About page's "Vacant" rendering.
+- **QTH points**: fictional `Geo.Point` (SRID 4326) locations around Monroe County for the admin and every member except the pending one.
+- **Catalogs**: three capabilities (2m/70cm HT, APRS, HF voice), five courses (AUXCOMM and FEMA IS-100/200/700/800), and certifications AUXC (prerequisite AUXCOMM course), COML and COMT, all requiring a task book.
+- **Operations**: "Spring Field Day Drill" (one unnamed location with a 500 m geofence, `members` visibility, starts 7 days out, 4 hours long) and "County-Wide Simulated Emergency Test" (`public`, three named locations, EOC, Cobbs Hill Repeater Site and West Irondequoit Shelter, with 200-300 m geofence radii, starts 30 days out, 6 hours long). Both are created by the admin.
+- **Default locations**: four quadrant rally points NW, NE, SW, SE, positioned 1-4.
 - **Assets**: three sample assets (Field Go-Kit #1, Repeater Trailer, APRS Tracker Unit).
 
-The script ends by printing the admin login and member count. That login is also what you use to authenticate the MCP Inspector against the local `/mcp` connector (see [CONTRIBUTING.md](../../CONTRIBUTING.md) § MCP connector).
+The seeds create no sightings, nets, documents or member training records. The script ends by printing the admin login and member count (ten, including the admin). That login is also what you use to authenticate the MCP Inspector against the local `/mcp` connector (see [CONTRIBUTING.md](../../CONTRIBUTING.md) § MCP connector).
 
 ## Day-to-day commands
 

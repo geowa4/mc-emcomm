@@ -4,8 +4,8 @@ title: Deployment and Configuration
 description: How the stage instance is provisioned on a DigitalOcean droplet with managed PostgreSQL and a Spaces bucket, delivered by a manual git push to a bare repo whose post-receive hook runs deploy/do/deploy.sh (build release, migrate, restart app.service), served through a Cloudflare Tunnel, configured through env vars in config/runtime.exs and /etc/mc-emcomm/app.env, and operated (first admin, 2FA reset, DB password rotation, MCP enablement).
 tags: [deployment, digitalocean, managed-postgres, spaces, systemd, cloudflare-tunnel, release, runtime-config, runbook, operations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.9.0
+    at: 2026-12-22T15:41:13.548Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,7 +37,7 @@ sources:
     resource: repo://rel/overlays/bin/server
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
 ---
 
 # Deployment and Configuration
@@ -125,8 +125,8 @@ Because `set -euo pipefail` is on, a failed build or migration exits before step
 
 ### Systemd units and the tunnel
 
-- `app.service` runs `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/server` as root from `/opt/mc-emcomm` with `EnvironmentFile=/etc/mc-emcomm/app.env`, `Restart=always`, ordered after `network-online.target`, enabled at boot. There is no local `postgresql.service` dependency, because the database is the managed cluster. The app must stay up continuously: the health probe, PromEx, the retention scrubber and the APRS client are in-process background workers.
-- `cloudflared-stage.service` runs `cloudflared tunnel --no-autoupdate run` with `TUNNEL_TOKEN` from `/etc/cloudflared/stage.env` (root, `0600`, never committed), ordered after `app.service`. `deploy.sh` installs and restarts it once the token file exists.
+- `app.service` runs `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/server` as root from `/opt/mc-emcomm` with `EnvironmentFile=/etc/mc-emcomm/app.env`, `Type=simple`, `Restart=always` with `RestartSec=2`, ordered after (and wanting) `network-online.target`, and `WantedBy=multi-user.target` so it starts at boot. Running as root is deliberate, per the unit's own comment. There is no local `postgresql.service` dependency, because the database is the managed cluster. The app must stay up continuously: the health probe, PromEx, the retention scrubber and the APRS client are in-process background workers.
+- `cloudflared-stage.service` runs `cloudflared tunnel --no-autoupdate run` with `TUNNEL_TOKEN` from `/etc/cloudflared/stage.env` (root, `0600`, never committed), as root, ordered after `network-online.target` and `app.service`, with `Restart=always`, `RestartSec=2` and `WantedBy=multi-user.target`. The binary is `/usr/bin/cloudflared` (installed by `bootstrap.sh`). `deploy.sh` installs, enables and restarts it only once the token file exists; without the file the unit is never installed. After a deploy, confirm the tunnel is healthy in the Cloudflare dashboard and that `curl -sI https://stage.monroecountyemcomm.org/` returns the site.
 - The tunnel `mc-emcomm-stage` has the public hostname `stage.monroecountyemcomm.org` (a proxied CNAME to `<tunnel-id>.cfargotunnel.com`; no A record to the droplet) pointing at `http://localhost:4000`. That ingress is configured on the tunnel in the Cloudflare dashboard, not in a local config file, because the unit runs with a token. Because `cloudflared` reaches the app over loopback, `McEmcommWeb.ClientIP` trusts its `CF-Connecting-IP` header for the visitor's address (see [Security Hardening](../concepts/security-hardening.md)). When moving the tunnel to a new host, stop the old connector first.
 - TLS terminates at Cloudflare. `force_ssl` in `config/prod.exs` relies on `x-forwarded-proto` and excludes `/healthz/live`, `/healthz/ready` and the hosts `localhost`/`127.0.0.1`, so on-host probes work over plain HTTP.
 
@@ -242,5 +242,5 @@ DigitalOcean takes daily backups of the managed cluster, kept seven days with po
 
 - Rotating the MCP static client secret means editing `app.env` and restarting `app`; existing Claude connections must reconnect.
 - Revoking every MCP token immediately: `McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])` via `rpc` (not `eval`, which starts no Repo); each member then reconnects through consent. Per-member revocation is done by deactivating the membership.
-- Upgrading the cluster's PostgreSQL major is done in place from the control panel or the DigitalOcean API (`doctl` cannot), which keeps host, credentials, CA and trusted sources. Before launch, a change to the migration history (such as the collapse into one baseline) is applied by starting the stage database over: stop `app`, delete and recreate `mc_emcomm_stage`, re-enable `citext`/`postgis` and give the database back to `mc_emcomm` as `doadmin`, redeploy, and create the first administrator again. This deletes all stage data.
+- Upgrading the cluster's PostgreSQL major is done in place from the control panel or the DigitalOcean API (`doctl` cannot), which keeps host, credentials, CA and trusted sources. Before launch, a change to the migration history (such as the collapse into one baseline) is applied by starting the stage database over: stop `app`, delete and recreate `mc_emcomm_stage`, re-enable `citext`/`postgis` and `ALTER DATABASE mc_emcomm_stage OWNER TO mc_emcomm` as `doadmin` from the droplet (the `GRANT mc_emcomm TO doadmin` belongs to the cluster and survives), feeding the admin connection string to `psql` on stdin as `provision.sh` does, then redeploy (`git-push.sh HOST`, or `/opt/mc-emcomm/deploy/do/deploy.sh` on the droplet) and create the first administrator again. This deletes all stage data, including the administrator account.
 - Rolling back a migration uses `McEmcomm.Release.rollback/2` (repo, version) from `eval`. Rolling back code is a force-push of an earlier commit to the deploy branch.

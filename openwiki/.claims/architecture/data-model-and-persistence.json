@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a2e98e567fd1129ba84b1c3439a60d47bfbac89a1cf610565406fd89ee3a5153",
+  "pageVersion": "sha256:c5402440b87bba1a51ac5bb712c60d0be74f3d199d9d17373579cb08b574b3b6",
   "claims": [
     {
       "id": "claim_95cd94b9c9a842549ffac30c32e79f16",
@@ -313,7 +313,7 @@
       "statement": "A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart; schema changes therefore follow expand-contract: ship an additive migration, roll out code, and contract later; live-table indexes are built concurrently outside a transaction with @disable_ddl_transaction and @disable_migration_lock, CHECK constraints are added NOT VALID then validated later, lock/statement timeouts are set for slow DDL, and the default :table_lock migration lock is kept.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L98-L109",
+          "resource": "repo://CONTRIBUTING.md#L100-L111",
           "version": "repo-lines-v1:sha256:26375eb4f86da01418195967a779d7cb7a45dc225a7a95c5930fa85c11d77103:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMjFjMmFmNWUzNGFjM2M2NWVmYTk1NGY1ZmNiMDAzODQzZThiODU2ZGU2NDI3YWZlYTI3NmEyN2Q3MTIzYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjc2YjFhOTM5OWZlM2MyNmIwMWUzMmQxNWU2OWU3YzgwNWRkZDY2MzUwNGU1Nzc5NzEzZmMxZDI3NWFkNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5MjBiNzg4NmRjY2FkYTkwMzNkMjRhMTY1YjU3MGRjZGNkYWJmZmI3N2ViNzhiMWQyNmJiYzRiNzFjMmVjMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNDA5ZWRmMGVmMjk2ZWQ4ZWEzM2M5NmFhNzg3ZWMxYjU4YTY5YWE5NDkxYzM4ZmM5NDUxNjIzYjk1MmE3OTQifQ"
         },
         {
@@ -327,7 +327,7 @@
       "statement": "In production migrations run only through McEmcomm.Release.migrate/0 (via rel/overlays/bin/migrate, invoked by deploy/do/deploy.sh after building the release and before restarting app.service), which runs all pending migrations up with Ecto.Migrator inside with_repo, never mix ecto.migrate on a production box; Release also exposes rollback/2 and operator commands.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L110-L112",
+          "resource": "repo://CONTRIBUTING.md#L112-L114",
           "version": "repo-lines-v1:sha256:8a409edf0ef296ed8ea33c96aa787ec1b58a69aa9491c38fc9451623b952a794:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEzMjBmY2Q3Yjk4ZjZjN2YxZWM3ZWIxOGVlN2E3MzhlMWY4OWY2ZmNkZjRjYzU5M2JiZDVhOGFhOTE3OWM2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdlMjlhMzQ0NTI3ZDAxMDc0ZGYyMDllOGYwOTc0OTgwOTdjODcxNDcyNzYwMGViMzY1YmNlNGFhMWU3NDIwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcyNzJmZjgwNjJmOTdkNzg2MTM4ZGU0MWM3OGI2MWFhYTFhZDY2ZGY2ZjE2MjYzYmM4YzcxZjIyNDFkZGJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U1YzE2OTRlYzI2YzAwZTI3NWRkNzZlMjYyYjBiOGYzZTYyMDg1M2YzMWZmZTY3ZGFlMWM3M2YxNmNkZDE0OSJ9"
         },
         {
@@ -349,7 +349,7 @@
       "statement": "The positions table ships empty in production (admins manage it at /admin/positions) and dev seeds create the position catalog; sightings raw telemetry is nulled by Sighting.scrub_changeset/1 via the RetentionScrubber after MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS (default 90), stamping scrubbed_at.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L321-L323",
+          "resource": "repo://CONTRIBUTING.md#L325-L327",
           "version": "repo-lines-v1:sha256:4a4446f6944b1d672c5e0b0ea8d3ca082b7c7b0ba4283f11749fe867d75a6990:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg3OGI2ZmMyNTQ4MGRmZTg3ZmI2ODU3Y2RmMjg4NWI5ODEwZTM0NTVhZjRhNTRhOGY4ZmJkNGQ1OTIyZTE2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhNWU4YTdlZmE1ZDcxYjM1M2IwZDk1ZGIwMzcwNDg5NGIyZjU3ZDVjMGM4YjUxM2I5ODg3N2JlNzcwNWU5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWMxNTVhM2EzNDE4NWQ5ZGMyYjMwZjMwNGQ4YjhlMmQyODBiMjEzMTUyYjZmMjE1NzFhZGJlYjgyZjhjOTc4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNkOGZiMTkyM2RiMjkzMTZkOTRjM2Y3YTMyMzQwNTU1NmIyM2IzOWRkNTdiOGE3N2EyZDllOWRhY2IwZjhkZCJ9"
         },
         {
@@ -482,11 +482,11 @@
     },
     {
       "id": "claim_624f01598984496983c4a2404f3ea50f",
-      "statement": "The migration history is a single baseline, 20260831000000_create_initial_schema, into which the whole pre-launch history was collapsed while the app was not live; it creates the schema in its final shape with every index built in-transaction, and databases created before the collapse are recreated rather than upgraded.",
+      "statement": "The migration history is a single baseline, 20260831000000_create_initial_schema, into which the whole pre-launch history was collapsed while the app was not live; it creates the schema in its final shape with every index built in-transaction. Databases created before the collapse are recreated rather than upgraded; on stage, DEPLOY.md's \"Upgrading PostgreSQL or starting the database over\" runbook subsection deletes and recreates the mc_emcomm_stage database (losing all stage data including the administrator), re-enables citext and postgis, and redeploys so the baseline migrates.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L465-L500",
-          "version": "repo-lines-v1:sha256:cdb444b63403eb48f251f90352655aace8fe92f4ed0301c1e7e4c858fcbb8a81:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDhmMjJmYTE4NDA2ZjZmZjE4MzdlZDYzZjY2NmZmNWUwYTQyZWRjNDFlODQ1Nzc4NmRkN2UyNmJkODVlZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZjFlZmE5M2IzNDQ2ZDc5ZGNhMmFiNjA5MDI1NTc4MjE0NmY1YzJmZjE0MWZmOWVjMDViNWUzZTZjNTAyNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZmJmNzQ1MDUyNGY3MzFiNDM2ZTVkYzA4MWM0ZTVkNDk0ODdmYzQyYWY2YjhkNmQ2YjQyNDY5M2EyNTZhYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNWMzOTBmZTgwNGE0Zjk3ZjNjZWZmZGQ5N2Q0MDgwMzAzOGI5NDY0MzgxODY4YWUwMDU1ODhkMWJjOTEwNDQifQ"
+          "resource": "repo://DEPLOY.md#L466-L501",
+          "version": "repo-lines-v1:sha256:dae07514e2648e98614778fdda99163f2e953af3ce06a8ffe7286a32825f8f20:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDhmMjJmYTE4NDA2ZjZmZjE4MzdlZDYzZjY2NmZmNWUwYTQyZWRjNDFlODQ1Nzc4NmRkN2UyNmJkODVlZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZjFlZmE5M2IzNDQ2ZDc5ZGNhMmFiNjA5MDI1NTc4MjE0NmY1YzJmZjE0MWZmOWVjMDViNWUzZTZjNTAyNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZmJmNzQ1MDUyNGY3MzFiNDM2ZTVkYzA4MWM0ZTVkNDk0ODdmYzQyYWY2YjhkNmQ2YjQyNDY5M2EyNTZhYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmNWMzOTBmZTgwNGE0Zjk3ZjNjZWZmZGQ5N2Q0MDgwMzAzOGI5NDY0MzgxODY4YWUwMDU1ODhkMWJjOTEwNDQifQ"
         },
         {
           "resource": "repo://SPEC.md#L294-L294",
@@ -500,7 +500,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-22T15:41:13.548Z"
   }
 }

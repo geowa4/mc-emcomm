@@ -4,8 +4,8 @@ title: Database Schema Changes and Migrations
 description: How to change the Postgres schema safely when old and new code share one database during a deploy - expand-contract sequencing, concurrent index and CHECK constraint rules, the McEmcomm.Release migrator, PostGIS/citext prerequisites, and which files to update alongside a migration.
 tags: [migrations, database, ecto, expand-contract, postgis, citext, release, managed-postgres, workflow]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.9.0
+    at: 2026-12-22T15:41:13.548Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -31,7 +31,7 @@ sources:
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
 ---
 
 # Database Schema Changes and Migrations
@@ -75,7 +75,7 @@ sequenceDiagram
 
 `priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (2026-12-20, `SPEC.md` §7.24), so it creates the schema directly in its final shape: it enables `citext` and `postgis`, creates every table, and builds every index inside the transaction because the tables start empty. It contains no `NOT VALID` constraints, no concurrent indexes and no `lock_timeout`/`statement_timeout` settings; those rules apply to the migrations that come after it, when tables already hold data.
 
-Collapsing the history was itself not an expand-contract change. Databases created before it are not upgraded in place: they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is `DEPLOY.md` § Runbook "Upgrading PostgreSQL or starting the database over", which deletes all stage data (stop `app`, recreate `mc_emcomm_stage`, enable the extensions and hand ownership back to `mc_emcomm` as `doadmin`, redeploy, create the first administrator again). Once the app is live this is no longer an option, and every change must follow the rules above.
+Collapsing the history was itself not an expand-contract change. Databases created before it are not upgraded in place: they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is `DEPLOY.md` § Runbook "Upgrading PostgreSQL or starting the database over", which, for a change to the migration history before the app is live, deletes all stage data including the administrator account (stop `app`, delete and recreate `mc_emcomm_stage` with `doctl databases db`, enable `citext` and `postgis` and hand ownership back to `mc_emcomm` as `doadmin` as `provision.sh` step 7 does, redeploy with `git-push.sh` or `deploy.sh` so the baseline migrates, create the first administrator again). Once the app is live this is no longer an option, and every change must follow the rules above.
 
 The pattern to follow for the next migrations:
 
@@ -106,7 +106,9 @@ flowchart TD
     F --> G["deploy.sh restarts app.service"]
 ```
 
-*Production migration path; a failed migration makes `deploy.sh` exit before the restart, so the old release keeps serving.*
+*Production migration path; a failed migration makes `deploy.sh` exit before the restart, so the running service is not restarted and `GIT_SHA` is not updated.*
+
+One caveat from `DEPLOY.md` § Deploy: the migrator runs after `mix release --overwrite`, so after a migration failure the release on disk is already the new code. If the app restarts for another reason (a crash or reboot) before the cause is fixed, it runs the new release against the unmigrated schema. Read the `git push` output, fix the cause and push again promptly.
 
 - `rel/overlays/bin/migrate` runs `./mc_emcomm eval McEmcomm.Release.migrate` with `set -eu`; `deploy.sh` (itself `set -euo pipefail`) calls it from the freshly built release.
 - `McEmcomm.Release.migrate/0` ensures `:ssl` is started (many platforms require SSL to the database), loads the app, and for every repo in `:ecto_repos` (only `McEmcomm.Repo`, from `config/config.exs`) runs `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It pattern-matches `{:ok, _, _}`, so a migration error raises and fails the release.

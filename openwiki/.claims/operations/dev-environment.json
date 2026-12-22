@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1a04582a61d67db37b8000635d0e7707dadab4fd50c90658c902ce8cabdd8873",
+  "pageVersion": "sha256:43730c25ca2790939e4b0f6561f2ce0bcd94ad0405c75e790647941ad9d592da",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
@@ -72,11 +72,19 @@
     },
     {
       "id": "claim_fd8aaeb69bb049bba259278e38feed41",
-      "statement": "priv/repo/seeds.exs is idempotent and seeds a confirmed admin (admin@monroecountyemcomm.org) and fictional members across board positions with a shared seed password, nine positions, QTH points, capabilities, courses, certifications, two operations (one single-location, one three-location), four quadrant default locations, and three sample assets, then prints the admin login.",
+      "statement": "priv/repo/seeds.exs is an idempotent, dev-only script (run by mix ecto.setup and mix dev.server) that creates records only when missing, except that capability descriptions are updated on each run. It seeds a confirmed admin (admin@monroecountyemcomm.org, also holding Director-at-Large 3, with an emergency contact) and nine fictional members (eight approved via a status transition with QTH points, one left pending with no QTH) sharing the password seed-password-12345; the nine-seat positions catalog (only Secretary notifies on new members, Assistant Emergency Coordinator left vacant); capabilities, courses and certifications; two operations (a members-only single-location one and a public three-location one); four NW/NE/SW/SE default locations; and three sample assets, then prints the admin login and member count.",
       "evidence": [
         {
-          "resource": "repo://priv/repo/seeds.exs#L1-L368",
-          "version": "repo-lines-v1:sha256:5a1ac71be8f97d04873d99795c6553dadefceaf23f46925c01f78555148a3060:eyJzZWxlY3RlZExpbmVDb3VudCI6MzY4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNGVkZmQzZTkzMWU4NTkxODgxZmUzZmU2ODc0NThlNDFjYzJiNGU4OGNiMTE2OWFhM2FjMjNlZjI2NTUxOWNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkM2E4ODgyODRlMTA3NjQyOTI5MjAwMjhiMGQwMDExYTk2MjM5OTQxOWE1MThmOTVlNDBkYjc0MmFmMzQ1Yjc2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://CONTRIBUTING.md#L63-L68",
+          "version": "repo-lines-v1:sha256:2bb1d9387d84704528c8cce7259d77944d5a40c1077b2be8dbe0df7546b67670:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2MDcxNWVhZTY4NWI4YTVjZWY0ZGVhM2RkMmI4NTJmNTJjYzRjZmE5MzBiMTBiNTI1YjI4NWM0ODE5NzEwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWM1ZWU0MjhmMWU4ZTczN2Y4NWFkMjZmM2Q1NzNjYzBhNzM5ZmUwM2Y0MmI3YjQyYTA0YjVlMTU0MWJhZmY2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTljZTIzZTJiODkyNTAzYjA5ZTNiNDExYzZhOTI0ZjQ1N2Y2MGJmMGU4MzliZmIyN2UzODdkZGEyYjkwMzg4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk5NDUxYWUyMjgzOGY1YTE4NjA0MmFkODMyMWU5YjgxNWU2Y2UyOTM4NWYyNjI4YWI4YmMyNTEzNjA0NzZjMiJ9"
+        },
+        {
+          "resource": "repo://mix.exs#L174-L182",
+          "version": "repo-lines-v1:sha256:513ec2d6e920dfbfbdb97248f2bcbc3f148d26fe0a36407cd14b4efcafd1b7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ2NjliZWNiY2FlOWQwY2NjMzI1NjJlMTQwMDk5OWFjYzljZDgwZDAwYTg3M2ZlYjU0YzkwNTQwNWQ4NDcwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMxZmUzNDU2ZjJiM2ZkZWE1ZTFjZjBmMWQxN2MwYzcxZmQ0OWI4MjNmODk4MzY4NzA1Yzk2ZGRiNjNhYTA2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE2ZGY2N2NiYTg5YjVmNGNiNDI4OWZiNzM3ZmI3NmRmOTM2MzYzMTI2YjkzM2Y5MWFkYjRiZjhlOTY0YjMxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzUyNjc1MzZjYWMwZWQ3ZTI1NjgzNGYxMzE3NTQ0YTYxM2M5N2U5NTVkMWM4N2RlYTQ0MmZmMzhkMjhkOTU0MiJ9"
+        },
+        {
+          "resource": "repo://priv/repo/seeds.exs#L1-L367",
+          "version": "repo-lines-v1:sha256:087e8f879977f3efe3d4bfab50053f30086552bae167a429734937f898b7baee:eyJzZWxlY3RlZExpbmVDb3VudCI6MzY3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNGVkZmQzZTkzMWU4NTkxODgxZmUzZmU2ODc0NThlNDFjYzJiNGU4OGNiMTE2OWFhM2FjMjNlZjI2NTUxOWNhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkM2E4ODgyODRlMTA3NjQyOTI5MjAwMjhiMGQwMDExYTk2MjM5OTQxOWE1MThmOTVlNDBkYjc0MmFmMzQ1Yjc2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -144,7 +152,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:15:08.455Z"
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-22T15:41:13.548Z"
   }
 }

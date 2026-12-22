@@ -4,8 +4,8 @@ title: Data Model and Persistence
 description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto schemas grouped by context, including geography columns, on_delete referential rules, fields that must never be cast, the migration history, and the expand-contract policy required because a deploy migrates before it restarts, so the old release runs against the new schema.
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.9.0
+    at: 2026-12-22T15:41:13.548Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -55,7 +55,7 @@ sources:
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
 ---
 
 # Data Model and Persistence
@@ -206,9 +206,9 @@ When adding a column, decide first whether any user can influence it. If it gran
 
 ## Migration history
 
-`priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history (fourteen migrations, including the later `fly_region` drop) was collapsed into it on 2026-12-20, so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
+`priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (last squashed on 2026-12-20, per the migration header), so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
 
-Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "starting the database over" procedure in `DEPLOY.md` § Runbook, which deletes all stage data. `SPEC.md` §7.24 carries the authoritative history and requires every later change to follow the expand-contract rules below.
+Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Upgrading PostgreSQL or starting the database over" subsection of `DEPLOY.md` § Runbook. That procedure stops `app`, deletes and recreates the `mc_emcomm_stage` database (which deletes all stage data, including the administrator account), re-enables `citext` and `postgis` and restores the app user's ownership as `doadmin`, then redeploys so the baseline migration runs and the first administrator is created again. The neighbouring "Backups and restore" subsection is a separate path: it restores a DigitalOcean backup into a new cluster and does not touch the migration history. `SPEC.md` §7.24 carries the authoritative history and requires every later change to follow the expand-contract rules below.
 
 ## Expand-contract policy
 

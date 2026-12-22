@@ -4,13 +4,17 @@ title: Quickstart
 description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveView portal. Covers what the app is, the commands to run and test it, the non-negotiable rules, and a task-to-page routing map into the wiki.
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.9.0
+    at: 2026-12-22T15:41:13.548Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-91b4cf076019f5e7fc6dbce5
+    resource: repo://config/dev.exs
+  - id: openwiki-source-623d21656e31ebf3d3869697
+    resource: repo://config/runtime.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-1a6effb048d19cdd34576d31
@@ -31,7 +35,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
 ---
 
 # Quickstart
@@ -61,9 +65,11 @@ mix dev.server        # one command: podman containers, DB create/migrate/seed,
 
 - `mix dev.server` is the everyday entry point. Pieces by hand: `mix podman.up` / `mix podman.down` (PostGIS + S3Mock containers; `down` also deletes the local DB volume), `mix setup`, `mix ecto.setup`, `mix ecto.reset`, `mix phx.server`.
 - The `mix.exs` aliases: `setup` = `deps.get`, `ecto.setup`, `assets.setup`, `assets.build`; `ecto.setup` = `ecto.create`, `ecto.migrate`, run `priv/repo/seeds.exs`; `ecto.reset` = `ecto.drop` then `ecto.setup`; `mix test` first creates and migrates the test DB; `assets.build` / `assets.deploy` run Tailwind and esbuild (deploy minifies and runs `phx.digest`); `audit` runs `hex.audit` then `deps.audit`.
-- **Plain Postgres will not work.** The first migration creates the `postgis` extension and the app uses `geography(Point,4326)` columns with `ST_DWithin`/`ST_Distance`.
-- Uploads presign only when `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3` and `BUCKET_NAME` are set; `mix dev.server` points them at S3Mock.
-- Seeds (`priv/repo/seeds.exs`, idempotent) print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
+- `mix dev.server` order of operations: `mix podman.up`, create and migrate the database, then `mix phx.server` with the S3Mock environment defaulted (variables you already exported win); the seeds run once the server is up. `mix setup` / `mix ecto.setup` on their own need the containers already running.
+- **Plain Postgres will not work.** The first migration creates the `postgis` extension and the app uses `geography(Point,4326)` columns with `ST_DWithin`/`ST_Distance`. Local, CI and stage all use PostgreSQL 18; the default connection is `postgres`/`postgres` on `localhost:5432`.
+- The PostGIS container (`postgis/postgis:18-3.7-alpine`) is pinned to `--platform linux/amd64` because the image has no arm64 build, so it runs under emulation on Apple Silicon. Its volume mounts at `/var/lib/postgresql`; a volume left over from an older PostgreSQL major will not start, so recreate it with `mix podman.down` then `mix podman.up` (this deletes the local database). If port 5432 is taken, publish the container elsewhere and `export PGPORT` to match.
+- Uploads: presigning raises unless `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set. Without `AWS_ENDPOINT_URL_S3` the URLs point at AWS, and `BUCKET_NAME` defaults to `mc-emcomm-dev` in dev (it is required in prod, `config/runtime.exs`). Everything else works without them. `mix dev.server` points all of them at S3Mock, which does not validate signatures or enforce POST-policy conditions such as the `content-length-range` cap; its store is wiped when the container stops. Tests never touch real storage.
+- Seeds (`priv/repo/seeds.exs`, idempotent) create an admin account, members across leadership positions, the four quadrant rally-point locations, catalogs, two operations and sample assets, and print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
 - The MCP connector is always on, in every environment; there is no switch to turn it off.
 
 Full setup and containers: [Dev Environment](operations/dev-environment.md).
@@ -90,7 +96,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 - **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period.
 - **Deploys are manual.** Merging to trunk ships nothing; an operator pushes to the stage droplet with `deploy/do/git-push.sh HOST`. No workflow may deploy automatically (`test/deploy_workflow_test.exs`), and `test/deploy_scripts_test.exs` lints the deploy scripts. The app must run continuously because the health probe, PromEx, scrubber and APRS client are in-process.
 - **Client IP.** Derive visitor addresses only through `McEmcommWeb.ClientIP`; it trusts `CF-Connecting-IP` only from a loopback peer (the tunnel). See [Security Hardening](concepts/security-hardening.md).
-- Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets. `mix sync` rebases the current branch onto origin's default branch and leaves a conflicting rebase in progress for you to resolve.
+- Commits are focused and imperative; never commit `_build`, `deps`, generated artifacts or secrets. `mix sync` (dev/test only) fetches and rebases the current branch onto origin's default branch and leaves a conflicting rebase in progress for you to resolve; the task then fails.
 
 ## How the app is wired (30-second model)
 
