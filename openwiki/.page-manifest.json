@@ -30,11 +30,11 @@
       "completedRunId": "dd8381f4-f550-4123-9b55-298923a8b8a2"
     },
     "/openwiki/architecture/web-layer-and-routing.md": {
+      "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
+      "sourceFingerprint": "sha256:8da6408b16ecb3de1139bec2766d428ffb2683d8d9373b97c63bf60c621c46bd",
       "pageVersion": "sha256:c11cb064bc893462b15a94e503bea86d66d0cc4216d74943ce7719c07d9d2f56",
       "completedBy": "pi",
-      "completedRunId": "2e9e8fe7-3924-43ac-9072-a9df7e9521c9",
-      "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
-      "sourceFingerprint": "sha256:8da6408b16ecb3de1139bec2766d428ffb2683d8d9373b97c63bf60c621c46bd"
+      "completedRunId": "2e9e8fe7-3924-43ac-9072-a9df7e9521c9"
     },
     "/openwiki/concepts/catalogs-and-content.md": {
       "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
@@ -128,11 +128,11 @@
       "completedRunId": "29a6be12-7518-4347-b754-a08f35aee3c7"
     },
     "/openwiki/operations/ci-and-deploy-pipeline.md": {
-      "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
-      "sourceFingerprint": "sha256:8da6408b16ecb3de1139bec2766d428ffb2683d8d9373b97c63bf60c621c46bd",
-      "pageVersion": "sha256:191f6dda0f0c201dfa04970873abbcc05328e37fcb372664b138e6e7760a6dc2",
-      "completedBy": "pi",
-      "completedRunId": "dd8381f4-f550-4123-9b55-298923a8b8a2"
+      "pageVersion": "sha256:c34d1b887aae233bebea471e8f676dd6a32528fd311547d22fdbc61f3085b5df",
+      "completedBy": "openwiki/0.11.0",
+      "completedRunId": "c4ac6d20-be2f-4015-93a8-da98b4c843ca",
+      "gitHead": "b163f6d495d43bf7d63c677dbedda04855fbb057",
+      "sourceFingerprint": "sha256:791e4e43de692b0c8f9956bbd55372161260112e42bd619dcd9ec37484d2ac78"
     },
     "/openwiki/operations/deployment-and-configuration.md": {
       "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
@@ -142,11 +142,11 @@
       "completedRunId": "dd8381f4-f550-4123-9b55-298923a8b8a2"
     },
     "/openwiki/operations/dev-environment.md": {
-      "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
-      "sourceFingerprint": "sha256:8da6408b16ecb3de1139bec2766d428ffb2683d8d9373b97c63bf60c621c46bd",
-      "pageVersion": "sha256:f65b4b31fbf609f1becbe27b63a650ace9f09b9ab76bed037b83f00cfafd26f1",
-      "completedBy": "pi",
-      "completedRunId": "dd8381f4-f550-4123-9b55-298923a8b8a2"
+      "pageVersion": "sha256:076bf55e4638559b583808eaaaaa78db26ab504cef396c4e82d03f1b4cb06d3b",
+      "completedBy": "openwiki/0.11.0",
+      "completedRunId": "c4ac6d20-be2f-4015-93a8-da98b4c843ca",
+      "gitHead": "b163f6d495d43bf7d63c677dbedda04855fbb057",
+      "sourceFingerprint": "sha256:791e4e43de692b0c8f9956bbd55372161260112e42bd619dcd9ec37484d2ac78"
     },
     "/openwiki/operations/observability-and-health.md": {
       "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
@@ -163,11 +163,11 @@
       "completedRunId": "7d2997ca-b756-4f7b-98ab-3ed9371640aa"
     },
     "/openwiki/quickstart.md": {
-      "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
-      "sourceFingerprint": "sha256:8da6408b16ecb3de1139bec2766d428ffb2683d8d9373b97c63bf60c621c46bd",
-      "pageVersion": "sha256:86e461d1c83d5962f0ef9941b85ed3541f1788bf3808d256580b50ccd12b32e6",
-      "completedBy": "pi",
-      "completedRunId": "7d2997ca-b756-4f7b-98ab-3ed9371640aa"
+      "pageVersion": "sha256:f2613e8361c5e3cad9012689b52e0d206178464a475d445f28836e09fefa0268",
+      "completedBy": "openwiki/0.11.0",
+      "completedRunId": "c4ac6d20-be2f-4015-93a8-da98b4c843ca",
+      "gitHead": "b163f6d495d43bf7d63c677dbedda04855fbb057",
+      "sourceFingerprint": "sha256:791e4e43de692b0c8f9956bbd55372161260112e42bd619dcd9ec37484d2ac78"
     },
     "/openwiki/testing/mcp-testing.md": {
       "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",

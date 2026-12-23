@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T15:39:14.161Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -27,13 +27,15 @@ sources:
     resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
     resource: repo://lib/mc_emcomm/application.ex
+  - id: openwiki-source-72b5d686f860ea86c8592080
+    resource: repo://mise.toml
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-23T15:39:14.161Z" }
 ---
 
 # Quickstart
@@ -56,7 +58,8 @@ Equipment QR codes open a sighting page (`/a/:public_id/s`) that requires login,
 ## Run it
 
 ```bash
-mise install          # Erlang/OTP 29.2 + Elixir 1.20.5 (pinned in mise.toml)
+mise install          # Erlang/OTP 29.2 + Elixir 1.20.5 (pinned in mise.toml;
+                      # it also pins Node, used only by the OpenWiki tasks)
 mix dev.server        # one command: podman containers, DB create/migrate/seed,
                       # then mix phx.server with S3Mock env
 ```
@@ -69,6 +72,15 @@ mix dev.server        # one command: podman containers, DB create/migrate/seed,
 - Uploads: presigning raises unless `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set. Without `AWS_ENDPOINT_URL_S3` the URLs point at AWS, and `BUCKET_NAME` defaults to `mc-emcomm-dev` in dev (it is required in prod, `config/runtime.exs`). Everything else works without them. `mix dev.server` points all of them at S3Mock, which does not validate signatures or enforce POST-policy conditions such as the `content-length-range` cap; its store is wiped when the container stops. Tests never touch real storage.
 - Seeds (`priv/repo/seeds.exs`, idempotent) create an admin account, members across leadership positions, the four quadrant rally-point locations, catalogs, two operations and sample assets, and print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
 - The MCP connector is always on, in every environment; there is no switch to turn it off.
+
+### Updating the wiki itself
+
+The wiki in `openwiki/` is generated. The CLI version is pinned by `tools/openwiki/package.json` and its lockfile, and `.github/workflows/openwiki-update.yml` runs the same mise tasks, so local and CI runs use one version:
+
+- `mise run openwiki:update` updates the wiki (needs a configured model provider).
+- `mise run openwiki:export` regenerates `docs/`, the published static site.
+
+To change the version, run `npm install --save-exact openwiki@X.Y.Z` in `tools/openwiki` and commit both files. A coding agent's own OpenWiki plugin is installed separately and should be pinned to the same version. See [Dev Environment](operations/dev-environment.md) and [CI and Deployment Guards](operations/ci-and-deploy-pipeline.md).
 
 Full setup and containers: [Dev Environment](operations/dev-environment.md).
 
@@ -131,13 +143,13 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 | Email delivery or inbound webhooks | [Resend Email and Webhooks](integrations/resend-email-and-webhooks.md) |
 | Health, metrics, tracing, logs | [Observability and Health](operations/observability-and-health.md) |
 | Data retention, what is public vs admin | [Privacy and Retention](operations/privacy-and-retention.md) |
-| Set up my machine | [Dev Environment](operations/dev-environment.md) |
+| Set up my machine, or update/export the OpenWiki (`mise run openwiki:*`) | [Dev Environment](operations/dev-environment.md) |
 | Write or locate tests | [Test Strategy](testing/test-strategy.md) |
 | Ship any change end to end | [Change Checklist](workflows/change-checklist.md) |
 
 ## Source-of-truth documents
 
-`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup, testing, migrations, inbound webhooks, MCP, configuration and privacy detail; `DEPLOY.md` is the operator reference for the DigitalOcean stage (provisioning with `doctl`, database TLS, git delivery, `deploy.sh`, systemd units, Cloudflare Tunnel, Spaces CORS, Resend, runbook, backups).
+`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup (including the OpenWiki tasks), testing, migrations, inbound webhooks, MCP, configuration and privacy detail; `DEPLOY.md` is the operator reference for the DigitalOcean stage (provisioning with `doctl`, database TLS, git delivery, `deploy.sh`, systemd units, Cloudflare Tunnel, Spaces CORS, Resend, runbook, backups).
 
 `AGENTS.md` is the always-loaded agent file and has three parts:
 

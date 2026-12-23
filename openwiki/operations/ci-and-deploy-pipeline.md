@@ -5,7 +5,7 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the re
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+    at: 2026-12-23T15:39:14.161Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -19,21 +19,31 @@ sources:
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
+  - id: openwiki-source-ea70eb6c045047448e446296
+    resource: repo://.gitignore
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-a2371d6362e5db4bc834ad03
     resource: repo://CLAUDE.md
+  - id: openwiki-source-f317ee207e1653d2033c81a4
+    resource: repo://CONTRIBUTING.md
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
   - id: openwiki-source-fec038be5687f8d413b3fa2f
     resource: repo://deploy/do/git-push.sh
+  - id: openwiki-source-72b5d686f860ea86c8592080
+    resource: repo://mise.toml
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-9085e1350fbb26fe4071bfd3
     resource: repo://test/deploy_scripts_test.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+  - id: openwiki-source-a874582e6e757f05b3f23152
+    resource: repo://tools/openwiki/package-lock.json
+  - id: openwiki-source-0431c65242fddae40dab270e
+    resource: repo://tools/openwiki/package.json
+generated: { by: "openwiki/0.11.0", at: "2026-12-23T15:39:14.161Z" }
 ---
 
 # CI and Deployment Guards
@@ -43,7 +53,7 @@ The pipeline has these layers, plus an independent documentation workflow:
 1. **`.github/workflows/ci.yml`**: the authoritative gate, with a `test` job and a `dialyzer` job.
 2. **`mix precommit` / `mix prepush`** (defined in `mix.exs`): local mirrors of CI, wired to optional git hooks in `.githooks/`.
 3. **No deploy workflow.** The former Fly.io `deploy.yml` was removed. Stage deploys to the DigitalOcean droplet are manual (an operator runs `deploy/do/git-push.sh`), `test/deploy_workflow_test.exs` fails CI if a deploy workflow gains an automatic trigger, and `test/deploy_scripts_test.exs` lints the `deploy/do` scripts. See [Deployment and Configuration](deployment-and-configuration.md).
-4. **`.github/workflows/openwiki-update.yml`**: a scheduled workflow (a `check` job gates an `update` job) that regenerates the `openwiki/` docs, exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
+4. **`.github/workflows/openwiki-update.yml`**: a scheduled workflow (a `check` job gates an `update` job) that regenerates the `openwiki/` docs with the CLI pinned in `tools/openwiki` (through the `openwiki:update` and `openwiki:export` mise tasks), exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
 
 For runtime configuration and the stage host, see [Deployment and Configuration](deployment-and-configuration.md). For the test suite itself, see [Test Strategy](../testing/test-strategy.md). For a contributor-facing "what to run before a change" list, see [Change Checklist](../workflows/change-checklist.md).
 
@@ -141,20 +151,38 @@ A second repository lint covers the manual deployment itself. It asserts that `d
 
 ## OpenWiki update workflow (`openwiki-update.yml`)
 
-This workflow maintains the documentation and is independent of CI and of the stage deploy. It runs daily at 08:00 UTC and on `workflow_dispatch`, in the `openwiki-update` concurrency group, which never cancels a run in progress. Its token has `contents: write` (push to `trunk`), `pages: write` (request a Pages rebuild) and `id-token: write` (Workload Identity Federation with the Claude API).
+This workflow maintains the documentation and is independent of CI and of the stage deploy. It runs daily at 08:00 UTC and on `workflow_dispatch`, in the `openwiki-update` concurrency group, which never cancels a run in progress. Its token has `contents: write` (push to `trunk`), `pages: write` (request a Pages rebuild) and `id-token: write` (Workload Identity Federation with the Claude API). It has no pull-request permission and opens no pull request: generated docs go straight to `trunk` with no review gate.
 
-**`check` job.** It compares `HEAD` with the commit recorded as `gitHead` in `openwiki/.last-update.json`, ignoring `openwiki/` and `docs/`. The `update` job runs only if another file changed or the recorded commit is unusable. A manual dispatch goes through the same check, so an error in the wiki prose alone does not trigger a regeneration.
+### Pinned CLI and mise tasks
 
-**`update` job.** In order:
+The OpenWiki CLI is pinned in one place that contributors and CI share, `tools/openwiki/`:
 
-1. Checks out `trunk` with full history, so OpenWiki can diff against the last documented commit, and installs pinned `openwiki`, `mermaid` and `jsdom` versions on Node 22.
-2. Starts `.github/scripts/anthropic-wif-proxy.mjs` on `127.0.0.1:8787`. OpenWiki accepts only a static API key, so it gets a placeholder, and the proxy replaces that with a short-lived federated bearer token on each request. The proxy exchanges a token before it starts listening, so a misconfigured federation rule fails this step.
-3. Runs `openwiki code --update --print`, then removes the transient `openwiki/.run.json`.
-4. Exports the static site to `docs/` with `openwiki visualize`, keeping the committed `docs/graph.json` when only its timestamp changed.
-5. Commits `openwiki/`, `docs/`, `AGENTS.md` and `CLAUDE.md` as `docs: update OpenWiki` and pushes to `trunk` without force. If nothing changed, it makes no commit.
-6. Requests a GitHub Pages rebuild, because a push made with `GITHUB_TOKEN` does not start one. This also runs when nothing was pushed.
+- [`tools/openwiki/package.json`](../../tools/openwiki/package.json) is a private, non-app package that pins exact versions of `openwiki` (0.11.0), `mermaid` (11.16.0) and `jsdom` (29.1.1), and allows the install script of `better-sqlite3@12.11.1`. `package-lock.json` beside it resolves `openwiki` to 0.11.0, and `/tools/openwiki/node_modules/` is git-ignored.
+- [`mise.toml`](../../mise.toml) pins Node 24.24.0 only to run these tasks (the app has no Node toolchain) and defines three tasks:
+  - `openwiki:install` runs `npm ci --no-audit --no-fund` in `tools/openwiki`.
+  - `openwiki:update` depends on the install and runs `tools/openwiki/node_modules/.bin/openwiki code --update --print`. It needs a configured model provider.
+  - `openwiki:export` depends on the install, runs `openwiki visualize openwiki --export docs`, touches `docs/.nojekyll` so Pages serves the files without a Jekyll build, and restores the committed `docs/graph.json` when only its `generatedAt` stamp differs, so quiet days produce no commit.
+- The workflow runs these same tasks, so a local `mise run openwiki:update` and CI use the same CLI version.
 
-Steps 4 to 6 run only when generation succeeded; if generation failed, a final step fails the job.
+To change the version, run `npm install --save-exact openwiki@X.Y.Z` in `tools/openwiki` and commit both `package.json` and the lockfile. A coding agent's own OpenWiki plugin is installed separately and should be pinned to the same version (see `CONTRIBUTING.md`, "OpenWiki").
+
+### Jobs
+
+**`check` job.** It checks out `trunk` with full history, reads `gitHead` from `openwiki/.last-update.json`, and sets `changed=true` if that commit is missing or not in the clone, or if `git diff --name-only <last> HEAD` outside `openwiki` and `docs` lists any file. Otherwise `changed=false` and the `update` job is skipped: no model call, export, push or Pages rebuild. This is needed because the workflow's own docs commits move `trunk`'s `HEAD` every day. A manual dispatch goes through the same check, so an error in the wiki prose alone does not trigger a regeneration.
+
+**`update` job.** It needs `check` and runs only when `changed` is `'true'`. It sets `MISE_TASK_RUN_AUTO_INSTALL=false` so `mise run` does not install the Erlang toolchain. In order:
+
+1. Checks out `trunk` with full history, so `openwiki code --update` can diff `HEAD` against the last documented commit; a shallow clone would hide it.
+2. Installs only Node through `jdx/mise-action` (mise 2026.12.13, `install_args: node`), then runs `mise run openwiki:install` to install the pinned CLI.
+3. Starts `.github/scripts/anthropic-wif-proxy.mjs` in the background on `127.0.0.1:8787`. OpenWiki accepts only a static API key, so it gets a placeholder, and the proxy replaces that with a short-lived federated bearer token on each request. The step polls for the ready file for up to 30 seconds. The proxy exchanges a token before it writes that file, so a misconfigured federation rule, or a proxy that exits early, fails this step.
+4. Runs `mise run openwiki:update` as the `openwiki` step with `continue-on-error`, using `OPENWIKI_PROVIDER=anthropic`, the placeholder `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL=http://127.0.0.1:8787` and `OPENWIKI_MODEL_ID=claude-sonnet-5-5`.
+5. Removes the transient `openwiki/.run.json` whenever the job was not cancelled.
+6. If generation succeeded, runs `mise run openwiki:export`.
+7. If generation succeeded, stages only `openwiki`, `docs` and `AGENTS.md` (plus `CLAUDE.md` when it exists, never workflow files). If nothing is staged it logs "No OpenWiki changes" and stops. Otherwise it commits `docs: update OpenWiki` as `github-actions[bot]` and runs `git push origin HEAD:trunk` without force, so a `trunk` that advanced during generation makes the run fail instead of being overwritten.
+8. If generation succeeded, requests a GitHub Pages rebuild through the API when Pages is enabled, because a push made with `GITHUB_TOKEN` does not start one. This also runs when nothing was pushed.
+9. A last step fails the job when the `openwiki` step outcome is `failure`.
+
+Because the export, push and Pages steps require a successful `openwiki` outcome, a failed generation exports, commits, pushes and rebuilds nothing, while the state cleanup still runs.
 
 ## Operational notes and failure modes
 

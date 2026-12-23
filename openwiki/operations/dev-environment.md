@@ -1,14 +1,18 @@
 ---
 type: operations guide
 title: Local Dev Environment
-description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync), and what the dev-only dev/ Mix tasks are.
-tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock]
+description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync), what the dev-only dev/ Mix tasks are, and the mise tasks that update and export the OpenWiki.
+tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock, openwiki]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+    at: 2026-12-23T15:39:14.161Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
+  - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
+    resource: repo://.github/workflows/openwiki-update.yml
+  - id: openwiki-source-ea70eb6c045047448e446296
+    resource: repo://.gitignore
   - id: openwiki-source-91b4cf076019f5e7fc6dbce5
     resource: repo://config/dev.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
@@ -35,7 +39,9 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-dd5be40e8a7ee0b8660334b5
     resource: repo://priv/repo/seeds.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+  - id: openwiki-source-0431c65242fddae40dab270e
+    resource: repo://tools/openwiki/package.json
+generated: { by: "openwiki/0.11.0", at: "2026-12-23T15:39:14.161Z" }
 ---
 
 # Local Dev Environment
@@ -44,7 +50,7 @@ This page covers how a contributor gets a working copy of the app running: the p
 
 ## Toolchain
 
-`mise.toml` pins Erlang `29.2` and Elixir `1.20.5-otp-29`, plus the `cloudflare-cf` and `doctl` CLIs at `latest` (`doctl` is only needed by operators running the DigitalOcean deploy scripts); `mise install` provisions them. CI (`.github/workflows/ci.yml`, which does not read `mise.toml`) and the stage bootstrap and deploy scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) pin the same versions separately ([mise.toml](../../mise.toml)); there is no Dockerfile. `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
+`mise.toml` pins Erlang `29.2` and Elixir `1.20.5-otp-29`, plus the `cloudflare-cf` and `doctl` CLIs at `latest` (`doctl` is only needed by operators running the DigitalOcean deploy scripts) and Node `24.24.0`; `mise install` provisions them. Node is used only to run the OpenWiki tasks (see [OpenWiki tasks](#openwiki-tasks)); the app itself has no Node toolchain. CI (`.github/workflows/ci.yml`, which does not read `mise.toml`) and the stage bootstrap and deploy scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) pin the same versions separately ([mise.toml](../../mise.toml)); there is no Dockerfile. `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
 
 ## Dev-only tooling in `dev/`
 
@@ -127,3 +133,15 @@ The seeds create no sightings, nets, documents or member training records. The s
 `mix sync` (dev/test only) runs `git fetch --prune origin`, refreshes `origin/HEAD` with `remote set-head --auto`, then `git rebase --no-autostash` onto it. It refuses a detached HEAD, fails if uncommitted changes block git, and on conflicts leaves the rebase in progress for you to resolve, then fails. `mix prepush` re-execs under a raised open-files limit when the shell's soft limit is below 10,240 (macOS defaults to 256), because the combined run otherwise hits `:emfile` ([mix.exs](../../mix.exs)).
 
 There is no cloud dev VM any more: the `mix sprite.*` tasks, the `sprites` SDK dependency and CONTRIBUTING.md § Sprites were removed when the stage moved to DigitalOcean. Development happens locally with the setup above.
+
+## OpenWiki tasks
+
+The wiki in `openwiki/` is generated, and the CLI that generates it lives outside the app in `tools/openwiki`. Its `package.json` pins `openwiki` `0.11.0` (alongside `jsdom` and `mermaid`) and a lockfile sits next to it; the directory's `node_modules` is git-ignored ([.gitignore](../../.gitignore)). Three mise tasks wrap it ([mise.toml](../../mise.toml), [CONTRIBUTING.md](../../CONTRIBUTING.md) § OpenWiki):
+
+| Task | What it does |
+|---|---|
+| `mise run openwiki:install` | `npm ci --no-audit --no-fund` in `tools/openwiki`; skipped when `package.json`/`package-lock.json` are unchanged and `node_modules` exists. |
+| `mise run openwiki:update` | Depends on install, then runs `openwiki code --update --print` to update `openwiki/`. Needs a configured model provider. |
+| `mise run openwiki:export` | Depends on install, then runs `openwiki visualize openwiki --export docs` to build the published static site in `docs/`, touches `docs/.nojekyll` so files are served without a Jekyll build, and restores the committed `docs/graph.json` when only its `generatedAt` stamp differs, so quiet days produce no commit. |
+
+The `OpenWiki Update` workflow ([openwiki-update.yml](../../.github/workflows/openwiki-update.yml)) runs these same tasks, installing only Node through mise and disabling mise's auto-install so Erlang is not fetched, so local and CI runs use the same OpenWiki version; see [CI and Deploy Pipeline](ci-and-deploy-pipeline.md). To change the version, run `npm install --save-exact openwiki@X.Y.Z` in `tools/openwiki` and commit both `package.json` and the lockfile. A coding agent's own OpenWiki plugin is installed separately and should be pinned to the same version (for example `pi install npm:openwiki@X.Y.Z`).

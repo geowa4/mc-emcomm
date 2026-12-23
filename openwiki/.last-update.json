@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-23T00:15:13.746Z",
+  "updatedAt": "2026-12-23T15:42:16.977Z",
   "command": "update",
-  "gitHead": "5ebed7f2ce910a6cc232a2477859f25c56c5490d",
-  "model": "host-agent/pi",
+  "gitHead": "b163f6d495d43bf7d63c677dbedda04855fbb057",
+  "model": "claude-sonnet-5-5",
   "status": "complete",
-  "layoutFingerprint": "280d964d5cd4016ab946083439e9332bda2c9993e9b1b9bc191ae4de76903c05",
+  "layoutFingerprint": "a5ad97e9da4ccac25046882fe27f16d7b5947d7220ed55ef367361c4171f5f53",
   "language": "en"
 }

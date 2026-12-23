@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f65b4b31fbf609f1becbe27b63a650ace9f09b9ab76bed037b83f00cfafd26f1",
+  "pageVersion": "sha256:076bf55e4638559b583808eaaaaa78db26ab504cef396c4e82d03f1b4cb06d3b",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
@@ -75,7 +75,7 @@
       "statement": "priv/repo/seeds.exs is an idempotent, dev-only script (run by mix ecto.setup and mix dev.server) that creates records only when missing, except that capability descriptions are updated on each run. It seeds a confirmed admin (admin@monroecountyemcomm.org, also holding Director-at-Large 3, with an emergency contact) and nine fictional members (eight approved via a status transition with QTH points, one left pending with no QTH) sharing the password seed-password-12345; the nine-seat positions catalog (only Secretary notifies on new members, Assistant Emergency Coordinator left vacant); capabilities, courses and certifications; two operations (a members-only single-location one and a public three-location one); four NW/NE/SW/SE default locations; and three sample assets, then prints the admin login and member count.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L63-L68",
+          "resource": "repo://CONTRIBUTING.md#L64-L69",
           "version": "repo-lines-v1:sha256:2bb1d9387d84704528c8cce7259d77944d5a40c1077b2be8dbe0df7546b67670:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2MDcxNWVhZTY4NWI4YTVjZWY0ZGVhM2RkMmI4NTJmNTJjYzRjZmE5MzBiMTBiNTI1YjI4NWM0ODE5NzEwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWM1ZWU0MjhmMWU4ZTczN2Y4NWFkMjZmM2Q1NzNjYzBhNzM5ZmUwM2Y0MmI3YjQyYTA0YjVlMTU0MWJhZmY2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTljZTIzZTJiODkyNTAzYjA5ZTNiNDExYzZhOTI0ZjQ1N2Y2MGJmMGU4MzliZmIyN2UzODdkZGEyYjkwMzg4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk5NDUxYWUyMjgzOGY1YTE4NjA0MmFkODMyMWU5YjgxNWU2Y2UyOTM4NWYyNjI4YWI4YmMyNTEzNjA0NzZjMiJ9"
         },
         {
@@ -123,7 +123,7 @@
       "statement": "A local volume from an older PostgreSQL major will not start under 18; it is recreated with mix podman.down then mix podman.up, which deletes the local database.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L31-L34",
+          "resource": "repo://CONTRIBUTING.md#L32-L35",
           "version": "repo-lines-v1:sha256:e837c324401d1fc29ac113254b877714e6989546daf6a84aff193cc40e68f125:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZmOTA1ZDRjM2NjNTZkMjFlMjc4Zjk3YTI5MDUyNTY2ZWRjM2FkZmQxMzBjZTU4MTFmYTM3NmUxMGM4MGU4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc4Zjc3ZTE3NzRiNzViMGY0YjdmNWE4Njg5YjlhM2QzN2NlMTUxNWU4YjFmMjhiNjFlYmI2OTE2OGJiYjQzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNlOTZjMWI5ZGU0MDAzZDcxMGNjNWIxMTFiMDAwNGFiNjRkNmU1ZTM3YjgyMzQ1YzhmNThkZmUxOTE5YTIzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTJhZDk1ZWZlYzUyNDJhMjZhMWYxNGQ1MjQwMWRiYzcxYmE3N2U1Yzc2NzM4Nzk2NGZmOTQzMmRlYjcyNTViZSJ9"
         }
       ]
@@ -159,10 +159,60 @@
           "version": "repo-lines-v1:sha256:91ee1c208738c8318caf4902dbb7346c4ea945c1e6c0f1a2f91211de8d8cd223:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNmUyMjVhNmU0ZDE1M2NhYjY0Nzg4OTkxMjc3OWYxOWEwOTQ2OTM3MDdmZDFmOGQ0NTBmZmZiZjliZmUyNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMjgyYmJlNjI3NTAyZGUwOTY3ZTU3OGI5MjRiMzJlNWZhNTIwNjI0NWMxYjQwM2Q4MmEwMWM4ZjdhOThjMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2NWRiNjQyMzU5ZTY2NjQzY2NhMjQ5YTA0MDM4OTNkNTk3NjVjMmUxNzNlMjAyMDYxZDFiZTBkMDljZmI5YWEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_991dbb198c0f4074bec424b7435f76a6",
+      "statement": "mise.toml also pins Node 24.24.0, used only to run the OpenWiki tasks; the app itself has no Node toolchain, and the OpenWiki Update workflow installs only Node through mise with auto-install disabled.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L54-L78",
+          "version": "repo-lines-v1:sha256:8c5843b34b6b7ff1ecfd29bc8f250c35766c4bff92b72fb54130ee909042e8c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzN2MzNjQ0ZDBhZThkMzQ3OTkwNDJmMmM3ODQ0NGZiMzg0M2VmZjA1Y2IxMTg3NzYxNTUyZGRkZDNmNWRlMDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4NDY1OTU1NzNiYWFlNTA1MDdhZTk1M2UxNTIwY2EwOWZkMjg0ODE3Y2E2MTE4YmFhOTcwZDgyM2RiZDA2NmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1YmM3NGRlYWM5ZmQ0ZDI4NmNmZDdmNDkzNDZjNTdmYjgxOGE1MjMxOGE4ZjFkMGU4MmJmMWFkMTk0NWEwYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlZDUwZTg0MWVkNDE2NzdmNzM0N2UxMTliMTBjM2M5YWE3OWExMjA0NDI1NWJhMTg1ZTFiYmI1OTFkYmNhMmMifQ"
+        },
+        {
+          "resource": "repo://mise.toml#L1-L7",
+          "version": "repo-lines-v1:sha256:8a4b88ee9411e70f71578b44eb53d740ee158f6054123b1a574595c45fa4b7da:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNmJlYTA1ZmU1MGE3M2E2NDVkOGZiMTJkYzI4MmYyNTM2MzQ0MzI2NmQ5MDE3MzcyZWFmODg0NTk0NjM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2RlY2E1YWJiNWU2YTc4ZGFkMjY1N2JjZmI4Y2ZkMmJiZjdiMmFlNmU5MDUxNjFjZGE2MDMxMGE0YWUyYzgwZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JhYzIzZjA2ZTNkNGNhYjUyZDQ0ZjQzYmYyYTQxZGVmZmVmNDJhZWYzMTc3ZmE3YzIwMzUzNjk0NjhmYWUxNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7948ea6cade04c26aada0d8394f70f79",
+      "statement": "tools/openwiki/package.json pins the openwiki CLI (0.11.0, with jsdom and mermaid) and its node_modules is git-ignored; mise task openwiki:install runs npm ci in that directory, and CONTRIBUTING.md says the version is changed with npm install --save-exact openwiki@X.Y.Z, committing the package files, with local and CI runs sharing the pin.",
+      "evidence": [
+        {
+          "resource": "repo://.gitignore#L30-L35",
+          "version": "repo-lines-v1:sha256:09044816618178a8ad79f11137255caf65ae1d738dac14f1f2126c56b7d97274:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRlNDFmMGM4NjQzOGRjYmJjMzY0MmMxZGExM2E2M2M2YTFhNmNlYjEwNzBjMzI5ZjQ3YTUwMmFkODQxOTZkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTViYmExMGQ2ZmQzOTEwNmY2NTliYTVlZWQ2OTViOGZjNTVlNTUxNjZjYTViMWI3ZGNjMWEyOGUyOTA0NmE5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTVlNzJhNDZlMGRjZjIwZDdiOTdiNjg0NjU5YjEwZWJlY2NiNWRlZmUzOGMzOTRjZjgxMTU4YTc0Yzc4Y2Y3OCJ9"
+        },
+        {
+          "resource": "repo://CONTRIBUTING.md#L108-L123",
+          "version": "repo-lines-v1:sha256:d390fe9fd71b5bd65dc276228de40584151f076ac4de23d289569fcc98ec8d25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNTY3N2IzNjlkODY4MjNhNTcxNzg0ZWQ5Njk1OTU2YTFkZjU4Y2M3ZmViNTRkOTY3MDdiM2ExODA5MTI5N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNTUyZTBlMWYzY2I0MTkwMzE2YjFlNWE0NjU0MmUxODFjOGYxYmIxMGQxMDY4YTE3MTNhYmYwYWU4ZjdmOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NDdhNmI4OTg2ODdhMjJlMTAxY2I0MzEzNjY2YWU3NmIwZjdiNDIxMGMxN2I4NzE5YjA0NGQxZjE5YjUyODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MjcyZmY4MDYyZjk3ZDc4NjEzOGRlNDFjNzhiNjFhYWExYWQ2NmRmNmYxNjI2M2JjOGM3MWYyMjQxZGRiZTMifQ"
+        },
+        {
+          "resource": "repo://mise.toml#L9-L16",
+          "version": "repo-lines-v1:sha256:da907f19a4271e5d194621c95470d86a90e7ea752994ed7fc1842340e660baea:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzAxODUwZjk0ZjZiYzkyOGJkZmIwN2FmNGIxNDBlYjc4MzllNDUyMThjMTI1ODcyYjEwZTBmYmMxMTYwODA2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDUxNGQ5NmZhYmE0ODBhYzIzM2IzYTdmMzc1MTJmNzQ4NDU2Y2MwMzY5ZTRiNjYwYmJkMTE2NGFiMTgyMmVjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdiNjk3MTQyNWJhYTIwYjhlNDMyZjU3ODk2MzA3MDMzYjQ4MDk1NDkxYmU4YWRjYmE3MmRiZTAwNmIyNjE4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjg2ZTkxMDBiMjcxMzIxNzc2Nzg0Njc3OGEyMWNmZDkyN2IxMmMyOTAyYjA1ZGY5MjE3ZDZmYzY2ZjkzOTdmMSJ9"
+        },
+        {
+          "resource": "repo://tools/openwiki/package.json#L1-L13",
+          "version": "repo-lines-v1:sha256:cfd1fe8dfe2c03004d4d1fcf6ab44566c58ddc322cc107ff246af8461a1f3614:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_924f484dd1624d1b9dce8af3953047d1",
+      "statement": "mise run openwiki:update depends on install and runs `openwiki code --update --print` (needing a configured model provider); mise run openwiki:export runs `openwiki visualize openwiki --export docs`, touches docs/.nojekyll, and restores the committed docs/graph.json when only its generatedAt stamp changed. The OpenWiki Update workflow runs the same install, update and export tasks.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/openwiki-update.yml#L76-L124",
+          "version": "repo-lines-v1:sha256:ec3af4ffd1120a87e74536c6039b485ae110d019137845eaf5119dd600fd08dd:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2Y2UwYjBkM2IzODEyMmJjMjc1MTVhOGQ5Njk2MTVkOWUxMGUyODA2NDRmNzYxMjIxZDA0NDc5YWQyNTM5M2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5MTU2OGEzZDNmYjIwMDRmNGNiYmY3OTYzN2VjYjAxMzg5YTA0MGM0MmJlMTE5MTAzNDU3NjlhZDQxN2I3MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFiNDE3MGQxYzhmNDUwNjgxZTgxNDRmMzk2NTlkNjUwNTEyMzlkYzhlYjY4Y2Q2NjA1YjFmMmMzMThlODRiYjcifQ"
+        },
+        {
+          "resource": "repo://mise.toml#L18-L38",
+          "version": "repo-lines-v1:sha256:241ad08f6327d42f32f7e219a322b9be337965bc0deb9a9948b3577503341981:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJjYzc4OWU5OTE2OTdhNzVmZDk1NzI4OTBmMWUxMjQyZDE3MzJhNWIzNzIxYWIxNjYyZGQ4YzkxNjdkN2IxMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3MWViYjY0YzcyNDJiZTI2ODFhOGM3ZjUxM2NjNGQ5YzRkNTNjMGRhZWZiZjQ5N2FmOGFjZDQyOWQyYWZiZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-23T00:08:38.420Z"
+    "at": "2026-12-23T15:39:14.161Z"
   }
 }
