@@ -34,6 +34,7 @@ mc_emcomm-*.tar
 # In case you use Node.js/npm, you want to ignore these.
 npm-debug.log
 /assets/node_modules/
+/tools/openwiki/node_modules/
 
 
 # Dialyzer PLTs (cached in CI, keyed on mix.lock).

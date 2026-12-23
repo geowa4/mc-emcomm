@@ -6,6 +6,7 @@ live in AGENTS.md; this file holds the detail those rules point to.
 ## Setup
 
 - Toolchain: Erlang/OTP 29.2 and Elixir 1.20.5-otp-29 (pinned in `mise.toml`; `mise install`).
+  `mise.toml` also pins Node, used only for the OpenWiki tasks below.
 - Install and set up everything: `mix setup` (deps, database create/migrate/seed,
   assets). Requires the containers below to be running.
 - Run everything for local dev in one command: `mix dev.server` — containers
@@ -83,6 +84,20 @@ live in AGENTS.md; this file holds the detail those rules point to.
 - Agent instruction sync: `mix usage_rules.sync` after every dependency change;
   `mix usage_rules.sync --check` reports drift without writing.
 - Tidewave MCP for coding agents (dev only): `claude mcp add --transport http tidewave http://127.0.0.1:4000/tidewave/mcp`
+
+### OpenWiki
+
+The wiki in `openwiki/` is generated. `tools/openwiki/package.json` and its
+lockfile pin the CLI, and `.github/workflows/openwiki-update.yml` runs the same
+mise tasks, so local and CI runs use one version:
+
+- `mise run openwiki:update` updates the wiki (needs a configured model provider).
+- `mise run openwiki:export` regenerates `docs/`, the published static site.
+
+To change the version, run `npm install --save-exact openwiki@X.Y.Z` in
+`tools/openwiki` and commit both files. A coding agent's own OpenWiki plugin is
+installed separately; pin it to the same version, for example
+`pi install npm:openwiki@X.Y.Z`.
 
 ## Testing
 

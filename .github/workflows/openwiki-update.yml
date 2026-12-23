@@ -53,6 +53,9 @@ jobs:
     needs: check
     if: ${{ needs.check.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      # `mise run` would otherwise install every tool in mise.toml first.
+      MISE_TASK_RUN_AUTO_INSTALL: "false"
     steps:
       - name: Check out repository
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -63,14 +66,16 @@ jobs:
           # update runs against an empty change summary.
           fetch-depth: 0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - name: Set up Node.js with mise
+        # Only Node from mise.toml: the Erlang toolchain is not needed here.
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version: "22"
+          version: "2026.12.13"
+          install_args: node
 
       - name: Install OpenWiki
-        # mermaid + jsdom are optional; they add high-fidelity validation of Mermaid diagrams. Remove if your wiki has none.
-        run: npm install --global openwiki@0.10.1 mermaid@11.16.0 jsdom@29.1.1
+        # The version is pinned in tools/openwiki, shared with local runs.
+        run: mise run openwiki:install
 
       - name: Start Claude API federation proxy
         # OpenWiki only accepts a static ANTHROPIC_API_KEY, so a local proxy
@@ -100,7 +105,7 @@ jobs:
       - name: Run OpenWiki
         id: openwiki
         continue-on-error: true
-        run: openwiki code --update --print
+        run: mise run openwiki:update
         env:
           OPENWIKI_PROVIDER: anthropic
           # Not a credential: OpenWiki requires the variable to be set, and the
@@ -115,16 +120,7 @@ jobs:
 
       - name: Export static site to docs/
         if: ${{ success() && steps.openwiki.outcome == 'success' }}
-        run: |
-          openwiki visualize openwiki --export docs
-          # Serve the files as they are, without a Jekyll build.
-          touch docs/.nojekyll
-          # graph.json is stamped with the export time; if nothing else in it
-          # changed, keep the committed copy so quiet days produce no commit.
-          if git ls-files --error-unmatch docs/graph.json >/dev/null 2>&1 &&
-            git diff --quiet -I'"generatedAt":' -- docs/graph.json; then
-            git checkout -- docs/graph.json
-          fi
+        run: mise run openwiki:export
 
       - name: Push OpenWiki updates to trunk
         if: ${{ success() && steps.openwiki.outcome == 'success' }}

@@ -3,3 +3,36 @@ erlang = "29.2"
 elixir = "1.20.5-otp-29"
 cloudflare-cf = "latest"
 doctl = "latest"
+# Only runs the OpenWiki tasks below; the app itself has no Node toolchain.
+node = "24.24.0"
+
+# OpenWiki's version is pinned in tools/openwiki/package.json, and the OpenWiki
+# Update workflow runs these same tasks, so local and CI runs match.
+[tasks."openwiki:install"]
+description = "Install the pinned OpenWiki CLI"
+dir = "{{config_root}}/tools/openwiki"
+run = "npm ci --no-audit --no-fund"
+sources = ["package.json", "package-lock.json"]
+outputs = ["node_modules/.package-lock.json"]
+
+[tasks."openwiki:update"]
+description = "Update the wiki in openwiki/ (needs a configured model provider)"
+depends = ["openwiki:install"]
+run = "tools/openwiki/node_modules/.bin/openwiki code --update --print"
+
+[tasks."openwiki:export"]
+description = "Export the wiki to docs/, the published static site"
+depends = ["openwiki:install"]
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+tools/openwiki/node_modules/.bin/openwiki visualize openwiki --export docs
+# Serve the files as they are, without a Jekyll build.
+touch docs/.nojekyll
+# graph.json is stamped with the export time; if nothing else in it changed,
+# keep the committed copy so quiet days produce no commit.
+if git ls-files --error-unmatch docs/graph.json >/dev/null 2>&1 &&
+  git diff --quiet -I'"generatedAt":' -- docs/graph.json; then
+  git checkout -- docs/graph.json
+fi
+"""

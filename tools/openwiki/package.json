@@ -1,0 +1,13 @@
+{
+  "name": "mc-emcomm-openwiki",
+  "private": true,
+  "description": "Pinned OpenWiki CLI shared by contributors and the OpenWiki Update workflow. Not part of the app.",
+  "dependencies": {
+    "jsdom": "29.1.1",
+    "mermaid": "11.16.0",
+    "openwiki": "0.11.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
+  }
+}
