@@ -5,7 +5,7 @@ description: How the app's three access tiers (public, member, admin) are derive
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -49,7 +49,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Permissions, Tiers and Scope
@@ -123,18 +123,17 @@ Every protected group is guarded twice:
 
 `/dev/dashboard` is a non-LiveView-session route, so it uses `MemberAuth.require_admin_user/2`, a plug that checks `Scope.admin?/1`. LiveDashboard exposes process state, ETS contents, and the application environment (Resend key, webhook secret, database URL). Registration is open, so being logged in is not enough. This applies in every environment.
 
-<!-- openwiki: mermaid parse failed and this diagram was converted to a text fence so it does not break rendering. Fix the diagram source and restore the mermaid fence. Parser error: Heuristic: an unescaped angle bracket inside a label breaks rendering; rephrase the label. -->
-```text
+```mermaid
 flowchart TD
-    A[Request to /app or /admin] --> B{current_scope.user?}
-    B -- no --> L[redirect /users/log-in<br/>flash: You must log in]
-    B -- yes --> C{Route group}
-    C -- /app --> D{approved member or admin?}
-    C -- /admin --> E{Scope.admin?}
-    D -- yes --> OK[mount LiveView]
-    D -- no --> R1[redirect /<br/>flash: approved member required]
-    E -- yes --> OK
-    E -- no --> R2[redirect /<br/>flash: administrator required]
+    A["Request to /app or /admin"] --> B{"current_scope has a user?"}
+    B -- "no" --> L["redirect to /users/log-in, flash: You must log in"]
+    B -- "yes" --> C{"Route group"}
+    C -- "/app" --> D{"approved member or admin?"}
+    C -- "/admin" --> E{"Scope.admin? true"}
+    D -- "yes" --> OK["mount LiveView"]
+    D -- "no" --> R1["redirect to /, flash: approved member required"]
+    E -- "yes" --> OK
+    E -- "no" --> R2["redirect to /, flash: administrator required"]
 ```
 
 ## Expected redirect outcomes

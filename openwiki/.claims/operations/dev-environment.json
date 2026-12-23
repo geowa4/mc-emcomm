@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8a146aa9b3ed924040d5eb1b0a2a4935f0afee747e37023417af41945c3b4d8b",
+  "pageVersion": "sha256:f65b4b31fbf609f1becbe27b63a650ace9f09b9ab76bed037b83f00cfafd26f1",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
@@ -149,10 +149,20 @@
           "version": "repo-lines-v1:sha256:1b356a794e56ec47d305bd40e701adc454cd1ae756ef154b0baacaced201d1b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNmJlYTA1ZmU1MGE3M2E2NDVkOGZiMTJkYzI4MmYyNTM2MzQ0MzI2NmQ5MDE3MzcyZWFmODg0NTk0NjM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg0ODlmYWM0MzVlNDQzZmIyYjFjMTZmOGVlMWFiOGMxMDM5NzQ1MjExNDQxZDRhMjlmMDE5NTkzNjQ5M2I2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThiMDYxYmY2OTk1YjgxNjQ5MDlkOWFiMGE3YjgzZWQ3OWYwMTAxNTQ5NWViOThiYTA2YTgzZDFhMGNiYjI2NCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_5735f26d00294a4ebabc1f5a60693588",
+      "statement": "The dev_routes flag gates only the /dev/mailbox preview; LiveDashboard at /dev/dashboard is mounted in every environment behind the require_authenticated_user and require_admin_user plugs.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L222-L258",
+          "version": "repo-lines-v1:sha256:91ee1c208738c8318caf4902dbb7346c4ea945c1e6c0f1a2f91211de8d8cd223:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNmUyMjVhNmU0ZDE1M2NhYjY0Nzg4OTkxMjc3OWYxOWEwOTQ2OTM3MDdmZDFmOGQ0NTBmZmZiZjliZmUyNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlMjgyYmJlNjI3NTAyZGUwOTY3ZTU3OGI5MjRiMzJlNWZhNTIwNjI0NWMxYjQwM2Q4MmEwMWM4ZjdhOThjMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2NWRiNjQyMzU5ZTY2NjQzY2NhMjQ5YTA0MDM4OTNkNTk3NjVjMmUxNzNlMjAyMDYxZDFiZTBkMDljZmI5YWEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-22T23:34:12.152Z"
+    "at": "2026-12-23T00:08:38.420Z"
   }
 }

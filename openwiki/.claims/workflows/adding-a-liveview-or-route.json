@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0b0e6cae1b9e17550ee62fa72e8604c2532c9353ff8582d8b918e5186e9cc72f",
+  "pageVersion": "sha256:5edde1c03f7049b6f542749ec22d4ba3c7d02416117451e4b9abb8329950e1bb",
   "claims": [
     {
       "id": "claim_cd83097861da4fb194d4fb613c5b2b8c",
@@ -181,7 +181,7 @@
       "statement": "Project convention (SPEC §18 and §23) is that tests assert against element IDs and semantic selectors, and new UI must keep the accessibility contract: Layouts.app provides the skip link to main#main-content, forms use labelled inputs with aria-invalid/aria-describedby (as the shared CoreComponents.upload_field does for file pickers), repeated row buttons carry per-row names, dialogs use the modal component, and pointer-only widgets have a keyboard equivalent.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L609-L609",
+          "resource": "repo://SPEC.md#L611-L611",
           "version": "repo-lines-v1:sha256:fe7baa2aff74f9fd82e3f71f6be3d885b73191063fc25f04986c4ae35e900184:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU3YmFhMmFmZjc0ZjlmZDgyZTNmNzFmNmJlM2Q4ODViNzMxOTEwNjNmYzI1ZjA0OTg2YzRhZTM1ZTkwMDE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU3YmFhMmFmZjc0ZjlmZDgyZTNmNzFmNmJlM2Q4ODViNzMxOTEwNjNmYzI1ZjA0OTg2YzRhZTM1ZTkwMDE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzY2YmRiMjA0ZWZlMzQ3MTNjZWIxMjdiMjBmMzcxNDQwNTQ2NDZhOTY2ZGFhZjBjODEwZWQ3M2Y5YjlmZmZiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBmMzkwYTdjMTg1MGE0OTNhNjM0NmFiZGYxMjY4ODkzZDcxYzBiNDU1MWI0ZjA1Nzg0ZDY2MTJmYTNhOTAwMiJ9"
         },
         {
@@ -210,7 +210,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-21T01:05:17.717Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-23T00:08:38.420Z"
   }
 }

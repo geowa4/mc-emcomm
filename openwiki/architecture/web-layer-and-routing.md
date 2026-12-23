@@ -4,8 +4,8 @@ title: Web Layer, Router Pipelines and live_sessions
 description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-23T00:15:02.333Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -53,16 +53,14 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-23T00:15:02.333Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
 
 `McEmcommWeb` is a Phoenix/LiveView front end with three very different audiences on one router: anonymous public visitors, approved members and admins, and machine clients (the MCP connector, Resend webhooks, health probes). The design keeps each audience on its own **pipeline** (HTTP-level plugs) and, for LiveViews, its own **live_session** (socket-level `on_mount` hooks). Authorization is enforced at both levels because LiveView navigation between sessions costs a full HTTP request, but navigation *within* a session does not re-run plugs.
 
-<!-- openwiki: broken internal link [../../lib/mc_emcomm_web/plugs] file "../../lib/mc_emcomm_web/plugs" does not exist. Fix the href or restore the target, then delete this comment. -->
-<!-- openwiki: broken internal link [../../assets/js] file "../../assets/js" does not exist. Fix the href or restore the target, then delete this comment. -->
-Main files: [`router.ex`](../../lib/mc_emcomm_web/router.ex), [`endpoint.ex`](../../lib/mc_emcomm_web/endpoint.ex), [`user_auth.ex`](../../lib/mc_emcomm_web/user_auth.ex), [`member_auth.ex`](../../lib/mc_emcomm_web/member_auth.ex), [`active_net.ex`](../../lib/mc_emcomm_web/active_net.ex), [`plugs/`](../../lib/mc_emcomm_web/plugs), [`components/layouts.ex`](../../lib/mc_emcomm_web/components/layouts.ex), and [`assets/js/`](../../assets/js).
+Main files: [`router.ex`](../../lib/mc_emcomm_web/router.ex), [`endpoint.ex`](../../lib/mc_emcomm_web/endpoint.ex), [`user_auth.ex`](../../lib/mc_emcomm_web/user_auth.ex), [`member_auth.ex`](../../lib/mc_emcomm_web/member_auth.ex), [`active_net.ex`](../../lib/mc_emcomm_web/active_net.ex), `lib/mc_emcomm_web/plugs/`, [`components/layouts.ex`](../../lib/mc_emcomm_web/components/layouts.ex), and `assets/js/`.
 
 Related: [Permissions and tiers](../concepts/permissions-and-tiers.md), [Security hardening](../concepts/security-hardening.md), [Maps and client hooks](maps-and-client-hooks.md), [Adding a LiveView or route](../workflows/adding-a-liveview-or-route.md).
 
@@ -85,7 +83,7 @@ Caption: the shared endpoint stack runs first; the router then selects a pipelin
 
 [`McEmcommWeb.Endpoint`](../../lib/mc_emcomm_web/endpoint.ex) provides:
 
-- **Cookie session** (`_mc_emcomm_key`, signed not encrypted, `SameSite=Lax`). `secure:` follows the compile-time `:secure_cookies` setting, so it is off in dev/test (plain HTTP) and on where served over HTTPS.
+- **Cookie session** (`_mc_emcomm_key`, signed not encrypted, `SameSite=Lax`). `secure:` follows the compile-time `:secure_cookies` setting, so it is off in dev and test, which run on plain HTTP, and on in prod, which is served over HTTPS.
 - **LiveView socket at `/live` with `longpoll: false`.** Long polling is disabled as defence in depth for CVE-2026-32689; WebSockets are the only transport. The socket carries the session in `connect_info`. The client matches this: `assets/js/app.js` deliberately sets no `longPollFallbackMs`, because a fallback would flip phoenix.js onto a transport that 404s and leave the page stuck on "Attempting to reconnect".
 - **`Plug.Static`** limited to `McEmcommWeb.static_paths()`.
 - **`TraceContext`** and request-id/telemetry plugs.
@@ -108,7 +106,7 @@ The Prometheus listener is separate: [`MetricsEndpoint`](../../lib/mc_emcomm_web
 
 ### Browser pipeline: CSP nonce and no-store
 
-- **CSP nonce.** [`ContentSecurityPolicy`](../../lib/mc_emcomm_web/plugs/content_security_policy.ex) generates 16 random bytes per request, assigns them as `@csp_nonce`, and emits a policy assembled per request. `script-src` is `'self'` plus that nonce only (no `'unsafe-inline'`), so injected markup never executes. `style-src` keeps `'unsafe-inline'` because Leaflet and LiveDashboard write style attributes. `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'` and `base-uri 'self'` are fixed. `img-src` adds the OSM tile origin (`:map_tile_url`) and the object-storage origin (`:storage_url`, the DigitalOcean Spaces endpoint); `connect-src` adds the storage origin for direct browser uploads; `frame-src` allows `https://calendar.google.com` for the calendar page. Unset origins are simply omitted (dev/test). The root layout carries the nonce on its inline theme script, and LiveDashboard is pointed at the same assign via `csp_nonce_assign_key`.
+- **CSP nonce.** [`ContentSecurityPolicy`](../../lib/mc_emcomm_web/plugs/content_security_policy.ex) generates 16 random bytes per request, assigns them as `@csp_nonce`, and emits a policy assembled per request. `script-src` is `'self'` plus that nonce only (no `'unsafe-inline'`), so injected markup never executes. `style-src` keeps `'unsafe-inline'` because Leaflet and LiveDashboard write style attributes. `default-src 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'` and `base-uri 'self'` are fixed. `img-src` adds the OSM tile origin (`:map_tile_url`) and the object-storage origin (`:storage_url`, the DigitalOcean Spaces endpoint); `connect-src` adds the storage origin for direct browser uploads; `frame-src` allows `https://calendar.google.com` for the calendar page. Unset origins are simply omitted; the storage origin is unset in test and in a plain `mix phx.server` without `AWS_ENDPOINT_URL_S3`, while `mix dev.server` defaults it to S3Mock. The root layout carries the nonce on its inline theme script, and LiveDashboard is pointed at the same assign via `csp_nonce_assign_key`.
 - **`Cache-Control: no-store`.** `put_no_store_cache_control` is applied to every browser response. Each HTML response embeds a per-request nonce, a CSRF token and a session cookie; a shared cache would replay nonces across users and leak tokens. `cache_control_test.exs` asserts this for both `/` and a public LiveView.
 - The dev mailbox preview is intentionally outside this pipeline because third-party HTML carries inline scripts the nonce cannot reach.
 

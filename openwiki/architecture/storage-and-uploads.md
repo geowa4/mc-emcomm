@@ -5,7 +5,7 @@ description: How the app stores files in a private S3-compatible bucket (Digital
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -21,6 +21,8 @@ sources:
     resource: repo://DEPLOY.md
   - id: openwiki-source-c1cbef47a80b279642e4308b
     resource: repo://deploy/do/provision.sh
+  - id: openwiki-source-c7dd6d30edf660319c1518db
+    resource: repo://dev/mix/tasks/dev.server.ex
   - id: openwiki-source-3d5a5fba6134e5308e6ffc52
     resource: repo://lib/mc_emcomm_web/live/admin_live/document_index.ex
   - id: openwiki-source-39251cf9f938a3b8f4604d33
@@ -63,7 +65,7 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # File Storage and Uploads
@@ -214,7 +216,7 @@ The only user is `Operations.copy_operation/3`, which duplicates an operation wi
 `Storage.delete_object(key)` presigns a DELETE URL (60 s) and calls `Req.delete!/1`. Callers do not invoke it directly for course and certification files. They go through `Storage.delete_unreferenced(before, remaining, fields)`, which deletes each key held by a `before` record and by none of the `remaining` records. Passing the record's key fields (`evidence_key`, `task_book_key`, `certificate_key`) makes it a no-op for any key that is still referenced, so a file shared across records is never removed early. `delete_object/1` is reached in two ways:
 
 - `Courses` and `Certifications` call `delete_unreferenced/3` after a successful `Repo.delete` or `Repo.update` of a member's record. Removing a member's course or certification record, deleting the course or certification itself, or replacing a file on a record (the old key is no longer in the updated record) deletes the superseded object.
-- `AccountMerge.merge/3` collects the keys of records replaced during the merge and deletes them **after** the database transaction commits, so a rolled-back merge never destroys files.
+- `AccountMerge.merge/3` collects the keys of training records replaced during the merge, plus those of the training files left on the retired profile, and deletes them **after** the database transaction commits, so a rolled-back merge never destroys files.
 
 The application never deletes a member record, so there is no member-deletion purge: a deactivated member keeps their uploaded files.
 
@@ -231,7 +233,7 @@ Deleting an operation attachment (`Operations.delete_operation_attachment/1`) re
 
 ### CSP storage origin
 
-Because the browser posts to the bucket by XHR and loads presigned images from it, the Content-Security-Policy must name the bucket origin. `McEmcommWeb.Plugs.ContentSecurityPolicy` builds the header per request and reduces `:storage_url` to scheme, host and non-default port. It adds that origin to **`img-src`** (presigned images) and **`connect-src`** (XHR uploads). Without it the browser blocks the upload. If `:storage_url` is unset (dev and test, which stub storage) the origin is omitted, leaving `connect-src 'self'`.
+Because the browser posts to the bucket by XHR and loads presigned images from it, the Content-Security-Policy must name the bucket origin. `McEmcommWeb.Plugs.ContentSecurityPolicy` builds the header per request and reduces `:storage_url` to scheme, host and non-default port. It adds that origin to **`img-src`** (presigned images) and **`connect-src`** (XHR uploads). Without it the browser blocks the upload. If `:storage_url` is unset the origin is omitted, leaving `connect-src 'self'`. That is the case in test, which stubs storage, and in dev when `AWS_ENDPOINT_URL_S3` is not exported. `mix dev.server` defaults that variable to S3Mock (`http://localhost:9090`), so the policy names S3Mock's origin there.
 
 ## Testing with Mox
 

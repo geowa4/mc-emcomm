@@ -5,7 +5,7 @@ description: How McEmcomm models users versus members, the audited membership st
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -43,6 +43,8 @@ sources:
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-796369250c8bc504dea5e782
     resource: repo://lib/mc_emcomm/members/membership_audit.ex
+  - id: openwiki-source-a21487de0348af808875a97c
+    resource: repo://lib/mc_emcomm/release.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-c193d40a6466211099cf8338
@@ -51,12 +53,12 @@ sources:
     resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-8552b20f6d4a78456ea108f5
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
 
-McEmcomm keeps two separate records per person. A **user** (`users`, `McEmcomm.Accounts`) is the login identity: email, optional password, TOTP state, admin flag. A **member** (`members`, `McEmcomm.Members`) is the ARES/RACES profile: name, call sign, status, positions. A member points at its user through `user_id`; a user can exist without a member (for example an admin created by release tooling), and registration always creates both. Authorization tiers built on these records are covered in [Permissions and Tiers](permissions-and-tiers.md); table-level details are in [Data Model and Persistence](../architecture/data-model-and-persistence.md); the human-facing approval flow is in [Member Onboarding and Approval](../workflows/member-onboarding-and-approval.md).
+McEmcomm keeps two separate records per person. A **user** (`users`, `McEmcomm.Accounts`) is the login identity: email, optional password, TOTP state, admin flag. A **member** (`members`, `McEmcomm.Members`) is the ARES/RACES profile: name, call sign, status, positions. A member points at its user through `user_id`; the schema allows a user without a member, so code must handle a missing profile, but registration and invitation always create both, and `Release.promote_admin/1` refuses an account that has no profile (`{:error, :no_profile}`). Authorization tiers built on these records are covered in [Permissions and Tiers](permissions-and-tiers.md); table-level details are in [Data Model and Persistence](../architecture/data-model-and-persistence.md); the human-facing approval flow is in [Member Onboarding and Approval](../workflows/member-onboarding-and-approval.md).
 
 ## Membership state machine
 

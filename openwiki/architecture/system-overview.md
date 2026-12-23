@@ -5,7 +5,7 @@ description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView 
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -69,7 +69,7 @@ sources:
     resource: repo://mix.lock
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 
@@ -140,7 +140,7 @@ Caption: dependency direction between the main contexts, simplified. A solid arr
 Points worth knowing:
 
 - `Accounts` is the root of identity. A `Member` profile hangs off a user, and authorization is derived from both through `Accounts.Scope` (see [Permissions and Tiers](../concepts/permissions-and-tiers.md)).
-- `Net` is the busiest integration point and owns the whole live-net domain: sessions, check-ins, net control, the tactical call sign rules for a net, "nearest stations" ranking, and applying APRS position reports. It reads `Locations` (rally points) and `Operations` (operation locations, used as geofence and check-in locations, and the planned tactical call signs). It matches check-ins to `Members` by call sign. It broadcasts on `McEmcomm.PubSub`, both per net session (`net_session:<id>`) and on a global `nets` topic, whose `{:nets_changed, reason}` messages fire for session start and end, check-ins, operation assignment and APRS check-ins.
+- `Net` is the busiest integration point and owns the whole live-net domain: sessions, check-ins, net control, the tactical call sign rules for a net, "nearest stations" ranking, and applying APRS position reports. It reads `Locations` (rally points) and `Operations` (operation locations, used as geofence and check-in locations, and the planned tactical call signs). It matches check-ins to `Members` by call sign. It broadcasts on `McEmcomm.PubSub`, both per net session (`net_session:<id>`) and on a global `nets` topic, whose `{:nets_changed, reason}` messages fire for session start and end, keyword changes, operation assignment, check-in edits and check-outs, and APRS check-ins. A new manual or MCP check-in is broadcast only on the per-net topic, because it cannot change the APRS filter.
 - **Tactical call signs** (SPEC.md §33) are free-text names such as "SAG1" that a station uses instead of its call sign. `McEmcomm.TacticalCallSign` holds the shared normalization (trim, collapse whitespace, 32-character cap, case-insensitive comparison). `Operations` stores the planned assignment per member (`OperationTacticalCallSign`). `Net` stores the live one on each check-in, enforces that one name belongs to one station on the air at a time, and has a new check-in inherit its last stint's name or the operation's plan. Assigning a net to an operation backfills stations that have none. The MCP tools `set_net_tactical_call_sign` and `set_op_tactical_call_sign` call these same context functions.
 - **GPX routes** (SPEC.md §31): `McEmcomm.Gpx` is a pure parser on `saxy`'s SAX reader that returns routes (`trk`/`rte`) and waypoints (`wpt`) and never touches the database. `Operations.import_gpx/1` reads a `.gpx` attachment through `Storage`, replaces that attachment's stored `OperationRoute` lines in one transaction (simplified in PostGIS for the map) and returns waypoints without saving them. `Operations.import_waypoints/3` then turns the admin's chosen waypoints into operation locations. See [GPX Routes](../concepts/gpx-routes.md).
 - `Aprs.Client` is a consumer and producer around `Net`. It subscribes to the nets topic, rebuilds its server-side filter from `Net.aprs_filter_inputs/0` and feeds every position report to `Net.record_aprs_position/1`. With no active net it idles disconnected.
@@ -153,7 +153,7 @@ Points worth knowing:
 
 The request path is `McEmcommWeb.Endpoint` → `Router`, which splits traffic into pipelines (details in [Web Layer and Routing](web-layer-and-routing.md)):
 
-- **`:browser`** serves the HTML site. It applies the session, CSRF protection, a per-request Content-Security-Policy nonce and `cache-control: no-store`, then loads the current scope. It feeds six distinct `live_session` groups. `:public` is open. `:sighting` requires a logged-in account (any account, not only members) so each sighting records who made it. `:member` and `:admin` use `MemberAuth` `on_mount` hooks. `:require_authenticated_user` and `:current_user` cover account pages. `/oauth/authorize` has its own `:oauth_consent` session. `ActiveNet` is mounted in all of them to keep the header's `@active_net` current.
+- **`:browser`** serves the HTML site. It applies the session, CSRF protection, a per-request Content-Security-Policy nonce and `cache-control: no-store`, then loads the current scope. It feeds seven distinct `live_session` groups. `:public` is open. `:sighting` requires a logged-in account (any account, not only members) so each sighting records who made it. `:member` and `:admin` use `MemberAuth` `on_mount` hooks. `:require_authenticated_user` and `:current_user` cover account pages. `/oauth/authorize` has its own `:oauth_consent` session. `ActiveNet` is mounted in all of them to keep the header's `@active_net` current.
 - **`:mcp_api` / `:mcp_auth`** serve `/mcp` and the OAuth endpoints. They use JSON only, with no session and no CSRF. They go through `MCPCors`, an IP-keyed `MCPRateLimit`, and for `POST /mcp` also bearer `MCPAuth` and a token-keyed limiter. The connector is always on in every environment; there is no switch that disables it.
 - **Signature-authenticated and unauthenticated routes:** `/webhooks/resend` is verified by `VerifyResendSignature`, which uses a body cached by `CacheRawBody`. `/healthz/*`, `/robots.txt` and `/sitemap.xml` need no session.
 - **LiveDashboard** at `/dev/dashboard` requires an admin in every environment because it exposes the application environment.

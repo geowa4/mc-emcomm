@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
@@ -59,7 +59,7 @@ sources:
     resource: repo://test/mc_emcomm_web/client_ip_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Security Hardening and Invariants
@@ -78,7 +78,7 @@ All HTML routes go through the router's `:browser` pipeline, in this order: `pro
 - `style-src` deliberately keeps `'unsafe-inline'` because Leaflet and LiveDashboard write style attributes; the plug documents this as a conscious trade-off (CSS injection is a weaker vector, and tightening it would break maps).
 - Locked-down directives: `default-src 'self'`, `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'self'`, `form-action 'self'`, `font-src 'self' data:`.
 - `frame-src` allows `'self'` (dev LiveReloader) and `https://calendar.google.com` (the Calendar page).
-- The policy is built **per request**, not at compile time, because two origins come from runtime config: the OSM tile endpoint (`:map_tile_url`, `img-src`) and the S3 storage endpoint (`:storage_url`, DigitalOcean Spaces on stage, which goes in `img-src` for presigned images and `connect-src` for browser XHR uploads). Only scheme, host and non-default port are emitted (the `{z}/{x}/{y}` template is stripped). An unset or non-absolute URL is omitted, so dev/test have `connect-src 'self'` only.
+- The policy is built **per request**, not at compile time, because two origins come from runtime config: the OSM tile endpoint (`:map_tile_url`, `img-src`) and the S3 storage endpoint (`:storage_url`, DigitalOcean Spaces on stage, which goes in `img-src` for presigned images and `connect-src` for browser XHR uploads). Only scheme, host and non-default port are emitted (the `{z}/{x}/{y}` template is stripped). An unset or non-absolute URL is omitted, so `connect-src` is `'self'` only in test and in dev without `AWS_ENDPOINT_URL_S3`; `mix dev.server` defaults that variable to S3Mock, whose origin is then allowed.
 - LiveDashboard is pointed at the same nonce via `csp_nonce_assign_key` in the router.
 
 The dev-only `:dev_browser` pipeline (Swoosh mailbox preview) intentionally has no CSP because third-party inline scripts cannot carry the nonce; it is compiled only when `:dev_routes` is set.

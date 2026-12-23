@@ -5,7 +5,7 @@ description: End-to-end checklist for an agent or contributor changing this repo
 tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
@@ -29,7 +29,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Making a Change: Checklist
@@ -83,7 +83,7 @@ Notes that affect how you write the test (see [Test Strategy](../testing/test-st
 - The `test` alias runs `ecto.create --quiet` and `ecto.migrate --quiet` first, so a new migration is applied automatically on the next run. A running PostGIS Postgres is required (`mix podman.up`, or `mix dev.server` for the whole dev stack).
 - Use the Ecto SQL Sandbox. Mark a test `async: true` only when it shares no mutable global state.
 - For LiveViews, use `Phoenix.LiveViewTest` and PhoenixTest. Assert on element IDs you added to the template (`element/2`, `has_element?/2`), never on raw HTML strings. Add unique DOM IDs to key elements.
-- External HTTP is stubbed behind behaviours with Mox mocks from `test/support/mocks.ex`. Tests never reach real storage, because `McEmcomm.Storage` dispatches to `McEmcomm.StorageMock` in test.
+- Object storage is stubbed behind a behaviour with the one Mox mock in `test/support/mocks.ex`; mail and APRS-IS use a test adapter and a fake server instead. Tests never reach real storage, because `McEmcomm.Storage` dispatches to `McEmcomm.StorageMock` in test.
 - Prefer `start_supervised!/1`, `Process.monitor/1` and `:sys.get_state/1` over `Process.sleep/1`, per the managed usage rules.
 - Coverage ignores certain modules (dev tooling, `McEmcomm.Release`, test support, `McEmcomm.Storage.S3`). If new code can only be exercised outside the sandbox, the exclusion list in `test_coverage/0` in `mix.exs` is where that is decided. Do not add to it casually.
 
@@ -135,7 +135,7 @@ Key differences:
 - `precommit` runs tests but skips the audits, sobelow, both drift guards, coverage enforcement and dialyzer. `prepush` adds them, so it is the full local CI mirror.
 - The `prepush` entry point re-executes `prepush.ci` under `ulimit -n 10240` when the shell's open-file limit is lower. macOS defaults to 256 and the combined run would fail with `:emfile`. Run `mix prepush`, never `mix prepush.ci` directly.
 - `prepush.ci` is hand-maintained to mirror `.github/workflows/ci.yml`. `mix.exs` says "Keep in sync with the workflow", so if you add, remove or reorder a CI step, edit both. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md) for the workflow, the deployment lint and coverage configuration.
-- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a `deploy*.yml` workflow that triggers on `push`, `workflow_run` or `schedule`: `test/deploy_workflow_test.exs` fails on it. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together.
+- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a `deploy*.yml` workflow that triggers on `push`, `workflow_run` or `schedule`: `test/deploy_workflow_test.exs` fails on it. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `.github/workflows/ci.yml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together.
 
 ## 7. The CLAUDE.md / GEMINI.md bridge check
 

@@ -5,7 +5,7 @@ description: Step-by-step recipe for implementing a new MCP tool (or changing on
 tags: [mcp, tools, registry, json-schema, oauth-scopes, pagination, workflow, elixir]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
@@ -47,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Adding or Changing an MCP Tool
@@ -145,7 +145,7 @@ Scope names the API *area*; role names the *tier* the live account must hold. Bo
 | Operations reads, RSVP, own attendance | `Scopes.operations()` | `:member`; operation writes use `:admin` |
 | Membership administration and catalog/equipment writes | `Scopes.membership()` | `:admin` |
 
-`:member` means an approved member **or** an admin; `:admin` means a position-derived administrator. Use `Scopes.*` helpers, not string literals. Tools that need the caller's own member record (nets, RSVP, attendance, profile) call `approved_member(context)` in `run/2`; an admin without a profile gets an actionable message instead of a crash. If a read tool exposes a more privileged variant through an argument (as `search_members` does with `status`), the context-level gate lives in `run/2` using `context.scopes` and `Scope.admin?/1`, because the registry only checks the tool's single declared scope. Keep that to the minimal case.
+`:member` means an approved member **or** an admin; `:admin` means `Scope.admin?/1` is true, either through the `users.is_admin` flag or through a held position that grants admin. Use `Scopes.*` helpers, not string literals. Tools that need the caller's own member record (nets, RSVP, attendance, profile) call `approved_member(context)` in `run/2`; an admin without a profile gets an actionable message instead of a crash. If a read tool exposes a more privileged variant through an argument (as `search_members` does with `status`), the context-level gate lives in `run/2` using `context.scopes` and `Scope.admin?/1`, because the registry only checks the tool's single declared scope. Keep that to the minimal case.
 
 ### 4. Set annotation hints
 

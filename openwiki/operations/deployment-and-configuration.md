@@ -1,11 +1,11 @@
 ---
 type: operations guide
 title: Deployment and Configuration
-description: How the stage instance is provisioned on a DigitalOcean droplet with managed PostgreSQL and a Spaces bucket, delivered by a manual git push to a bare repo whose post-receive hook runs deploy/do/deploy.sh (build release, migrate, restart app.service), served through a Cloudflare Tunnel, configured through env vars in config/runtime.exs and /etc/mc-emcomm/app.env, and operated (first admin, 2FA reset, DB password rotation, MCP enablement).
+description: How the stage instance is provisioned on a DigitalOcean droplet with managed PostgreSQL and a Spaces bucket, delivered by a manual git push to a bare repo whose post-receive hook runs deploy/do/deploy.sh (build release, migrate, restart app.service), served through a Cloudflare Tunnel, configured through env vars in config/runtime.exs and /etc/mc-emcomm/app.env, and operated (first admin, 2FA reset, DB password rotation, MCP token revocation).
 tags: [deployment, digitalocean, managed-postgres, spaces, systemd, cloudflare-tunnel, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs

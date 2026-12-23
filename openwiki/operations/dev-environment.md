@@ -1,11 +1,11 @@
 ---
 type: operations guide
-title: Local and Cloud Dev Environment
+title: Local Dev Environment
 description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync), and what the dev-only dev/ Mix tasks are.
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -27,13 +27,15 @@ sources:
     resource: repo://dev/mix/tasks/podman.up.ex
   - id: openwiki-source-59359380d2ba9c2c0874cdca
     resource: repo://dev/mix/tasks/sync.ex
+  - id: openwiki-source-c440261b7012131fce595b92
+    resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-72b5d686f860ea86c8592080
     resource: repo://mise.toml
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-dd5be40e8a7ee0b8660334b5
     resource: repo://priv/repo/seeds.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Local Dev Environment
@@ -72,7 +74,7 @@ If a host Postgres already holds 5432, run the container on another port by hand
 
 - Repo: user/password `postgres`, host `localhost`, database `mc_emcomm_dev`, pool size 10.
 - Endpoint: binds loopback `127.0.0.1` only, code reloader and debug errors on, `check_origin: false`, esbuild and tailwind watchers.
-- `dev_routes: true` enables the LiveDashboard (`/dev/dashboard`, login required) and mailbox preview (`/dev/mailbox`). The mailer uses `Swoosh.Adapters.Local`, so no email leaves the machine.
+- `dev_routes: true` enables the mailbox preview (`/dev/mailbox`). LiveDashboard (`/dev/dashboard`) does not depend on it: it is mounted in every environment and requires an administrator login, such as the seeded admin. The mailer uses `Swoosh.Adapters.Local`, so no email leaves the machine.
 - Storage: `s3_bucket` comes from `BUCKET_NAME` (default `mc-emcomm-dev`). Upload presigning raises unless `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set; without `AWS_ENDPOINT_URL_S3` the URLs point at AWS. Browsing everything else works without any of them.
 
 S3Mock covers the presigned POST, GET, and DELETE operations the app uses with path-style URLs. It does not validate signatures and does not enforce POST policy conditions, so an upload over the `content-length-range` cap is accepted locally where a real S3 bucket (DigitalOcean Spaces on stage) would reject it with 400. Tests never reach storage: `McEmcomm.Storage` dispatches to `McEmcomm.StorageMock` in test.

@@ -5,7 +5,7 @@ description: End-to-end trace of how a visitor registers, confirms their email t
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -47,7 +47,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-a181d4cb6e2d594e0edc387f
     resource: repo://test/mc_emcomm/account_merge_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Workflow: Registration to Approved Member
@@ -186,7 +186,7 @@ A membership can later change through an account merge, or end when an admin dea
 - Activity moves to the survivor's profile: attendance, RSVPs, and tactical call signs (only where the survivor has no row for that operation), plus sightings, net check-ins, and nets started or controlled by the other profile.
 - The survivor inherits standing: if the other profile is `approved` and the survivor's is not, the survivor becomes `approved` with a `membership_audit` row ("Merged with …"); the other profile's positions move across only if the surviving profile ends up approved, otherwise they are vacated. The admin flag is inherited too.
 - Everything the other user authored is re-pointed to the survivor: `membership_audit.actor_user_id`, `Operation.created_by_id`, attachment uploader, `Sighting.user_id`, and the email addresses. Because sightings now record the scanning **user** as well as the member, a merge must update both the member link (activity move) and `sightings.user_id`.
-- The other account is deactivated: sessions, login tokens, recovery codes, and OAuth tokens and codes are deleted, and its member profile is set `inactive` with an audit row ("Merged into …") unless already inactive. Files for training records the survivor replaces are deleted from storage only after the transaction commits.
+- The other account is deactivated: sessions, login tokens, recovery codes, and OAuth tokens and codes are deleted, and its member profile is set `inactive` with an audit row ("Merged into …") unless already inactive. Files for training records the survivor replaces, and the training files left on the retired profile, are deleted from storage only after the transaction commits.
 
 The other account's row is kept so audit rows keep resolving; a deactivated account cannot use a held session or login link.
 
@@ -199,7 +199,7 @@ See [Privacy and Retention](../operations/privacy-and-retention.md) for retentio
 ## Operational notes and gotchas
 
 - All three membership emails and the confirmation mail are plain text, sent via `McEmcomm.Mailer` from the `:mail_from` config value. In dev the Swoosh local mailbox is mounted at `/dev/mailbox`.
-- Delivery tasks use `{:ok, _} = …` matches inside supervised tasks, so a delivery error crashes only that task, never the request.
+- Membership mail is delivered in supervised tasks. A returned delivery error is logged by user id (`Members.log_delivery_failure/3`) and is not retried; it neither crashes the task nor reaches the request.
 - A pending member who never confirms still shows in the admin queue; there is no automatic expiry in this flow.
 - Who hears about signups is data, not code: it follows the `notify_on_new_member` flag on positions, so change the flag rather than the notifier.
 
@@ -208,4 +208,4 @@ See [Privacy and Retention](../operations/privacy-and-retention.md) for retentio
 - `test/mc_emcomm/members_test.exs`: transition legality, reasons, audit rows, approval email on first approval and reactivation but not rejection, position vacating on leaving approved, invitation cases (new, pending, duplicate, rollback on duplicate call sign), and recipient resolution for the new-member notice (each holder once, excludes non-approved holders, no-ops).
 - `test/mc_emcomm/account_merge_test.exs`: plan items and defaults, adoption of a lone profile, two-factor blocking, token refusal, chosen-item copying, training replacement with file purge, activity moves, standing and position inheritance with audit, and re-pointing of authored records including `sightings.user_id`.
 - `test/mc_emcomm/member_foreign_keys_test.exs`: what the schema does if a member row is deleted directly: de-linked sightings and check-ins, vacated net control, and refusal for a member who started a net.
-- `test/mc_emcomm_web/live/user_live/registration_test.exs`: registration creates an account without logging in, emails flagged position holders, and rejects duplicate emails.
+- `test/mc_emcomm_web/live/user_live/registration_test.exs`: registration creates an account without logging in, emails flagged position holders, answers an already registered address exactly like a new one (its holder only gets a login link), and drops a call sign another member holds instead of reporting it.

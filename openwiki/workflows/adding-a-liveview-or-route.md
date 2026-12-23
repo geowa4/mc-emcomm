@@ -4,8 +4,8 @@ title: Adding a LiveView or Route
 description: Step-by-step guide to adding a LiveView or controller route in McEmcommWeb - choosing the pipeline and live_session, on_mount gating, stable element IDs, accessibility rules, SEO and robots handling, safe event-param handling, and the tests each gate needs.
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -39,7 +39,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-e1f395dcb87108643e23efba
     resource: repo://test/mc_emcomm_web/seo_metadata_test.exs
-generated: { by: "openwiki/0.9.0", at: "2026-12-07T17:44:06.843Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Adding a LiveView or Route
@@ -63,9 +63,9 @@ Every browser-facing LiveView lives in exactly one `live_session` inside a `scop
 | QR-scan target that records a visit by a logged-in account | `/a/:public_id/s` | `:browser`, `:sighting` (noindex header, `require_authenticated_user`, `RecordSighting`) | `:sighting`: `UserAuth :require_authenticated`, then `ActiveNet` |
 | Approved members and admins | `/app` | `:browser`, `:require_authenticated_user` | `:member`: `MemberAuth :require_member`, then `ActiveNet` |
 | Admins only | `/admin` | `:browser`, `:require_authenticated_user` | `:admin`: `MemberAuth :require_admin`, then `ActiveNet` |
-| Any logged-in user (account settings) | `/users/settings...` | `:browser`, `:require_authenticated_user` | `:require_authenticated_user`: `UserAuth :require_authenticated` |
-| Login, registration, and other pre-auth flows | `/users/...` | `:browser` | `:current_user`: `UserAuth :mount_current_scope` |
-| OAuth consent screen | `/oauth/authorize` | `:browser`, `:require_authenticated_user` | `:oauth_consent`: `UserAuth :require_authenticated` |
+| Any logged-in user (account settings) | `/users/settings...` | `:browser`, `:require_authenticated_user` | `:require_authenticated_user`: `UserAuth :require_authenticated`, then `ActiveNet` |
+| Login, registration, and other pre-auth flows | `/users/...` | `:browser` | `:current_user`: `UserAuth :mount_current_scope`, then `ActiveNet` |
+| OAuth consent screen | `/oauth/authorize` | `:browser`, `:require_authenticated_user` | `:oauth_consent`: `UserAuth :require_authenticated`, then `ActiveNet` |
 
 Rules that follow from the router:
 

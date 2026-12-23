@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c83adfa82947dec6c693c0d05e52a500f4aa3e7f9a753eb0e9ba8219821b8997",
+  "pageVersion": "sha256:ce6b0f628ef650df0efd5717f2486e983a3c97378363b6635e5c549235d85674",
   "claims": [
     {
       "id": "claim_c58dbdc83f374f8a9ded14bda1acff37",
@@ -379,10 +379,20 @@
           "version": "repo-lines-v1:sha256:0c0b65795a3a911bac4877afc4379ccbf15d5e9d2e54fbf6dbdacb4bad39852e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NzI5ZjAxYTNhZWYxZjFmOTkyYTVlYjBhNGU2N2QwMGFmZWFjZjJkYmY1MWFjODU2YjQ4Y2Q5N2U3MTM3MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzYzc4N2ZjZGI1NTYwNTY5YjMyYzAwNmQ5OTI0MDIzNTg2ZTdiMmEzYjdhNjdjMDM4YTViZDA3ZmRhNzU2NTMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_b114f3f130874688b7c13894371a71b7",
+      "statement": "McEmcomm.Release.promote_admin/1 approves the account's member profile before setting the admin flag and returns {:error, :no_profile} for an account without one, so release tooling does not create administrators without a member profile.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/release.ex#L29-L68",
+          "version": "repo-lines-v1:sha256:8e48f5c3234f9c6d6c1f1c7b8fd7e91a4ada718168f3734d156fbb63da1bc511:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyYmVmOGE2NDAxMDUxYzA2YjgzZWY4MjBkNzNhMzQyMzQ0Y2M0MGZiMTUzNzUxNmNmY2NiMDQ0N2FlOGZmZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc1NDg3NDliODdiOTM0M2JiMWYyZTkzOWY0MzRlYTc4ZjA4NWUxNjE3NzJhZDMxNTU5YmFlYWRkZTM3YzdjNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0ZDAyOTYyODlhOGY3ODM1NTk5YmQwMTYyZThhOWIxZTA1YTIwODA5OTJjNmEwMzA3NDlhNzhiOWQ5ODM2M2IifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-22T23:34:12.152Z"
+    "at": "2026-12-23T00:08:38.420Z"
   }
 }

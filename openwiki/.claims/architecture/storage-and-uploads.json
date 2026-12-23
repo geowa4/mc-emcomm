@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1a8e3456e817cf5f11db4139be5d62adbc5d965904be35aa7f1e7cf4903e0aeb",
+  "pageVersion": "sha256:60477771b921fa40f0c7185221f24e38fb5a9d38cd1ac73e7af703026c953d1b",
   "claims": [
     {
       "id": "claim_590d78827f2f4b69bc7b4e871f8db35e",
@@ -146,11 +146,19 @@
     },
     {
       "id": "claim_e345bb664ca24430b822b494813fafe9",
-      "statement": "Objects are deleted when a course or certification record is removed, its course or certification deleted, or its file replaced (Storage.delete_unreferenced), and after a committed account merge (AccountMerge purges the collected keys post-transaction); deleting an operation attachment removes only the database row and does not delete the object.",
+      "statement": "Objects are deleted when a course or certification record is removed, its course or certification deleted, or its file replaced (Storage.delete_unreferenced), and after a committed account merge (AccountMerge purges the files of replaced records and those left on the retired profile post-transaction); deleting an operation attachment removes only the database row and does not delete the object.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/account_merge.ex#L124-L146",
-          "version": "repo-lines-v1:sha256:1fbbf229e85299bf48743369c398d05c8bb6b80f6ef7761a93dbacfd790f58ba:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxZjI5NzE1OTczMTYyY2NhNDRiYjkwZDZlZTRjMDgwMTE4NTYwOGZmNWRkZDRmNzczZTM1MGJiYjBhNmExMTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhMmU4NDAxNzBmNTQ3NGNiNTk0OGNjMjEzNWNiMDJiOGVjNTliOWQxOTU5ZDVjOWUwMGEwMGE4MWQ5YmEzODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1NWI0MTdkM2QzMDVkNTEzYzM2Y2Y4MWU2ZDdmMWJhMzVjNzY2ODlhYzdmZjFiZTJhMjU1Y2E3OGI1YjViNTMifQ"
+          "resource": "repo://lib/mc_emcomm/account_merge.ex#L131-L147",
+          "version": "repo-lines-v1:sha256:6682e0c0535f67234bed14a28188fe73e49902165d9221c1f22334236c0f7541:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MWMwZTMzMTkzYWViMGU5OTk2MTA3ODgzZjZiOTdjOGMzNzVkODY5NzcxNTI0ZGIyZjI4OWU4YTY4MzE5YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlOTRiMWJmYmFhYzE3MWExMDI5Mjk2ZWRhZWU2NTUwMTA0YmM1NjMxODc1NzhiODMzMDZlZjI4Y2M0NjFkZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMjBjNGI5ZGU4ZTEyNjhkMTQxMDIzNmJkYjYzNDlmODFmY2M1NDY0OWE3OTY4NmM1ZjRlNDMzNDZiZDE3YTYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/account_merge.ex#L209-L252",
+          "version": "repo-lines-v1:sha256:761f21ac280758dfb1ea12eff23113a3e2f0e656d4ea3396a465825d63d274e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZTk1NmVkYjNjMDJhZjFkNDJlZDkwNTdkNmUwZjU2Mjc4YjI0MDZlZDYwZDEwY2JjNjYwOGVhZTU2ZGY1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNzZjMWQxZjk3ODVlNTU2MGQwYmI1Zjc5YzJlOTc5OTk3YjcwY2RlZDFmM2I2OGVlYjBjZDE5MTBhZTIyN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZjRhNjA2NzhjMzA2ZGMzOWNmZTUyY2M4ZjFjYjI5ZmIzNzE0N2QzZmE1YjI3YjA2MjE1NGIzNGNjNzA2MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NTliMjJiODQyMzM4OTg2NjMwNDIwNGM2NWEwOTQ2NjI0NzBmYjc4ZmQ2YmNhN2ZiNjU3OTg3ZjUwNjM5NDcifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/account_merge.ex#L332-L358",
+          "version": "repo-lines-v1:sha256:3cbf575c9b271b39be52153f12fa874d623fc9e3036a9695ea8853607b8411cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZjhmMGYwY2UzOTZlNzdhMDRhOGJjYTk4ZjI3MWJjYTE3MThiOTcyYzM4NTNkNmFjZmRmNGZkOTk2YjhkZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMmU1Zjk4ZThjNDY5ZGZkZjg4NjVmNjUzYTQzOGQxYTlkZTNlMWQyYzgyM2RhN2U0YTdhOTJmZmE2ODA3ZDkifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/certifications.ex#L47-L89",
@@ -168,15 +176,19 @@
     },
     {
       "id": "claim_2d72f79bb38b4addba44833f8ef1f311",
-      "statement": "The Content-Security-Policy plug derives the bucket origin from the :storage_url config (mirroring AWS_ENDPOINT_URL_S3) and adds it to img-src and connect-src so browsers can load presigned images and XHR-post uploads; it is omitted when unset, as in dev and test.",
+      "statement": "The Content-Security-Policy plug derives the bucket origin from the :storage_url config (mirroring AWS_ENDPOINT_URL_S3) and adds it to img-src and connect-src so browsers can load presigned images and XHR-post uploads; it is omitted when that variable is unset, but mix dev.server defaults the variable to the local S3Mock, so the origin is present there.",
       "evidence": [
         {
           "resource": "repo://config/runtime.exs#L34-L37",
           "version": "repo-lines-v1:sha256:76f45541eafc8b08e4a2408570901db05cf12215add47c2638f6eecd13f47cac:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODE1NmZhMjE0YjVmMmJmOGI3NTY0ODAxMTRiOGQwZDVmY2VkMDBhM2UyMmVjMDdlN2U0ZjE0YWJiNmNjODIxYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWIzY2YwNzkxYWFlMjE3YzIzNGI4YjRmMDMxZTQzNDVkNzUzNzRmZTY1MjE4NzE3MTJlNWZhZGZjMzRlNTIxOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDMxN2UzOWJmZWI2ZjYyMTlkYTM3NzU4MDcyZTc3ZWUxMzMwNTNhYjBhNWI0YjE5YzAzYzRjYTYxNTE5Zjg3ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTUxNDQ2YmRjNmVlYmRkYTEyMjQxZWQ1MWY2N2VjMTk3ZjY5YmEzMGNiZTcyMGNkMTMxYjg4ODNiZmE5OWY3YiJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/plugs/content_security_policy.ex#L16-L68",
-          "version": "repo-lines-v1:sha256:743c565b411ce41f61222705b93a168b894e73d3cc3cf4104a554d04f8692fb1:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NjUyNTNmNzEyM2JkMmQ0ZmY1NzU2NjcyYWY2NDY3MTEzZDQyOWUwZjhkZjBjYmFmNjhmMGJiZmUwOGY0OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzNTE4OWFhNjk5YjczMmU0MWEwYmU5NDc5YzhmMGJmZmNiOTI5ODYxMjkwMzQwYjNjYjc0ZDg4MjAzOTUyMDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5ZDJhNGRlZWFmNTc4NjVmNjBmZWVkOTBjN2Y5MWI0OWEyZDM1NTk5N2UzOTMwZmMyYmIyNGNhN2YxZTQ0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlNGYyMmI0MTllM2NmYTRhYmYyNTEyZTA0ZDBiYWFjYzcxZTBhZTQzOWM5ZjJjMjA0YWZiY2ZlYzM1ZGZjZTQifQ"
+          "resource": "repo://dev/mix/tasks/dev.server.ex#L31-L60",
+          "version": "repo-lines-v1:sha256:fd2306b71d1fd8326839fb438d2736afe73dc06aec00f4ff51f3d7aa25e4687d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOGZlYjQ2ZWI5MzkwNjExMjA3NDhlOGIzMDAxNmMxMzEwZDAyM2FlODExNzM4NWZjNmFiNTE4YWYzMzIyMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZjFkN2MyM2EyYjkzZGIzNjc5ZjBiNTZlMmNlZjJkMGJmNTY0NzlhN2M2YTJjYmQzZWIyMWVkYzlhNWUyMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/plugs/content_security_policy.ex#L45-L83",
+          "version": "repo-lines-v1:sha256:6b52f7f98b88ca52195e1d58ca6196c5a4d0d65193c71cb2d1865fd505be87c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkzYmIyYzZlMWUxNmJkZDAyZWNhYzlhYTgyNDY1N2ZmNmMzYmE5YTE2MDg2NjJjZTYyYzhiNjg1YjcwOTQ1MDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMmMzMzE0MTRjZTk0ZDQzYTliOTJhZTJlNGVlZmY5NzU1OWE3ODkyNTQwYTIzNGE3NDBkODgwZWZjOWY0YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhM2Q5N2E2NWFlZWJiMzk0ZmZlZTUzODIzZWM3OWZmN2E1MDM0NzhjNzlkMGFlYmExZDhjMWRjNzE0MjkxNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
     },
@@ -337,6 +349,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-22T23:34:12.152Z"
+    "at": "2026-12-23T00:08:38.420Z"
   }
 }

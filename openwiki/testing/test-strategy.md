@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -81,7 +81,7 @@ sources:
     resource: repo://test/support/mocks.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 
@@ -113,7 +113,7 @@ Useful commands (from `CONTRIBUTING.md`): `mix test path/to/test.exs:42` for one
 - **Storage.** `:storage_client` is `McEmcomm.StorageMock` and `s3_bucket` is `"mc-emcomm-test"`, so no code reaches a real bucket.
 - **Background processes switched off.** `:start_retention_scrubber`, `:start_health_probe` and `:start_aprs_client` are all `false`. The comments in the config give the reasons. The health probe's boot-time query races the sandbox mode flip. The APRS-IS client would open a real socket and query outside the sandbox. The retention scrubber is exercised directly through `McEmcomm.Sightings.scrub_before/1`. Tests for the probe and APRS client start their own supervised instance.
 - **Metrics port** is `0`, so the OS picks a free port.
-- **MCP** is enabled with a very large `rate_limit` (100,000) so the suite never trips the limiter. `McEmcommWeb.Plugs.MCPRateLimitTest` lowers it itself.
+- **MCP** (always on, as in every environment) gets a very large `rate_limit` (100,000) so the suite never trips the limiter. `McEmcommWeb.Plugs.MCPRateLimitTest` lowers it itself.
 - **Resend webhook secret** is fixed, so `McEmcomm.ResendHelpers.sign_webhook/3` can produce valid Svix-style signatures.
 - LiveView's expensive runtime checks are on, the plug init mode is `:runtime`, and the logger level is `:warning`.
 

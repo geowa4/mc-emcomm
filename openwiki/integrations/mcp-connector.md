@@ -5,7 +5,7 @@ description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp w
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -65,7 +65,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # MCP Connector and Tool Catalog
@@ -252,7 +252,7 @@ See [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md) for the full recipe
 
 1. Create a module under `lib/mc_emcomm/mcp/tools/` that `use McEmcomm.MCP.Tool`, with schemas from `Schemas` and a `run/2` that calls an existing context function. Add a new context function first if one is missing; do not put business rules in the tool.
 2. Choose `required_scope/0` from `Scopes` and `required_role/0` (`:admin` for admin-only writes). Return `{:error, string | changeset | atom}` for refusals and add a `format_error/1` clause for a new atom.
-3. Append the module to `@tools` in `Registry`. Appending (rather than inserting) keeps existing list order stable for cached clients; document the area in the comment groups there.
+3. Add the module to `@tools` in `Registry`, at the end of the comment group for its area. Never reorder existing entries: the relative order of the tools clients have already cached must stay the same.
 4. Keep `output_schema/0` honest: a result that fails it is converted to an error for the user.
 5. Extend `test/mc_emcomm/mcp/tools_test.exs`.
 

@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -63,7 +63,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -179,6 +179,6 @@ When adding a public page, add its route and also add its path to `@public_paths
 ## Extension points and gotchas
 
 - A new catalog follows the context plus changeset plus admin LiveView pattern. Add an `active` flag and `active_only` filtering if members pick from it.
-- A new member-submitted field must be cast in `member_changeset/2`, never in the verify changeset. Keep verification admin-only.
+- A new member-submitted field must be cast in `member_changeset/2`. Never add `verified` to that cast: if admin verification is built, give it its own admin-only changeset, since none exists today.
 - Deleting a course or certification also deletes every member's record of it and the files those records hold (`Courses.delete_course/1`, `Certifications.delete_certification/1`, via `Storage.delete_unreferenced/3`). Prefer deactivating an entry that members already hold records against; deletion is destructive for member-held evidence.
 - Any new document-serving path must repeat the `members_only` check at action time, as `Resources` does, not rely on what the list rendered.

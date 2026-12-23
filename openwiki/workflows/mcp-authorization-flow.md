@@ -4,8 +4,8 @@ title: "Workflow: Claude Connects to the Connector"
 description: End-to-end trace of how an MCP client such as Claude discovers the /mcp connector from a 401 challenge, registers dynamically, gets user consent, exchanges a PKCE code for audience-bound tokens, rotates refresh tokens, and makes its first authenticated tools/call.
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-23T00:08:38.420Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
@@ -35,11 +35,13 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/scopes.ex
   - id: openwiki-source-2ddd73aab536ce75e9fa9a7f
     resource: repo://lib/mc_emcomm/oauth/tokens.ex
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
   - id: openwiki-source-9eaa85b91d7cf177cac967eb
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -132,13 +134,13 @@ When the access token expires, `/mcp` answers 401 `invalid_token` and the client
 | Expired, unknown, wrong client, or access token | `invalid_grant` |
 | Live token but the user's role now permits no scopes | Family revoked, `invalid_grant` |
 
-Every failure is a 400 `invalid_grant`, which tells the client to restart the full authorization. Because the scopes are recomputed on each rotation, demoting a member narrows their connector's access at the next refresh. `POST /oauth/revoke` (RFC 7009) always answers 200 for an authenticated client: revoking a refresh token takes its whole family, revoking an access token affects only that token, and unknown or foreign tokens are ignored. `Tokens.purge_expired/0` and `AuthorizationCodes.purge_expired/0` delete rows that expired more than a day ago.
+Every failure is a 400 `invalid_grant`, which tells the client to restart the full authorization. Because the scopes are recomputed on each rotation, demoting a member narrows their connector's access at the next refresh. `POST /oauth/revoke` (RFC 7009) always answers 200 for an authenticated client: revoking a refresh token takes its whole family, revoking an access token affects only that token, and unknown or foreign tokens are ignored. `Tokens.purge_expired/0` and `AuthorizationCodes.purge_expired/0` delete rows that expired more than a day ago, but nothing schedules them, so expired rows accumulate until someone calls the functions (see [OAuth Authorization Server](../integrations/oauth-authorization-server.md)).
 
 ## 6. First `tools/call`
 
 The client repeats `POST /mcp` with `Authorization: Bearer <access_token>`. `MCPAuth` hashes the token and calls `Tokens.verify_access/2`, which requires a non-revoked access token, unexpired, whose `audience` equals `MC_EMCOMM_MCP_RESOURCE_URL` byte for byte. The plug then assigns an `McEmcomm.MCP.Context` (the user's live `Accounts.Scope`, the token's scopes, client id, token id) as `:mcp_context`. A refresh token or a token minted for another resource fails here.
 
-`McEmcommWeb.MCP.Transport` then handles the stateless MCP request (`server/discover`, `tools/list`, `tools/call`; details in [MCP Connector](../integrations/mcp-connector.md)). For `tools/call`, `Registry.call/3` runs a fixed pipeline: look the tool up (unknown name is a protocol error), check the tool's `required_scope/0` against the token, then execute the tool, which checks its `required_role/0` (`:member` or `:admin`), validates the arguments against `inputSchema`, runs as the authenticated user, and validates `structuredContent` against `outputSchema`. The scope check has three outcomes:
+`McEmcommWeb.MCP.Transport` then handles the stateless MCP request (`server/discover`, `tools/list`, `tools/call`; details in [MCP Connector](../integrations/mcp-connector.md)). For `tools/call`, `Registry.call/3` runs a fixed pipeline: look the tool up (unknown name is a protocol error), check the tool's `required_scope/0` against the token, check its `required_role/0` (`:member` or `:admin`) against the live account, validate the arguments against `inputSchema`, run the tool as the authenticated user, and validate `structuredContent` against `outputSchema`. The scope check has three outcomes:
 
 - Scope in the token: the pipeline continues, and the live role is checked again by the registry before the tool runs.
 - Scope missing but the live role could hold it (`Scopes.permitted?/2`): the registry returns `{:error, {:insufficient_scope, scope}}` and the transport answers HTTP 403 `insufficient_scope` via `MCPAuth.insufficient_scope/2`, with a `WWW-Authenticate` challenge naming the scope, a step-up signal to re-authorize.
@@ -156,7 +158,7 @@ Each tool declares one scope. The registry's list groups them: net logger, profi
 
 ## Trying it locally with the MCP Inspector
 
-[CONTRIBUTING.md](../../CONTRIBUTING.md) (section "Local testing with the MCP Inspector") walks through running this exact flow. With `mix phx.server` running and the connector on (the default in dev and test), save a catalog entry that points at `http://localhost:4000/mcp` with `"protocolEra": "modern"` (the Inspector's default `legacy` era sends `initialize`, which the server refuses with `-32022`), then run:
+[CONTRIBUTING.md](../../CONTRIBUTING.md) (section "Local testing with the MCP Inspector") walks through running this exact flow. With `mix phx.server` running (the connector is always on), save a catalog entry that points at `http://localhost:4000/mcp` with `"protocolEra": "modern"` (the Inspector's default `legacy` era sends `initialize`, which the server refuses with `-32022`), then run:
 
 ```
 npx @modelcontextprotocol/inspector --catalog mcp-catalog.json --server mc-emcomm
