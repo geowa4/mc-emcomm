@@ -70,7 +70,7 @@ jobs:
 
       - name: Install OpenWiki
         # mermaid + jsdom are optional; they add high-fidelity validation of Mermaid diagrams. Remove if your wiki has none.
-        run: npm install --global openwiki@0.9.0 mermaid@11.16.0 jsdom@29.1.1
+        run: npm install --global openwiki@0.10.1 mermaid@11.16.0 jsdom@29.1.1
 
       - name: Start Claude API federation proxy
         # OpenWiki only accepts a static ANTHROPIC_API_KEY, so a local proxy
