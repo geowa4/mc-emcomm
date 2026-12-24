@@ -5,8 +5,10 @@ description: End-to-end trace of how an MCP client such as Claude discovers the 
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-61814a5e5d63d23d3b866ce8
+    resource: repo://.claude/skills/test-mcp-connector/SKILL.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-38ca375f9331df4d8322eba6
@@ -41,7 +43,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -158,15 +160,14 @@ Each tool declares one scope. The registry's list groups them: net logger, profi
 - Only a bad client or redirect URI ever blocks the redirect; everything else is an OAuth error to a verified URI.
 - Token and revocation endpoints fail closed with uniform errors (`invalid_client` as 401, `invalid_grant` without saying which check failed).
 
-## Trying it locally with the MCP Inspector
+## Trying it locally
 
-[CONTRIBUTING.md](../../CONTRIBUTING.md) (section "Local testing with the MCP Inspector") walks through running this exact flow. With `mix phx.server` running (the connector is always on), save a catalog entry that points at `http://localhost:4000/mcp` with `"protocolEra": "modern"` (the Inspector's default `legacy` era sends `initialize`, which the server refuses with `-32022`), then run:
+The `test-mcp-connector` skill (`.claude/skills/test-mcp-connector/SKILL.md`; see [Agent Skills](agent-skills.md)) has two ways to exercise the connector against a running development server:
 
-```
-npx @modelcontextprotocol/inspector --catalog mcp-catalog.json --server mc-emcomm
-```
+- **Without the flow.** `scripts/mcp.sh login` mints a token for a seeded account through the server with `McEmcomm.OAuth.Tokens.issue/5`, and `call`, `tools` and `inspect` use it. This skips discovery, registration and consent, so it tests tools and the transport and not this workflow.
+- **The whole flow.** The MCP Inspector discovers `/.well-known/oauth-protected-resource`, registers itself via `POST /oauth/register` with a loopback redirect, and sends the browser to `/oauth/authorize`, where a person logs in as a seeded member and approves. Its catalog entry for `http://localhost:4000/mcp` must set `"protocolEra": "modern"`; otherwise the Inspector sends `initialize`, which the server refuses with `-32022`. The CLI mode shares the stored token, and `--stored-auth-only` reuses it without a browser.
 
-The Inspector (Node 22.19.0 or newer) discovers `/.well-known/oauth-protected-resource`, registers itself via `POST /oauth/register` with a loopback redirect, and sends the browser to `/oauth/authorize`. Log in as a seeded member (the seed output prints the admin login) and approve; it then holds an audience-bound token and can call `server/discover`, `tools/list`, and tools. The CLI mode shares the OAuth state file, and `--stored-auth-only` reuses the stored token for scripting. Without the Inspector, you can mint a token from `iex -S mix` with `McEmcomm.OAuth.Tokens.issue/5` and call `/mcp` with `curl`, which skips discovery, registration, and consent.
+The Inspector runs through `npx` and needs a current Node; the version pinned in `mise.toml` works. A separate `iex -S mix` cannot be used to mint a token beside a running server, because both bind the metrics port.
 
 ## Tests that pin the contract
 

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5b2e07ae2178c3a6e7cd492f0fb214acb995c706ae8a4e32150744293ad71307",
+  "claims": [
+    {
+      "id": "claim_9ef92f999a6448d1a20df3f0d745e955",
+      "statement": "Procedures carried out by coding agents live as skills in .claude/skills/<name>/SKILL.md, each also linked from .agents/skills, while CONTRIBUTING.md and DEPLOY.md keep the reference material and point to the skills.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L17-L23",
+          "version": "repo-lines-v1:sha256:e8b9ace79e5026c83fed1afcecba66feb149d1412a7f98eaf2d7e272c2244ff5:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmQ3ZTMxYjgwNzI0Mzg0ZTliYzYzNTIzMDJlZDMzOGI2N2M3OTgyZDgyNTA0YzNjYzE2NGJhYjliMzNiYmI0YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzI4NzBmMDNlYzRjMjA4NmQ4YzJkNDZmNjJkOWVlODRmM2EwMTUxNzM4MDhmZDEyYWMyYjA3NTg1Mzc2ZDFjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzg0ZmZiNmExNjM2ZjAxMzQxMjY2OTQ0NjYzMjNjYTUwYmZlZmEwOWZlOTYzNzZlOWU4ZjUyYmRmOGZkOTZkZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWIxYmM1YmM0YTIzN2Y1NzhlNmFmNGE0MTVkMDY0N2Y5OTEwYjAzYjM2NGUxZTI3YzFmMWRiYWE3NDNkMDNiYSJ9"
+        },
+        {
+          "resource": "repo://CONTRIBUTING.md#L236-L241",
+          "version": "repo-lines-v1:sha256:10a2fc682826d0633eb64b37898eb7ebfcfc96a05b1aad807fe4fdb4ad9691d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDAyZTJiMzIyZGYxOTNjMTM3ZmU1MGVkNDQ2ZWM3NDZkZWFjZjU4OGM5N2IzNzQwMmRhYTM2MmE4YjNiOWVkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY0MmMyZGZhNmZjZTYyNTU0ZjVkNTJjZDJhZGM3MzZiNTNhOGIxNTYwMTljY2Y2MTgyZGZkNzBkMDVlZjJjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxZjhiZjc2OTc4ZTJkNzg4MzgzYTAzYzE3OWMzYWMwYjQ0MWM0ZmYyZTVjODU5MWM5YTM2YjEwZWVjN2QzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk2OWQxZTMzNjBiZjA2YmZlZDNiNDM3NWFlOTZmZjhkNmFkZDViYzBkN2E2MzYzZWMzYTk3YmNlOTk4NjkwNyJ9"
+        },
+        {
+          "resource": "repo://DEPLOY.md#L162-L168",
+          "version": "repo-lines-v1:sha256:77bf925ad3c1009d5a7e2bc69bcf09cb55ed57f308f5793e7e644677901bdd3b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVhNGUzNDk0MjBjYzE1NzE0YjI3NWFmNzM4NjAzYjc3Njc3N2Y4N2RlY2M3NTExYjRjNmJjMjgwMmY4NDMzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQyM2I1ZDE3N2FkZTRlNmZmYzNmODI5OWE3OGYzYTUzMmYwYjhlYThjOTQyN2MwZGJlN2I3ZGNlNGZjMjg2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTcxNWE5Y2RkMmQwNDgyODk5ZjQ0MGMzMjU0NmQ3NDk1YjM4ZmM1NTQ2ZWUzYzY5Nzc4MTBkODdmYjIzYjY1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDYyZDJmMmFmNmQwMGNhNzdkYTgwODkwMTdlMjE3N2NhN2NlZTIyOWRhYjBhOWMzZmRhMTUxYmEwMWM0OWNkZCJ9"
+        },
+        {
+          "resource": "repo://test/project/docs_test.exs#L51-L63",
+          "version": "repo-lines-v1:sha256:059c80898c6685c2e9d2cc167a22be69e22fbe7c1d1f588b716656295eaa56fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZDllNTczZDc1YmY4YjJiZWY5NjMxODQ3MWE5MTRiNDNmNWZlYzUzNjAyZWMzMGJmMTRlODk2YTA4MTQ0YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOTVjOTYxZWM2YmM2YTU4Yzc3YzZlMzE2ODA0YjJjZTNmZTRmNjk0MjlhMGIwNWI4OWY4ZTM3NDA1Y2FlMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MTRkNDA2MDcxNTA3NzdhOGJjYTVkZjljNjI0MDFlODVhM2NmZDBjMzkyNGE5OTUyOTYwZTYwMDQ1ZTI5NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8cece6a96e52404888795f3fc1650126",
+      "statement": "Five skills operate stage: deploy-stage, provision-stage, stage-database, stage-accounts and rotate-stage-secrets, and deploy-stage is the only one that delivers a release.",
+      "evidence": [
+        {
+          "resource": "repo://CONTRIBUTING.md#L236-L241",
+          "version": "repo-lines-v1:sha256:10a2fc682826d0633eb64b37898eb7ebfcfc96a05b1aad807fe4fdb4ad9691d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDAyZTJiMzIyZGYxOTNjMTM3ZmU1MGVkNDQ2ZWM3NDZkZWFjZjU4OGM5N2IzNzQwMmRhYTM2MmE4YjNiOWVkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY0MmMyZGZhNmZjZTYyNTU0ZjVkNTJjZDJhZGM3MzZiNTNhOGIxNTYwMTljY2Y2MTgyZGZkNzBkMDVlZjJjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxZjhiZjc2OTc4ZTJkNzg4MzgzYTAzYzE3OWMzYWMwYjQ0MWM0ZmYyZTVjODU5MWM5YTM2YjEwZWVjN2QzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTk2OWQxZTMzNjBiZjA2YmZlZDNiNDM3NWFlOTZmZjhkNmFkZDViYzBkN2E2MzYzZWMzYTk3YmNlOTk4NjkwNyJ9"
+        },
+        {
+          "resource": "repo://DEPLOY.md#L162-L168",
+          "version": "repo-lines-v1:sha256:77bf925ad3c1009d5a7e2bc69bcf09cb55ed57f308f5793e7e644677901bdd3b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmVhNGUzNDk0MjBjYzE1NzE0YjI3NWFmNzM4NjAzYjc3Njc3N2Y4N2RlY2M3NTExYjRjNmJjMjgwMmY4NDMzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTQyM2I1ZDE3N2FkZTRlNmZmYzNmODI5OWE3OGYzYTUzMmYwYjhlYThjOTQyN2MwZGJlN2I3ZGNlNGZjMjg2YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTcxNWE5Y2RkMmQwNDgyODk5ZjQ0MGMzMjU0NmQ3NDk1YjM4ZmM1NTQ2ZWUzYzY5Nzc4MTBkODdmYjIzYjY1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDYyZDJmMmFmNmQwMGNhNzdkYTgwODkwMTdlMjE3N2NhN2NlZTIyOWRhYjBhOWMzZmRhMTUxYmEwMWM0OWNkZCJ9"
+        },
+        {
+          "resource": "repo://DEPLOY.md#L88-L94",
+          "version": "repo-lines-v1:sha256:031debc0d3977dad3898ba551609dc4a641d9392c5576edb74772c6f9a923eec:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQ1MzI0MmI0ZTUwZmJmMWIyYTJkNjA0MTU3ZGIzMzhjYmZjNTU3NWVmZmI5NDk2M2QyNzMxNTVlYzgzZjc3MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzI3ZGZhMDM1MDVlZDIzNDhmOGYxNWZmM2FjOTI5MGZkNDk0YmRiZjYyOGE3YmM3MzEyZTk2ZDRlYWJhZDc4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWI3ZmI4MGUxZjQ2NjQ0NzgzMjJiYzhiYzkxOTdhYWM2MjBhNDFlNTg3YjhlODJjMDM1MTA3ZjNhMWJjYjA4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZThlZTlhMmNmMTIxOTk3MmU1ODZhOTIyYzQ4MzUxZTdjZWUzZjAxNmM3YzY5MDkwNTdjNDkzMTY2OThmYzliZiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_15f84c3a30f844aaa583e8885ed518bf",
+      "statement": "add-mcp-tool, write-migration and add-liveview refer to the matching OpenWiki workflow pages by path, so moving those pages breaks the skills.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/add-liveview/SKILL.md#L6-L11",
+          "version": "repo-lines-v1:sha256:d76dc1591cd9bc795a589fffe4f77ffdbf13718ef57aca525535b532e600ac35:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2UyZWJlOGU5Yzk5ZTY2M2VkYzc0OGIxMDJiNTRkODAzNWVlYzE2ODdjODRjOTQ1Y2FmYmY4NzVmM2IxYTk0YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODA2NmJiOGVkNWVhODRhYWM0ODUwNGYzYTRmOTgyYTIxNTNmYjdkZDIwN2Q2YWNjY2U0OTViYzIyODU1ZGE4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQwODgxNmY5ZWYyN2YxYmRjNWJjMjk3MjMxMjIyZTMwY2FjMGJhMjUzYzRhNDk0MTBlMGVjZjkzNTFjNDE2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQ4ZTgwYWFlOGYyM2Q2ZmYxMjA1NjI0NTY2ZTg4YzYzNWY2NmQzNjYxZjdiNjA3ZDU2OGI3MjVhMzFiYWRhZCJ9"
+        },
+        {
+          "resource": "repo://.claude/skills/add-mcp-tool/SKILL.md#L6-L10",
+          "version": "repo-lines-v1:sha256:af3746710064b64105a8ee6db26ff4333c8522594de544c9da86f327aee29817:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTFmZDM2NmJmZTY1ZGMyOTBhMWFiYTllOTg4MzliMjEwYmVjMjkzMzk4MTQ1NzcwYTNjMzMwNDczODNmOGY2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU5MjhmNzQwMDk2Y2FmOGRiMjYyMWZjYWQwMmM5NGQ1OWMyNDFjNDRlYmZiMTQwMDQ0NjkzM2IxOTkyMTc3NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzU0OGY5NzhiMjA3MzExZWFjMWI5ZmJkOGUzZTg4ODA5YWE0MDEzMTA2N2M2NGUxMmQ0OTAyNmVjNTE1MGJjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWFmNDZjNzNjMjA4Y2UzMWNkZTZhMzUzOGRlMjlkNjlkYjYxYzA1YzgwMWRmZDVmMWQ0MTQ1NjMyNTdmOTE4NiJ9"
+        },
+        {
+          "resource": "repo://.claude/skills/write-migration/SKILL.md#L6-L14",
+          "version": "repo-lines-v1:sha256:3de2ddf6b452fe5f6dd97be8961688f25902ae6cc210215167957bf59cce9269:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Y0ODY0MDg0MWYyMTNmM2Y5OWU4OWUwZDM4OTIyMzZmZDJlN2E4MWI3ODQ1MmJmYzQwOWE3OGEzNTRlOTJmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTNjZWVhZGQ1ZTI4NjMwN2ZjNDI3OGVjNjM5NGZhN2U0Y2NhY2E5YTI3YmViMjUwYzBkMmYyMzE0ZWQ0MDg5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGVjOTZiMmY4ZmJmMWQ3MjIzMjliMDZiOGM3YWU0ZjdmZjI3YTMxZjAzOGQyYzM5NmM0OTRlMjI3NzdmNmNmYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmVlODI1NTVjZjM3YjJlMThhZGE1MDExMjZkMjUyMDExZTk2MDBiZTFlMTZmNDkyYWEwYmU4ZWUyODVmY2E5MyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_750b2690f7e24a5182daab93008d20a1",
+      "statement": "The stage database scripts default to safe modes: sql.sh is read-only unless given --write, cut-over.sh only checks unless given --apply, and prepare-database.sh --check only proves the admin connection works.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/stage-database/scripts/cut-over.sh#L1-L13",
+          "version": "repo-lines-v1:sha256:490272961c621deaa56f756dd0a74724ec4dded11a182b013c0d453e9c9f1b17:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4Y2Y0MTJjYzVlYWI0OWY3ZDM4MTZmNjcxMDUxNTk5ZjFiNWQyMjc2NzkwNDcyYzk3MGU0NmUzMWQwMjQ3ZTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImViNjJiODczYTM2OTQyNDgwYjFhMmVmMGUyZjI4N2NjYzQ5NmQyYTFkY2Y3OTIyN2EzMTAwMTM4YTRjNGZmZmUifQ"
+        },
+        {
+          "resource": "repo://.claude/skills/stage-database/scripts/prepare-database.sh#L1-L8",
+          "version": "repo-lines-v1:sha256:e737600f830b0225a18d47673d9bac816447c2a827be561a4576339d2a5cbac3:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ5NWZjMDRhODBjOTUyZjQ5Y2U0MTg4NjI3YzUzYjBmYmU4YzQ0MDQxYjk1MmQ1OTJhY2QxZGU5OTg2MTQ2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWVmOWUxNzAyYmZjNWUxOTBjZDhiNmRlNTkxNzZjNTUwNjM4M2I3ODY4YTUzYTkzMDNjYjA5MTM1NTY2MDVhNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjE3ZjhiNzRhZjVkMzU4MTI0YjMwOWE2ZTU5YjdkMGYyY2FkMGI5MmEzNmRjNGQ0MWQ0NTMwZTdiM2M3MGY1ZiJ9"
+        },
+        {
+          "resource": "repo://.claude/skills/stage-database/scripts/sql.sh#L1-L12",
+          "version": "repo-lines-v1:sha256:b1d68e00fde6b4748385f2fcae90343c81dcdace82c99066538fa0f209358bbc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkOTVmYzA0YTgwYzk1MmY0OWNlNDE4ODYyN2M1M2IwZmJlOGM0NDA0MWI5NTJkNTkyYWNkMWRlOTk4NjE0NjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YTJiZWNmZjhhZmIzNGRiMjYwZGFiYzk2OTE1ZmZlY2ZkZTg0ODkyOTU0MWM2MTkzZGU2ZDE2NGMyMWU4ZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzMmJjNGM5YTA4MjM5NGRhYTdmNjRkM2IwZjYwNjM2MzRkYTEyMTM5YzAzYjA3YWMyYzFlYjgwNTFmMTVkYzcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c1dc2b88a2874620ad3f22fdbe1f9404",
+      "statement": "The stage skills require the user's confirmation with the target named before a change, and a request to commit or push is not treated as a request to deploy.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/deploy-stage/SKILL.md#L13-L14",
+          "version": "repo-lines-v1:sha256:7740cf1877d1d1959690a2a71b21a9c3ff6702b8411229eb8e56f630e3627705:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTcyMDE3NTlmZDQwZTEzOTgwY2JmYzI3ZmM4MTdmODAwMGE0ODQ4YjdmYzE2ZDA1YjZmMjI5M2JlNWQ2OTJlYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM2NmViMWNlNjMxMmU5ZDk2MTNjNDM2NzYxZWEwYmYxODk3MzRiODU0NmY3ZmIyYjg5ZWFlM2ViZjI3NzIyMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzE5MjczNmYxYmUyMGQxZTk4NmNlMWQ3ZTBiNWM5N2JlOWVmN2FiZWJjMThiNGE5ZmZlNzhiNzE1NTVmMWYyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGU4ODNkNzhkZDE2YTE1OTFjYzk1YmFlN2Y0NDExZTFlNGFiY2ViMGIyMDE1ZTQxYjFkMGRlZmJmMTkyYWQ5NiJ9"
+        },
+        {
+          "resource": "repo://.claude/skills/deploy-stage/SKILL.md#L41-L42",
+          "version": "repo-lines-v1:sha256:6ee09aaeb2b6d72c7de421ff23b55f898f07d965193d52e3c57b77afa1c09143:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGI3Y2Q4NThjYjA2ZjhmMDhiZTdkNzY5ZjcxMzQyMzQ5YzJkOTRkZTZlNWI3Mzg2YzA3MjViZTFhNGYzNzVlMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM4NzkyYzhmMTM5ZWRkYTE3OGNkYzI5ZjUwYTEwMDNkYTQ2NDE1NmRmM2I0MjEwNDRmMGYxNDUwYzMyMTQwNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2JjMzMzZTQwZGIzY2ZjOTNmZmIwOGViMTlkNjYzMTEzNDNjNjRiZWI5NjlkNWFhODQyZmE0MTliM2M5YzY3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjBjMGYxMGU4NDJhMjVhZTUyYzE2NDllZDQ4YTZlMzY2Zjc4ZTFiY2Q1ZWRmMGRlYTgxOGNjMTVjMzFkZWJlNiJ9"
+        },
+        {
+          "resource": "repo://.claude/skills/stage-accounts/SKILL.md#L12-L14",
+          "version": "repo-lines-v1:sha256:d5cfae534aa37c7e5aedfbe900878bd5dc2f93107b3399bcaf59cbb528105f3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQyN2E2OWE1NWU1YmNkZDllYTgzYzkyNTM3MjA4NjNkODY0ZTJkZWE3NjNjMTc1NjE1Y2ExNzk3NGIxYmM1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Y5NjM2OWY4MDAxYmY0ZTk1ZThkM2I2OWVlZjZlYTk0YTU3MjNlN2M0NjMxMzMxZGFkMWM0Y2Y4NTdiMDJmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzQwOWE5ZDFmNGNmMmQzMDM4ZGZhZmQ4MGUzNjEzZmY5YmYyMTk0ZTVmNDk4NzAwNWZlMWU4MWUyMGNiZTgyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODQ5ZjgxYzIyZDY3ZDE2OTQyYjhlOTAyMDZlMGU1YjEwMzFkZmFiZDRhNDU5ZDk1ZGQ2NGUwNzIwZDk1ZWVkMSJ9"
+        },
+        {
+          "resource": "repo://.claude/skills/stage-database/SKILL.md#L15-L18",
+          "version": "repo-lines-v1:sha256:b23184cd47c4d2a0fd68037bcbbe2e36ae8f63f743d1592ee3b45ef90a3d1459:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUzYzYyNTNlM2M0NGVlNTRiODdkZTI0NGQwMDcwOGYzNGFiNGM4NzNkZmI0MmQ5MmNjYzFjNjdmOWEyZTg2YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDE5NzFjZDRhOWVjNjAwYzIxYWM5YjZlNWFjYjY4MDE4YWUxY2QzMTMzNWUxZDU4MTNjM2JmYjUzYzBmYTkwMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWM1MDI5MTcwNmUyYjAyZDczODAyMTk2ZGQ3ZjAzNzFkOGZmYmE4MmRiMTA3YzJlZTZhMzM3MGUwNDE0YzY2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQ3OWJjYTZjNTkwYmM2NGNhOWQ1YjlkYzA2NGQwZmJkMjE0OWEwOGE1ZDUwMzlkMDUzOWZiODM4MWZmZTYyOSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_eb065634ef8646e8af3e65b2ab6cc21e",
+      "statement": "Before a two-factor reset on stage, the user must state that they confirmed the member's identity outside the channel the request came in.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/stage-accounts/SKILL.md#L114-L128",
+          "version": "repo-lines-v1:sha256:32100109c4f7d22aef4d95fe9cc75532228b0576640590ccd2d8cece80a0df8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0OTZmNTc0ZDk0NzllOTE0Njk5ZjA0ZTYyOTNlZTlkMmY5NTI0YjA2ZGI4ZTMwZGRkZmQ5YjNhNjhiZTY5YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OTFmYWNmZTgzOGI5OGI2NzU2YzVkODhmYTUyMGRhYzgwMmU5NzIwM2U4ODBkYTAxNDI4MmNjNDA1ZTNiYjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZDNhZDg3ODIzNGY4ZDYzNDU3MDNkYmM5ZjAyN2U1NWQ5NGFhN2YxNWM2YTc5ZWE3Mzg5MDgxNDJkOTIwNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMTU5OGYyN2MyODRhMGNkZWQ1M2I4MWQ4MmQ3OGQwZjk3OGExNjFmYThlMTJiY2M0ZjcwODY1MGE5YTk4OGYifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T18:08:48.884Z"
+  }
+}

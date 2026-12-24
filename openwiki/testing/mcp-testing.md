@@ -4,9 +4,11 @@ title: Testing the MCP and OAuth Layer
 description: How the MCP connector and its OAuth server are tested - the layered suites, the MCPHelpers and OAuthFixtures helpers, transport and header rules, PKCE, refresh rotation and reuse cases, per-tool role and scope denial sweeps, and the rate limiter and telemetry tests.
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-61814a5e5d63d23d3b866ce8
+    resource: repo://.claude/skills/test-mcp-connector/SKILL.md
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
   - id: openwiki-source-67afb5ab36621375b4149af7
@@ -49,7 +51,7 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -133,6 +135,7 @@ The setup issues one pair for client `"c1"` and the tests assert:
 - Another client, an access token, or an expired token cannot refresh.
 - Scopes are **re-intersected with the live role on refresh**: after an admin moves the member to `:inactive`, refresh fails with `:invalid_grant`.
 - `revoke/2`: an access token is revoked alone, a refresh token takes its family; a different client's token or an unknown token is silently ignored (`:ok`). The endpoint answers 200 regardless, except an unknown `client_id` is 401.
+- `revoke_user/1`: after a refresh, revoking the user also takes the new pair, and it counts only families that are still live (1, then 0). `test/mc_emcomm/release_test.exs` covers the operator wrapper `Release.revoke_connector_tokens/1`: every client of that member is cut off, other members stay connected, a second run reports 0, and an unknown email returns `{:error, :not_found}`.
 
 ## Per-tool authorization and denial tests
 
@@ -183,6 +186,10 @@ When adding a tool, the sweeps pick it up automatically; add a focused describe 
 - `prom_ex_mcp_plugin_test.exs` asserts that `McEmcomm.PromEx.MCPPlugin.event_metrics/1` declares exactly five metrics (request count and duration, tool call count and duration, OAuth operation count), all on `[:mc_emcomm, :mcp, ...]` events with list tags, and that the plugin is registered in `McEmcomm.PromEx.plugins/0`. The test does not fire events or check label values, so changing event names or tags in the transport, Registry (`:telemetry.span` on `[:mc_emcomm, :mcp, :tool]`) or OAuth code needs its own manual check.
 - `telemetry_test.exs` checks that every `McEmcommWeb.Telemetry.metrics/0` entry is a valid `Telemetry.Metrics` struct with an event name and tags, and that repo metrics use the configured telemetry prefix.
 - For the dashboards and exporter see [Observability and Health](../operations/observability-and-health.md).
+
+## Trying the connector by hand
+
+ExUnit holds the behaviour that must stay true. To see a real answer from a running development server, use the `test-mcp-connector` skill (`.claude/skills/test-mcp-connector/SKILL.md`). Its `scripts/mcp.sh` mints a token for a seeded account through the server, keeps it in a private file without printing it, and offers `login`, `tools`, `call`, `inspect` and `logout`. The skill also has a net smoke test, a table of what each HTTP and JSON-RPC error means, and the browser sign-in with the MCP Inspector. End every net it starts and log out afterwards.
 
 ## Writing new tests: practical rules
 

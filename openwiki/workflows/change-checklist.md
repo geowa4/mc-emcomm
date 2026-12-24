@@ -1,12 +1,14 @@
 ---
 type: workflow
 title: "Making a Change: Checklist"
-description: End-to-end checklist for an agent or contributor changing this repository. It covers reproducing with the narrowest test, following conventions, running mix precommit, what a new dependency must satisfy, the precommit vs prepush vs CI differences, the CLAUDE.md/GEMINI.md bridge check, commit rules, and which docs to keep in sync.
+description: End-to-end checklist for an agent or contributor changing this repository. It covers reproducing with the narrowest test, following conventions, running mix precommit, what a new dependency must satisfy, the precommit vs prepush vs CI differences, the CLAUDE.md bridge check, commit rules, and which docs to keep in sync.
 tags: [workflow, checklist, precommit, prepush, ci, dependencies, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-e861243df8e6d1148ae35cb0
+    resource: repo://.claude/skills/deploy-stage/SKILL.md
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
   - id: openwiki-source-baf30c604828cfde90a8ab63
@@ -35,7 +37,7 @@ sources:
     resource: repo://test/project/docs_test.exs
   - id: openwiki-source-52ab31bc2ae057623128b58f
     resource: repo://test/project/pipeline_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Making a Change: Checklist
@@ -70,8 +72,9 @@ flowchart TD
   - Programmatically set fields such as `user_id` stay out of `cast/3` (`MC0003`).
   - Login is required at confirmation, TOTP is verified only in `UserSessionController.verify_two_factor/2`, and the account-merge protections stay (`SPEC.md` §24, §29, and their tests).
 - Deciding from a row's state and then writing? Do both under a lock on that row, and test it with `McEmcomm.RaceCase`.
-- Schema or migration change? Stop and follow [Database Migrations](database-migrations.md). Old and new code share the database during a deploy (the stage `deploy.sh` migrates before it restarts the running release), which makes expand-contract mandatory.
+- Schema or migration change? Stop and follow [Database Migrations](database-migrations.md). Old and new code share the database during a deploy (the stage `deploy.sh` migrates before it restarts the running release), which makes expand-contract mandatory. The `write-migration` skill is the procedure.
 - New page or route? Follow [Adding a LiveView or Route](adding-a-liveview-or-route.md).
+- Is there a skill for it? `.claude/skills/` holds the procedures for stage and for common development tasks; see [Agent Skills](agent-skills.md).
 
 ## 2. Reproduce with the narrowest test
 
@@ -131,7 +134,7 @@ There are three layers, each a superset of the previous. Do not treat a green `p
 |---|---|---|
 | `.githooks/pre-commit` | `git commit`, if hooks enabled | `mix format --check-formatted` and `mix credo --strict` only. No compile and no tests |
 | `mix precommit` | Run by hand when done | format check, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `test` |
-| `mix prepush` (`prepush.ci`) | `.githooks/pre-push`, or by hand | `deps.get`, `audit`, format check, unused-deps check, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, CLAUDE.md/GEMINI.md bridge check, `test --cover`, dialyzer (in `MIX_ENV=dev`) |
+| `mix prepush` (`prepush.ci`) | `.githooks/pre-push`, or by hand | `deps.get`, `audit`, format check, unused-deps check, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, CLAUDE.md bridge check, `test --cover`, dialyzer (in `MIX_ENV=dev`) |
 | CI `test` job | push to `main` or `trunk`, and every pull request | The same list as `prepush.ci`, up to `test --cover`, on Ubuntu with a `postgis/postgis:18-3.7` service |
 | CI `dialyzer` job | same triggers | `mix dialyzer --format github` in `MIX_ENV=dev` with PLTs cached under `priv/plts` |
 
@@ -141,18 +144,18 @@ Key differences:
 - `precommit` runs tests but skips the audits, sobelow, the bridge check, coverage enforcement and dialyzer. `prepush` adds them, so it is the full local CI mirror.
 - The `prepush` entry point re-executes `prepush.ci` under `ulimit -n 10240` when the shell's open-file limit is lower. macOS defaults to 256 and the combined run would fail with `:emfile`. Run `mix prepush`, never `mix prepush.ci` directly.
 - `prepush.ci` mirrors `.github/workflows/ci.yml`, and `test/project/pipeline_test.exs` fails when a CI step is missing from it. Edit both together. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md) for the workflow, the deployment lint and coverage configuration.
-- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a `deploy*.yml` workflow that triggers on `push`, `workflow_run` or `schedule`: `test/deploy_workflow_test.exs` fails on it. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `.github/workflows/ci.yml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together (`pipeline_test.exs`).
+- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only by a deliberate `deploy/do/git-push.sh HOST`, which the `deploy-stage` skill runs when the user asks for a deploy (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a `deploy*.yml` workflow that triggers on `push`, `workflow_run` or `schedule`: `test/deploy_workflow_test.exs` fails on it. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `.github/workflows/ci.yml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together (`pipeline_test.exs`).
 
-## 7. The CLAUDE.md / GEMINI.md bridge check
+## 7. The CLAUDE.md bridge check
 
-`CLAUDE.md` and `GEMINI.md` are bridge files for agents that load their own named file. Each must contain a line that is exactly `@AGENTS.md`, which makes the agent pull in `AGENTS.md`. `CLAUDE.md` currently contains just that line.
+`CLAUDE.md` is a bridge file for Claude Code, which loads it by name. It must contain a line that is exactly `@AGENTS.md`, which makes the agent pull in `AGENTS.md`, and it currently contains just that line. There is no bridge for other agents: the former `GEMINI.md` was removed.
 
 The guard exists in two forms that should agree:
 
-- CI step "Verify CLAUDE.md and GEMINI.md bridges": `grep -qxF '@AGENTS.md' CLAUDE.md && grep -qxF '@AGENTS.md' GEMINI.md`.
-- `check_agents_md_bridges/1` in `mix.exs` (part of `prepush.ci`), which reads each file, splits on newlines and raises `"<file> is missing the `@AGENTS.md` bridge line"` if the exact line is absent.
+- CI step "Verify CLAUDE.md bridge": `grep -qxF '@AGENTS.md' CLAUDE.md`.
+- `check_agents_md_bridge/1` in `mix.exs` (part of `prepush.ci`), which reads the file, splits on newlines and raises ``CLAUDE.md is missing the `@AGENTS.md` bridge line`` if the exact line is absent.
 
-Consequences: `precommit` does not check this. Never put agent instructions into `CLAUDE.md` or `GEMINI.md`, because `AGENTS.md` is the single source. Do not rename or delete either file, and keep `@AGENTS.md` alone on its own line. Because the match is whole-line, indenting it or appending text breaks the check.
+Consequences: `precommit` does not check this. Never put agent instructions into `CLAUDE.md`, because `AGENTS.md` is the single source. Do not rename or delete the file, and keep `@AGENTS.md` alone on its own line. Because the match is whole-line, indenting it or appending text breaks the check.
 
 ## 8. Keep docs in sync
 
@@ -163,10 +166,12 @@ Consequences: `precommit` does not check this. Never put agent instructions into
 | Who may reach a route, or an MCP tool's scope or role | The list in `route_policy_test.exs` or `tool_catalog_test.exs` |
 | An always-on agent rule (a "never do X") | A Credo check or a contract test. Only a decision that no check can express goes in `AGENTS.md`, above the OpenWiki block |
 | The CI workflow | `.github/workflows/ci.yml` **and** `prepush.ci` in `mix.exs`, plus the `precommit`/`prepush` mentions in `AGENTS.md` and `CONTRIBUTING.md` if the gate's meaning changes |
-| Stage deploy on DigitalOcean (`deploy/do/`), first-admin promotion, 2FA reset, DB credential rotation, backups | `DEPLOY.md` (operator runbook) and the matching `McEmcomm.Release` function |
+| A procedure on stage or in development (deploying, provisioning, database work, accounts, secrets, running the app) | The skill in `.claude/skills/` that owns it, and its script. `DEPLOY.md` and `CONTRIBUTING.md` hold only the reference and a pointer |
+| Stage resources, file locations, units or variables | `DEPLOY.md` |
+| A new operator command in `McEmcomm.Release` | The `stage-accounts` skill, or the skill whose task it serves |
 | User-facing description | `README.md` |
 
-`AGENTS.md` and `CONTRIBUTING.md` split responsibility. The former is a short pointer, loaded into every agent session. The latter holds the how-to. Do not duplicate detail between them. Cite by section instead.
+`AGENTS.md` and `CONTRIBUTING.md` split responsibility. The former is a short pointer, loaded into every agent session. The latter holds the reference, and procedures are skills. Do not duplicate detail between them. Cite by section instead.
 
 The generated `openwiki/` pages are not hand-edited. Source and docs are updated, and the wiki is regenerated.
 
@@ -185,7 +190,7 @@ The generated `openwiki/` pages are not hand-edited. Source and docs are updated
 5. `mix precommit` is clean.
 6. `mix prepush` is clean, or at minimum you accept the audit, sobelow, coverage and dialyzer risk.
 7. `SPEC.md`, `CONTRIBUTING.md` and other docs from the table above are updated.
-8. `CLAUDE.md` and `GEMINI.md` still each contain the exact line `@AGENTS.md`.
+8. `CLAUDE.md` still contains the exact line `@AGENTS.md`.
 9. No secrets, build output or unrelated files are staged. The commit message is imperative and focused.
 
 ## Related pages

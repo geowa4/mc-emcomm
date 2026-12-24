@@ -5,7 +5,7 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the re
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:30:12.686Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -45,7 +45,7 @@ sources:
     resource: repo://tools/openwiki/package-lock.json
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "claude-code", at: "2026-12-24T17:30:12.686Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # CI and Deployment Guards
@@ -89,7 +89,7 @@ Steps run in this order, and any failure fails the job:
 | `mix compile --warnings-as-errors` | Zero compiler warnings |
 | `mix credo --strict` | Static style/design analysis |
 | `mix sobelow --config` | Phoenix security analysis; accepted findings live in `.sobelow-conf` |
-| bridge check (`grep -qxF '@AGENTS.md'` on `CLAUDE.md` and `GEMINI.md`) | Each agent-instruction file contains a line that is exactly `@AGENTS.md` |
+| "Verify CLAUDE.md bridge" (`grep -qxF '@AGENTS.md' CLAUDE.md`) | `CLAUDE.md` contains a line that is exactly `@AGENTS.md` |
 | `mix test --cover` | Test suite plus the coverage threshold |
 
 ### `dialyzer` job
@@ -121,7 +121,7 @@ The `audit` alias is plain `["hex.audit", "deps.audit"]`: no advisory is acknowl
 `cli/0` in `mix.exs` sets `preferred_envs` so `precommit`, `prepush` and `prepush.ci` run in `:test`.
 
 - **`mix precommit`** is the five-step fast subset: `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `test`.
-- **`mix prepush.ci`** is the full CI mirror: `deps.get`, `audit`, format, unlock check, compile, credo, `sobelow --config`, the `@AGENTS.md` bridge check (a Mix function that raises when `CLAUDE.md` or `GEMINI.md` lacks the line), `test --cover`, and finally dialyzer.
+- **`mix prepush.ci`** is the full CI mirror: `deps.get`, `audit`, format, unlock check, compile, credo, `sobelow --config`, the `@AGENTS.md` bridge check (a Mix function, `check_agents_md_bridge/1`, that raises when `CLAUDE.md` lacks the line), `test --cover`, and finally dialyzer.
 - **`mix prepush`** is the entry point to use. It checks `ulimit -n` and, if the soft limit is below 10,240, re-runs `prepush.ci` via `sh -c "ulimit -n 10240; exec mix prepush.ci"`. macOS defaults to 256, and the combined run exhausts that with `:emfile`. The re-exec targets `prepush.ci`, not `prepush`, so a shell whose hard cap blocks the raise still runs once and does not recurse.
 - Because the main run is in `:test`, the dialyzer step shells out with `MIX_ENV=dev` to match the CI job and its PLTs.
 
@@ -140,7 +140,7 @@ Both use `set -e`, so the first failing command aborts the commit or push.
 
 ## Deployment guard (`test/deploy_workflow_test.exs`)
 
-There is no deploy workflow in `.github/workflows/`. The Fly.io deployment was removed and the stage runs on a DigitalOcean droplet that an operator deploys by hand (`DEPLOY.md`). `test/deploy_workflow_test.exs` is a repository lint rather than a unit test, run as part of `mix test`, with a single check:
+There is no deploy workflow in `.github/workflows/`. The Fly.io deployment was removed and the stage runs on a DigitalOcean droplet that is deployed by hand with the `deploy-stage` skill (see [Agent Skills](../workflows/agent-skills.md)). `test/deploy_workflow_test.exs` is a repository lint rather than a unit test, run as part of `mix test`, with a single check:
 
 - **No automatic deploys.** Any workflow whose file name matches `deploy*.yml` must not list `push`, `workflow_run`, or `schedule` as a trigger under its `on:` block. A future deploy workflow may therefore only be `workflow_dispatch` (manual). With no such file the test passes trivially.
 
@@ -149,6 +149,15 @@ The earlier checks for Fly tokens in workflow files were dropped together with t
 ## Deploy script lint (`test/deploy_scripts_test.exs`)
 
 A second repository lint covers the manual deployment itself. It asserts that `deploy/do/` holds exactly `bootstrap.sh`, `deploy.sh`, `git-push.sh` and `provision.sh`, all executable; that each parses with `bash -n`; that they are `shellcheck` clean when `shellcheck` is installed (skipped otherwise); that `provision.sh` still sizes the droplet `s-1vcpu-1gb`, the database `db-s-1vcpu-1gb` with 10240 MiB, and enables `citext` and `postgis`; and that the app unit reads `/etc/mc-emcomm/app.env` without depending on a local `postgresql.service` while the tunnel unit reads `/etc/cloudflared/stage.env` and runs `cloudflared tunnel --no-autoupdate run`.
+
+The same file also **runs** `provision.sh`, with stub `doctl`, `aws` and `ssh` commands first on `PATH` that record every call, so nothing real is touched. Four cases pin what a rerun or a failure must do:
+
+- an existing `NAME-fw` firewall is attached to the droplet and not created again;
+- the short-lived full-access Spaces key is deleted when the bucket cannot be set up;
+- the app's own Spaces key is deleted as well when the database cannot be prepared, because `app.env` was never written;
+- on success the app's key is kept, and no secret appears in the output or in any command argument.
+
+The lint covers `deploy/do/` only. The scripts inside `.claude/skills/` are not linted by a test.
 
 ## OpenWiki update workflow (`openwiki-update.yml`)
 
@@ -188,6 +197,7 @@ Because the export, push and Pages steps require a successful `openwiki` outcome
 ## Operational notes and failure modes
 
 - **Merged to trunk but stage did not change.** Expected: nothing deploys automatically. Push the commit to the droplet with `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](deployment-and-configuration.md)).
+- **The deploy push succeeded but stage still runs the old commit.** `git push` exits 0 even when the deploy failed, because the `post-receive` hook runs after the push was accepted. Compare `/healthz/version` with the pushed commit and read the push output for the error.
 - **`McEmcomm.DeployWorkflowTest` fails.** A `deploy*.yml` workflow gained a `push`, `workflow_run` or `schedule` trigger. Remove it; deploys stay manual.
 - **CI passes locally but fails remotely.** The likely cause is that you ran only `precommit`, which skips audit, sobelow, the bridge check, coverage and dialyzer. (`pipeline_test.exs` keeps `prepush.ci` from drifting from `ci.yml`.)
 - **CI-only failures after dependency changes.** Run `mix deps.unlock --unused` for lock cleanup, and read the message of `test/project/dependencies_test.exs` when a package or its license is refused.

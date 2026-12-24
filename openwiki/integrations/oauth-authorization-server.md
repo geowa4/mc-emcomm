@@ -5,7 +5,7 @@ description: The hand-rolled OAuth 2.1 authorization server built into the app f
 tags: [oauth, mcp, authorization-server, pkce, security, tokens, liveview]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -35,11 +35,17 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/token.ex
   - id: openwiki-source-2ddd73aab536ce75e9fa9a7f
     resource: repo://lib/mc_emcomm/oauth/tokens.ex
+  - id: openwiki-source-a21487de0348af808875a97c
+    resource: repo://lib/mc_emcomm/release.ex
   - id: openwiki-source-954495f7a92f7ea3e08d6185
     resource: repo://lib/mc_emcomm/retention_scrubber.ex
+  - id: openwiki-source-b2f38f22ca81bbf4165446ae
+    resource: repo://test/mc_emcomm/oauth/tokens_test.exs
+  - id: openwiki-source-5138e7e978c50138b44e7375
+    resource: repo://test/mc_emcomm/release_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # OAuth 2.1 Authorization Server
@@ -167,6 +173,7 @@ Tokens are opaque (not JWTs). `Tokens.issue/5` inserts an access token and a ref
 - **Reuse detection:** presenting a refresh token that is already revoked (that is, already rotated) is treated as theft. `revoke_family/1` revokes every token in the family and the grant fails with `invalid_grant`. A refresh token that is merely expired, unknown, or owned by another client fails without family revocation.
 - **Concurrency:** refresh and revocation first lock every token of the family, in id order (`lock_family/1`), and then read the presented token again. A token presented twice at once is therefore answered as reuse, and a pair being issued while the family is revoked is revoked too. A refused grant is returned as a value, not a rollback, so that the family revocation commits. `state_race_test.exs` covers both.
 - **Revocation (RFC 7009):** `POST /oauth/revoke` requires client authentication. Revoking a refresh token revokes its whole family, while an access token is revoked alone. Unknown tokens and tokens owned by other clients are ignored, and the endpoint answers 200 with `{}` either way.
+- **Revoking a whole user:** `Tokens.revoke_user/1` revokes every live token one user holds, for all clients. It finds the families that still have a live token and calls `revoke_family/1` on each, so it takes the same lock as refresh and also catches a pair being issued meanwhile. It returns the number of families, one per connected client. No route calls it; operators reach it through `McEmcomm.Release.revoke_connector_tokens/1`.
 
 ```mermaid
 stateDiagram-v2
@@ -190,6 +197,7 @@ Caption: refresh token states. Reuse of a rotated token or loss of all permitted
 - **Hashed storage:** client secrets, codes, and tokens are stored as SHA-256 digests (`OAuth.hash/1`), and the raw secret is shown once. Secrets are 256-bit random values, so unsalted fast hashing is the chosen design.
 - **Rate limiting:** the OAuth endpoints are limited per IP. `/mcp` is additionally limited per token.
 - **Clients and tokens are not tied to browser sessions.** Revoking access means revoking the token family or changing the user's role (which takes effect at the next refresh and on each tool call).
+- **Operator revocation.** `McEmcomm.Release.revoke_connector_tokens/1` takes an email address, revokes that user's connections and nobody else's, prints how many there were, and returns `{:ok, user}` or `{:error, :not_found}`. It signs the member's clients out but does not keep them out, because they can reconnect through the consent screen; deactivating the membership does. The `stage-accounts` skill runs it on stage and also has the expression that revokes everyone's tokens (see [Agent Skills](../workflows/agent-skills.md)).
 
 ## Tests
 

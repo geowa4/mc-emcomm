@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f0050fdcf9af481b0f1eaeb2b5ba8fc9bac760e48ac4c079a05fa17a779e862e",
+  "pageVersion": "sha256:9dcb559e6d8c5c275eb0f9dc14cda5aa52a9ae6906a9ea3437562e9781030cc2",
   "claims": [
     {
       "id": "claim_c66edf9969464468ab036bc05db3ef44",
@@ -54,7 +54,7 @@
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L1-L105",
-          "version": "repo-lines-v1:sha256:88e1c13da40924d2f99e502429690178d1d90486b2504069c22ced25439d9602:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNGE3ZmZmOTAzY2RmOTFhZGZhNThjZjk4YzdmYzEzM2U2ODFiMWRkOTZkM2IzMDdmN2NiNGM1ZmEzZjA4YjY1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNTkzYWJkNjkwMjk0OGE0MzY5YTYwZmEyOWI3M2UzYTA1MjBmN2ViMDcwOTQ5NzFjMTBhY2Y0NTVhZTE3MGI4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NmFhZTI4MWZmZDViY2JmYmI0MGI5M2Y0OTM5YWY2NDAwZWFiZjBhYzYzYzFjYjg0OWU5NjQyMTY5OWRmODIyIn0"
+          "version": "repo-lines-v1:sha256:3a82f0e51aa7d1c132ca0d9af67311c99531cd8dc5d29ac5a342b175d9c09a07:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiNGE3ZmZmOTAzY2RmOTFhZGZhNThjZjk4YzdmYzEzM2U2ODFiMWRkOTZkM2IzMDdmN2NiNGM1ZmEzZjA4YjY1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIzNTkzYWJkNjkwMjk0OGE0MzY5YTYwZmEyOWI3M2UzYTA1MjBmN2ViMDcwOTQ5NzFjMTBhY2Y0NTVhZTE3MGI4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NmFhZTI4MWZmZDViY2JmYmI0MGI5M2Y0OTM5YWY2NDAwZWFiZjBhYzYzYzFjYjg0OWU5NjQyMTY5OWRmODIyIn0"
         },
         {
           "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L276-L292",
@@ -123,8 +123,8 @@
       "statement": "Schemas builds JSON Schema fragments shared by input and output schemas (object/2 always sets additionalProperties false); nullable values are expressed with anyOf single-type branches rather than type arrays containing null because several MCP clients mis-read the array form.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L215-L217",
-          "version": "repo-lines-v1:sha256:30aa45d8f2259f650a4d6eb987264d9f29acab811f70b60e924a1cff874be5f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3MzdhZGI5ZGQzZDM1NDNhMjk3NTU2YzYyMDQ1MDY4YzAwMTAwYTlkYmFiODlkYzJiZTY0MmZhNDQ0NjE3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJkZmQ5ZjU2OWRjZGRmZWU1NTFkNTU4MmVmYzM1MDgxN2JmMjVlZTVkZDQ0MDUwNzllOTFkYTZhYWU1MTFmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjY4ODM5MTVjY2ZlYmU0OTZlZmFmYWM1YWNmYzc3ZGYwZDRmNDE2MmQwZGEzYTg3YzBkOGQ2MTRhNDE0N2Y0MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk0ZmM2OThmZGU5MGE3MzcxMmJkNzExNTdmYjA1NmE5MmJjMzQ4ZDIyMjgwYjUzNTIxZjFiNTIzNDExYTYyMCJ9"
+          "resource": "repo://SPEC.md#L477-L477",
+          "version": "repo-lines-v1:sha256:cd391bde66e2d718cb319a378d4a67f8510fc0a35f40c0f22ed15d29975c998c:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QzOTFiZGU2NmUyZDcxOGNiMzE5YTM3OGQ0YTY3Zjg1MTBmYzBhMzVmNDBjMGYyMmVkMTVkMjk5NzVjOTk4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2QzOTFiZGU2NmUyZDcxOGNiMzE5YTM3OGQ0YTY3Zjg1MTBmYzBhMzVmNDBjMGYyMmVkMTVkMjk5NzVjOTk4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGZmMzlmOWJhYTY3OWZlYjQxZTU0N2YwOTk5OGZhNDQ3MmI4NDMwY2E1MWU2ZTkzMTExYTg3NTdhYTRlOGYxYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjY0ZGY3NGQwM2Y5YjgyYjljMzU1NmNmOTNlZTJkZDk2ZGNmZWM3ZjYxZDM4ODkzYjhmMDI5ZGU4YmUwMzc3OSJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm/mcp/schemas.ex#L1-L110",
@@ -267,6 +267,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-24T18:08:48.884Z"
   }
 }

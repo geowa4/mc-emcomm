@@ -4,9 +4,11 @@ title: Observability and Health
 description: How McEmcomm exposes liveness/readiness/version endpoints, the cached database Health.Probe, Prometheus metrics via PromEx on a private listener, Telemetry metrics, OpenTelemetry tracing, JSON logs, the MCP telemetry plugin, and the dev/admin diagnostic tools.
 tags: [observability, health, prometheus, promex, telemetry, opentelemetry, logging, mcp, operations]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-e861243df8e6d1148ae35cb0
+    resource: repo://.claude/skills/deploy-stage/SKILL.md
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
   - id: openwiki-source-c13bf2ea2bdf4091e10f3e07
@@ -47,7 +49,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Observability and Health
@@ -81,7 +83,7 @@ In production, `force_ssl` in `config/prod.exs` excludes `/healthz/live` and `/h
 
 ### Stage wiring
 
-Since the Fly.io deployment was removed, no platform polls these endpoints or gates routing on them. On the DigitalOcean stage droplet, systemd keeps the release up (`app.service` has `Restart=always` and is enabled at boot), the Cloudflare Tunnel routes every request to `localhost:4000` regardless of readiness, and the operator checks a deploy by hand: `curl -s https://stage.monroecountyemcomm.org/healthz/version` should return the pushed SHA (which `deploy.sh` writes into `GIT_SHA`) and `/healthz/ready` should return `ready` (`DEPLOY.md`). The app must still run continuously, because the probe and PromEx are in-process.
+Since the Fly.io deployment was removed, no platform polls these endpoints or gates routing on them. On the DigitalOcean stage droplet, systemd keeps the release up (`app.service` has `Restart=always` and is enabled at boot), the Cloudflare Tunnel routes every request to `localhost:4000` regardless of readiness, and a deploy is checked by hand, as the `deploy-stage` skill describes: `curl -s https://stage.monroecountyemcomm.org/healthz/version` should return the pushed SHA (which `deploy.sh` writes into `GIT_SHA`) and `/healthz/ready` should return `ready`. The version check matters because the deploying `git push` exits 0 even when the deploy failed (see [Deployment and Configuration](deployment-and-configuration.md)). The app must still run continuously, because the probe and PromEx are in-process.
 
 ## Prometheus metrics (PromEx + private listener)
 

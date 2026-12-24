@@ -5,8 +5,10 @@ description: How member PII and sighting telemetry (recorded against the authent
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-3956cbdebbe68ffaa677bd08
+    resource: repo://.claude/skills/stage-database/SKILL.md
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
@@ -51,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm/schema_contract_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Privacy and Retention
@@ -166,7 +168,7 @@ The approved-member directory (SPEC §30; web and MCP `search_members`) is built
 
 ## Backups and copies
 
-Scrubbing and deletion act on the live database only. On stage, DigitalOcean keeps daily backups of the managed PostgreSQL cluster for seven days, so scrubbed telemetry remains recoverable from a restore point until it ages out. Nothing in the repository schedules backups. An operator's off-platform `pg_dump` contains member PII and must be kept outside the repository (`DEPLOY.md` § Backups and restore). Spaces objects are not backed up by DigitalOcean, so a purged upload is gone.
+Scrubbing and deletion act on the live database only. On stage, DigitalOcean keeps daily backups of the managed PostgreSQL cluster for seven days, so scrubbed telemetry remains recoverable from a restore point until it ages out. Nothing in the repository schedules backups. An off-platform dump, made with the `stage-database` skill's `dump.sh`, contains all of the members' data: it must stay outside the repository, and the user decides where it is kept and when it is deleted. A cluster restored from a backup is a second full copy until it is deleted. Spaces objects are not backed up by DigitalOcean, so a purged upload is gone.
 
 ## Checklist for changes
 

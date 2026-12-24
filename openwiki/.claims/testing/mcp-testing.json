@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a415d5dff53eb53a09c42232e6fd93fa71281be2d28194edb5c81cf8004f215b",
+  "pageVersion": "sha256:ae62e7814dc937d10dc8f41bd91b91d18012bdae028610dafcd162ff34a040c5",
   "claims": [
     {
       "id": "claim_51a88862fda94535b3fa065b989d0c98",
@@ -120,11 +120,11 @@
     },
     {
       "id": "claim_fa55e13915bb4f0a87dce8a87e3a1aeb",
-      "statement": "Token tests verify that tokens are opaque and stored hashed in a shared family; verify_access accepts only live access tokens for the exact audience; refresh rotates within the family; reuse of a rotated refresh token revokes the whole family including the newest tokens; refresh re-intersects scopes with the live role so an inactivated member cannot refresh; and revoking a refresh token takes its family while other clients' or unknown tokens are ignored.",
+      "statement": "Token tests verify that tokens are opaque and stored hashed in a shared family; verify_access accepts only live access tokens for the exact audience; refresh rotates within the family; reuse of a rotated refresh token revokes the whole family including the newest tokens; refresh re-intersects scopes with the live role so an inactivated member cannot refresh; revoking a refresh token takes its family while other clients' or unknown tokens are ignored; and revoke_user takes a refreshed pair with it.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm/oauth/tokens_test.exs#L20-L137",
-          "version": "repo-lines-v1:sha256:e4c9f27140942d5bd4af853c6328cd81257e76716f80cb3744a9663079cab508:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZWQ3NDhmMDljNDJmZGU5MmE1YzE1YWMwOWMyZDlkM2FjNDA4ODc4ZTUwYzJhYWI4NzdkZjU4ZjNjZTA1NzhlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://test/mc_emcomm/oauth/tokens_test.exs#L20-L153",
+          "version": "repo-lines-v1:sha256:948128a9656ab9af3b06d1ea545a5ad66993279a1365813f82a3eb32d1fe936a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZWQ3NDhmMDljNDJmZGU5MmE1YzE1YWMwOWMyZDlkM2FjNDA4ODc4ZTUwYzJhYWI4NzdkZjU4ZjNjZTA1NzhlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1In0"
         },
         {
           "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L227-L325",
@@ -263,10 +263,20 @@
           "version": "repo-lines-v1:sha256:741576299507494654e7aeda789f1cb0ec4c295aa89368fab2c397de4d880105:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NDg3NDIyMWUxNmEyZDgxNTE1OTc0YjdjNDU0NTQ0YjU1MzM2MzMxMGUxZGJiMjk4YzlmZGNlMzY5MmI1MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjZDdmNDRmMWE5MmE4YTUzNzcwOTdiZjE0MDk5YTBiNTQ5MjYwMTQxYTMwZTE1NWMxN2VhNDRlZDZkNjQ2ZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwMGM2NTZhMWUzYmVlYmYwNWQwNmVkNzQ0MjUwZGIyYjRmMDEwMDI1YzM2NDQyNzVjMjNlYWUzODdmNjk2ZmMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_8f085007a1764b3f9ad0dd516bba713d",
+      "statement": "The local connector is tried by hand with the test-mcp-connector skill, whose mcp.sh mints a token for a seeded account through the running development server and keeps it in a private file without printing it.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/test-mcp-connector/SKILL.md#L6-L36",
+          "version": "repo-lines-v1:sha256:02c937349c97bf1cbe7b6f46a24c826407e2edfaf2af0964d8d39ae7e93388cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwYThhMmZiMzFhNjgwMWIzMjJjODc4ODUyNjQ3YzJhZGJmZTc2N2ZlYzRjODcyYThiZWFiZjY5NDNjYmVjZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhMzQxNjFiMjUwMjc1YjYxMzIzOTcyYWFjYTA5NGJmN2Q4MmExYWQ3N2IzODM0NzBjMDk0MjhkYzc4ZTBlMDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5OTcyZWNlOWZmM2IyYTA4NGJjMzU5N2E2NTkxMjBmNGQxMmViYjIzNDU1NzJkYjc4YmMyMDljOGI4ZTZhMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhNzE2OWE3NjE2OWQ3NTJlNGY2YWZhZjkxM2VkMzNjODcwZmU0MjQzZWNkNjQ1YTM0ZjA3MjUxMTdkYzFkZTAifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-22T23:34:12.152Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T18:08:48.884Z"
   }
 }

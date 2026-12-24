@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -87,7 +87,7 @@ sources:
     resource: repo://test/support/race_case.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 
@@ -275,7 +275,7 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Stale state and races | `state_invariants_test.exs` (core and web), `state_race_test.exs` |
 | Production runtime config | `test/config/runtime_config_test.exs` |
 
-`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. Stage deploys are manual, so it fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`; that is its only check. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
+`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. Stage deploys are manual, so it fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`; that is its only check. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`. It also runs `provision.sh` with stub `doctl`, `aws` and `ssh` commands first on `PATH`, using ExUnit's `:tmp_dir`, to check what a rerun and a failure do; copy that pattern to test another script without touching a real service. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
 
 `runtime_config_test.exs` evaluates `config/runtime.exs` as `:prod` with `Config.Reader.read!/2` and a controlled set of environment variables, checking the database TLS branches (plain TCP by default, `verify_peer` against `DATABASE_CA_CERT_FILE` with SNI set to the `DATABASE_URL` host, or the OS trust store with `DATABASE_SSL=true`) and that `BUCKET_NAME` becomes `s3_bucket`. It is `async: false` because it mutates the OS environment, and it restores every variable it touched afterwards.
 

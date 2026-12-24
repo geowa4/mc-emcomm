@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:410fa9e61ff5137d28a8a7a33bdb2bb29ca72c729c187844ee4f6b3653a59bb1",
+  "pageVersion": "sha256:4c8f4613e30e3e1bd14073f6e303e0e6b302dff2660990e58edf936df0c803a1",
   "claims": [
     {
       "id": "claim_5de1c7626f0548e4b37a0c161dca7fcc",
@@ -332,11 +332,11 @@
     },
     {
       "id": "claim_2c973d2cf6eb424ea9084c56185d53fa",
-      "statement": "test/deploy_scripts_test.exs is a repository lint over deploy/do: four executable scripts that parse with bash -n and pass shellcheck when installed, provision.sh sizing and extensions, and systemd units that read the root env files without a local postgresql dependency.",
+      "statement": "test/deploy_scripts_test.exs is a repository lint over deploy/do: four executable scripts that parse with bash -n and pass shellcheck when installed, provision.sh sizing and extensions, and systemd units that read the root env files without a local postgresql dependency; it also runs provision.sh against stub doctl, aws and ssh commands to check reruns and failures.",
       "evidence": [
         {
-          "resource": "repo://test/deploy_scripts_test.exs#L1-L46",
-          "version": "repo-lines-v1:sha256:7089ced79273596547a9e045c17dba0d66301f9926f4930971261b1fe3fac711:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhODE2YWVhOWEwOTkzNjU1MmI2YzA0N2MxOWJkYWIwOTA3NjJjODVjMTYwYWRjMTRhNzk1NWMzMjc4OGMwMTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://test/deploy_scripts_test.exs#L1-L134",
+          "version": "repo-lines-v1:sha256:eac140cc27aa9d3ebb6c3a26abf8714a164b447d0801353fade46072ef72442b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YTgxNmFlYTlhMDk5MzY1NTJiNmMwNDdjMTliZGFiMDkwNzYyYzg1YzE2MGFkYzE0YTc5NTVjMzI3ODhjMDE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -353,6 +353,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-24T18:08:48.884Z"
   }
 }

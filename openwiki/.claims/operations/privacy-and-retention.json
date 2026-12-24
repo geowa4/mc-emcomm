@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:301ce9ff6af55212b7af42c196d06585cd2ef6a71b691e1d201eb3ee2eacfcb3",
+  "pageVersion": "sha256:a61e9bd58e8f5a2f7d7e287b4c213838b3012f6b9162aa3a54f1ac4817f7ac57",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -169,7 +169,7 @@
       "statement": "Member PII never renders on public routes (only approved leadership holders' name and call sign), approved members see one another through the directory subset, a sighting shows its submitter's email and call sign to members only while that submitter is approved, and emergency contacts and sighting IP/UA/geolocation data are restricted, with sighting telemetry excluded from member-facing queries at the query layer.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L354-L358",
+          "resource": "repo://CONTRIBUTING.md#L304-L308",
           "version": "repo-lines-v1:sha256:97268a2be0d43404b92510051b2d5cd68650ea69acbb1112f362bfe561b50aa8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3M2FhZDI5MzhmZGI1MDhjZWQzZTQ3YjFjZDQ3NDA5MzhkODM5NDY3MGM1MmU0MDFjMTk0YTE2NmQ2MDdlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlhZDUxZDQyNzgzY2NkNzNjNjRlMmQ5MTBjNzQzOTljZjQyNTA2YWYzNTE3NmZlNjAxMWI1MzIzNDczMWNmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGViY2E2NDEyOWZlMDhkMTMyOTc1YzI4ZTFhMTI4NjU5OTZkZjc0MjFhNDYyNjIwZjFlNGU0NTNlZTM1ODVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NDQ2ZjY5NDRiMWQ2NzJjNWUwYjBlYThkM2NhMDgyYjdjN2IwYmE0MjgzZjExNzQ5ZmU4NjdkNzVhNjk5MCJ9"
         },
         {
@@ -238,11 +238,15 @@
     },
     {
       "id": "claim_da473fe07f6647168de7fdba89c90a29",
-      "statement": "The stage managed PostgreSQL cluster has daily DigitalOcean backups kept seven days with point-in-time recovery, nothing in the repository schedules backups, an off-platform pg_dump contains member PII, and Spaces objects are not backed up.",
+      "statement": "The stage managed PostgreSQL cluster has daily DigitalOcean backups kept seven days with point-in-time recovery, nothing in the repository schedules backups, an off-platform dump contains all of the members' data and must stay outside the repository, and Spaces objects are not backed up.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L436-L456",
-          "version": "repo-lines-v1:sha256:e0788e7ef041b1816d7e142dd899bdda956b669ddd0a45c65145b92fe86f4660:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZDNlZjhiYjcwNzJmOWVmNTEyMzFlZGQ3MGNmZDUxYTljOWNhNTYyMWQ4Zjg1MGRiMTBiNDQ2NmVhNzQ0YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxYjM0NTcwYTAwNmRkODkwODY3NTRmYmU2MWEzZTZjNjI2OTIyMzViMGMwN2RjMmI4MDczZDczY2U3YjE1YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2MDA2YmQ5ZmZiMmVlYzIxNTA2ZjRlNjc2MzBmNjRjYWJmYmU2ODA4OTBmY2FhMjAxYWZjNjEwMzdjODlmMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgzZDQxMzVjZjUzMjI1YTI0NGQ0ZTlhODRlMjZhZjFlZTdiM2U1ZDU2N2YyNDc1NzM0OWUzMjM4N2M2Y2NkMDEifQ"
+          "resource": "repo://.claude/skills/stage-database/SKILL.md#L50-L65",
+          "version": "repo-lines-v1:sha256:926fe2fb4250f6ba0f267fc44ebb24db02089986a11178b6d7ce82619b33a8df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYTBmMGE5ZWRlMjVmMzMxYTdlODQ5NDJlOWU2NWZmNjkzNDA2MzU4ODFhOWQwYzI3NzU1OWRmOWNhNmJlMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OGQ5MjM5OTdmNzIzMGZjNDBhNmU5NjM4ZmRhOWZiMjZmYTU5MmFjOTE4ZDI5ZTJmYzdiNmUxNDUxZTYxNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZjlmNTkwNDE4NWVhOTY3OGZmYjhjNTM2ZjcyNTk4ZGMzNDMwNTAwMWMyN2VmZTdhZjgyMWM0M2VhNGJkYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MmVkODcyYjkwODk2ZTNkNDk5ZDA4MWU4MmY1Y2VkNTMxMmY5MmQ0ZDk3YzI3YzI3MjIzOTNhZjIzZDg1NzMifQ"
+        },
+        {
+          "resource": "repo://DEPLOY.md#L211-L217",
+          "version": "repo-lines-v1:sha256:99148d44ec0129cb0534b30b66abaed5efa73372e21ed984b3e996fce7103b88:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJiOGU0YjRmYjgzYmQzNTMwNzk4ZTM0YTIwODNiOWZiNjU4ODNjY2E1NjRlZTkxZDM5ZjNiOTFlYWM5ZmQxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc0NDk2MDNlY2Y4OWZhOTNjMjlhY2I5YmE0MjQwMDJkZWI0MWY4OGMyOWNlNDY2NDU2MThmNmQ5MmNjMDA2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzYxNmE1NjY5NTFjMmU3YWFiMzc4NjRmNzM1YzdiZjc0MjZjZjE1MmU3MDUzNjgxM2VhOTI4MWRhNmZiM2IwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWY1YzM5MGZlODA0YTRmOTdmM2NlZmZkZDk3ZDQwODAzMDM4Yjk0NjQzODE4NjhhZTAwNTU4OGQxYmM5MTA0NCJ9"
         }
       ]
     },
@@ -259,6 +263,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-24T18:08:48.884Z"
   }
 }

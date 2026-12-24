@@ -5,10 +5,8 @@ description: Step-by-step recipe for implementing a new MCP tool (or changing on
 tags: [mcp, tools, registry, json-schema, oauth-scopes, pagination, workflow, elixir]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
-  - id: openwiki-source-f317ee207e1653d2033c81a4
-    resource: repo://CONTRIBUTING.md
   - id: openwiki-source-5a0b89229d356d4ad9d06e0e
     resource: repo://lib/mc_emcomm/mcp/cursor.ex
   - id: openwiki-source-01012681a0a86179fa6e78e0
@@ -49,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Adding or Changing an MCP Tool
@@ -247,4 +245,11 @@ Add tests in the same change.
 
 ## Manual verification
 
-With the dev server running (the connector is always on), the MCP Inspector's `--method tools/list --strict` flags schema portability problems, and `--method tools/call --tool-name <name> --tool-args-json '{...}'` exercises the tool against a stored OAuth token. See [MCP Connector](../integrations/mcp-connector.md) and `CONTRIBUTING.md` for the catalog file and token setup.
+Use the `test-mcp-connector` skill with the dev server running (the connector is always on). Its `scripts/mcp.sh` mints a token for a seeded account through the server, so no browser sign-in is needed:
+
+1. `mcp.sh login`, then `mcp.sh call <tool> '{...}'` as an account that may use the tool.
+2. `mcp.sh login member1@monroecountyemcomm.org` and the same call, to see the refusal for a tool that only administrators may use. The tool list is the same for everyone.
+3. `mcp.sh inspect --method tools/list --strict --format json` runs the MCP Inspector with the same token and exits 6 when a schema is not portable.
+4. `mcp.sh logout`, which revokes the token.
+
+The server recompiles changed code on the next request. See [Testing the MCP and OAuth Layer](../testing/mcp-testing.md). The `add-mcp-tool` skill is the short form of this page and names what is easily missed (see [Agent Skills](agent-skills.md)).

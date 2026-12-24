@@ -1,12 +1,22 @@
 ---
 type: operations guide
 title: Deployment and Configuration
-description: How the stage instance is provisioned on a DigitalOcean droplet with managed PostgreSQL and a Spaces bucket, delivered by a manual git push to a bare repo whose post-receive hook runs deploy/do/deploy.sh (build release, migrate, restart app.service), served through a Cloudflare Tunnel, configured through env vars in config/runtime.exs and /etc/mc-emcomm/app.env, and operated (first admin, 2FA reset, DB password rotation, MCP token revocation).
+description: How the stage instance is provisioned on a DigitalOcean droplet with managed PostgreSQL and a Spaces bucket, delivered by a manual git push to a bare repo whose post-receive hook runs deploy/do/deploy.sh (build release, migrate, restart app.service), served through a Cloudflare Tunnel, configured through env vars in config/runtime.exs and /etc/mc-emcomm/app.env, and operated through the repository's stage skills (deploy, provision, database, accounts, secrets).
 tags: [deployment, digitalocean, managed-postgres, spaces, systemd, cloudflare-tunnel, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-e861243df8e6d1148ae35cb0
+    resource: repo://.claude/skills/deploy-stage/SKILL.md
+  - id: openwiki-source-b730729481f754b3773ab75f
+    resource: repo://.claude/skills/provision-stage/SKILL.md
+  - id: openwiki-source-92bbb210272340ef4bcd4e16
+    resource: repo://.claude/skills/rotate-stage-secrets/scripts/rotate.sh
+  - id: openwiki-source-97f309431aea8c9e4471ef74
+    resource: repo://.claude/skills/stage-accounts/SKILL.md
+  - id: openwiki-source-3956cbdebbe68ffaa677bd08
+    resource: repo://.claude/skills/stage-database/SKILL.md
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
@@ -37,14 +47,16 @@ sources:
     resource: repo://rel/overlays/bin/server
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+  - id: openwiki-source-9085e1350fbb26fe4071bfd3
+    resource: repo://test/deploy_scripts_test.exs
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Deployment and Configuration
 
 The stage instance runs at `https://stage.monroecountyemcomm.org` on a DigitalOcean droplet (`mc-emcomm-stage`, `s-1vcpu-1gb`, Ubuntu 24.04, region `nyc3`). The Elixir release is built **on the droplet itself** from a Git checkout, runs as the systemd unit `app.service`, and is reached only through a Cloudflare Tunnel. The droplet's cloud firewall admits inbound SSH only. The database is a DigitalOcean **managed PostgreSQL 18** cluster (`mc-emcomm-stage-db`) in the same region and VPC, and uploads go to a private DigitalOcean **Space** (S3-compatible bucket). Deploys are **manual only**: nothing deploys on push, on CI success, or on a schedule. The earlier Fly.io deployment (`fly.toml`, `.github/workflows/deploy.yml`, `rel/env.sh.eex`) and the later Sprite stage (`deploy/sprite/`) have both been removed. A repository lint keeps any deploy workflow manual (see [CI and Deployment Guards](ci-and-deploy-pipeline.md)).
 
-Everything environment-specific is read at boot from environment variables in `config/runtime.exs`. On the droplet they live in `/etc/mc-emcomm/app.env` (root, `0600`) and are never committed. The operator reference is `DEPLOY.md`; this page explains the moving parts. For probes and metrics see [Observability and Health](observability-and-health.md). For migration authoring see [Database Migrations](../workflows/database-migrations.md). For local setup see [Dev Environment](dev-environment.md).
+Everything environment-specific is read at boot from environment variables in `config/runtime.exs`. On the droplet they live in `/etc/mc-emcomm/app.env` (root, `0600`) and are never committed. `DEPLOY.md` is the reference for resources, file locations and units; the step-by-step procedures are skills under `.claude/skills/` (see [Agent Skills](../workflows/agent-skills.md)); this page explains the moving parts. For probes and metrics see [Observability and Health](observability-and-health.md). For migration authoring see [Database Migrations](../workflows/database-migrations.md). For local setup see [Dev Environment](dev-environment.md).
 
 | Piece | Where it lives |
 | --- | --- |
@@ -77,17 +89,19 @@ Caption: a push to the deploy branch builds, migrates, and restarts in place. A 
 
 ### Provisioning (`provision.sh` and `bootstrap.sh`)
 
-`SSH_KEY=<fingerprint|id> deploy/do/provision.sh [NAME]` runs from the operator machine and needs `doctl` (authenticated), `jq`, `ssh`, and the `aws` CLI (only to create the Space, since `doctl` cannot create buckets). It is idempotent: resources are found by name and reused, and an existing `/etc/mc-emcomm/app.env` is never overwritten. In order it:
+`SSH_KEY=<fingerprint|id> deploy/do/provision.sh [NAME]` runs from the operator machine and needs `doctl` (authenticated), `jq`, `ssh`, and the `aws` CLI (only to create the Space, since `doctl` cannot create buckets). The `provision-stage` skill is the procedure around it. It is idempotent: resources are found by name and reused, and an existing `/etc/mc-emcomm/app.env` is never overwritten. In order it:
 
-1. Creates the droplet (`s-1vcpu-1gb`, `ubuntu-24-04-x64`, tags `mc-emcomm,stage`, monitoring on) and a cloud firewall `NAME-fw` with inbound TCP 22 only and all outbound. The tunnel is outbound, so no web port is opened.
+1. Creates the droplet (`s-1vcpu-1gb`, `ubuntu-24-04-x64`, tags `mc-emcomm,stage`, monitoring on) and a cloud firewall `NAME-fw` with inbound TCP 22 only and all outbound. An existing `NAME-fw` is attached to the droplet on every run, because a firewall does not cover a new droplet until then. The tunnel is outbound, so no web port is opened.
 2. Creates the managed cluster `NAME-db` (`--engine pg --version 18`, `db-s-1vcpu-1gb`, one node, 10240 MiB).
-3. Replaces the cluster's **trusted sources** with the droplet alone (`doctl databases firewalls replace ... --rule droplet:<id>`). Nothing else, including the operator's workstation, can connect.
+3. Replaces the cluster's **trusted sources** with the droplet alone (`doctl databases firewalls replace ... --rule droplet:<id>`). Nothing else, including the operator's workstation, can connect. This matters for any cluster made by hand too: one without trusted sources accepts connections from anywhere.
 4. Creates the database `mc_emcomm_stage` and the user `mc_emcomm`.
 5. Pipes `bootstrap.sh` to the droplet over SSH. Bootstrap adds 2 GB of swap (1 GB of RAM is not enough to compile), build tools, the PostgreSQL **client** (`psql`), the pinned Erlang (prebuilt `builds.hex.pm` OTP tarball under `/usr/local/erlang/<version>`) and Elixir (under `/usr/local/elixir/<version>`), and `cloudflared` from Cloudflare's apt repository.
 6. On a first run only (no `app.env` yet), uses a short-lived full-access Spaces key to create the private bucket and set its **CORS rule** (`POST`, `GET`, `HEAD` from `https://APP_HOST`), deletes that key, and creates a separate key scoped read/write to the one bucket for the app.
-7. Still on a first run, installs the cluster CA certificate on the droplet and, from the droplet (the only trusted source), runs as `doadmin`: `CREATE EXTENSION IF NOT EXISTS citext`, `CREATE EXTENSION IF NOT EXISTS postgis`, `GRANT mc_emcomm TO doadmin`, and `ALTER DATABASE mc_emcomm_stage OWNER TO mc_emcomm`. The admin connection string is sent as the first line of SSH stdin, never as a command-line argument.
-8. Writes `app.env` with `DATABASE_URL` (the cluster's **private** host, as `mc_emcomm`, password percent-encoded, no `?sslmode=`), `DATABASE_CA_CERT_FILE`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, plus any of `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM` exported in the operator's shell. Secrets are piped over SSH and never printed or written locally.
+7. Still on a first run, installs the cluster CA certificate on the droplet and, from the droplet (the only trusted source), runs as `doadmin`: `CREATE EXTENSION IF NOT EXISTS citext`, `CREATE EXTENSION IF NOT EXISTS postgis`, `GRANT mc_emcomm TO doadmin`, and `ALTER DATABASE mc_emcomm_stage OWNER TO mc_emcomm`. The admin connection reaches `psql` through environment variables read from SSH stdin, never as a command-line argument, and uses `PGSSLMODE=verify-full` with the cluster CA.
+8. Writes `app.env` with `DATABASE_URL` (the cluster's **private** host, as `mc_emcomm`, password percent-encoded, no `?sslmode=`), `DATABASE_CA_CERT_FILE`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, plus any of `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`, `MAIL_FROM` exported in the operator's shell. Secrets are piped over SSH and never printed or written locally. If this write fails, the script says what to remove before a retry.
 9. If `TUNNEL_TOKEN` is set, writes `/etc/cloudflared/stage.env`.
+
+An exit trap covers failures and interrupts: it deletes the full-access `NAME-admin` key (by id and by name, so one left by an earlier run goes too) and a `NAME-app` key that never reached `app.env`, and warns if a deletion fails. `test/deploy_scripts_test.exs` runs these paths against stub commands.
 
 Optional inputs: `DROPLET_NAME` (default `NAME` when no argument is given), `DO_REGION` (default `nyc3`; droplet, database and Space share it), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER` (default `NAME-db`), `APP_HOST` (default the stage host, used for the CORS origin).
 
@@ -107,7 +121,12 @@ The managed cluster accepts TLS only, on port 25060. Ecto ignores `?sslmode=` in
 
 `deploy/do/git-push.sh HOST [REF]` is the only delivery path. `HOST` is the droplet's address, always reached as root (the bare repository lives in `/root` and `deploy.sh` must run as root). Over SSH it creates the bare repository `/root/mc-emcomm.git` and `/opt/mc-emcomm`, (re)writes the `post-receive` hook, re-adds a local remote named `do-stage`, and pushes `REF` (default `HEAD`) to `refs/heads/$DEPLOY_BRANCH` (default `trunk`). The branch name is baked into the hook when it is written, so only a push to that branch deploys; other branches are stored without deploying. The hook checks the pushed commit out with `git checkout -f` (`safe.directory='*'`) and runs `deploy.sh` with `GIT_DIR`/`GIT_WORK_TREE` unset and `GIT_SHA` set to the new commit. A Git hook exports `GIT_DIR`, and `mix deps.get` must not see it; `deploy.sh` unsets both again defensively.
 
-Rollback is the same mechanism: force-push an earlier commit to the deploy branch (`git push do-stage +<sha>:refs/heads/trunk`; the `+` is needed because a rollback is not a fast-forward). Migrations are not reversed.
+Two consequences of using a `post-receive` hook:
+
+- **A failed deploy still exits 0.** Git ignores the hook's exit status, so read the `remote:` output and compare `/healthz/version` with the pushed commit.
+- **Pushing the same commit again does nothing.** Git answers "Everything up-to-date" and the hook does not run. To retry one commit, run `GIT_SHA=<sha> /opt/mc-emcomm/deploy/do/deploy.sh` on the droplet.
+
+Rollback is the same mechanism: force-push an earlier commit to the deploy branch (`git push do-stage +<sha>:refs/heads/trunk`; the `+` is needed because a rollback is not a fast-forward). Migrations are not reversed. The `deploy-stage` skill holds the whole procedure: what would ship, deploy, verify, retry and roll back.
 
 ### Deploy (`deploy.sh`)
 
@@ -132,7 +151,7 @@ Because `set -euo pipefail` is on, a failed build or migration exits before step
 
 ### Spaces (file storage)
 
-The app's Spaces key is scoped read/write to the one bucket and cannot change bucket settings. Browsers POST uploads straight to the Space with a form the app presigns, which is a cross-site request, so the bucket's CORS rule must allow the app origin. `provision.sh` sets it on a new Space. `DEPLOY.md` § Spaces has the commands to repair it with a temporary full-access key and a preflight check. Rotate the app key by creating a new bucket-scoped key, updating the two `AWS_*` key variables in `app.env`, restarting `app`, and deleting the old key. DigitalOcean does not back up Spaces objects.
+The app's Spaces key is scoped read/write to the one bucket and cannot change bucket settings. Browsers POST uploads straight to the Space with a form the app presigns, which is a cross-site request, so the bucket's CORS rule must allow the app origin. `provision.sh` sets it on a new Space, and the `provision-stage` skill checks and repairs it with a temporary full-access key. The `rotate-stage-secrets` skill replaces the app key. DigitalOcean does not back up Spaces objects.
 
 ## Build: the release
 
@@ -155,7 +174,7 @@ Release entrypoints (`rel/overlays/bin`):
 
 There is no `rel/env.sh.eex` any more: the Fly-only hook that configured IPv6 distribution, `ECTO_IPV6` and `DNS_CLUSTER_QUERY` was removed, so the release runs as a single unclustered node unless those variables are set by hand.
 
-`McEmcomm.Release` (`lib/mc_emcomm/release.ex`) is the Mix-free toolbox inside the release: `migrate/0`, `rollback/2`, and the operator functions `promote_admin/1` and `disable_totp/1` (see [Runbook](#runbook)). It starts `:ssl` and loads the app but does not start the full supervision tree; the operator functions use `Ecto.Migrator.with_repo/2` to start only the Repo.
+`McEmcomm.Release` (`lib/mc_emcomm/release.ex`) is the Mix-free toolbox inside the release: `migrate/0`, `rollback/2`, and the operator functions `promote_admin/1`, `disable_totp/1` and `revoke_connector_tokens/1` (see [Runbook](#runbook)). It starts `:ssl` and loads the app but does not start the full supervision tree; the operator functions use `Ecto.Migrator.with_repo/2` to start only the Repo.
 
 ## Runtime configuration (`config/runtime.exs`)
 
@@ -214,33 +233,48 @@ Prod also switches the logger to JSON (`LoggerJSON`) with `request_id`, `trace_i
 
 ## Runbook
 
-Operator commands run on the droplet as root (`ssh root@HOST`, or `doctl compute ssh mc-emcomm-stage`) against the built release, after loading the app's environment: `set -a; . /etc/mc-emcomm/app.env; set +a` followed by `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '<EXPR>'`. `eval` boots no Repo-backed supervision tree; work that needs the running node's processes uses `rpc` against the running release instead (`DEPLOY.md` § Runbook).
+Each operator task on stage is owned by one skill. The sections below explain what the tasks do and why; the commands are in the skills.
 
-Confirm a deploy with `curl -s https://stage.monroecountyemcomm.org/healthz/version` (the pushed SHA) and `/healthz/ready` (`ready`). Inspect with `systemctl status app cloudflared-stage` and `journalctl -u app -n 200 --no-pager`. A SQL shell is opened from the droplet (the only trusted source) with `psql` using `DATABASE_URL` rewritten to the `postgres:` scheme plus `sslmode=verify-full&sslrootcert=$DATABASE_CA_CERT_FILE`.
+| Task | Skill |
+| --- | --- |
+| Deploy, verify, retry, roll back | `deploy-stage` |
+| Create or rebuild infrastructure, tunnel, CORS, toolchain, public host | `provision-stage` |
+| SQL, dumps, restore, major upgrade, starting over | `stage-database` |
+| First and later administrators, two-factor reset, connector tokens | `stage-accounts` |
+| Replace any credential | `rotate-stage-secrets` |
 
-### First administrator
+Release commands run on the droplet as root against the built release, after loading the app's environment: `set -a; . /etc/mc-emcomm/app.env; set +a` followed by `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '<EXPR>'`. `eval` starts a fresh VM without the application or its Repo, so it suits only the `McEmcomm.Release` functions, which start the Repo themselves. Anything else that touches the database runs on the live node with `rpc` (`DEPLOY.md` § Runbook). A new `McEmcomm.Release` function is available on stage only after a deploy.
 
-Nothing in the deploy path seeds an admin (migrations create schema only; `priv/repo/seeds.exs` is dev-only). On a database where the user already registered and confirmed, evaluate `McEmcomm.Release.promote_admin("you@example.org")`. On an empty database, `DEPLOY.md` gives a script run with `rpc` against the running node that registers the user, creates the member profile, calls `promote_admin/1`, and emails a login link through Resend (which doubles as the mail smoke test).
+Inspect with `systemctl status app cloudflared-stage` and `journalctl -u app -n 200 --no-pager`.
 
-`promote_admin/1` looks the user up by email, approves the account's member profile through `Members.ensure_approved/2` (an audit row, no email), and then calls `Accounts.promote_to_admin/1`. It returns `{:ok, user}`, `{:error, :not_found}` for an unknown email, or `{:error, :no_profile}` when the account has no member profile, and prints a message in each case. It is idempotent. Deactivating or rejecting a member clears the admin flag again. See [Membership and Accounts](../concepts/membership-and-accounts.md).
+### Administrators
+
+Nothing in the deploy path seeds an admin (migrations create schema only; `priv/repo/seeds.exs` is dev-only), so the first one is created from the release. `McEmcomm.Release.promote_admin/1` looks the user up by email, approves the account's member profile through `Members.ensure_approved/2` (an audit row, no email), and then calls `Accounts.promote_to_admin/1`. It returns `{:ok, user}`, `{:error, :not_found}` for an unknown email, or `{:error, :no_profile}` when the account has no member profile, and prints a message in each case. It is idempotent. Deactivating or rejecting a member clears the admin flag again. See [Membership and Accounts](../concepts/membership-and-accounts.md).
 
 ### Resetting two-factor authentication
 
-For a member who lost both their authenticator and all eight recovery codes, verify identity out of band, then evaluate `McEmcomm.Release.disable_totp("you@example.org")`.
+`McEmcomm.Release.disable_totp/1` is for a member who lost both their authenticator and all recovery codes, after their identity was confirmed out of band. It is idempotent: it forgets the TOTP secret and deletes the recovery codes, but leaves existing sessions alone. The member logs in with a password or magic link and can re-enroll.
 
-`disable_totp/1` is idempotent: it forgets the TOTP secret and deletes the recovery codes, but leaves existing sessions alone. The member logs in with a password or magic link and can re-enroll.
+### Revoking connector tokens
 
-### Rotating the database credential
+`McEmcomm.Release.revoke_connector_tokens/1` signs one member's Claude clients out of `/mcp`, and the `stage-accounts` skill also has an expression that does it for everyone. Either way members can reconnect through consent; deactivating the membership is what keeps someone out. See [OAuth Authorization Server](../integrations/oauth-authorization-server.md).
 
-The application's database password lives only in `DATABASE_URL` in `app.env`. Rotation resets the `mc_emcomm` user's password in DigitalOcean (`doctl databases user reset <cluster-id> mc_emcomm`), reads the new password and the private host with `doctl`, rewrites `DATABASE_URL` by hand (`ecto://mc_emcomm:<percent-encoded password>@<private host>:25060/mc_emcomm_stage`), and restarts `app`. The app cannot reach the database between the reset and the restart, so do both back to back, then confirm `/healthz/ready`. Never print the password to a shared log or transcript. The CA certificate changes only if the cluster is rebuilt. The `doadmin` credential is not used by the app. `SPEC.md` §16 states the same requirements: the app connects as `mc_emcomm` to the private host over verified TLS, and rotation replaces `DATABASE_URL`.
+### Rotating credentials
 
-### Backups and rebuilds
+The application's database password lives only in `DATABASE_URL` in `app.env`. Rotation resets the `mc_emcomm` user's password in DigitalOcean, rewrites `DATABASE_URL` with the private host and the percent-encoded password, and restarts `app`. The app cannot open new database connections between the reset and the restart, so the skill's `rotate.sh` does all of it in one run and waits for `/healthz/ready`. The same script replaces the Spaces key and the static MCP client secret (after which clients using it must reconnect), and takes values such as the Resend key at a hidden prompt. No value is ever printed. The CA certificate changes only if the cluster is rebuilt, and the app does not use `doadmin`. `SPEC.md` §16 states the requirements.
 
-DigitalOcean takes daily backups of the managed cluster, kept seven days with point-in-time recovery; nothing in the repository schedules backups. A restore always creates a **new** cluster, so cutting over means adding the droplet to its trusted sources, checking `citext` and `postgis`, repointing `DATABASE_URL` and the CA file, and restarting `app`. The droplet holds no data that is not elsewhere. To replace it, run `provision.sh NEWNAME` with `DB_CLUSTER=mc-emcomm-stage-db BUCKET_NAME=mc-emcomm-stage` (otherwise it creates a second, empty cluster and bucket) plus the Resend and tunnel variables; it writes a fresh `app.env` against the existing database with a new `NEWNAME-app` bucket key, and replaces the cluster's trusted sources with the new droplet, which cuts the old one off at once. Optionally copy `SECRET_KEY_BASE` over to keep sessions, stop the old host's `cloudflared-stage` and `app`, run `git-push.sh NEWHOST`, then delete the old droplet, its `OLDNAME-fw` firewall and its `OLDNAME-app` key.
+### Database recovery and upgrades
 
-### Other operator actions
+DigitalOcean takes daily backups of the managed cluster, kept seven days with point-in-time recovery; nothing in the repository schedules backups, and Spaces objects are not backed up.
 
-- Rotating the MCP static client secret means editing `app.env` and restarting `app`; existing Claude connections must reconnect.
-- Revoking every MCP token immediately: `McEmcomm.Repo.update_all(McEmcomm.OAuth.Token, set: [revoked_at: DateTime.utc_now(:second)])` via `rpc` (not `eval`, which starts no Repo); each member then reconnects through consent. Per-member revocation is done by deactivating the membership.
-- Upgrading the cluster's PostgreSQL major is done in place from the control panel or the DigitalOcean API (`doctl` cannot), which keeps host, credentials, CA and trusted sources. Before launch, a change to the migration history (such as the collapse into one baseline) is applied by starting the stage database over: stop `app`, delete and recreate `mc_emcomm_stage`, re-enable `citext`/`postgis` and `ALTER DATABASE mc_emcomm_stage OWNER TO mc_emcomm` as `doadmin` from the droplet (the `GRANT mc_emcomm TO doadmin` belongs to the cluster and survives), feeding the admin connection string to `psql` on stdin as `provision.sh` does, then redeploy (`git-push.sh HOST`, or `/opt/mc-emcomm/deploy/do/deploy.sh` on the droplet) and create the first administrator again. This deletes all stage data, including the administrator account.
-- Rolling back a migration uses `McEmcomm.Release.rollback/2` (repo, version) from `eval`. Rolling back code is a force-push of an earlier commit to the deploy branch.
+- **Restore** always creates a **new**, billed cluster. Its trusted sources must be set at once, and cutting over repoints `DATABASE_URL` and the CA file and restarts `app`. Everything written since the restore point is lost to stage.
+- **Major upgrades** happen in place through the DigitalOcean API (`doctl` has no command for it), keep host, credentials, CA and trusted sources, and cannot be undone. The droplet's own `pg_dump` is older than the PostgreSQL 18 server and cannot dump it, so the skill's `dump.sh` runs the `pg_dump` of the development image through an SSH tunnel.
+- **Starting over** applies a rewritten migration history before launch (`SPEC.md` §7.24): stop `app`, delete and recreate `mc_emcomm_stage`, restore extensions and ownership as `doadmin`, migrate, and create the first administrator again. It deletes all stage data. If the droplet already has the commit, run `deploy.sh` there, because pushing it again does nothing.
+
+### Rebuilding the droplet
+
+The droplet holds no data that is not elsewhere. A replacement is provisioned under a new name with `DB_CLUSTER` and `BUCKET_NAME` naming the existing cluster and Space; otherwise `provision.sh` creates empty ones. It writes a fresh `app.env` with a new `NEWNAME-app` bucket key and makes the new droplet the cluster's only trusted source, so stage is down from that moment until the first deploy to the new droplet. The `provision-stage` skill covers what to carry over and what to delete afterwards.
+
+### Rolling back a migration
+
+`McEmcomm.Release.rollback/2` (repo, version) runs from `eval`. Rolling back code does not reverse migrations.

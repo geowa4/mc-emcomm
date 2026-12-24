@@ -5,8 +5,14 @@ description: How to change the Postgres schema safely when old and new code shar
 tags: [migrations, database, ecto, expand-contract, postgis, citext, release, managed-postgres, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-e861243df8e6d1148ae35cb0
+    resource: repo://.claude/skills/deploy-stage/SKILL.md
+  - id: openwiki-source-3956cbdebbe68ffaa677bd08
+    resource: repo://.claude/skills/stage-database/SKILL.md
+  - id: openwiki-source-48eda04c6ae615dddb2e46a3
+    resource: repo://.claude/skills/write-migration/SKILL.md
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
@@ -33,12 +39,12 @@ sources:
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Database Schema Changes and Migrations
 
-**Before any schema or migration change, read `CONTRIBUTING.md` § Database & migrations.** Deploys migrate before restarting, so the old release runs against the new schema, which makes expand-contract mandatory. The Credo check `McEmcomm.Credo.SafeMigration` (`MC0004`) enforces the parts a program can see, and `mix credo explain MC0004` lists the accepted forms. This page connects the rules to the code; if it disagrees with `CONTRIBUTING.md` or the check, they win.
+**For any schema or migration change, follow the `write-migration` skill** (`.claude/skills/write-migration/SKILL.md`); this page is its background, and `CONTRIBUTING.md` § Database & migrations states the policy. Deploys migrate before restarting, so the old release runs against the new schema, which makes expand-contract mandatory. The Credo check `McEmcomm.Credo.SafeMigration` (`MC0004`) enforces the parts a program can see, and `mix credo explain MC0004` lists the accepted forms. This page connects the rules to the code; if it disagrees with the skill, `CONTRIBUTING.md` or the check, they win.
 
 For the schema itself see [Data Model and Persistence](../architecture/data-model-and-persistence.md); for the deploy pipeline see [Deployment and Configuration](../operations/deployment-and-configuration.md); for the general change process see [Making a Change: Checklist](change-checklist.md).
 
@@ -66,28 +72,40 @@ sequenceDiagram
 
 ## The rules
 
-Rules 1 to 3 are checked by `SafeMigration` in every migration newer than the baseline; the rest are from `CONTRIBUTING.md`.
+Rules 1 to 3 are checked by `SafeMigration` in every migration newer than the baseline, as far as one file's syntax shows them; the rest are from `CONTRIBUTING.md` and the `write-migration` skill.
 
-1. **Expand-contract.** Ship an additive migration, roll out the code that uses it, then ship a contracting migration later. Never change schema and dependent code in one step. The check refuses `rename` outright, and `remove`, `drop table` and `modify` unless a `# credo:disable-for-next-line McEmcomm.Credo.SafeMigration` names the deployed commit that no longer uses the column.
+1. **Expand-contract.** An additive migration may ship in the same deploy as the code that uses it, because the old release ignores the addition. Anything that removes, renames or tightens ships in a later deploy, after the release on stage has stopped using it. Migrations that ship together run together, so splitting them into two files in one deploy does not help. The check refuses `rename` outright, and `remove`, `drop table` and `modify` unless a `# credo:disable-for-next-line McEmcomm.Credo.SafeMigration` names the deployed commit that no longer uses the column.
 2. **Concurrent indexes.** Create indexes on live tables with `concurrently: true`, outside a transaction: set both `@disable_ddl_transaction true` and `@disable_migration_lock true` in the migration module. An index on a table created in the same migration is exempt, because the table is empty.
 3. **CHECK constraints.** Add them `NOT VALID` first, then `VALIDATE CONSTRAINT` in a later migration.
 4. **Slow DDL.** Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
 5. **Migration lock.** The Ecto default `migration_lock: :table_lock` is kept. `:pg_advisory_lock` is opt-in via `config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`; nothing in `config/` sets it today.
 6. **Production runs go through the release.** Migrations run in prod via `McEmcomm.Release.migrate/0` (`bin/migrate`, called by `deploy.sh` before the restart), never `mix ecto.migrate` on a prod box.
 
+### What the check does not see
+
+`mix credo` passes these, but they can break the old release:
+
+- **A new column that is `null: false` without a default.** The old release's inserts fail.
+- **A unique index, even a concurrent one, or a `validate: false` constraint.** Both refuse the old release's writes as soon as they exist; they do not wait for the new code.
+- **A new enum value.** `Ecto.Enum` in an older release cannot load it, which matters when rolling back.
+- **A new PostgreSQL extension.** The stage role may not be allowed to create it, so `doadmin` has to enable it first.
+
+It does refuse a dropped column, but it cannot tell whether the exception you add is justified. Ecto selects every field a schema declares, so the field must be gone from the schema of the release on stage before the column goes, even if no code reads it.
+
 ### The single baseline
 
 `priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (2026-12-20, `SPEC.md` §7.24), so it creates the schema directly in its final shape: it enables `citext` and `postgis`, creates every table, and builds every index inside the transaction because the tables start empty. It contains no `NOT VALID` constraints, no concurrent indexes and no `lock_timeout`/`statement_timeout` settings; those rules apply to the migrations that come after it, when tables already hold data.
 
-Collapsing the history was itself not an expand-contract change. Databases created before it are not upgraded in place: they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is `DEPLOY.md` § Runbook "Upgrading PostgreSQL or starting the database over", which, for a change to the migration history before the app is live, deletes all stage data including the administrator account (stop `app`, delete and recreate `mc_emcomm_stage` with `doctl databases db`, enable `citext` and `postgis` and hand ownership back to `mc_emcomm` as `doadmin` as `provision.sh` step 7 does, redeploy with `git-push.sh` or `deploy.sh` so the baseline migrates, create the first administrator again). Once the app is live this is no longer an option, and every change must follow the rules above.
+Collapsing the history was itself not an expand-contract change. Databases created before it are not upgraded in place: they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Start the database over" procedure of the `stage-database` skill, which deletes all stage data including the administrator account: stop `app`, delete and recreate `mc_emcomm_stage`, enable the extensions and hand ownership back to `mc_emcomm` as `doadmin`, migrate, and create the first administrator again. Migrating means deploying the commit with the new history, or running `deploy.sh` on the droplet if it already has that commit, because pushing it again does nothing. Once the app is live this is no longer an option, and every change must follow the rules above.
 
 The pattern to follow for the next migrations:
 
 | Situation | Treatment |
 |---|---|
 | Brand-new table | Indexes may be built inside the normal transaction, because nothing reads the table during rollout. |
+| New `null: false` column | Give it a constant default, or add it nullable and tighten it in a later deploy; otherwise the old release's inserts fail. |
 | New nullable column with no default | Catalog-only change in Postgres (no rewrite), so no `lock_timeout` needed; old code never selects it. |
-| Index on an existing live table | `concurrently: true` with `@disable_ddl_transaction true` and `@disable_migration_lock true`, ideally in its own migration so a partial failure cannot leave a mixed step half applied. |
+| Index on an existing live table | `concurrently: true` with `@disable_ddl_transaction true` and `@disable_migration_lock true`, in its own migration. A build that fails leaves an invalid index: drop it before retrying, and do not use `create_if_not_exists`, which would accept it. |
 | Dropping or tightening a column | Stop writing and reading it in one deploy; drop or tighten it in a later deploy. |
 | Deactivating or merging data | Old code must still behave correctly; do not rely on a new flag alone to enforce a rule the old release still has to respect. |
 
@@ -112,21 +130,21 @@ flowchart TD
 
 *Production migration path; a failed migration makes `deploy.sh` exit before the restart, so the running service is not restarted and `GIT_SHA` is not updated.*
 
-One caveat from `DEPLOY.md` § Deploy: the migrator runs after `mix release --overwrite`, so after a migration failure the release on disk is already the new code. If the app restarts for another reason (a crash or reboot) before the cause is fixed, it runs the new release against the unmigrated schema. Read the `git push` output, fix the cause and push again promptly.
+One caveat: the migrator runs after `mix release --overwrite`, so after a migration failure the release on disk is already the new code. If the app restarts for another reason (a crash or reboot) before the cause is fixed, it runs the new release against the unmigrated schema. The `git push` itself still exits 0, so read its output and check `/healthz/version`. If the code is at fault, commit a fix and push that. If the cause was outside the code, pushing the same commit again does nothing; rerun `deploy.sh` on the droplet with `GIT_SHA` set, as the `deploy-stage` skill describes.
 
 - `rel/overlays/bin/migrate` runs `./mc_emcomm eval McEmcomm.Release.migrate` with `set -eu`; `deploy.sh` (itself `set -euo pipefail`) calls it from the freshly built release.
 - `McEmcomm.Release.migrate/0` ensures `:ssl` is started (many platforms require SSL to the database), loads the app, and for every repo in `:ecto_repos` (only `McEmcomm.Repo`, from `config/config.exs`) runs `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It pattern-matches `{:ok, _, _}`, so a migration error raises and fails the release.
 - `McEmcomm.Release.rollback(repo, version)` runs `:down` to a version. It is an emergency tool: rolling back an expand step is only safe if no running code uses it.
-- The same module holds operator commands (`promote_admin/1`, `disable_totp/1`), run on the stage host with `bin/mc_emcomm eval '...'` after loading `/etc/mc-emcomm/app.env` (`DEPLOY.md` § Runbook). New operator commands belong there. Migrations only create schema; nothing in the deploy path seeds an admin.
-- `McEmcomm.Release` is excluded from coverage in `mix.exs` because it runs outside the SQL sandbox, so there is no unit test for it; verify migrations by running them.
+- The same module holds operator commands (`promote_admin/1`, `disable_totp/1`, `revoke_connector_tokens/1`), which the `stage-accounts` skill runs on the stage host. New operator commands belong there. Migrations only create schema; nothing in the deploy path seeds an admin.
+- `McEmcomm.Release` is excluded from coverage in `mix.exs`. `test/mc_emcomm/release_test.exs` covers the operator commands, not `migrate/0` or `rollback/2`; verify migrations by running them.
 - `config/runtime.exs` adds `:inet6` to the database socket options only when `ECTO_IPV6` is `true` or `1`; stage leaves it unset. `DATABASE_URL` lives in `/etc/mc-emcomm/app.env` on the stage host and points at the managed cluster's private host on port 25060, with TLS verified against `DATABASE_CA_CERT_FILE`.
-- Database credentials matter for migrations: the role must own the tables and be able to `ALTER TABLE` and lock `schema_migrations`. On stage the app (and so the migrator) connects as `mc_emcomm`, which owns `mc_emcomm_stage` and therefore every table it creates, but is not a superuser. Rotating its credential resets the `mc_emcomm` password and replaces `DATABASE_URL` (`SPEC.md` §16, `DEPLOY.md` § Runbook).
+- Database credentials matter for migrations: the role must own the tables and be able to `ALTER TABLE` and lock `schema_migrations`. On stage the app (and so the migrator) connects as `mc_emcomm`, which owns `mc_emcomm_stage` and therefore every table it creates, but is not a superuser. Rotating its credential resets the `mc_emcomm` password and replaces `DATABASE_URL` (`SPEC.md` §16, the `rotate-stage-secrets` skill).
 
 ## PostGIS and citext prerequisites
 
 - The baseline migration `20260831000000_create_initial_schema.exs` runs `CREATE EXTENSION IF NOT EXISTS citext` and `CREATE EXTENSION IF NOT EXISTS postgis` (reversal is a no-op). Plain Postgres will not run the app: it stores `geography(Point,4326)` columns (e.g. `members.qth_point`) and geofence-matches with `ST_DWithin`/`ST_Distance`.
 - Dev and CI use PostGIS-enabled PostgreSQL 18 (`mix podman.up` runs `postgis/postgis:18-3.7-alpine`; CI uses `postgis/postgis:18-3.7`). The `postgis/postgis` image has no arm64 build, so the podman task pins `linux/amd64`.
-- Stage: the database `mc_emcomm_stage` lives on a DigitalOcean managed PostgreSQL 18 cluster, and the app connects as `mc_emcomm`, which owns the database but is not a superuser. PostGIS is not a trusted extension, so `deploy/do/provision.sh` creates both `citext` and `postgis` as the cluster admin (`doadmin`), from the droplet, before the first deploy; the baseline's `CREATE EXTENSION IF NOT EXISTS` then finds them present. A restored or rebuilt cluster needs the same check (`DEPLOY.md` § Backups and restore). A **new** extension in a future migration must likewise be enabled by an operator as `doadmin` first, unless it is a trusted extension the database owner may create.
+- Stage: the database `mc_emcomm_stage` lives on a DigitalOcean managed PostgreSQL 18 cluster, and the app connects as `mc_emcomm`, which owns the database but is not a superuser. PostGIS is not a trusted extension, so `deploy/do/provision.sh` creates both `citext` and `postgis` as the cluster admin (`doadmin`), from the droplet, before the first deploy; the baseline's `CREATE EXTENSION IF NOT EXISTS` then finds them present. A restored cluster needs the same check, which the `stage-database` skill's `cut-over.sh` reports before anything changes. A **new** extension in a future migration must likewise be enabled by an operator as `doadmin` first, unless it is a trusted extension the database owner may create.
 - Application-side, `McEmcomm.PostgrexTypes` (`Geo.PostGIS.Extension` plus the Ecto Postgres extensions) is configured on `McEmcomm.Repo` so `geography` values load as `%Geo.Point{}`. Adding a new PostGIS column type usually needs no change there, but new custom Postgres types would.
 
 ## What to update alongside a schema change
@@ -137,7 +155,7 @@ One caveat from `DEPLOY.md` § Deploy: the migrator runs after `mix release --ov
 - **Test fixtures** in `test/support` and tests; the Sandbox-backed suite migrates the database automatically.
 - **`SPEC.md` §7**, only when a rule changes. It does not list columns or indexes. Keep existing section numbers stable, since migrations and code cite them.
 - **`test/mc_emcomm/schema_contract_test.exs`** when a foreign key does not simply delete with its parent, or a point becomes searchable by distance; it fails until its lists agree with the database.
-- **`CONTRIBUTING.md` / `DEPLOY.md`** when the migration process, prerequisites or operator steps change, and a `McEmcomm.Release` function plus `DEPLOY.md` runbook entry when a data fix must be run by an operator.
+- **`CONTRIBUTING.md` / `DEPLOY.md`** when the policy or prerequisites change, the `write-migration` or `stage-database` skill when the steps change, and a `McEmcomm.Release` function when a data fix must be run by an operator.
 - **Migration header comment** recording the SPEC section, why it is expand-safe, and whether a contract step is planned.
 - Finish with `mix precommit` (and `mix prepush` for the full CI mirror).
 
@@ -146,4 +164,4 @@ One caveat from `DEPLOY.md` § Deploy: the migrator runs after `mix release --ov
 - Combining a column rename or drop with the code that stops using it breaks the still-running old release between the migration and the restart (and after any rollback); split it into expand and contract.
 - An index created without `concurrently: true` on a live table blocks writes while it builds; with `concurrently: true` but without `@disable_ddl_transaction true` Postgres refuses the statement.
 - Running `mix ecto.migrate` on a production machine bypasses the release path that `deploy.sh` runs exactly once per deploy, before the restart.
-- Resetting the `mc_emcomm` password cuts the running app off from the database until `DATABASE_URL` is updated and `app` restarted; do both back to back (`DEPLOY.md` § Runbook).
+- Resetting the `mc_emcomm` password cuts the running app off from the database until `DATABASE_URL` is updated and `app` restarted; the `rotate-stage-secrets` skill does both in one run.

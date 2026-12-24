@@ -5,8 +5,10 @@ description: How the app stores files in a private S3-compatible bucket (Digital
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-039ddad63cc27e3884da8d6f
+    resource: repo://.claude/skills/provision-stage/scripts/set-bucket-cors.sh
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
   - id: openwiki-source-6b7f56f17c0971741426319c
@@ -65,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # File Storage and Uploads
@@ -137,7 +139,7 @@ Details that matter:
 
 ### Bucket CORS
 
-The browser's presigned POST goes to the bucket's origin, not the app's, so it is a cross-site request and the bucket must answer the CORS preflight. The stage Space carries one CORS rule allowing `POST`, `GET` and `HEAD` from `https://stage.monroecountyemcomm.org` only (`AllowedHeaders: *`, `ExposeHeaders: ETag`). `deploy/do/provision.sh` sets it when it creates a new Space, using a short-lived full-access key, because the app's bucket-scoped key cannot change CORS. Without the rule uploads fail in the browser while everything server-side looks healthy; `DEPLOY.md` § Spaces has the repair commands and a preflight check. If the public host changes, the CORS origin must change with `PHX_HOST`.
+The browser's presigned POST goes to the bucket's origin, not the app's, so it is a cross-site request and the bucket must answer the CORS preflight. The stage Space carries one CORS rule allowing `POST`, `GET` and `HEAD` from `https://stage.monroecountyemcomm.org` only (`AllowedHeaders: *`, `ExposeHeaders: ETag`). `deploy/do/provision.sh` sets it when it creates a new Space, using a short-lived full-access key, because the app's bucket-scoped key cannot change CORS. Without the rule uploads fail in the browser while everything server-side looks healthy; the `provision-stage` skill (`.claude/skills/provision-stage/SKILL.md`) has a preflight check and a script, `set-bucket-cors.sh`, that repairs the rule with a temporary full-access key it always deletes. The app's own key is rotated with the `rotate-stage-secrets` skill. If the public host changes, the CORS origin must change with `PHX_HOST`.
 
 ### Per-record upload names and `ParamHelpers.known_id`
 

@@ -5,8 +5,10 @@ description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto sch
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-3956cbdebbe68ffaa677bd08
+    resource: repo://.claude/skills/stage-database/SKILL.md
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
@@ -71,7 +73,7 @@ sources:
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-f067984a755eec8f8d1c18b2
     resource: repo://test/mc_emcomm/schema_contract_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Data Model and Persistence
@@ -225,13 +227,13 @@ When adding a column, decide first whether any user can influence it. If it gran
 
 `priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (last squashed on 2026-12-20, per the migration header), so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
 
-Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Upgrading PostgreSQL or starting the database over" subsection of `DEPLOY.md` § Runbook. That procedure stops `app`, deletes and recreates the `mc_emcomm_stage` database (which deletes all stage data, including the administrator account), re-enables `citext` and `postgis` and restores the app user's ownership as `doadmin`, then redeploys so the baseline migration runs and the first administrator is created again. The neighbouring "Backups and restore" subsection is a separate path: it restores a DigitalOcean backup into a new cluster and does not touch the migration history. `SPEC.md` §7.24 records the collapse and requires every later change to follow the expand-contract rules below.
+Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Start the database over" procedure of the `stage-database` skill (`.claude/skills/stage-database/SKILL.md`; see [Agent Skills](../workflows/agent-skills.md)). That procedure stops `app`, deletes and recreates the `mc_emcomm_stage` database (which deletes all stage data, including the administrator account), re-enables `citext` and `postgis` and restores the app user's ownership as `doadmin`, then migrates the baseline and creates the first administrator again. The same skill restores a DigitalOcean backup into a new cluster, which is a separate path and does not touch the migration history. `SPEC.md` §7.24 records the collapse and requires every later change to follow the expand-contract rules below.
 
 ## Expand-contract policy
 
-A deploy migrates the database before it restarts the app, so the old release runs against the new schema until the restart (`CONTRIBUTING.md` § Database & migrations). On the DigitalOcean stage droplet, `deploy/do/deploy.sh` builds the new release, runs the migrator while the previous release is still serving, and only then restarts `app.service`, so the old code always meets the new schema. If the build or migration fails the script exits before the restart and the old release keeps running; a failed migration, though, comes after `mix release --overwrite`, so the release on disk is already the new code until the cause is fixed. The Credo check `McEmcomm.Credo.SafeMigration` (`MC0004`) refuses migrations newer than the baseline that break rules 1 to 3. The rules are:
+A deploy migrates the database before it restarts the app, so the old release runs against the new schema until the restart (`CONTRIBUTING.md` § Database & migrations). On the DigitalOcean stage droplet, `deploy/do/deploy.sh` builds the new release, runs the migrator while the previous release is still serving, and only then restarts `app.service`, so the old code always meets the new schema. If the build or migration fails the script exits before the restart and the old release keeps running; a failed migration, though, comes after `mix release --overwrite`, so the release on disk is already the new code until the cause is fixed. The Credo check `McEmcomm.Credo.SafeMigration` (`MC0004`) refuses most migrations newer than the baseline that break rules 1 to 3. The rules are:
 
-1. **Never change schema and dependent code in one step.** Ship an additive migration, roll out code that uses it, and only later ship a contracting migration (drop, rename, `NOT NULL`) once no old code runs.
+1. **Never contract in the deploy that stops using something.** An additive migration may ship together with the code that uses it, because the old release ignores the addition. A contracting migration (drop, rename, `NOT NULL`) ships in a later deploy, once no old code runs.
 2. **Indexes on live tables are built concurrently**, with `@disable_ddl_transaction true` and `@disable_migration_lock true`. Indexes on brand-new tables may be built inside the transaction because nothing reads them yet.
 3. **CHECK constraints are added `NOT VALID`** and validated by `VALIDATE CONSTRAINT` in a later migration.
 4. **Set `lock_timeout` / `statement_timeout`** for DDL that might be slow. Adding a nullable column with no default is catalog-only and needs none.
@@ -240,7 +242,7 @@ A deploy migrates the database before it restarts the app, so the old release ru
 
 ### How migrations run
 
-In production `McEmcomm.Release.migrate/0` loads the app, starts `:ssl`, and for each configured repo calls `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It is wrapped by `rel/overlays/bin/migrate`, which `deploy/do/deploy.sh` calls after building the release and before restarting `app.service`. The stage database is a DigitalOcean managed PostgreSQL 18 cluster; because the application user is not a superuser there, `deploy/do/provision.sh` enables the `citext` and `postgis` extensions as the cluster admin, so the baseline migration finds them already present. Never run `mix ecto.migrate` on a production box. `Release.rollback/2` exists for emergencies, but a rollback of an expand step is only safe if the running code does not use it. The same module hosts operator commands (`promote_admin/1`, `disable_totp/1`) that touch the fields excluded from `cast/3`, run on the stage host with `bin/mc_emcomm eval '...'` after loading `/etc/mc-emcomm/app.env` (`DEPLOY.md` § Runbook); `eval` starts no Repo, so each of these wraps its work in `with_repo`.
+In production `McEmcomm.Release.migrate/0` loads the app, starts `:ssl`, and for each configured repo calls `Ecto.Migrator.run(repo, :up, all: true)` inside `Ecto.Migrator.with_repo/2`. It is wrapped by `rel/overlays/bin/migrate`, which `deploy/do/deploy.sh` calls after building the release and before restarting `app.service`. The stage database is a DigitalOcean managed PostgreSQL 18 cluster; because the application user is not a superuser there, `deploy/do/provision.sh` enables the `citext` and `postgis` extensions as the cluster admin, so the baseline migration finds them already present. Never run `mix ecto.migrate` on a production box. `Release.rollback/2` exists for emergencies, but a rollback of an expand step is only safe if the running code does not use it. The same module hosts operator commands: `promote_admin/1` and `disable_totp/1`, which touch fields excluded from `cast/3`, and `revoke_connector_tokens/1`. The `stage-accounts` skill runs them on the stage host with `rpc` against the live node; `eval` also works for them when the app is down, because it starts no Repo and each wraps its work in `with_repo`.
 
 In development, `mix setup` / `mix ecto.setup` creates, migrates and seeds. `priv/repo/seeds.exs` is idempotent and creates an admin, members, catalogs, operations and assets; it is the only source of the nine-seat positions catalog, because production ships `positions` empty and admins manage it at `/admin/positions`. Tests use the Ecto SQL Sandbox against the same PostGIS-enabled PostgreSQL 18 (local `postgis/postgis:18-3.7-alpine` under podman; CI uses a `postgis/postgis:18-3.7` service container).
 

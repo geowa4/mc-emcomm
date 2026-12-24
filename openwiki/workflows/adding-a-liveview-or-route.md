@@ -5,7 +5,7 @@ description: Step-by-step guide to adding a LiveView or controller route in McEm
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -25,6 +25,10 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-a2f2d896f3d61c0e2c8413e4
     resource: repo://lib/mc_emcomm_web/live/param_helpers.ex
+  - id: openwiki-source-7c1502762784f74478b88d46
+    resource: repo://lib/mc_emcomm_web/live/user_live/settings.ex
+  - id: openwiki-source-261217f2975e148683a53ed5
+    resource: repo://lib/mc_emcomm_web/live/user_live/two_factor.ex
   - id: openwiki-source-291e64a593dcc1d316bf823a
     resource: repo://lib/mc_emcomm_web/member_auth.ex
   - id: openwiki-source-c440261b7012131fce595b92
@@ -41,7 +45,7 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-e1f395dcb87108643e23efba
     resource: repo://test/mc_emcomm_web/seo_metadata_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Adding a LiveView or Route
@@ -53,7 +57,7 @@ This is the checklist for putting a new page behind the router. The decisions ar
 3. How does the page identify itself? That covers title, description, indexing, element IDs and accessibility.
 4. Which tests prove the gate and the page?
 
-Background on how the pieces compose is in [Web Layer, Router Pipelines and live_sessions](../architecture/web-layer-and-routing.md). The tier definitions are in [Permissions and Tiers](../concepts/permissions-and-tiers.md). The testing conventions are in [Test Strategy](../testing/test-strategy.md). The route table is [`router.ex`](../../lib/mc_emcomm_web/router.ex).
+Agents start from the `add-liveview` skill, which points here and lists what must not be missed (see [Agent Skills](agent-skills.md)). Background on how the pieces compose is in [Web Layer, Router Pipelines and live_sessions](../architecture/web-layer-and-routing.md). The tier definitions are in [Permissions and Tiers](../concepts/permissions-and-tiers.md). The testing conventions are in [Test Strategy](../testing/test-strategy.md). The route table is [`router.ex`](../../lib/mc_emcomm_web/router.ex).
 
 ## 1. Choose the audience, scope, pipeline and live_session
 
@@ -104,7 +108,9 @@ How each layer behaves:
 - **Public pages still mount a scope.** `:public` uses `UserAuth :mount_current_scope`, which assigns `current_scope` from the session token. That value is `nil` for a visitor with no matching user. Public LiveViews must not assume a user is present.
 - **Authorize data as well as pages.** The project rule is that checks live in the query or context, not only in the template. A public LiveView must call a context function that filters by visibility, for example `OperationLive.PublicShow` on `/operations/:id`. Do not hand a public page a record and hide fields in HEEx.
 
-A new gate type (for instance a requirement for recent authentication) is a new `on_mount` clause, or a new hook module, that returns `{:cont, socket}` or `{:halt, socket}`. `UserAuth` already defines an `:require_sudo_mode` clause that the current router does not use. Add the clause first, then reference it in the `live_session` list ahead of `ActiveNet`.
+- **Recent authentication for a sensitive page.** `UserAuth` has a `:require_sudo_mode` clause that redirects to the login page unless the user authenticated within the last 10 minutes. It is attached by the page and not by the router: `UserLive.Settings` and `UserLive.TwoFactor` each declare `on_mount {McEmcommWeb.UserAuth, :require_sudo_mode}`. The clause reads `current_scope.user`, so the page must also sit in a `live_session` that requires a login.
+
+A new gate type is a new `on_mount` clause, or a new hook module, that returns `{:cont, socket}` or `{:halt, socket}`. Add the clause first. Then reference it in the `live_session` list ahead of `ActiveNet` if it applies to every page there, or declare it in the page's own module if it applies to one page.
 
 ### Handling `ActiveNet` messages
 

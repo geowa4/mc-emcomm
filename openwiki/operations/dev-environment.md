@@ -5,8 +5,12 @@ description: How to stand up the mc_emcomm development environment locally (mise
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock, openwiki]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-185164adffab5f1ba5c1f5d8
+    resource: repo://.claude/skills/run-dev-app/scripts/second-server.sh
+  - id: openwiki-source-3d9b0081bb51569afa2e1376
+    resource: repo://.claude/skills/run-dev-app/SKILL.md
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
@@ -41,7 +45,7 @@ sources:
     resource: repo://priv/repo/seeds.exs
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "openwiki/0.11.0", at: "2026-12-23T15:39:14.161Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Local Dev Environment
@@ -108,7 +112,7 @@ Every step is idempotent.
 
 ## Seed data
 
-`priv/repo/seeds.exs` is idempotent and dev-only (nothing in the deploy path runs it). It runs as part of `mix ecto.setup` (so `mix setup`) and `mix dev.server`; run it alone with `mix run priv/repo/seeds.exs`. Each record is looked up first (users by email, members by user, positions, courses, certifications, default locations and assets by name, operations by title) and only created when missing, so re-runs never duplicate or reset existing rows. The one exception is the capabilities catalog, whose descriptions are overwritten on every run. Shape of the data:
+`priv/repo/seeds.exs` is idempotent and dev-only (nothing in the deploy path runs it). It runs as part of `mix ecto.setup` (so `mix setup`) and `mix dev.server`; run it alone with `mix run priv/repo/seeds.exs` when no server is running. Beside a running server that command fails, because it starts the whole app and the metrics port 9091 is taken; evaluate the file inside the server instead (see the `run-dev-app` skill). Each record is looked up first (users by email, members by user, positions, courses, certifications, default locations and assets by name, operations by title) and only created when missing, so re-runs never duplicate or reset existing rows. The one exception is the capabilities catalog, whose descriptions are overwritten on every run. Shape of the data:
 
 - **Accounts**: an admin `admin@monroecountyemcomm.org` (member "Alex Rivera", call sign `W2ADM`, `is_admin`, holds Director-at-Large 3, with one fictional emergency contact so the admin members page has data) plus nine members: president, vice-president (who also holds Emergency Coordinator), secretary, treasurer, Director-at-Large 1 and 2, two plain members (`member2` is out of county, west of Batavia), and `pending@...`, left in `pending` status with no QTH point. Emails follow the pattern `president@`, `vice-president@`, `secretary@`, `treasurer@`, `director1@`, `director2@`, `member1@`, `member2@monroecountyemcomm.org`. Every account is created through `Accounts.register_user`, given the shared password `seed-password-12345` and marked confirmed; the other eight members are moved to `approved` through `Members.transition_status` with the admin as actor. All people are fictional analogues that mirror the real roster's shape. Real people are entered through the admin UI, never seeded.
 - **Positions**: the `positions` table ships empty in production, so the seeds are what create the nine-seat catalog with sort orders 1-9 (President, Vice-President, Secretary, Treasurer, Emergency Coordinator, Assistant Emergency Coordinator, Director-at-Large 1-3). Only the Secretary is flagged `notify_on_new_member`, so a new registration in dev shows an email in `/dev/mailbox`. Assistant Emergency Coordinator is deliberately left vacant to exercise the public About page's "Vacant" rendering.
@@ -118,19 +122,27 @@ Every step is idempotent.
 - **Default locations**: four quadrant rally points NW, NE, SW, SE, positioned 1-4.
 - **Assets**: three sample assets (Field Go-Kit #1, Repeater Trailer, APRS Tracker Unit).
 
-The seeds create no sightings, nets, documents or member training records. The script ends by printing the admin login and member count (ten, including the admin). That login is also what you use to authenticate the MCP Inspector against the local `/mcp` connector (see [CONTRIBUTING.md](../../CONTRIBUTING.md) § MCP connector).
+The seeds create no sightings, nets, documents or member training records. The script ends by printing the admin login and member count (ten, including the admin). The same accounts are used to try the local `/mcp` connector, with the `test-mcp-connector` skill.
 
 ## Day-to-day commands
 
 | Task | Command |
 |---|---|
-| Reset DB | `mix ecto.reset` (drop, then `ecto.setup`) |
+| Reset DB | `mix ecto.reset` (drop, then `ecto.setup`; deletes local data, and fails while a server holds connections) |
 | Run app by hand | `mix phx.server` or `iex -S mix phx.server` |
 | Quality gate | `mix precommit`; full CI mirror `mix prepush` |
 | Git hooks | `git config core.hooksPath .githooks` |
 | Rebase onto trunk | `mix sync` |
 
 `mix sync` (dev/test only) runs `git fetch --prune origin`, refreshes `origin/HEAD` with `remote set-head --auto`, then `git rebase --no-autostash` onto it. It refuses a detached HEAD, fails if uncommitted changes block git, and on conflicts leaves the rebase in progress for you to resolve, then fails. `mix prepush` re-execs under a raised open-files limit when the shell's soft limit is below 10,240 (macOS defaults to 256), because the combined run otherwise hits `:emfile` ([mix.exs](../../mix.exs)).
+
+### Beside a running server
+
+The `run-dev-app` skill (`.claude/skills/run-dev-app/SKILL.md`; see [Agent Skills](../workflows/agent-skills.md)) covers what an agent does while the developer's own server occupies port 4000:
+
+- **Second server.** `scripts/second-server.sh [PORT]` (default 4001) also picks a free metrics port, because the metrics listener is fixed at 9091 in development and setting only `PORT` collides. It starts no asset watchers and no APRS client. Both servers share one database, but live updates do not cross between them.
+- **Login and browser checks** as a seeded account, for behaviour that LiveView tests cannot reach (JavaScript hooks, uploads, maps).
+- **Re-seeding and resetting** while a server runs. A reset deletes local data, so the skill allows it only on request; the running server must then restart its Repo, because it still holds type ids from the old database.
 
 There is no cloud dev VM any more: the `mix sprite.*` tasks, the `sprites` SDK dependency and CONTRIBUTING.md § Sprites were removed when the stage moved to DigitalOcean. Development happens locally with the setup above.
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c05c0b02444698d6ea19ab8ce2bce9fac33df75f2fd68a9e3b1c99f4a9ea294f",
+  "pageVersion": "sha256:c26a628789688a5730ada790d34f07e742eacf3923e3738f1f244bd1cc593e53",
   "claims": [
     {
       "id": "claim_c70f34345bb347eda6eadc2f28d66755",
@@ -42,11 +42,15 @@
     },
     {
       "id": "claim_3a172be6afb845cb9d016a33f3253a5a",
-      "statement": "In production, force_ssl excludes /healthz/live and /healthz/ready and the hosts localhost and 127.0.0.1 so plain-HTTP health checks made on the host are not redirected; on the DigitalOcean stage no platform check gates routing, systemd always restarts app.service when it exits, and operators verify deploys with /healthz/version and /healthz/ready.",
+      "statement": "In production, force_ssl excludes /healthz/live and /healthz/ready and the hosts localhost and 127.0.0.1 so plain-HTTP health checks made on the host are not redirected; on the DigitalOcean stage no platform check gates routing, systemd always restarts app.service when it exits, and deploys are verified with /healthz/version and /healthz/ready.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L206-L211",
-          "version": "repo-lines-v1:sha256:7086d8d7a640814f807eab9d3b17ee2b38f9ea5f303bfaa827ce6a10c0536f7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQ0YTUxY2FkYWM5N2U1ZTFjNmI3N2E0NWM4ZDQ1MzgyNGQzMjc4M2RkN2MyNDZjZTA4ZjUwNGIyZmE3YjRkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMDZjNTYxZDVjMzI3MzQzNjg1MjY4YTQ2YjMzOTFmMzk5OGVlZTg5MGQyYmU1MWYwZDIxY2M0YTUzYWU2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjU2MDM1YjY3MTQ2YzgwZThkZmZmNDZlOGJlZmJiN2FhY2Q3YzZkM2MxNTExODdlMGJmNmZkMDI1MDViZDgzOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjI2YTFjMjdjNzNkY2IzYTIxY2MwODA2M2RlNmI1ZmU5M2FlNDVlOTI3MzQ4MDI5ZDYwOTE0YzQ2MTQwYTJhYyJ9"
+          "resource": "repo://.claude/skills/deploy-stage/SKILL.md#L59-L77",
+          "version": "repo-lines-v1:sha256:4dc6953f4ccd2db1464557678239a009e67f84ac9adda7e6c50c06d62dd1a7c0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxMzMzM2ZmNTk0OWYzYzQzOGQ4ZGJlNTkzMzcyMTU0NjNmMDViMjUwNDBjNDA4OTcyYTA5NTBhMzdiNWJhODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmZWU0OTMyNDYzM2UxYjhmZTk4YzY2YmYwM2ZhZGQzYjVlMzUyZjRlMjdmZmM2YmYxY2FjY2FmY2M5MDgxODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjNmUyNThkYzcxNTA0NzQ0ZGVkMjc4NTExMjEzYzhhMzZjNGVlMGUyYWU0OWVlYjZjMGJlMWZlOWFlM2U4YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMGFjNmY3N2Q0NzY1YWE0NjcwOWI2N2E2YzI3Yjk0YmYwNWIxZDk3Y2E1MzJmZTkxNjU3MzQ1OTYzNzc0MGMifQ"
+        },
+        {
+          "resource": "repo://DEPLOY.md#L101-L110",
+          "version": "repo-lines-v1:sha256:4412cd17f22678a600a48ff3c28ec38d850f7266ad7758accc3d27a69bc8e119:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZTU0OWViYzhhOGIzMGIzNDc3YTgzZGIxMWE4NGRhODYzMWU1ODk5NjQ3NGFlZmVkYjYxOGI4YWQ1YTQ3MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzMmEwZTE4NzMxMzhlMzFkMjI3OGExY2UyMGY4MGNmNmJiN2I3NjMyNTY5ODcxM2Q2ZjY1MTU1ODc1OGE4YjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyYzgwYTczMTBlZmU0ODgxOGUwZDM1ZDY4MDU2ZTNiZWY5NTJmYzY4OWYzNGVjMTE4MWRhOGZhMjg2NzdmOGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3NmIwMWM2ZGI2Y2Q5MDA5MDZlMWQ3NWQ2OGY3NzU2ODMwY2ZiMjQwODI4MzczM2IyYzZkOTRiZGFhNjZjOWQifQ"
         },
         {
           "resource": "repo://config/prod.exs#L13-L21",
@@ -167,7 +171,7 @@
       "statement": "In releases, opentelemetry_exporter is :permanent and opentelemetry is :temporary so the exporter outlives the SDK and can flush on shutdown.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L271-L282",
+          "resource": "repo://mix.exs#L267-L278",
           "version": "repo-lines-v1:sha256:8631efd5c1008eea80e4c3522671dca9a8dc9c6e0d333296497bda9601e9dc09:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkZDI0NDU4MmI2ZmIwM2QyM2I4NDE1YWJlY2QzNDZiMGM5ZjQ2NmI2Zjc1MmIwNjgxODljZTdlOWEyZGMzNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIwOTI1YjA0MDA2OTU3NTE5NTM1NzEwNTQ1ZmVmMzRhNDliZjQ1ODBhODIwODIwYjI0YzBlZmViZjdmZGE4NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ZWM3MTUwNjJkNThkNGQ3ZDU3YTFkMjE5YjFlYzQ1ZjA0ZGZmMjU4MThiZTNlMTcwNWZmM2JjMWM1MTFkYjgifQ"
         }
       ]
@@ -223,14 +227,14 @@
           "version": "repo-lines-v1:sha256:a49c4ff41275e4810d1442e1c13c23b823742c21d959dd4f3e4cf4b717be4be4:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZmYzI1ZDA2ZTYxODU4MjkyMGU0ZWNmMmI0MjEyM2VlZmRlOTc1Yzk0YjQ5NGY0NjhkMzI1ZDA2MWYyM2FjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGY0Mjk0ZjcwYTkzM2M1OTA1NDU0OTRmMjdiYmEwZjI4OWQwNDRiMjQ4MmUzNTY1ZDdmOTg3MjNjYWNlZTY0NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjg3NWM0OTQzNzE5NDJmOGRiZDU1MWNlNDQ0Yzg4MWExYjI3NTk2NTg2ZGYxN2JkNTZlOWVmNTYwMGRmMjRkYyJ9"
         },
         {
-          "resource": "repo://mix.exs#L161-L161",
+          "resource": "repo://mix.exs#L158-L158",
           "version": "repo-lines-v1:sha256:0e16f11e474ecf1901dbf6733b9120044e7d78979345f160a6ce657730606f77:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUxNmYxMWU0NzRlY2YxOTAxZGJmNjczM2I5MTIwMDQ0ZTdkNzg5NzkzNDVmMTYwYTZjZTY1NzczMDYwNmY3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUxNmYxMWU0NzRlY2YxOTAxZGJmNjczM2I5MTIwMDQ0ZTdkNzg5NzkzNDVmMTYwYTZjZTY1NzczMDYwNmY3NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQzMTA2YjIwOTdhMjU2NzZkNWE5OWQyZWE5ODQ5YzYxNWMxNGQ3ODEwNWNiMTIyMWNiYzM1OTEyY2U2OTg3NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjY0MDdkZmIyY2FiMDA3Yzg4ZWQ4YmZhMWIyMDBhNDgwMzZjODZiZjRkNzdiODBkMzllNzNhNTliNzk0NTExNCJ9"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-22T23:34:12.152Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T18:08:48.884Z"
   }
 }

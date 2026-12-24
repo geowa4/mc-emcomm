@@ -5,8 +5,10 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-92bbb210272340ef4bcd4e16
+    resource: repo://.claude/skills/rotate-stage-secrets/scripts/rotate.sh
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
   - id: openwiki-source-595f351b5cb319ba176d5a86
@@ -69,7 +71,7 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Security Hardening and Invariants
@@ -184,7 +186,7 @@ Blank header values fall through to the next source. `test/mc_emcomm_web/client_
 
 The production database connection uses verified TLS: with `DATABASE_CA_CERT_FILE` set, `config/runtime.exs` configures the Repo with `verify: :verify_peer` against that CA, SNI and HTTPS-style host-name matching on the `DATABASE_URL` host; `DATABASE_SSL=true` verifies against the OS trust store instead; with neither, the connection is plain TCP (a local PostgreSQL). `?sslmode=` in the URL is ignored by Ecto, so it is not a way to turn TLS on.
 
-Never commit secrets. Production secrets are read from environment variables in `config/runtime.exs`; `CONTRIBUTING.md § Deployment` lists them and `DEPLOY.md` has operator procedures. Only `config/dev.exs` and `config/test.exs` hold the generated `secret_key_base`, and Sobelow ignores exactly those two files.
+Never commit secrets. Production secrets are read from environment variables in `config/runtime.exs`; `CONTRIBUTING.md § Deployment` lists them. Stage credentials are rotated with the `rotate-stage-secrets` skill, whose script passes values through pipes and SSH stdin so that none reaches a terminal, an argument, or a transcript (see [Agent Skills](../workflows/agent-skills.md)). Only `config/dev.exs` and `config/test.exs` hold the generated `secret_key_base`, and Sobelow ignores exactly those two files.
 
 ## Supply-chain and static analysis in CI
 

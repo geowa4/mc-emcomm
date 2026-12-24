@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:670a3e3d0f91095262eeef153214032ab1d76076e4da8b0c9ee02c9b6a9a5670",
+  "pageVersion": "sha256:67e728fa2cc04206e6f28a3b3846d0029c0611bdc48c6411a4a4efb604f1e074",
   "claims": [
     {
       "id": "claim_daa77bb65c5e4f76a7c5c8e9ce3bf775",
@@ -92,11 +92,15 @@
     },
     {
       "id": "claim_24ea347520fa49538f4ad37a68667784",
-      "statement": "docs_test.exs fails when AGENTS.md, CONTRIBUTING.md, DEPLOY.md, README.md or SPEC.md, or a code comment, names a section, function, element id or MC_EMCOMM_ variable that does not exist.",
+      "statement": "docs_test.exs fails when AGENTS.md, CONTRIBUTING.md, DEPLOY.md, README.md, SPEC.md or a skill's SKILL.md, or a code comment, names a section, function, element id or MC_EMCOMM_ variable that does not exist.",
       "evidence": [
         {
-          "resource": "repo://test/project/docs_test.exs#L6-L110",
-          "version": "repo-lines-v1:sha256:41c71c204003f5110cddea668c43e52aff274ff362968e9a78f5b8b228bed03c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMDAyN2Q1N2IwMTZiMTQxNDg4MmUyMjAwYzY2NjZmMTVmYWVkMDliZDM5MTBlMGY5NDk4ZTc2ZDM5NTA2NTJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5OGUzOWYyZGU1MTliMmQ2MzkxNDFmNDkzYzc5ZmE0YTJjMDk3Nzg5YzI2ZTk3NDU0YzY4MjQxZGRhODk4ZmQ0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YzA1OTFhZTdkM2E4MGI0Y2U0NjA0MTBhZDU4OWZmOTk3ZmIxMGE4NDVjMjEyZTYyZGM2NDc0NTUwYTkwZTJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MWI1OGQ5ZWM0NGVjMmUzNjdjOGJmMzNlODkzN2UzOGQ4Y2QwMzdlMWVkNTcyNmYyOWIxMDY0YTg5MjcyOWJjIn0"
+          "resource": "repo://test/project/docs_test.exs#L6-L49",
+          "version": "repo-lines-v1:sha256:c0da44e87cd897950cb5628e1d99e082662d0e136171ab1036b0affae9990464:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YzMwYTIyOTNhNDE3ZWYzMjUyNjY5NGQ5MzljZjlmODBmMjcxN2NhZjljZWUyNjNmYzUzOGNjMWUyMWRiOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMDU5MWFlN2QzYTgwYjRjZTQ2MDQxMGFkNTg5ZmY5OTdmYjEwYTg0NWMyMTJlNjJkYzY0NzQ1NTBhOTBlMmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZThkYWZjNDhlMzBlYzg3ODczMmQwNmU4NTdmYzM1Zjg2YWM5NWM5YjI0OTFiMjM3MDdjYTljMmMxYzA2MzQifQ"
+        },
+        {
+          "resource": "repo://test/project/docs_test.exs#L65-L125",
+          "version": "repo-lines-v1:sha256:8c976bb8888337ac2e515c082113c646aa15d10ad56d53b09c03dd3187297048:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmY2FiNGZkMjdlMTUxOTYzMWY5MTExMDNjOTQ2MjRjYjBiM2IwMDMxNDEwOGVlYTRhNGMyYjUyYTFmMzI2OGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4ZTM5ZjJkZTUxOWIyZDYzOTE0MWY0OTNjNzlmYTRhMmMwOTc3ODljMjZlOTc0NTRjNjgyNDFkZGE4OThmZDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMzYmZkYjk1YmM3ZTVmZjM0OTYzODg5NDIwZGYxOWEzNTY4MmU0M2U2MmM4MmI2NDc0Y2MwYWU4MWNkZWM4NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxYjU4ZDllYzQ0ZWMyZTM2N2M4YmYzM2U4OTM3ZTM4ZDhjZDAzN2UxZWQ1NzI2ZjI5YjEwNjRhODkyNzI5YmMifQ"
         }
       ]
     },
@@ -137,10 +141,34 @@
           "version": "repo-lines-v1:sha256:a9e689c8af700b3404a82d81df60092a4b5d2fa1beca0d949fce39bb455f4d29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YzVhY2VlNTc2OTllNTAwNzRiNTg5N2UyNDg1ZjE1YThjMTY0YWI3NWVjNmM1YmE1MzgwNDE2MzVhYmJlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MjAzMjJjNzIzN2IxY2JiNmU3NjUzZmQyOTQyZWViNjk3YmZlOWY5ZGMzMzM3ZDc0MWFiOTFmZDM2OTk3ODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNTVjYzZkYjAxMDc5YmE5OTJlMjhjNzAwNjdmM2Q1ODM1NjE3ZTJhZDRkNzY2ZWFmYjU2MTQ5ZDAwNWFkNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwOWFmY2JmYzEyZTUwMTJkZDFjNmZjYjQ1MDI2NzMxODgxNDllNjkxYjVkN2M2YTY2NzczN2Q0NTA4MDc0ZmMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_e82bc3393bf44f6b938fd5c185066e1a",
+      "statement": "docs_test.exs requires every skill in .claude/skills to be named after its directory, to have a description, and to be linked from .agents/skills by a relative symlink, with no other entries there.",
+      "evidence": [
+        {
+          "resource": "repo://test/project/docs_test.exs#L51-L63",
+          "version": "repo-lines-v1:sha256:059c80898c6685c2e9d2cc167a22be69e22fbe7c1d1f588b716656295eaa56fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwZDllNTczZDc1YmY4YjJiZWY5NjMxODQ3MWE5MTRiNDNmNWZlYzUzNjAyZWMzMGJmMTRlODk2YTA4MTQ0YzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxOTVjOTYxZWM2YmM2YTU4Yzc3YzZlMzE2ODA0YjJjZTNmZTRmNjk0MjlhMGIwNWI4OWY4ZTM3NDA1Y2FlMWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MTRkNDA2MDcxNTA3NzdhOGJjYTVkZjljNjI0MDFlODVhM2NmZDBjMzkyNGE5OTUyOTYwZTYwMDQ1ZTI5NTEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5c840ebe09a546a18ba02ccfbaf433fc",
+      "statement": "The SafeMigration check does not catch a new null: false column without a default, a unique index or unvalidated constraint that refuses the old release's writes, a new enum value, or a new PostgreSQL extension.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/write-migration/SKILL.md#L33-L44",
+          "version": "repo-lines-v1:sha256:393d7b5f8eb017f0bb5fbd41c84a98bcd676d8478a013ee209712161be59b773:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2N2Q0YTNmMmI0N2MwY2Y2M2M3ODEzYmNhYzM3OWNkYjYyODhlN2ViNTUwMjljYjUyOTFmOTE4MzA3YTk5OWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2Y2YxMDdjNmE4MTc0ODdiMDY1ZmI1MTE0MDljOGQ5OTFkNTgwZjBiZWYxYmFkZGE4ODJmYWMxNWJhZDljNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwMjY3MTZhNjMyYmVhNGFjN2EyZjRmYmEzOTVmNTQwYzhiNGVhMWYwZmY0MjU1NTYxOTE4ZjcyNzQ5Y2FlNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NWY1MzdjMmFjYzE5NjY2MjI2ZWQwZGY2OTk2NGY4ZDExNWE1NjNhMzQxZTQ0N2IzZGY3OWY4MWI5ZGFlZGQifQ"
+        },
+        {
+          "resource": "repo://credo/safe_migration.ex#L33-L140",
+          "version": "repo-lines-v1:sha256:c140aec816e5244fc386a386acca6b9f8599ae19f91406c8d3b67d1a6f6aa9cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNGQyZTI2NDMwZTM5OGRmZGE4MDZkMzdlYzdlNGJiODQ2MGJiODczMTRiMzE2NWZhNDg2OGJkODdjZWYwMDkzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlNWZlODc4MzAwYTI5ZmY4M2FmYTEwNmM5OWY4MTIzNzA1NmM2MjEwMDA2OWI5Yjg4OTI5MjcwMGYyNjllNDdjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNWEyZTE4NWRlYTg3MGM3MGU1MWY3NTI1ZjIzM2E3MGFkZDljMWRjMWMwYmIzODQ0N2I5Y2I5ODJhZThlNmQwIn0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-24T18:08:48.884Z"
   }
 }

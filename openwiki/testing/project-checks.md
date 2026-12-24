@@ -5,8 +5,10 @@ description: The executable conventions of mc_emcomm - the seven Credo checks MC
 tags: [testing, credo, conventions, contract-tests, licensing, agents-md, ci]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-24T18:08:48.884Z
 sources:
+  - id: openwiki-source-48eda04c6ae615dddb2e46a3
+    resource: repo://.claude/skills/write-migration/SKILL.md
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
@@ -33,7 +35,7 @@ sources:
     resource: repo://test/project/pipeline_test.exs
   - id: openwiki-source-33d14ebf5ff23e2d6595cb42
     resource: repo://test/support/race_case.ex
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
 ---
 
 # Project Checks and Contract Tests
@@ -85,9 +87,13 @@ Details that matter when one fires:
 |---|---|
 | `dependencies_test.exs` | `mix.lock` and the dependency policy: named packages are refused with the reason, and every Hex package has an allowed license |
 | `pipeline_test.exs` | The toolchain pins in `ci.yml`, `bootstrap.sh` and `deploy.sh` with `mise.toml`; the PostGIS image in CI and in `mix podman.up`; the steps of CI, `mix prepush` and `mix precommit` |
-| `docs_test.exs` | `AGENTS.md`, `CONTRIBUTING.md`, `DEPLOY.md`, `README.md` and `SPEC.md` with the code: every cited section, function, element id and environment variable exists, and `CONTRIBUTING.md` lists exactly the `MC_EMCOMM_` variables the configuration reads |
+| `docs_test.exs` | `AGENTS.md`, `CONTRIBUTING.md`, `DEPLOY.md`, `README.md`, `SPEC.md` and every `.claude/skills/*/SKILL.md` with the code: every cited section, function, element id and environment variable exists, and `CONTRIBUTING.md` lists exactly the `MC_EMCOMM_` variables the configuration reads |
 
 **Licenses.** The project is GPL-3.0, so a dependency may be MIT, Apache-2.0, BSD, ISC, or GPL that can be combined with GPL-3.0 (`GPL-2.0-or-later` and the GPL-3.0 forms). GPL-2.0-only cannot be combined with it. AGPL is refused on purpose, because it reaches software that is only served over a network. A package that is locked but not fetched in this environment is skipped.
+
+**Skills.** `docs_test.exs` also requires that each skill's front matter `name` matches its directory, that it has a description, and that `.agents/skills/<name>` is a relative symlink to it, with nothing else in `.agents/skills`. The failure message gives the `ln -s` command. See [Agent Skills](../workflows/agent-skills.md).
+
+**`SafeMigration` is not complete.** It reads one migration's syntax, so it does not catch a new `null: false` column without a default, a unique index or `validate: false` constraint that refuses the old release's writes as soon as it exists, a new enum value, or an extension the stage role cannot create. The `write-migration` skill covers these.
 
 **Section citations.** Code and tests cite `SPEC.md` as §N. Sections keep their numbers and new ones go after §33; the docs test fails for a citation that names no section.
 

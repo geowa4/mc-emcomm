@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bd9c44a9606c0f23cb2826f8b3964411c82028d7c60f5349c0399fde5dcd25e8",
+  "pageVersion": "sha256:b8d8e4f72818f87cc3a10a56796ec6aa4e6f13d1a51976ec8a232811e5e42c0f",
   "claims": [
     {
       "id": "claim_ef869f04ee9d41a1aa7958617bbb1c62",
@@ -243,7 +243,7 @@
           "version": "repo-lines-v1:sha256:96bfccb83e0a48f49cb720b86ea0632a51184cfb181832a073885deb05e1c9c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NTJlODNlMGY3MmMwNGIxYWM3Mzc3ZDFmZjVlYjZjMDZmZDY2ODRmZThkMjM1MjI3OWFjMTQ0YzRmN2M1Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L206-L214",
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L227-L235",
           "version": "repo-lines-v1:sha256:78a8633b484136283de61f352529ae4c8f428f97d8339339401c1f2763fd625a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE4MGJiNDQ2YjM5MzM5NWNiZTI1YjE0NjEzYmFhNGNlMGZlNzRkY2I3MThmZDU1MzIwZTFmNGViNzNjNDFhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
@@ -283,10 +283,38 @@
           "version": "repo-lines-v1:sha256:0a09ff2e469b8773bdfb2a0bd70b82122e58a9529f2f11ec0854e4e9aa22caf5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MGYxY2Y1YTg5MTcyYTg2MzQ4NjhhZTYyZjMwM2YxNTllOTZjYjdmYTAwYjNhZDlkN2U1YTYxYTdkMjUxYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmNWU4YmY0ZGRjZWUwYWQ0MTk4ZTE2ZWE1ZjU3NTNhNzMyYjIxM2ZjNzkyMWRkMjcwNmRmNDU2NTZmNzlhZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzM2FjOGY0MmQ5OGE3NGVmZmMzNTI5N2VmZjZkZGU1M2FlZmJkMTQxZGQyMjg4ZDE3NDA2YjA5ZmNlNDIwZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhYmY0ZDRiYzg1MzZiOWZiZmRiZWFkMWZlNDY0YTg0NDZjNTFmYjg5MDhkYjFjNmY0ZmY4NTkyZWQ4Y2MwMjMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_55b334ee65354df294e1082dc378b7f2",
+      "statement": "Tokens.revoke_user/1 revokes every live token of one user across all clients by calling revoke_family/1 on each family that still has a live token, so it shares the family lock with refresh, and it returns the number of families.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L192-L226",
+          "version": "repo-lines-v1:sha256:22163fb11cae45b4c992b7e5cb2179f0e20725b859a66e88fd11739f078f4749:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZThmNDVkYTRhMTk0YzMyZDYyZDA1NjQ2ZGZjZGNlYzBkNWY2MTIxODc1Y2MxYmMxZDIxNjEyZmRkNzgyYjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkNmNkMTk4MDY0MzhmY2I3Yjk0NzU5YjdhM2FkMjEzOWU4MmViZmI5MzU2ZjJlNDE0YjY1MTMwMDNkMmM3YTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ZmJkMzM4NTRjYmNjMjk1YWNhNGQzODNkMjUwNDQ2YmIxYzBiZWU1OWM5OWIyMDcxMDE3MzcxMmI2ZTg0YWYifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/oauth/tokens_test.exs#L138-L153",
+          "version": "repo-lines-v1:sha256:afafce2d667cec29eb0db22c1dd3d6daa5dda9fe825fc17c4c3b08bff7da64c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRiYjg2ZDU2ZjIzMzMxNWEwMTBjYjMzN2Y5NGQ1ZGI0NThjMTU3YWExMjVlZmI2NzZiOWE3NTEzYmUyNWI2ZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4206b751d11e47a6af2914cae18a3802",
+      "statement": "McEmcomm.Release.revoke_connector_tokens/1 revokes the connector tokens of the user with a given email and no one else, returning {:ok, user} or {:error, :not_found}; the member can reconnect through the consent screen, so keeping someone out means deactivating the membership.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/release.ex#L105-L136",
+          "version": "repo-lines-v1:sha256:d1a68a7f2e385791bc3cb2008cca3c423f0e48b75993fa4e8b0445a8fe8f18c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5MmJlZWNlNDE0MWIxMmFlNDY1NWE5MWY3NDhiZDc1Y2IwNWVlZjM2NDIxOTI5ZDhjODQwNmJhZjQ0NTdiNDcifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/release_test.exs#L63-L103",
+          "version": "repo-lines-v1:sha256:4ec556565472c73283c316a6a6ae84e5117682fc1a6ffd3f75d57422ff058a23:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0NWRiNjZmODM4MGU5Y2JlMjY3ZTQwN2I3ZDM0OTMwYzJlNGIyZTc4NjIwODVkZTZjZTc1YjczZjlkNjNlY2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-24T18:08:48.884Z"
   }
 }
