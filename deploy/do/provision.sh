@@ -48,6 +48,35 @@ for tool in doctl jq aws ssh; do
   command -v "$tool" >/dev/null || { echo "$tool is required" >&2; exit 1; }
 done
 
+# Spaces keys that must not outlive this run: the full-access key always, and
+# the app's key until app.env holds it. Deleted on every way out.
+admin_name=
+admin_id=
+unused_app_id=
+delete_key() { doctl spaces keys delete "$1" <<<y >/dev/null; }
+# By name as well as id, so a key left by an earlier failed run goes too.
+delete_admin_keys() {
+  local ids id
+  ids=$(doctl spaces keys list --format Name,AccessKey --no-header | awk -v n="$admin_name" '$1 == n { print $2 }') || return 1
+  for id in $(printf '%s\n' "$admin_id" "$ids" | sort -u); do delete_key "$id" || return 1; done
+}
+# shellcheck disable=SC2329 # called by the trap
+cleanup() {
+  local status=$?
+  trap - EXIT
+  if [ -n "$admin_name" ] && ! delete_admin_keys; then
+    echo "WARNING: delete the full-access Spaces key $admin_name by hand" >&2
+    status=1
+  fi
+  if [ -n "$unused_app_id" ] && ! delete_key "$unused_app_id"; then
+    echo "WARNING: delete the unused Spaces key $NAME-app ($unused_app_id) by hand" >&2
+    status=1
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
 ## Droplet ------------------------------------------------------------------
 droplet_id=$(doctl compute droplet list --format ID,Name --no-header | awk -v n="$NAME" '$2 == n { print $1 }')
 if [ -n "$droplet_id" ]; then
@@ -62,7 +91,12 @@ fi
 host=$(doctl compute droplet get "$droplet_id" --format PublicIPv4 --no-header)
 
 ## Cloud firewall: SSH in, everything out -------------------------------------
-if ! doctl compute firewall list --format Name --no-header | listed "$NAME-fw"; then
+# An existing firewall does not cover a new droplet until it is attached.
+firewall_id=$(doctl compute firewall list --format ID,Name --no-header | awk -v n="$NAME-fw" '$2 == n { print $1 }')
+if [ -n "$firewall_id" ]; then
+  log "firewall $NAME-fw exists; attaching droplet $droplet_id"
+  doctl compute firewall add-droplets "$firewall_id" --droplet-ids "$droplet_id"
+else
   log "creating firewall $NAME-fw"
   doctl compute firewall create --name "$NAME-fw" \
     --inbound-rules "protocol:tcp,ports:22,address:0.0.0.0/0,address:::/0" \
@@ -112,10 +146,10 @@ if [ "$env_exists" = yes ]; then
   log "app.env already present on $NAME; leaving it (and its keys) untouched"
 else
   log "creating Space $BUCKET_NAME and its app key"
-  admin=$(doctl spaces keys create "$NAME-admin" --grants 'bucket=;permission=fullaccess' -o json --show)
   admin_name="$NAME-admin"
-  admin_id=$(jq -r '[.. | objects | select(has("access_key"))][0].access_key' <<<"$admin")
-  admin_secret=$(jq -r '[.. | objects | select(has("access_key"))][0] | (.secret_key // .secret)' <<<"$admin")
+  admin=$(doctl spaces keys create "$admin_name" --grants 'bucket=;permission=fullaccess' -o json --show)
+  admin_id=$(jq -er '[.. | objects | select(has("access_key"))][0].access_key' <<<"$admin")
+  admin_secret=$(jq -er '[.. | objects | select(has("access_key"))][0] | (.secret_key // .secret)' <<<"$admin")
   if ! AWS_ACCESS_KEY_ID="$admin_id" AWS_SECRET_ACCESS_KEY="$admin_secret" \
     aws s3api head-bucket --bucket "$BUCKET_NAME" --endpoint-url "$SPACES_ENDPOINT" --region "$REGION" 2>/dev/null; then
     AWS_ACCESS_KEY_ID="$admin_id" AWS_SECRET_ACCESS_KEY="$admin_secret" \
@@ -129,32 +163,35 @@ else
   AWS_ACCESS_KEY_ID="$admin_id" AWS_SECRET_ACCESS_KEY="$admin_secret" \
     aws s3api put-bucket-cors --bucket "$BUCKET_NAME" --cors-configuration "$cors" \
     --endpoint-url "$SPACES_ENDPOINT" --region "$REGION"
-  doctl spaces keys delete "$admin_id" <<<y >/dev/null || echo "delete key $admin_name ($admin_id) by hand" >&2
+  delete_admin_keys || { echo "could not delete the full-access key $admin_name" >&2; exit 1; }
+  admin_name=
   unset admin admin_secret
 
   app_key=$(doctl spaces keys create "$NAME-app" --grants "bucket=$BUCKET_NAME;permission=readwrite" -o json --show)
-  app_id=$(jq -r '[.. | objects | select(has("access_key"))][0].access_key' <<<"$app_key")
-  app_secret=$(jq -r '[.. | objects | select(has("access_key"))][0] | (.secret_key // .secret)' <<<"$app_key")
+  app_id=$(jq -er '[.. | objects | select(has("access_key"))][0].access_key' <<<"$app_key")
+  unused_app_id=$app_id
+  app_secret=$(jq -er '[.. | objects | select(has("access_key"))][0] | (.secret_key // .secret)' <<<"$app_key")
   unset app_key
 
   ## Database extensions and ownership, run on the droplet (the only trusted source).
-  # `doctl databases connection` has no --database/--user flags: it returns the
-  # doadmin URI for defaultdb, so swap the database name in the path.
-  db_admin_uri=$(doctl databases connection "$db_id" --private --show --format URI --no-header)
-  db_admin_uri="${db_admin_uri%%\?*}"
-  db_admin_uri="${db_admin_uri%/*}/$DB_NAME?sslmode=require"
   ssh "${SSH_OPTS[@]}" "root@$host" 'install -d -m 0700 /etc/mc-emcomm && umask 077 && cat > /etc/mc-emcomm/ca-certificate.crt' \
     < <(doctl databases get-ca "$db_id" --format Certificate --no-header)
   log "enabling citext and postgis; handing $DB_NAME to $DB_USER"
-    # The URI (it carries the admin password) is the first stdin line, never an argument.
-  printf '%s\n' "$db_admin_uri" \
-    "CREATE EXTENSION IF NOT EXISTS citext;" \
-    "CREATE EXTENSION IF NOT EXISTS postgis;" \
-    "GRANT $DB_USER TO doadmin;" \
-    "ALTER DATABASE $DB_NAME OWNER TO $DB_USER;" |
-    ssh "${SSH_OPTS[@]}" "root@$host" 'read -r uri; psql "$uri" -v ON_ERROR_STOP=1 -q'
-
-  unset db_admin_uri
+  # The doadmin connection goes to psql's environment over stdin, never into an
+  # argument, which other processes on the droplet could read.
+  # shellcheck disable=SC2029 # DB_NAME is meant to expand here
+  {
+    doctl databases connection "$db_id" --private --show -o json | jq -er '.host, .port, .user, .password'
+    printf '%s\n' \
+      "CREATE EXTENSION IF NOT EXISTS citext;" \
+      "CREATE EXTENSION IF NOT EXISTS postgis;" \
+      "GRANT $DB_USER TO doadmin;" \
+      "ALTER DATABASE $DB_NAME OWNER TO $DB_USER;"
+  } | ssh "${SSH_OPTS[@]}" "root@$host" "set -e
+    read -r PGHOST; read -r PGPORT; read -r PGUSER; read -r PGPASSWORD
+    export PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE=$DB_NAME
+    export PGSSLMODE=verify-full PGSSLROOTCERT=/etc/mc-emcomm/ca-certificate.crt
+    psql -X -v ON_ERROR_STOP=1 -q"
 
   ## Connection URI for the app user over the private network, verified TLS.
   # The user's password is only shown with --show; percent-encode it for the URI.
@@ -165,6 +202,8 @@ else
   app_uri="ecto://$DB_USER:$(printf %s "$app_pw" | jq -sRr @uri)@$db_host:$db_port/$DB_NAME"
   unset app_pw
 
+  # From here app.env may name the app's key, so a failure must not delete it.
+  unused_app_id=
   {
     printf '%s\n' "DATABASE_URL=$app_uri" \
       "DATABASE_CA_CERT_FILE=/etc/mc-emcomm/ca-certificate.crt" \
@@ -176,7 +215,8 @@ else
     [ -z "${RESEND_API_KEY:-}" ] || printf '%s\n' "RESEND_API_KEY=$RESEND_API_KEY"
     [ -z "${RESEND_WEBHOOK_SECRET:-}" ] || printf '%s\n' "RESEND_WEBHOOK_SECRET=$RESEND_WEBHOOK_SECRET"
     [ -z "${MAIL_FROM:-}" ] || printf '%s\n' "MAIL_FROM=$MAIL_FROM"
-  } | ssh "${SSH_OPTS[@]}" "root@$host" 'umask 077; install -d -m 0700 /etc/mc-emcomm; cat > /etc/mc-emcomm/app.env'
+  } | ssh "${SSH_OPTS[@]}" "root@$host" 'umask 077; install -d -m 0700 /etc/mc-emcomm; cat > /etc/mc-emcomm/app.env' ||
+    { echo "writing app.env failed; before retrying, remove it from $host and delete Spaces key $NAME-app ($app_id)" >&2; exit 1; }
   unset app_uri app_secret
 fi
 

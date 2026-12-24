@@ -85,11 +85,8 @@ includes commands the user types with `!`.
 
 ### Check the result
 
-- `doctl compute firewall list` shows the droplet's ID on its firewall. **A
-  firewall that already existed is reused but not attached to a new droplet**,
-  which would leave every port open, including the private metrics port. Fix it
-  before deploying:
-  `doctl compute firewall add-droplets <firewall id> --droplet-ids <droplet id>`.
+- `doctl compute firewall list` shows the droplet's ID on its firewall. Without
+  it every port is open, including the private metrics port.
 - `doctl databases firewalls list <cluster id>` shows that droplet alone.
 - `doctl spaces keys list --format Name,Grants` shows no `NAME-admin`.
 - `ssh root@HOST "cut -d= -f1 /etc/mc-emcomm/app.env"` lists `DATABASE_URL`,
@@ -97,11 +94,11 @@ includes commands the user types with `!`.
 
 ### If the script fails partway
 
-Fix the cause and run it again with the same names. First look at the Spaces
-keys: a failure while the bucket is set up leaves `NAME-admin`, a **full-access**
-key, and a later one leaves a `NAME-app` key that no `app.env` uses. Delete those
-from the failed run (`doctl spaces keys delete <access key>`), but not a
-`NAME-app` that a running droplet uses.
+Fix the cause and run it again with the same names. On the way out it deletes the
+temporary full-access key, `NAME-admin`, and a `NAME-app` key that did not reach
+`app.env`. If it warns that it could not, delete the named key at once
+(`doctl spaces keys delete <access key>`), but not a `NAME-app` that a running
+droplet uses.
 
 Once `app.env` exists, a run no longer touches the Space, CORS, extensions, or
 `app.env`. Change those directly.

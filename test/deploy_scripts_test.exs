@@ -34,6 +34,94 @@ defmodule McEmcomm.DeployScriptsTest do
     assert script =~ "CREATE EXTENSION IF NOT EXISTS postgis"
   end
 
+  describe "provision.sh against stubbed doctl, aws, and ssh" do
+    @describetag :tmp_dir
+
+    test "attaches an existing firewall to the droplet", %{tmp_dir: dir} do
+      {_out, 0, calls} = provision(dir, %{"FIREWALL" => "fw-1 stage-test-fw", "APP_ENV" => "yes"})
+
+      assert calls =~ "doctl compute firewall add-droplets fw-1 --droplet-ids 42"
+      refute calls =~ "firewall create"
+    end
+
+    test "deletes the full-access key when the bucket cannot be set up", %{tmp_dir: dir} do
+      {_out, status, calls} = provision(dir, %{"AWS_STATUS" => "1"})
+
+      assert status != 0
+      assert calls =~ "doctl spaces keys create stage-test-admin"
+      assert calls =~ "doctl spaces keys delete id-stage-test-admin"
+      refute calls =~ "keys create stage-test-app"
+    end
+
+    test "deletes the app's key when the database cannot be prepared", %{tmp_dir: dir} do
+      {_out, status, calls} = provision(dir, %{"PSQL_STATUS" => "1"})
+
+      assert status != 0
+      assert calls =~ "doctl spaces keys delete id-stage-test-admin"
+      assert calls =~ "doctl spaces keys delete id-stage-test-app"
+    end
+
+    test "keeps the app's key, and no secret in an argument or the output", %{tmp_dir: dir} do
+      {out, 0, calls} = provision(dir, %{})
+
+      assert calls =~ "doctl spaces keys delete id-stage-test-admin"
+      refute calls =~ "keys delete id-stage-test-app"
+      refute out <> calls =~ "s3cret"
+    end
+  end
+
+  # Runs the script with stubs first on PATH; returns its output, exit status,
+  # and every stubbed command line.
+  defp provision(dir, env) do
+    log = Path.join(dir, "calls")
+
+    for {name, body} <- [doctl: doctl_stub(), aws: "exit ${AWS_STATUS:-0}", ssh: ssh_stub()] do
+      path = Path.join(dir, to_string(name))
+      File.write!(path, "#!/usr/bin/env bash\necho \"#{name} $*\" >> \"$CALLS\"\n#{body}\n")
+      File.chmod!(path, 0o755)
+    end
+
+    env =
+      Map.merge(
+        %{"PATH" => "#{dir}:#{System.get_env("PATH")}", "CALLS" => log, "SSH_KEY" => "1"},
+        env
+      )
+
+    {out, status} =
+      System.cmd(Path.expand("deploy/do/provision.sh"), ["stage-test"],
+        env: env,
+        stderr_to_stdout: true
+      )
+
+    {out, status, File.read!(log)}
+  end
+
+  defp doctl_stub do
+    ~S"""
+    case "$*" in
+      "compute droplet list"*) echo "42 stage-test" ;;
+      "compute droplet get"*) echo 192.0.2.1 ;;
+      "compute firewall list"*) echo "${FIREWALL:-}" ;;
+      "databases list"*) echo "db-1 stage-test-db" ;;
+      "databases connection"*) echo '{"host":"db","port":1,"user":"doadmin","password":"s3cret"}' ;;
+      "databases user get"*) echo '[{"password":"s3cret"}]' ;;
+      "spaces keys create"*) echo "[{\"access_key\":\"id-$4\",\"secret_key\":\"s3cret\"}]" ;;
+      "spaces keys list"*) echo "stage-test-admin id-stage-test-admin" ;;
+    esac
+    """
+  end
+
+  defp ssh_stub do
+    ~S"""
+    case "$*" in
+      *" true") ;;
+      *"echo yes || echo no"*) echo "${APP_ENV:-no}" ;;
+      *psql*) cat > /dev/null; exit "${PSQL_STATUS:-0}" ;;
+      *) cat > /dev/null ;;
+    esac
+    """
+  end
+
   test "systemd units point at the droplet paths and carry no secrets" do
     app = File.read!("deploy/do/app.service")
     assert app =~ "EnvironmentFile=/etc/mc-emcomm/app.env"
