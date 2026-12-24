@@ -4,15 +4,17 @@ title: Database Schema Changes and Migrations
 description: How to change the Postgres schema safely when old and new code share one database during a deploy - expand-contract sequencing, concurrent index and CHECK constraint rules, the McEmcomm.Release migrator, PostGIS/citext prerequisites, and which files to update alongside a migration.
 tags: [migrations, database, ecto, expand-contract, postgis, citext, release, managed-postgres, workflow]
 verified:
-  - by: openwiki/0.9.0
-    at: 2026-12-22T15:41:13.548Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
-  - id: openwiki-source-8037e2358a2c4f9b2c722a11
-    resource: repo://AGENTS.md
+  - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
+    resource: repo://.credo.exs
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-e25c4cd9f03179288b97c35b
+    resource: repo://credo/safe_migration.ex
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
   - id: openwiki-source-2a2101abb0d68047b8e73cb5
@@ -31,12 +33,12 @@ sources:
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Database Schema Changes and Migrations
 
-**Before any schema or migration change, read `CONTRIBUTING.md` § Database & migrations.** `AGENTS.md` (§ Database changes) says the same: deploys migrate before restarting, so the old release runs against the new schema, which makes expand-contract mandatory; and that section defines the sequence, the concurrent-index rules, and the release migrator. This page summarizes and connects those rules to the code; if it disagrees with `CONTRIBUTING.md`, the contributor guide wins.
+**Before any schema or migration change, read `CONTRIBUTING.md` § Database & migrations.** Deploys migrate before restarting, so the old release runs against the new schema, which makes expand-contract mandatory. The Credo check `McEmcomm.Credo.SafeMigration` (`MC0004`) enforces the parts a program can see, and `mix credo explain MC0004` lists the accepted forms. This page connects the rules to the code; if it disagrees with `CONTRIBUTING.md` or the check, they win.
 
 For the schema itself see [Data Model and Persistence](../architecture/data-model-and-persistence.md); for the deploy pipeline see [Deployment and Configuration](../operations/deployment-and-configuration.md); for the general change process see [Making a Change: Checklist](change-checklist.md).
 
@@ -62,10 +64,12 @@ sequenceDiagram
 
 *Expand in one deploy, roll the code out, contract in a later deploy.*
 
-## The rules (from `CONTRIBUTING.md`)
+## The rules
 
-1. **Expand-contract.** Ship an additive migration, roll out the code that uses it, then ship a contracting migration later. Never change schema and dependent code in one step.
-2. **Concurrent indexes.** Create indexes on live tables with `concurrently: true`, outside a transaction: set both `@disable_ddl_transaction true` and `@disable_migration_lock true` in the migration module.
+Rules 1 to 3 are checked by `SafeMigration` in every migration newer than the baseline; the rest are from `CONTRIBUTING.md`.
+
+1. **Expand-contract.** Ship an additive migration, roll out the code that uses it, then ship a contracting migration later. Never change schema and dependent code in one step. The check refuses `rename` outright, and `remove`, `drop table` and `modify` unless a `# credo:disable-for-next-line McEmcomm.Credo.SafeMigration` names the deployed commit that no longer uses the column.
+2. **Concurrent indexes.** Create indexes on live tables with `concurrently: true`, outside a transaction: set both `@disable_ddl_transaction true` and `@disable_migration_lock true` in the migration module. An index on a table created in the same migration is exempt, because the table is empty.
 3. **CHECK constraints.** Add them `NOT VALID` first, then `VALIDATE CONSTRAINT` in a later migration.
 4. **Slow DDL.** Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
 5. **Migration lock.** The Ecto default `migration_lock: :table_lock` is kept. `:pg_advisory_lock` is opt-in via `config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`; nothing in `config/` sets it today.
@@ -89,7 +93,7 @@ The pattern to follow for the next migrations:
 
 ### Writing a migration
 
-- Generate it with `mix ecto.gen.migration name_using_underscores` (an `AGENTS.md` rule) so the timestamp and formatting conventions apply.
+- Generate it with `mix ecto.gen.migration name_using_underscores` so the timestamp and formatting conventions apply.
 - Put the expand step and any destructive contract step in separate migrations shipped in separate deploys.
 - Document in a header comment why the step is safe while old code is still running, as the existing migrations do.
 - Locally, `mix ecto.setup` (create, migrate, seed) and `mix ecto.reset` (drop, then setup) exercise migrations. The `test` alias runs `ecto.create --quiet` and `ecto.migrate --quiet` first, so a new migration is applied on the next `mix test`, which needs a PostGIS Postgres running.
@@ -131,7 +135,8 @@ One caveat from `DEPLOY.md` § Deploy: the migrator runs after `mix release --ov
 - **Code ordering:** in the expand deploy, old code must keep working (it must not select or require the new columns); the code that uses the schema ships with or after the expand migration, and the contract migration ships only after no running code depends on what it removes.
 - **`priv/repo/seeds.exs`** (idempotent) if dev data should cover the new shape.
 - **Test fixtures** in `test/support` and tests; the Sandbox-backed suite migrates the database automatically.
-- **`SPEC.md`**, which is normative and cited by section number from migrations and code (for example §7.x data rules); keep existing section numbers stable.
+- **`SPEC.md` §7**, only when a rule changes. It does not list columns or indexes. Keep existing section numbers stable, since migrations and code cite them.
+- **`test/mc_emcomm/schema_contract_test.exs`** when a foreign key does not simply delete with its parent, or a point becomes searchable by distance; it fails until its lists agree with the database.
 - **`CONTRIBUTING.md` / `DEPLOY.md`** when the migration process, prerequisites or operator steps change, and a `McEmcomm.Release` function plus `DEPLOY.md` runbook entry when a data fix must be run by an operator.
 - **Migration header comment** recording the SPEC section, why it is expand-safe, and whether a contract step is planned.
 - Finish with `mix precommit` (and `mix prepush` for the full CI mirror).

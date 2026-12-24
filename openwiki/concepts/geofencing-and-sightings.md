@@ -4,8 +4,8 @@ title: Asset Inventory, QR Sightings and Geofence Attendance
 description: How a QR scan of an inventory asset becomes a sighting row across three update points, how login and session binding record who made the scan, how member and admin views differ at the query layer, how PostGIS geofence matching turns a sighting into operation attendance, and how raw telemetry is scrubbed.
 tags: [sightings, assets, qr, geofence, postgis, attendance, retention, privacy]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -33,7 +33,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/inventory_live/show_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Asset Inventory, QR Sightings and Geofence Attendance
@@ -75,10 +75,10 @@ Caption: the plug creates the row at HTTP time; the LiveView enriches it over th
 |---|---|---|---|
 | 0 | HTTP request, before the LiveView plug | `McEmcommWeb.Plugs.RecordSighting` → `Sightings.record_visit/2` | `user_id` (the logged-in account), `asset_id`, `session_token`, `visited_at`, remote IP, raw user-agent, client-hint headers, `accept-language`, `referer` |
 | 1a | Socket connect (`client_env` event from the `SightingClient` hook) | `Sightings.record_client_env/2` | `connected_at`, timezone, screen size, pixel ratio, languages, connection type, touch |
-| 1b | Browser Geolocation prompt resolves (`geolocation` or `geolocation_denied`) | `Sightings.record_geolocation/2` | `point` (PostGIS geometry), accuracy, altitude, heading, speed, `located_at`; or `geo_denied: true` with no point |
-| 2 | Form submit | `Sightings.submit/3` | `note`, `claimed_responsibility`, `submitted_at`, plus server-resolved `member_id`, `operation_id`, `operation_location_id` |
+| 1b | Browser Geolocation prompt resolves (`geolocation` or `geolocation_denied`) | `Sightings.record_geolocation/2` | `point` (PostGIS geometry), accuracy, altitude, heading, speed, `located_at`; or `geo_denied: true` with no point. Only the first answer is kept; when the form was already submitted, also `operation_id` and `operation_location_id` |
+| 2 | Form submit | `Sightings.submit/3` | `note`, `claimed_responsibility`, `submitted_at`, plus server-resolved `member_id` and, when a point is already there, `operation_id` and `operation_location_id` |
 
-Each point has its own changeset in `McEmcomm.Sightings.Sighting` (`visit_changeset`, `client_env_changeset`, `geolocation_changeset`, `submit_changeset`), each casting only its own field group. Point 0 requires `asset_id`, `session_token` and `visited_at`. `user_id` is never cast: `record_visit/2` sets it on the struct from the `%User{}` it is given, so attributes cannot name a different account. The user agent and client hints are stored raw; nothing parses them and there are no derived browser, OS or device columns.
+Each point has its own changeset in `McEmcomm.Sightings.Sighting` (`visit_changeset`, `client_env_changeset`, `geolocation_changeset`, `submit_changeset`), each casting only its own field group; `match_changeset/3` sets the operation link with `change/2`. Point 0 requires `asset_id`, `session_token` and `visited_at`. `user_id` is never cast: `record_visit/2` sets it on the struct from the `%User{}` it is given, so attributes cannot name a different account. The user agent and client hints are stored raw; nothing parses them and there are no derived browser, OS or device columns.
 
 ### Point 0: login, the plug and session binding
 
@@ -111,9 +111,9 @@ The asset check stops a session left over from scanning asset A from attaching a
 
 1. **Allow-lists the payload.** The form payload is client-shaped over the socket, so only `note` and `claimed_responsibility` are taken. `verified`, `member_id`, `operation_id` and `operation_location_id` cannot be supplied by the submitter. Tests assert a submitter cannot self-verify or choose the member, operation or location.
 2. **Links a member.** It uses the `current_member` the LiveView passes, which is the logged-in account's member profile, or nil when the account has none. The form asks for no call sign or other identity, and a forged `call_sign` param is dropped, so nobody else can be credited. With no profile, `member_id` stays nil and the sighting is still recorded against the user.
-3. **Geofence-matches** (see below) only when the sighting captured a point.
-4. **Updates the row** with `submitted_at` and the resolved ids.
-5. **Records attendance** only if the update succeeded, the matched member has status `:approved`, and an operation was matched.
+3. **Updates the row once.** The row is locked, and a sighting that already has a `submitted_at` is returned as it is.
+4. **Geofence-matches** (see below) when the sighting has a point. If the browser's location answer arrives after the form, `record_geolocation/2` does this step instead, also under the row lock and as of `submitted_at`.
+5. **Records attendance** only if an operation was matched and the linked member has status `:approved`.
 
 Attendance goes through `Operations.record_attendance/4` with `source: :asset_checkin`, the `sighting_id`, and `recorded_at` equal to the sighting's `submitted_at`. The insert uses `on_conflict: :nothing` on `[:operation_id, :member_id]`, so a member has at most one attendance record per operation and repeat scans are harmless. A geofence match for an account with no approved member profile records the operation link on the sighting but no attendance.
 

@@ -4,8 +4,8 @@ title: MCP Connector and Tool Catalog
 description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp works - plug pipeline, protocol/header rules, JSON-RPC error codes, the Registry tools/call pipeline, schema subset, OAuth scopes, rate limiting, telemetry, and how to add or change a tool.
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -63,9 +63,13 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/scopes.ex
   - id: openwiki-source-aa92ae410e8bc103d61ca785
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
+  - id: openwiki-source-8e79a2d91b82b589cc7e7fe1
+    resource: repo://test/mc_emcomm/mcp/tool_catalog_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # MCP Connector and Tool Catalog
@@ -200,7 +204,7 @@ Each tool module `use McEmcomm.MCP.Tool` and implements the `McEmcomm.MCP.Tool` 
 - `annotations/0` uses `Tool.read_only/0` or `Tool.write/1` (`destructive:`, `idempotent:`); `Tool.definition/1` adds the `title` annotation for `tools/list`.
 - Schemas are built with the helpers in `McEmcomm.MCP.Schemas` (`object/2`, `id/1`, `string/2`, `nullable/2`, `page/2`, `no_arguments/0`, shared record shapes such as `net/0`, `checkin/0`, `operation/0`, `operation_route/0`, `tactical_assignment/0`, `nearest_station/0`, `member/0`). `nullable/2` is expressed as `anyOf` of single-type branches rather than `type: [..., "null"]`, because several MCP clients read `type` as one string. Composite shapes (`operation`, `nearest_station`, `directory_page`, `member`) extend a base object by merging properties and appending to `required`.
 - `McEmcomm.MCP.Tools.Present` is the other half of each output schema: it projects context structs into the exact string-keyed maps those schemas describe (`net/1`, `checkin/1`, `nearest_station/1`, `operation/1`, `operation_route/2`, `tactical_assignment/1`, `directory_member/1`, ...). It is also where PII is bounded: member-tier views omit addresses, coordinates and emergency contacts, sightings use the member projection only (even for admins, so `email` and `call_sign` are null unless the submitter is an approved member), and the full `member/2` view is for admin tools. Output schemas use `additionalProperties: false`, so adding a field to a presenter without adding it to `Schemas` makes the call fail as a server-bug tool error.
-- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance, tactical call sign and profile tools), `fetch/3` (uniform "<noun> <id> was not found." or "<noun> id must be an integer."), `page/4` (cursor pagination as `{key => items, "next_cursor"}`; a bad cursor is a tool error asking the caller to restart, unlike `tools/list` where it is `-32602`), `parse_datetime/2`, `parse_date/2`, `to_point/1`, `take_attrs/2`, and `format_error/1` (strings pass through, changesets become one `Validation failed:` sentence, and known atoms such as `:illegal_transition`, `:ended` (a net that has ended), `:not_approved`, `:operation_ended` and `:not_on_net` get friendly text; other atoms and terms fall back to a generic "The request failed" message).
+- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance, tactical call sign and profile tools), `fetch/3` (uniform "<noun> <id> was not found." or "<noun> id must be an integer."), `page/4` (cursor pagination as `{key => items, "next_cursor"}`; a bad cursor is a tool error asking the caller to restart, unlike `tools/list` where it is `-32602`), `parse_datetime/2`, `parse_date/2`, `to_point/1`, `take_attrs/2`, and `format_error/1` (strings pass through, changesets become one `Validation failed:` sentence, and known atoms such as `:illegal_transition`, `:ended` (a net that has ended), `:not_approved`, `:operation_ended`, `:not_started` (attendance before the operation begins) and `:not_on_net` get friendly text; other atoms and terms fall back to a generic "The request failed" message).
 - Idempotence is designed in where retries are likely: `end_net` on an ended net is a no-op, and `add_checkin` honours an `idempotency_key`.
 
 ### Route, station, and tactical call sign tools
@@ -250,11 +254,11 @@ Set under `config :mc_emcomm, :mcp` in `config/runtime.exs` (test config is auth
 
 See [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md) for the full recipe. In short:
 
-1. Create a module under `lib/mc_emcomm/mcp/tools/` that `use McEmcomm.MCP.Tool`, with schemas from `Schemas` and a `run/2` that calls an existing context function. Add a new context function first if one is missing; do not put business rules in the tool.
+1. Create a module under `lib/mc_emcomm/mcp/tools/` that `use McEmcomm.MCP.Tool`, with schemas from `Schemas` and a `run/2` that calls an existing context function. Add a new context function first if one is missing; do not put business rules in the tool. `mix credo` refuses `McEmcomm.Repo` and `Ecto.Query` there (`MC0001`).
 2. Choose `required_scope/0` from `Scopes` and `required_role/0` (`:admin` for admin-only writes). Return `{:error, string | changeset | atom}` for refusals and add a `format_error/1` clause for a new atom.
 3. Add the module to `@tools` in `Registry`, at the end of the comment group for its area. Never reorder existing entries: the relative order of the tools clients have already cached must stay the same.
 4. Keep `output_schema/0` honest: a result that fails it is converted to an error for the user.
-5. Extend `test/mc_emcomm/mcp/tools_test.exs`.
+5. Extend `test/mc_emcomm/mcp/tools_test.exs`, and add the tool to the table in `test/mc_emcomm/mcp/tool_catalog_test.exs`, which fails for a tool whose scope, role and effect are not written down.
 
 Changing an existing tool's schema changes what clients cached from `tools/list`; prefer additive, optional arguments.
 

@@ -4,8 +4,8 @@ title: Adding or Changing an MCP Tool
 description: Step-by-step recipe for implementing a new MCP tool (or changing one) as a thin adapter over existing contexts, including schemas, scope and role, registry ordering, annotation hints, output validation, pagination, and the tests and spec updates that must accompany it.
 tags: [mcp, tools, registry, json-schema, oauth-scopes, pagination, workflow, elixir]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
@@ -43,11 +43,13 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-697ec8c389c908e7ef21308c
     resource: repo://test/mc_emcomm_web/mcp/transport_test.exs
+  - id: openwiki-source-8e79a2d91b82b589cc7e7fe1
+    resource: repo://test/mc_emcomm/mcp/tool_catalog_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Adding or Changing an MCP Tool
@@ -169,7 +171,7 @@ Compose context calls with `with`, using the `Support` helpers:
 - `parse_datetime/2`, `parse_date/2`, and `to_point/1` coerce wire values to `DateTime`, `Date`, and `%Geo.Point{}` (SRID 4326, longitude first).
 - Set ownership from the context (`created_by_id` comes from `context.scope.user.id`), never from an argument.
 - Re-read after writing when the output includes associations (`create_op` returns `Present.operation(Operations.get_operation!(op.id))`).
-- Return the context's `{:error, changeset}` or error atom unchanged. `Support.format_error/1` turns changesets into "Validation failed: field message; ..." and known atoms (`:illegal_transition`, `:ended`, `:not_approved`, `:operation_ended`, `:not_on_net`) into one actionable sentence. If your context introduces a new error atom a model should act on, add a clause there; otherwise it falls back to a generic "The request failed" message.
+- Return the context's `{:error, changeset}` or error atom unchanged. `Support.format_error/1` turns changesets into "Validation failed: field message; ..." and known atoms (`:illegal_transition`, `:ended`, `:not_approved`, `:operation_ended`, `:not_started`, `:not_on_net`) into one actionable sentence. If your context introduces a new error atom a model should act on, add a clause there; otherwise it falls back to a generic "The request failed" message.
 
 Because the schema subset has no `oneOf`, a rule such as "exactly one of these arguments" has to be enforced in `run/2`. `nearest_stations` declares `location_id`, `default_location_id`, and `point` as optional properties, then takes whichever of the three are present with `Map.take/2` and answers "Give exactly one of location_id, default_location_id, or point." for none or several. It resolves a named place through `Net.nearest_target/2` (the shared `op:<id>` / `default:<id>` references, so a location of an operation the net is not assigned to is "not found"), refuses an ended net, bounds `limit` in the schema (1 to 50, default 10), and shapes the result with `Present.net/1`, `Present.point/1`, and `Present.nearest_station/1`. Write the description so the model knows these rules (it also tells the assistant to answer with a station's `tactical_call_sign` first).
 
@@ -230,16 +232,17 @@ Add tests in the same change.
 2. **Catalog-wide guards already apply** to your tool once it is registered: every tool denies a pending member with an "approved member" or "administrator" message, every `:admin` tool denies an approved member holding every scope, every declared scope is one the server issues, names are at most 30 characters, and names are unique. These guards call each tool with `%{}`, so role denial must come before argument validation, which the registry guarantees.
 3. **Scope step-up** coverage lives in the "scope enforcement" tests; add a case only if your tool introduces new scope behavior.
 4. **Transport and list shape** in `test/mc_emcomm_web/mcp/transport_test.exs` assert that `tools/list` equals `Registry.all()` order and that every tool has a title, both schemas of type `object`, and boolean `readOnlyHint`/`destructiveHint`/`idempotentHint`. Use `McEmcommWeb.MCPHelpers` (`call_tool/4`, `list_tools/3`, `structured/1`, `tool_error/1`) only when you need to exercise the HTTP path with a bearer token; it builds the `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and `_meta` envelope for you.
-5. If you added a pagination helper or schema keyword, extend `cursor_test.exs` or `schema_test.exs` respectively.
+5. **Catalog** in `test/mc_emcomm/mcp/tool_catalog_test.exs`: add the tool's name under its scope and role, as a read, a write or a destructive write. The test fails until you do, and that line is what a reviewer checks.
+6. If you added a pagination helper or schema keyword, extend `cursor_test.exs` or `schema_test.exs` respectively.
 
-Then update the documentation. `SPEC.md` §28 holds the tool catalog table (tool, scope and role, backing context call), the tool count (currently 40 in the heading), and the tool conventions, and code comments and tests cite it by section; add or edit your row in the same commit. If the tool changes what the connector can do for a given tier, also reflect it in the scope description in `McEmcomm.OAuth.Scopes` (shown on the consent screen) and the "Tools mirror the web UI" note in `CONTRIBUTING.md` when relevant.
+`SPEC.md` §28 holds the conventions and what the connector deliberately leaves out, not a list of tools. Edit it when one of those changes, for example when a tool closes an item under "Pending". If the tool changes what the connector can do for a given tier, also reflect it in the scope description in `McEmcomm.OAuth.Scopes` (shown on the consent screen) and the "Tools mirror the web UI" note in `CONTRIBUTING.md` when relevant.
 
 ## Changing an existing tool
 
 - **Renaming or removing** a tool breaks clients that cached the list or hard-coded the name; prefer adding a new tool and retiring the old one deliberately (the directory tool was renamed from `list_members` to `search_members` as a conscious change recorded in the spec).
 - **Tightening an input schema** (new required field, narrower enum) is a breaking change for existing callers; loosening is safe.
 - **Adding output fields** requires updating both `Schemas` and `Present`; every other tool that shares the fragment (for example `operation/0` is used by `create_op`, `update_op`, `get_op`) changes with it.
-- **Changing scope or role** alters which tokens and accounts can call it; update the guards' expectations and the spec table, and remember existing tokens hold scopes fixed at issuance.
+- **Changing scope or role** alters which tokens and accounts can call it; update `tool_catalog_test.exs`, and remember existing tokens hold scopes fixed at issuance.
 - Any edit to registry order changes the `tools/list` result clients have cached for up to five minutes.
 
 ## Manual verification

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:697b67e516a6955548945afe7728ceb8e8cf5c29697741aef3e2a6f2cf4a7e15",
+  "pageVersion": "sha256:3b27b8d7165b38696e4c98da3922a8e4e0a1e1e4f62e9ef736e2a846dd0a873b",
   "claims": [
     {
       "id": "claim_6e2bf84b179c468283a4b823ef32d986",
@@ -11,8 +11,16 @@
           "version": "repo-lines-v1:sha256:6f58d70ed78eb39181cbca118d2d9cfb5e865ff171ebefc7f1511aa3f709377f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxN2I5MjM2NWFhODc5M2M2ODJlMTBlMWNjN2UyODI0YzMwNzJmZmIwYTVlMzljNjBmOTNjYTEyZGFiMTRjMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxM2ViMzJhZDllNjMzYjA0NDAzNGFhYWRiMzY4NDY0YjU0NDAyNDc1N2U0Y2JmMDFiMWQ5OTJlM2Q1OTRjZTQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L59-L110",
-          "version": "repo-lines-v1:sha256:af814d4cd889e3c6a9c0f0c097fc9aca93006875737e5820571784035782bf6f:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhYjY1ZjdmMTcxMjk1YzU2M2M4MDIzZGM3Yzc1YWQ3ODY5NGZhZTU5MDFhYjcxZGE4MmFkYWNiZDU5YmVlNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjY2JlODJmODgzZTc5NDc4MGRlNTVjNTU5ZDc4NjAyNTI3Zjk2ZGQzYTYyNDBiZTljMmM2MDIyYjJhYjUwOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1M2E2ZDMxZWQ0MTQ2Yjg0MmU2ZWY0Zjc4YzdlZjVjNjk5OTE0ODZiNjQ5YjUxOTZiMGQyZDcyYmY4NzU0ZDMifQ"
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L107-L113",
+          "version": "repo-lines-v1:sha256:1b8ca8215c8d5ee3bb5cac3e8e8fb7f052f0edaa5aa74cdb5d68132080ec2842:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZmOGMxOGY0YmFlODRiMGFjYjYzZjE5YWZhYjNkYzYwMTNhOWRjYTI3NzdjOThiMTkyMGM0Y2UyZWRlYWMzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y5MzU1M2E3YzdiMzc0Mzk2NDY3ZjQzNWI2ZDcwNGViNzE5NmE4ZmFjNWMyY2E1MDA0ZTU2ZjVkOGY4OGU3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODUzYTZkMzFlZDQxNDZiODQyZTZlZjRmNzhjN2VmNWM2OTk5MTQ4NmI2NDliNTE5NmIwZDJkNzJiZjg3NTRkMyJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L61-L71",
+          "version": "repo-lines-v1:sha256:5d2e31631e93703edafe35d1edcb8e4d78ed8c3f311b917ac5c38c6945f6f90d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkZjdiOTQ4NzZmZWQ4YjE2OWEyY2IxMjI0MThjODg3OTE1Y2NiMzNhMjc5YzZhM2I3YTIzYzdmZTIxZTk1MGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2NzI5ODc0YmFkZWU4OTNlNDczOGU5N2M5MzlhOGRmYzc5Y2FmMmM5MzUyMzY2Y2NjMmM4ZjgxMDQ0YjAzNmUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L91-L105",
+          "version": "repo-lines-v1:sha256:817d0606215270ac42f4db5b2ac5a84b279e865e6aff70a0b94fcebc4e60904b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2Yzk1Nzg0ZWQzMWJkZmE4NDk0NWZiOTBhNjg1YTk2MDJjODM4ZTdlM2NkZmRjM2MyYTQ2NTBhNjc3MDNkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NmI4YzY4ZTk5OTA3MTY4MjkzYzNmYzdiY2E0NGRkOGIwZmQxNTRiOTZiMTBmNWE5NjU5MmIzYjgzYzU5YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YjA3NTg0NmU4OGQ1YjQ4NmZkYzIyMDQ2ZjMwNTI1ZDI5YmI5NmMyMzkyYTBlOGFjZjcxOTExZDk0OWQzNDIifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/sighting_live/show.ex#L105-L152",
@@ -35,7 +43,7 @@
       "statement": "Sightings.get_for_session/4 binds a submission to its scan: it returns the row only if the asset id and the user id match and the session token matches via secure_compare, so a session from another asset's scan or another account cannot attach to it; SightingLive.Show.mount uses it and redirects home otherwise.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L131-L157",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L162-L188",
           "version": "repo-lines-v1:sha256:fb4d72110675f002a7537b1306570263de8c2a5ad6b3299d520c076e9eb127d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYzNmMWY1ODU1MDA4NDNmNmI4MWE1ZTk4MmJiOWE5MjIxMzYzZTM4MjNiNTFjYjg2MjU3YzYxYzUyY2Q3ZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMGRmOGZmYjFmOWJjMzNiNTgwZTcyMmM5NDRkZTg4NTM4YmM5ZGU4NDE5MmIzMjExODA0YTZmNTJiNjQ3ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MjY3MWI0Mjk2YjRhMDQyZTFmNTk0NjU5MmY3YmY0ZTRiYTkyMTE0MzQ5MzRhN2FhYzllOGVmMjgyYjcwNjYifQ"
         },
         {
@@ -53,12 +61,20 @@
       "statement": "Sightings.submit/3 allow-lists only note and claimed_responsibility from the submitter payload; member_id, operation_id and operation_location_id are resolved server-side and verified is not cast, so a submitter cannot self-verify or choose the linked member or operation.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L58-L100",
-          "version": "repo-lines-v1:sha256:fe8a83a28267dcf5d278042baee90c70c754397f3be07f9ee6458e3bcac8e3fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3NGQwMzA0Yzk0ODUyZTdkMTU2ZmFlYjI3MzJhMmRmMGUxOTFiODlhNWUxZTg0ODg5ZWVkMmE5OTFlNjc3NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiOThmM2NjNWQ1MTYwY2IyMzZkYmY4NzA5YzEwODg1MTQ3YjNkY2IxYjEzNzlhMDBkNDUwNTY3OWNhOTYyMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyZjM0YWU4NTFhMDIzM2NlY2Q2NTNjMDQ0MmNkNmQ5N2I1ZDg0ODBjNmFiZjRkOTRkNzc2MWQyMDlmZDA1ODAifQ"
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L127-L142",
+          "version": "repo-lines-v1:sha256:c10248371dddf3c8286a9df87b4e9fd95eb08e90253c7a581620fc1493836beb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjkxYTM5ZDE4NjIwYzE2NzMyY2Q3YjJjMTEwMTY4ZDgwNGQzMzc4YTJmNjA3OTE3YzdjYjM4NDY1M2Y5MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNzA4MmFjMWQwNWM2NGY4NWYwNjcyYTNhYzJiOWM5MGU0OTAxZmY0NzVlMGI3ZmNhMWMwZjY3MTM4MTEwMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YmFjMjFkMGVkMzVlYjExOGMzNzEwOTk5ZjY4MmQzYWVhOWE4YWZlOGQ1MTQ1ZjgwZDRhYzE3MzI0NzBmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0NTgyYjFiZDM3YTQ4MDIxMDY0ZDJmYzJjY2UwYzBlMDYzZjU5MzI1Mzg1NTdkNDcwYjJkYWQ3NGVlYmFiZGIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L89-L110",
-          "version": "repo-lines-v1:sha256:3ff92754aa13e362861caf3c03ac014573d825815812593663806234edf8e874:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0MTEzYjU0NTMwMTJjMjQ3NDA3NDllNGY3MThiZGZhZDM5YTJjYWFlZmIzNjA1MmE0YTIzNmUzMGYzMmM1NTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1M2E2ZDMxZWQ0MTQ2Yjg0MmU2ZWY0Zjc4YzdlZjVjNjk5OTE0ODZiNjQ5YjUxOTZiMGQyZDcyYmY4NzU0ZDMifQ"
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L95-L125",
+          "version": "repo-lines-v1:sha256:5a6b25e30a5c9b47cbc4480ec8eb3aae91cbf105c81354e4814476be8f4661f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZjQzYTIzYjc0ZWI5MDFkZTBlMGI2NGRmYjRiMGI0ZDcxMDE5Mzk4ODIxY2RiM2E5YTc3ZTg1NzYzZTI2ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDNkN2YzMGMzNzQ5MDE5ZTI1YjM5ZmNkNTQ5MjljMDdhNjFlZjViZjM0MWE4YTJkN2RjZGVmOTQyM2ZlNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2NzVlOWI2YzRlODM1MmQxYjM3OGJhNTE3ZTk3OGI2YzNlNGFmM2U4NzYxYTkyYTU2MjJhNWEzNWQ3ZmVkMmYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L107-L113",
+          "version": "repo-lines-v1:sha256:1b8ca8215c8d5ee3bb5cac3e8e8fb7f052f0edaa5aa74cdb5d68132080ec2842:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZmOGMxOGY0YmFlODRiMGFjYjYzZjE5YWZhYjNkYzYwMTNhOWRjYTI3NzdjOThiMTkyMGM0Y2UyZWRlYWMzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y5MzU1M2E3YzdiMzc0Mzk2NDY3ZjQzNWI2ZDcwNGViNzE5NmE4ZmFjNWMyY2E1MDA0ZTU2ZjVkOGY4OGU3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODUzYTZkMzFlZDQxNDZiODQyZTZlZjRmNzhjN2VmNWM2OTk5MTQ4NmI2NDliNTE5NmIwZDJkNzJiZjg3NTRkMyJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L91-L105",
+          "version": "repo-lines-v1:sha256:817d0606215270ac42f4db5b2ac5a84b279e865e6aff70a0b94fcebc4e60904b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2Yzk1Nzg0ZWQzMWJkZmE4NDk0NWZiOTBhNjg1YTk2MDJjODM4ZTdlM2NkZmRjM2MyYTQ2NTBhNjc3MDNkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5NmI4YzY4ZTk5OTA3MTY4MjkzYzNmYzdiY2E0NGRkOGIwZmQxNTRiOTZiMTBmNWE5NjU5MmIzYjgzYzU5YzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0YjA3NTg0NmU4OGQ1YjQ4NmZkYzIyMDQ2ZjMwNTI1ZDI5YmI5NmMyMzkyYTBlOGFjZjcxOTExZDk0OWQzNDIifQ"
         },
         {
           "resource": "repo://test/mc_emcomm/sightings_test.exs#L155-L182",
@@ -71,8 +87,8 @@
       "statement": "Submit links only the current_member passed in (the logged-in account's member profile, nil when it has none); the form asks for no call sign and a forged call_sign param is ignored, so it leaves member_id nil while the sighting is still recorded.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L63-L100",
-          "version": "repo-lines-v1:sha256:e1f91d6050fd31393d3c7a7d74ff53f5831ca718282ea635c2a8b70cc9829fa8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjYjAwZTA3YWU3YWNhMTNlNTljZWYzODE5MWNmYzY3OTZmY2MyYTlmZjNlYmIwMTNjNTZhYjVhYjZlZTc2OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMyZjM0YWU4NTFhMDIzM2NlY2Q2NTNjMDQ0MmNkNmQ5N2I1ZDg0ODBjNmFiZjRkOTRkNzc2MWQyMDlmZDA1ODAifQ"
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L95-L125",
+          "version": "repo-lines-v1:sha256:5a6b25e30a5c9b47cbc4480ec8eb3aae91cbf105c81354e4814476be8f4661f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZjQzYTIzYjc0ZWI5MDFkZTBlMGI2NGRmYjRiMGI0ZDcxMDE5Mzk4ODIxY2RiM2E5YTc3ZTg1NzYzZTI2ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDNkN2YzMGMzNzQ5MDE5ZTI1YjM5ZmNkNTQ5MjljMDdhNjFlZjViZjM0MWE4YTJkN2RjZGVmOTQyM2ZlNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2NzVlOWI2YzRlODM1MmQxYjM3OGJhNTE3ZTk3OGI2YzNlNGFmM2U4NzYxYTkyYTU2MjJhNWEzNWQ3ZmVkMmYifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/live/sighting_live/show.ex#L89-L99",
@@ -89,22 +105,26 @@
       "statement": "Operations.match_location uses PostGIS ST_DWithin against each location's geofence_radius_m, restricts to operations whose starts_at..ends_at window contains the submit time, and orders by ST_Distance with limit 1 so the nearest matching location wins.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L605-L629",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L630-L654",
           "version": "repo-lines-v1:sha256:82a88546e2b86e537d6782eabb9739ca7c5d706cdbd27910b605ce310fe583e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2MTg3Yjk4ZGQ3YzhjZTRlNTgxMTcyMDA5NWUwNTY1OWE3N2NkNDEwZmY0YTIxN2RjODNiZTM1YTgyNDY5YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_2314c3c083f74539a9c51e85d0ba5d37",
-      "statement": "After a successful submit, attendance with source :asset_checkin and the sighting_id is recorded only for an approved member and a geofence-matched operation; the attendance insert is on_conflict nothing on operation/member so repeat scans do not duplicate it, and no attendance is created without a geofence match.",
+      "statement": "When a sighting is both submitted and located inside an active operation's geofence, attendance with source :asset_checkin and the sighting_id is recorded for a submitter who is an approved member; the attendance insert is on_conflict nothing on operation/member so repeat scans do not duplicate it, and no attendance is created without a geofence match.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L456-L472",
-          "version": "repo-lines-v1:sha256:bd79a66f18a7fe356a18d438a856713e7d23a26f3b2f3407c813778f0981820d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkZmQ0N2NjN2MzOWMwM2JlZGFkZmQ3OTMzNmVhY2UyMzgxOTRlZjUxMzc2Yjc5MjE1ZjI2NjM2NjU4ZTlmYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxMjFkNjA1MjQyMTQxMTI4Y2RkY2E3YzVhZmM2NmJlOTY0ZjdlMjc0MzFiMTAyMWZkMzYwYTE3OWZlNTI4OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMGMzYjU0ZGQ4NWExNDk1OTNlZjY2YzlmMGI4MmQ5Mzg0NjhjOWRiZDU4MGE3MWViNmUyZTA0NTQ2YmIwMGEifQ"
+          "resource": "repo://lib/mc_emcomm/operations.ex#L472-L487",
+          "version": "repo-lines-v1:sha256:bf25dba3b748ebba7d1d74487a304eb251181a4ef39d36f6b1b777282c9ae757:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYjQ2OGFlYmE2ODJhMTRiMjdjMzJkNWE4ZWRjOGI4ZDA0NmJiYjc3OGY2OTRkMjA2MDIxZTJhMjc1MmI2NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZjJjOTI3OGRkNDU5NGJlYWEwY2NlNjdlMzcwMzljNzJkMDViODEwZTlhZjZiNWUwYzNjZDgyNzYyMjIzN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMGMzYjU0ZGQ4NWExNDk1OTNlZjY2YzlmMGI4MmQ5Mzg0NjhjOWRiZDU4MGE3MWViNmUyZTA0NTQ2YmIwMGEifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L102-L125",
-          "version": "repo-lines-v1:sha256:cfa551e6c4c073e6ba423d0d080e14b433952ea83c5b32bfb4cdaed0977e846d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkyNDM2ODE5NjkzYWJlNGQzNDExMzljYmQ5NzY3NDRlYWNmMWUyODhhNWNhMzUwNWJiOTExNTZmYzI0M2FjNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjOTllMjQyZjRmNzI3YjVmZjZiNjljZjJmMDgzNmEwM2FjOTIyZTc5MzAwNWIzMGIxOWZmNGZlMTFmYWQxYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ3YzVhZmQzYjgyY2U5NTI3ZDNmNzVlY2JmMWI2YmU0ZTEzOWY4MTE4MTNmYzE4MzA4OTBlY2VhZDRkMGFkMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMDhlZWJjYmIwN2QxNzNlYjJkYjJlZWI3MjY5YWI3OWNmNjQ4NGFlNDI2MGQ5NWMzOTZlMThhMTc0ZTUzMjQifQ"
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L127-L142",
+          "version": "repo-lines-v1:sha256:c10248371dddf3c8286a9df87b4e9fd95eb08e90253c7a581620fc1493836beb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjkxYTM5ZDE4NjIwYzE2NzMyY2Q3YjJjMTEwMTY4ZDgwNGQzMzc4YTJmNjA3OTE3YzdjYjM4NDY1M2Y5MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNzA4MmFjMWQwNWM2NGY4NWYwNjcyYTNhYzJiOWM5MGU0OTAxZmY0NzVlMGI3ZmNhMWMwZjY3MTM4MTEwMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YmFjMjFkMGVkMzVlYjExOGMzNzEwOTk5ZjY4MmQzYWVhOWE4YWZlOGQ1MTQ1ZjgwZDRhYzE3MzI0NzBmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0NTgyYjFiZDM3YTQ4MDIxMDY0ZDJmYzJjY2UwYzBlMDYzZjU5MzI1Mzg1NTdkNDcwYjJkYWQ3NGVlYmFiZGIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L144-L156",
+          "version": "repo-lines-v1:sha256:a4501c68d99b44c2d47c4ce56a6d582eaf5656b5e1d718c4d51d346e7e3c0ab2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMTAxZWM4Nzc0ZTE3OGJkMmMwMjk5ZTBmYzE0NDJmZDIyMjNkMzFhZTk0YzY4OTA5NjVlY2ZjMDY3ZTA5OTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzZGQzNWNiNTU5ZDRkNzRjNjQ1ZTYyNjEzZDIxNzI4N2ExYzkyOTg5ZmZiMWZkZjRlYWI4ZmE4Y2ZmNjg0YjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiMDY3MmYxMjQ3MTIyZTVjNDg2YzY2MTRkNDg0N2E3Nzk1YjZmYzEzY2FhYjQ3MjcwZTZmNmFmYjFlNDgwZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlmMDhlZWJjYmIwN2QxNzNlYjJkYjJlZWI3MjY5YWI3OWNmNjQ4NGFlNDI2MGQ5NWMzOTZlMThhMTc0ZTUzMjQifQ"
         },
         {
           "resource": "repo://test/mc_emcomm/sightings_test.exs#L136-L195",
@@ -117,7 +137,7 @@
       "statement": "Admin-only sighting columns (the visiting account, identity/visit, client env, geolocation) are excluded at the query layer: list_for_asset_member_view selects a fixed field list for submitted sightings only, while list_for_asset_admin_view returns full rows with user and member preloaded; InventoryLive.Show chooses the projection by admin scope and only admins get map markers.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L159-L185",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L190-L216",
           "version": "repo-lines-v1:sha256:26a694675d1093b273c9edfda3c7b3ae73d3e037b5a85cc5b114fc82b6e080a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NTI1MWQ2YjcxYjEyYTYzNWNmZTk1YmM4MTdiNzg4M2Y0ZDJhNzE1ZjIxZjhiZWRkYmVmNDdiN2UzYjc4YjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3NzY3Njg3MDVlODhkYWVhMGJjZmUyNWZhOTdhMmVkM2YwMmY2MzZkZjVjMjBjOWE4MDY3MWQ5ZDQ0MTUwZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
         },
         {
@@ -135,7 +155,7 @@
       "statement": "Admin map data comes from list_located_for_asset (only sightings with a point, newest first, with mutually exclusive limit or since options) and last_seen_on, which the inventory page uses as the default map day.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L187-L224",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L218-L255",
           "version": "repo-lines-v1:sha256:f09e250377908d905220a033e6a8db854b1e807e8b78b989719e27d1d3d2063b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ZjljNDFmMjRjMDQxYWYyMzFlMmQyM2VkYWJkM2Y2NmFmMzRmOGFmZTBiM2Q5ZWYzZjM0ZWUzOTQxOWE1MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2OTE1OWUyNTY0ZWQzNDNmNTIwODYxMWY4NTQwMDQwMWY0ODM0MWI1OWE1MjVjN2E5M2Y0MWJmYTkyMTc0OGEifQ"
         },
         {
@@ -177,11 +197,11 @@
       "statement": "scrub_before nulls raw IP, user-agent, client-hint, language, referer headers and geolocation point/accuracy/altitude/heading/speed and stamps scrubbed_at, only for unscrubbed rows older than the cutoff, while submission fields (note, member and operation links) survive.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L228-L236",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L259-L267",
           "version": "repo-lines-v1:sha256:c55e8377d3f80dd0e8f4ac545efb3a9eb786961bb113842c12ed43a9364c42b7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjUwNDg3ZTM4MDliYjk4NTZmMTE3ZTc3YmQzOTdlM2MzNjllZTI2NDhkY2FiOTZhOGRmNzQ0YjYyMWNjOTlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODY5MTU5ZTI1NjRlZDM0M2Y1MjA4NjExZjg1NDAwNDAxZjQ4MzQxYjU5YTUyNWM3YTkzZjQxYmZhOTIxNzQ4YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L112-L130",
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L115-L133",
           "version": "repo-lines-v1:sha256:d3171804cb14bdcca30ead5f2c3f7adeeea6c485f7f43f7b223ebfee9742c92e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3YjdlZWUxMDdhYmJlMGFjOGExMGRlYzY2ZTQ2ZjBhZWRhOWJkN2NmZmE4NDhkODFhOGNmYjdiNmVjYWY2ZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhhZDhlMjdhNzQxYWUxYjEzZTRiZDQ4MDM1YTNlYmY0ZmNlNWVjYzZkOTY1NDAzZjJhZDFiNjU5YTg3MTE3ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -199,7 +219,7 @@
           "version": "repo-lines-v1:sha256:44d597dd690677d487f5c0de73ce978b28bec284e83ac2303a4ed46bb9a867aa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNjMwMTM5YjQyNWU3N2JjMjdkODYyM2Y4OWZiMmVkMjk1ODUyYTZjYThhZmM5ZmFjOTk3MjA1Nzg2YWM0YTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlMGY4MjdlZmRlNGIwZmE1N2U4MTMzZDVhOGIxYWE1MDU5NWZjZDk2Yjk1ZGM0MTEyZDI2Y2EzNTZjZDU0MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZTA1ZjMyYjg5YTVjNDA2ZjQ2M2IxMzRmZDhjZDY4OGEyODVlYTllZTM1MmEwZThlNmVlNjhlMGVlZGExMDEifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L57-L72",
+          "resource": "repo://lib/mc_emcomm/sightings/sighting.ex#L56-L71",
           "version": "repo-lines-v1:sha256:10cbd1e1385e7176779269c53b5fe43852ae4004efa6adfe73ed13c6b8f10be3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5ZTdmZTNjMmFmMzYwMDU0MGUwM2ZiY2UyZjIyYmRjYjM3ZWNlYjUxMzYxNDkwZjNjMzQ2MTU1YjViMGUxYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2NzI5ODc0YmFkZWU4OTNlNDczOGU5N2M5MzlhOGRmYzc5Y2FmMmM5MzUyMzY2Y2NjMmM4ZjgxMDQ0YjAzNmUifQ"
         },
         {
@@ -227,7 +247,7 @@
       "statement": "The member projection adds the submitter's email and call sign from the linked member as it is at read time, nil unless that member is approved, while the admin log and map markers show them whatever the member's status.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/sightings.ex#L162-L185",
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L193-L216",
           "version": "repo-lines-v1:sha256:9268329d59264c7a89b5a3fbefd0963cc402b2fa604a0619bcb79214140dcab8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ1MWQzNTMyYzIzYjJkNDRjM2VkYzQxN2U0MjA3NDdhZjEyYjUyNzhhMWY2MGQ2ZTY1MmY4ZDUwNjE5ZWVmOTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwOWRlMzYwZTUwNGUwYzU4NTAzM2ViMThhOTZmODY2YjhkN2Y3Mjc3ZjVlNGJmNTA1NjE3MzFhOWYxOGNlMmUifQ"
         },
         {
@@ -239,10 +259,32 @@
           "version": "repo-lines-v1:sha256:0e224e3ab441a604ede1939fa50f57309655ef706da036298de3e0d1efd771ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA5OTFlYjliN2FlMGJmM2U3NGUyYjJjYmY1OGZiMTM4ZmRmNDg5MzI0NzJlNzhhZGViMGQ4NjM2ZjZhM2VlYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlODI4NDc4OGQ3YThhMzBjOGNiM2M3OTkyZDRjZTNjZmZhMDYyZWMyMGJhMzFjZDhjMDhiZjRjMGIwMjU0YmIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_57a4b566e0bc46c0883cccf6c2bc9dcd",
+      "statement": "The browser's location answer and the form submission arrive independently, so Sightings.record_geolocation/2 and Sightings.submit/3 each lock the sighting row; the first location answer and the first submission win, and whichever arrives second matches the operation as of the submission time.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L127-L142",
+          "version": "repo-lines-v1:sha256:c10248371dddf3c8286a9df87b4e9fd95eb08e90253c7a581620fc1493836beb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjkxYTM5ZDE4NjIwYzE2NzMyY2Q3YjJjMTEwMTY4ZDgwNGQzMzc4YTJmNjA3OTE3YzdjYjM4NDY1M2Y5MjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhNzA4MmFjMWQwNWM2NGY4NWYwNjcyYTNhYzJiOWM5MGU0OTAxZmY0NzVlMGI3ZmNhMWMwZjY3MTM4MTEwMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2YmFjMjFkMGVkMzVlYjExOGMzNzEwOTk5ZjY4MmQzYWVhOWE4YWZlOGQ1MTQ1ZjgwZDRhYzE3MzI0NzBmOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0NTgyYjFiZDM3YTQ4MDIxMDY0ZDJmYzJjY2UwYzBlMDYzZjU5MzI1Mzg1NTdkNDcwYjJkYWQ3NGVlYmFiZGIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L56-L72",
+          "version": "repo-lines-v1:sha256:e2fe23154c228376d4599e312e4fe5ead9e58144a83d15237845da151c821c2a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YWVkYzJjZGQwOWJjODgxODc0Yzc5ZDM5OWYwMmQ1ZDQ1YTBmNDlkZTRiMDIzMGNkM2NiMDNlZDc1ZDM0ZDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFjZTIzYWI2YzY3ZGY4MTQ4YzFlMzgwNTUxMTZiZjRiNWYzZDBkYzgxNzVhMDVkNjM0ZjJkN2M1ZGZiNzY0OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YzA5ZDczMzBjMTBlZTAwNDBhYmExZWZiMmU4YzBhYWFkOGRhMWQ0NDU5ZTJiMThhOTY3NGYyODE2MTRkYmQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L74-L80",
+          "version": "repo-lines-v1:sha256:ba30b5b3d6cef8ce71cf88267721d483a498dd70c43abb4e804a14e1d5e06e86:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDcwNjNlMDlmMWFkNWM2MTI2OTU5YWI5MDRmNzdiMzI4MzZhODY2NDk5NmJiNTk0ZGI0MjFjN2M4OWVhMTQ1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTZiYWMyMWQwZWQzNWViMTE4YzM3MTA5OTlmNjgyZDNhZWE5YThhZmU4ZDUxNDVmODBkNGFjMTczMjQ3MGY5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODliY2VlYjYwMWYwZGEyYTRkNDI5YzE2ZTAxM2YwZmM4NDg2NTgxNTA4YzAwNTkwZTkwZWVkYmI5NWVhOWI3NCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/sightings.ex#L95-L125",
+          "version": "repo-lines-v1:sha256:5a6b25e30a5c9b47cbc4480ec8eb3aae91cbf105c81354e4814476be8f4661f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1ZjQzYTIzYjc0ZWI5MDFkZTBlMGI2NGRmYjRiMGI0ZDcxMDE5Mzk4ODIxY2RiM2E5YTc3ZTg1NzYzZTI2ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMDNkN2YzMGMzNzQ5MDE5ZTI1YjM5ZmNkNTQ5MjljMDdhNjFlZjViZjM0MWE4YTJkN2RjZGVmOTQyM2ZlNDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2NzVlOWI2YzRlODM1MmQxYjM3OGJhNTE3ZTk3OGI2YzNlNGFmM2U4NzYxYTkyYTU2MjJhNWEzNWQ3ZmVkMmYifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-22T23:34:12.152Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

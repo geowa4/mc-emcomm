@@ -4,8 +4,8 @@ title: Quickstart
 description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveView portal. Covers what the app is, the commands to run and test it, the non-negotiable rules, and a task-to-page routing map into the wiki.
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T15:39:14.161Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -17,6 +17,10 @@ sources:
     resource: repo://config/runtime.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-e25c4cd9f03179288b97c35b
+    resource: repo://credo/safe_migration.ex
+  - id: openwiki-source-2f8a875800aaff407efad163
+    resource: repo://credo/user_email_lookup.ex
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
   - id: openwiki-source-2a2101abb0d68047b8e73cb5
@@ -27,6 +31,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
     resource: repo://lib/mc_emcomm/application.ex
+  - id: openwiki-source-47d02fca3524898d5aae2b3b
+    resource: repo://LICENSE
   - id: openwiki-source-72b5d686f860ea86c8592080
     resource: repo://mise.toml
   - id: openwiki-source-19fbc20699a8fb92055ed928
@@ -35,7 +41,11 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-23T15:39:14.161Z" }
+  - id: openwiki-source-e59349c9483699dbaa56c7a3
+    resource: repo://test/mc_emcomm_web/route_policy_test.exs
+  - id: openwiki-source-95033c4389f7f9e1917b79de
+    resource: repo://test/project/dependencies_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Quickstart
@@ -88,20 +98,24 @@ Full setup and containers: [Dev Environment](operations/dev-environment.md).
 
 1. **Narrowest test first.** Reproduce with `mix test path/to/test.exs:42` (also `mix test path/to/test.exs`, `mix test --failed`).
 2. **Then run `mix precommit`** and fix everything it reports. `AGENTS.md` deliberately does not list the steps; the `precommit` alias in `mix.exs` is the definition: `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, then `test`.
-3. **Dialyzer runs in CI and in `mix prepush`** (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` (the `prepush.ci` alias in `mix.exs`, per `CONTRIBUTING.md`) mirrors all of CI locally (dependency audits, sobelow, the `CLAUDE.md`/`GEMINI.md` bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
+3. **Dialyzer runs in CI and in `mix prepush`** (its own job in `.github/workflows/ci.yml`); it is not part of `precommit`. `mix prepush` (the `prepush.ci` alias in `mix.exs`, per `CONTRIBUTING.md`) mirrors all of CI locally (dependency audits, sobelow, the `CLAUDE.md`/`GEMINI.md` bridge check, `test --cover`, dialyzer), and is wired to `git push` through `git config core.hooksPath .githooks`.
 4. Coverage threshold is 90% (`mix test --cover`, enforced in CI). `test_coverage` in `mix.exs` ignores dev tooling (`mix podman.*`, `dev.server`), the release migrator, test-support modules, the real `McEmcomm.Storage.S3` client (tests use `McEmcomm.StorageMock`) and the generated `PostgrexTypes`.
-5. After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift.
+5. The project's conventions are part of the gate: seven Credo checks of its own (`MC0001` to `MC0007`) and a set of contract tests. A failure says what to do instead, and `mix credo explain MC0004` prints the reasoning. See [Project Checks](testing/project-checks.md).
 
 Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable global state is shared), `Phoenix.LiveViewTest`, PhoenixTest and Mox. Assert on element IDs you added to templates (`element/2`, `has_element?/2`), never raw HTML. See [Test Strategy](testing/test-strategy.md).
 
 ## Non-negotiable rules
 
-- **Schema changes are expand-contract.** A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart (`deploy/do/deploy.sh`): ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first. Prod migrates only via `McEmcomm.Release.migrate/0`. The history is a single baseline migration (the pre-launch history was collapsed); databases from before the collapse are recreated, not upgraded. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
-- **Programmatic fields stay out of `cast/3`.** Fields such as `user_id` are set explicitly on the struct.
-- **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. Login-challenge TOTP codes are verified only in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`; account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
+Most of these fail `mix precommit` when broken. A request does not override a MUST in `SPEC.md`: say which one it runs into and leave reversing it to the maintainer.
+
+- **Schema changes are expand-contract.** A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart (`deploy/do/deploy.sh`): ship additive migration, roll out code, contract later. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first (`MC0004`). Prod migrates only via `McEmcomm.Release.migrate/0`. The history is a single baseline migration (the pre-launch history was collapsed); databases from before the collapse are recreated, not upgraded. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
+- **Programmatic fields stay out of `cast/3`** (`MC0003`). Fields such as `user_id` are set explicitly on the struct.
+- **Check and write under one lock.** A decision that depends on a row's current state (a net on the air, a member's status, a one-time code) is made from the locked row, not from the struct the page holds. `McEmcomm.RaceCase` tests two real connections at once.
+- **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. Login-challenge TOTP codes are verified only in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)` (`MC0002`); account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
 - **Webhook signatures are verified by hand** (Svix scheme) with no `svix` dependency; do not add one. See [Resend and Webhooks](integrations/resend-email-and-webhooks.md).
-- **MCP is hand-rolled** on Plug/Phoenix. Do not add an MCP or OAuth framework; new dependencies must be MIT, Apache-2.0 or BSD. The server speaks MCP revision 2026-07-28 only (stateless, no `initialize`, no sessions, no SSE, no legacy fallback). Tools call existing context functions and re-check `McEmcomm.Accounts.Scope` on every call. Tokens, codes, client secrets and PKCE verifiers are never logged or returned and are stored SHA-256-hashed.
-- **HTTP client is `Req`** (never `:httpoison`, `:tesla`, `:httpc`).
+- **MCP is hand-rolled** on Plug/Phoenix. Do not add an MCP or OAuth framework or a switch that turns the connector off. The server speaks MCP revision 2026-07-28 only (stateless, no `initialize`, no sessions, no SSE, no legacy fallback). Tools call existing context functions and re-check `McEmcomm.Accounts.Scope` on every call. Tokens, codes, client secrets and PKCE verifiers are never logged or returned and are stored SHA-256-hashed.
+- **HTTP client is `Req`** (never `:httpoison`, `:tesla`, `:httpc`; `MC0001`).
+- **Licenses.** The project is GPL-3.0. Dependencies must be MIT, Apache-2.0, BSD, ISC or GPL-3.0 compatible GPL (`test/project/dependencies_test.exs`).
 - **Secrets never get committed.** Runtime config comes from env vars in `config/runtime.exs`. Absolute URLs (emails, canonical links, sitemap, QR codes) derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, never the request.
 - **Privacy.** Member PII never renders on public routes; raw sighting telemetry is admin-only, enforced at the query layer as well as in templates, and scrubbed after the retention period. Members see a sighting submitter's email and call sign only while that submitter is approved.
 - **Deploys are manual.** Merging to trunk ships nothing; an operator pushes to the stage droplet with `deploy/do/git-push.sh HOST`. No workflow may deploy automatically (`test/deploy_workflow_test.exs`), and `test/deploy_scripts_test.exs` lints the deploy scripts. The app must run continuously because the health probe, PromEx, scrubber and APRS client are in-process.
@@ -145,16 +159,16 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 | Data retention, what is public vs admin | [Privacy and Retention](operations/privacy-and-retention.md) |
 | Set up my machine, or update/export the OpenWiki (`mise run openwiki:*`) | [Dev Environment](operations/dev-environment.md) |
 | Write or locate tests | [Test Strategy](testing/test-strategy.md) |
+| **Understand a failing `MC000x` check or contract test, or add a convention** | [Project Checks](testing/project-checks.md) |
 | Ship any change end to end | [Change Checklist](workflows/change-checklist.md) |
 
 ## Source-of-truth documents
 
-`SPEC.md` is the specification the app implements (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup (including the OpenWiki tasks), testing, migrations, inbound webhooks, MCP, configuration and privacy detail; `DEPLOY.md` is the operator reference for the DigitalOcean stage (provisioning with `doctl`, database TLS, git delivery, `deploy.sh`, systemd units, Cloudflare Tunnel, Spaces CORS, Resend, runbook, backups).
+`SPEC.md` records intent, permissions, and policy, and leaves columns, routes, tools and environment variables to the code (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33); `CONTRIBUTING.md` holds setup (including the OpenWiki tasks), testing, migrations, inbound webhooks, MCP, configuration and privacy detail; `DEPLOY.md` is the operator reference for the DigitalOcean stage (provisioning with `doctl`, database TLS, git delivery, `deploy.sh`, systemd units, Cloudflare Tunnel, Spaces CORS, Resend, runbook, backups).
 
-`AGENTS.md` is the always-loaded agent file and has three parts:
+`AGENTS.md` is the always-loaded agent file. It is kept to what no check can express, and has two parts:
 
-1. **Hand-written rules** (project overview, quality gate, testing, database changes, security and secrets, MCP connector, conventions). Most sections are short and point to a `CONTRIBUTING.md` section for detail, for example "Database & migrations" before any schema change and "Inbound webhooks" before touching signature verification.
-2. **A `usage_rules` managed section** between `<!-- usage-rules-start -->` and `<!-- usage-rules-end -->` (Elixir, OTP, Ecto, HEEx, LiveView and Phoenix rules). It is synced from the installed dependencies by `mix usage_rules.sync`, so do not hand-edit it.
-3. **An OpenWiki block** between `<!-- OPENWIKI:START -->` and `<!-- OPENWIKI:END -->` after the managed section. It makes the wiki optional just-in-time context: use `openwiki_search` / `openwiki_read` when available, otherwise read this page and follow its links. Source and tests stay authoritative.
+1. **Hand-written rules**: run `mix precommit`, the decisions a request does not override, and where the other documents are. Prefer adding a check to adding a line here.
+2. **An OpenWiki block** between `<!-- OPENWIKI:START -->` and `<!-- OPENWIKI:END -->`. It makes the wiki optional just-in-time context: use `openwiki_search` / `openwiki_read` when available, otherwise read this page and follow its links. Source and tests stay authoritative.
 
-Source and tests are authoritative when they disagree with prose. `AGENTS.md` itself warns that it may lag reality, so re-verify tool and dependency versions at bootstrap. For dependency API docs use `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.
+Source and tests are authoritative when they disagree with prose. `test/project/docs_test.exs` keeps the documents honest: every section, function, element id and `MC_EMCOMM_` variable they name must exist.

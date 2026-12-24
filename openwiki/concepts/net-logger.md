@@ -5,7 +5,7 @@ description: How net sessions, check-ins with location snapshots and tactical ca
 tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -23,6 +23,8 @@ sources:
     resource: repo://lib/mc_emcomm/aprs/filter.ex
   - id: openwiki-source-2233ac1a8d3f46938774380f
     resource: repo://lib/mc_emcomm/aprs/packet.ex
+  - id: openwiki-source-68120bc981fe8db39036d319
+    resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
     resource: repo://lib/mc_emcomm/net.ex
   - id: openwiki-source-052ff78c3ce089c0be2e0a9b
@@ -31,7 +33,9 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_session.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+  - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
+    resource: repo://test/mc_emcomm/state_race_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Net Logger and APRS Check-ins
@@ -49,8 +53,8 @@ Related pages: [Operations and RSVPs](operations-and-rsvps.md) (nets attach to a
 
 ## Session lifecycle
 
-- **Start.** `start_session/2` accepts only an `:approved` member. It defaults the name to the start date and requires the operation, if any, to be in progress (`Operations.active_id?/1`). The starter becomes the initial net control, and if they have a call sign they are logged as the first check-in (through `check_in/2`, so the planned tactical call sign applies). The function then broadcasts `{:nets_changed, :session_started}`.
-- **End.** `end_session/1` runs in a transaction that sets `ended_at` and closes every still-open check-in at the same instant, so no check-in outlives its net. It then broadcasts `{:session_ended, session}` on the net topic and `{:nets_changed, :session_ended}`. Ending a net that has already ended returns `{:error, :ended}`. The same refusal guards every other write to a session: `update_aprs_keyword/2`, `check_in/2`, `assign_net_control/2`, `vacate_net_control/1` and `assign_operation/2` all check the row (`ensure_on_air/1`), which reads the database rather than the caller's struct, so a LiveView holding a stale session cannot write to an ended net.
+- **Start.** `start_session/2` accepts only an `:approved` member, and checks again in the transaction (`as_approved/2`), so a member deactivated while the console was open gets `{:error, :not_approved}`. It defaults the name to the start date and requires the operation, if any, to be in progress (`Operations.active_id?/1`). The starter becomes the initial net control, and if they have a call sign they are logged as the first check-in (through `check_in/2`, so the planned tactical call sign applies). The function then broadcasts `{:nets_changed, :session_started}`.
+- **End.** `end_session/1` runs in a transaction that sets `ended_at` and closes every still-open check-in at the same instant, so no check-in outlives its net. It then broadcasts `{:session_ended, session}` on the net topic and `{:nets_changed, :session_ended}`. Ending a net that has already ended returns `{:error, :ended}`. The same refusal guards every other write to a session: `update_aprs_keyword/2`, `check_in/2`, `assign_net_control/2`, `vacate_net_control/1` and `assign_operation/2` all work from the net's own row, locked `FOR UPDATE`, rather than from the caller's struct (`on_air/2`). A LiveView holding a stale session cannot write to an ended net, and nothing can join a net while it is being ended. Broadcasts go out after the commit.
 - **Rename and keyword.** `rename_session/2` broadcasts `:session_renamed`. `update_aprs_keyword/2` broadcasts `:session_updated` and `{:nets_changed, :keyword}`.
 - **Operation assignment.** `assign_operation/2` accepts `nil` to clear the assignment. A non-nil id must pass the same in-progress validation, and the change notifies `:operation`. After a successful assignment, open check-ins of members covered by the operation's tactical plan that have no tactical call sign yet take the planned one (unless another station already holds it). In the UI, an operation that is already assigned stays selectable even if it has since ended (`assignable_operations/1` in `NetLive.Show`).
 
@@ -67,15 +71,15 @@ The location is chosen by a `location_ref` that the client sends but the server 
 | `op:ID` | An `OperationLocation`, only if it belongs to the session's operation |
 | `none`, or any unknown or foreign id | No location |
 
-**Stints.** An operator who leaves and returns checks in again. Each stint is its own row, so the log keeps every join and leave with its duration (`NetCheckin.duration_seconds/1` is `nil` while open). `check_out/2` sets `ended_at` and broadcasts `:checkin_updated`. If the operator was net control, the role becomes vacant (`maybe_vacate_net_control/1`).
+**Stints.** An operator who leaves and returns checks in again. Each stint is its own row, so the log keeps every join and leave with its duration (`NetCheckin.duration_seconds/1` is `nil` while open). `check_out/2` sets `ended_at` and broadcasts `:checkin_updated`. If the operator was net control, the role becomes vacant. A check-in that is already closed, by the net ending or by somebody else, is returned with the end it has and broadcasts nothing.
 
-**Idempotency.** An optional `"idempotency_key"` makes retries safe (used by MCP check-ins). A second insert with the same key on the same net trips `net_checkins_idempotency_key_index`. `check_in/2` then returns the original row and broadcasts nothing. The context still answers a repeated key after the net has ended with the recorded row rather than `{:error, :ended}`. The MCP `add_checkin` tool checks that the net is on the air before it calls `check_in/2`, so an MCP retry after the end gets the "ended" message instead.
+**Idempotency.** An optional `"idempotency_key"` makes retries safe (used by MCP check-ins). With the net's row locked, `check_in/2` first looks for a check-in with that key on the net, returns it if there is one, and broadcasts nothing. The unique index `net_checkins_idempotency_key_index` backs this up. The context still answers a repeated key after the net has ended with the recorded row rather than `{:error, :ended}`. The MCP `add_checkin` tool checks that the net is on the air before it calls `check_in/2`, so an MCP retry after the end gets the "ended" message instead.
 
-**Corrections.** `update_checkin/3` can change only the call sign, tactical call sign and notes through the changeset. It re-matches the member when the call sign changes. It re-resolves the location only when `location_ref` is non-blank. Otherwise the existing snapshot is kept. The edit notifies `{:nets_changed, :checkin}`.
+**Corrections.** `update_checkin/3` is allowed after the net has ended, and can change only the call sign, tactical call sign and notes through the changeset. It re-matches the member when the call sign changes. It re-resolves the location only when `location_ref` is non-blank. Otherwise the existing snapshot is kept. The edit notifies `{:nets_changed, :checkin}`.
 
 ## Net control
 
-`assign_net_control/2` requires an approved member (otherwise `{:error, :not_approved}`). `vacate_net_control/1` clears the role. The id is set programmatically and never cast from user input. Both broadcast `:session_updated` with a freshly reloaded session. The show page offers "Take net control", a call-sign search modal and "Vacate".
+`assign_net_control/2` requires an approved member (otherwise `{:error, :not_approved}`). `vacate_net_control/1` clears the role. The id is set programmatically and never cast from user input. Both broadcast `:session_updated` with a freshly reloaded session. When a member stops being approved, `Members.transition_status/4` calls `release_net_control/1`, which vacates every net on the air they control; ended nets keep their last operator on record. The show page offers "Take net control", a call-sign search modal and "Vacate".
 
 ## Tactical call signs
 
@@ -140,6 +144,7 @@ Caption: an APRS-IS line becomes a parsed position, then `Net.record_aprs_positi
 
 - It is the only module that reads raw lines (through the `aprs` package). `position_report/1` returns `{:ok, %{station, call_sign, ssid, point, comment}}` or `:error`. A parser crash is rescued and treated as `:error`.
 - It accepts only the position data types: plain, with message, timestamped, timestamped with message, and both Mic-E encodings. Status, message, object, item, telemetry and weather packets are deliberately not check-ins.
+- Only the line ending is stripped before parsing, because a compressed position may end in meaningful spaces. Trailing whitespace is trimmed from the comment instead.
 - Latitude must be within ±90 and longitude within ±180. The point is built as `Geo.Point` with `srid: 4326` in lng/lat order.
 - `call_sign` is the upcased base call, which is what members are matched on. `station` appends `-SSID` when the SSID is not nil, `""` or `"0"`. A missing comment becomes `""`.
 
@@ -198,9 +203,11 @@ Other entry points call the same context: the MCP tools `start_net`, `end_net`, 
 
 ## Tests
 
-`test/mc_emcomm/net_test.exs` covers location snapshots, net control, operation assignment, nearest-station ranking and tactical call sign rules (uniqueness regardless of case, release on leave, inheritance, planned names). `test/mc_emcomm/net_aprs_test.exs` covers APRS semantics, filter inputs and keyword rules. `test/mc_emcomm/aprs/client_test.exs` runs the client against a fake server. LiveView tests are under `test/mc_emcomm_web/live/net_live`.
+`test/mc_emcomm/net_test.exs` covers location snapshots, net control, operation assignment, nearest-station ranking and tactical call sign rules (uniqueness regardless of case, release on leave, inheritance, planned names). `test/mc_emcomm/net_aprs_test.exs` covers APRS semantics, filter inputs and keyword rules. `test/mc_emcomm/aprs/packet_test.exs` pins what is read from real packet forms. `state_race_test.exs` runs two requests at once: a check-in against the end of a net, two ends, and two stations taking one tactical call sign. `test/mc_emcomm/aprs/client_test.exs` runs the client against a fake server. LiveView tests are under `test/mc_emcomm_web/live/net_live`.
 
 ## Safe-change notes
+
+- A new write that depends on the net being on the air goes through `on_air/2`, and uses the row it is given. When it also depends on a member being approved, take `as_approved/2` first: `Members.transition_status/4` locks the member before the net, and the opposite order can deadlock.
 
 - Any new change that affects the APRS filter inputs must call `notify_nets_changed/2` or `broadcast_nets_changed/1`. Otherwise the client only learns of it at the next 60 s refresh.
 - Keep `aprs_call_sign` and the net control id uncast from user input.

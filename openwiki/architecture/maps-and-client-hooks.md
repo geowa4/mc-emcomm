@@ -4,8 +4,8 @@ title: Maps and Client-Side Hooks
 description: How Leaflet maps (static_map markers and GPX route lines, map_picker), MapHelpers payload and coordinate validation, JS and colocated LiveView hooks, the OSM tile and CSP policy, and keyboard/screen-reader coordinate-form equivalents fit together.
 tags: [maps, leaflet, liveview-hooks, accessibility, osm, csp, geolocation]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-22T23:45:55.866Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-01eba2bb730584b725b997f1
     resource: repo://assets/css/app.css

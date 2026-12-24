@@ -4,8 +4,8 @@ title: Local Dev Environment
 description: How to stand up the mc_emcomm development environment locally (mise, podman PostGIS and S3Mock, mix dev.server, idempotent seeds, mix sync), what the dev-only dev/ Mix tasks are, and the mise tasks that update and export the OpenWiki.
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock, openwiki]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T15:39:14.161Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml

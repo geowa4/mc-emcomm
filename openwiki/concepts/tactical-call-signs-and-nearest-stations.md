@@ -5,7 +5,7 @@ description: How tactical call signs (names such as SAG1) are assigned to statio
 tags: [tactical-call-signs, nearest-stations, nets, operations, mcp, liveview, postgis]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -37,7 +37,9 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+  - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
+    resource: repo://test/mc_emcomm/state_race_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Tactical call signs and nearest stations
@@ -88,7 +90,7 @@ When a net is assigned to an operation (`Net.assign_operation/2`), `apply_planne
 
 ### Uniqueness invariant
 
-A tactical call sign names one station on the air at a time. `validate_tactical_call_sign_free/1` queries open check-ins (`ended_at` is null) of the same net with the same name and a *different* call sign. If one exists, the changeset error is "is already in use on this net by <holder>". Consequences:
+A tactical call sign names one station on the air at a time. `validate_tactical_call_sign_free/1` queries open check-ins (`ended_at` is null) of the same net with the same name and a *different* call sign. The check and the write happen under a lock on the net's row, so two stations cannot take one name at the same moment. If one exists, the changeset error is "is already in use on this net by <holder>". Consequences:
 
 - The same call sign may hold the name on several open check-ins.
 - A name is free again once its holder leaves (`check_out/2`).
@@ -193,4 +195,4 @@ All three tools are registered with the MCP connector (see [MCP connector](../in
 - `test/mc_emcomm/operations_test.exs`: planning, replacing, removing, case-insensitive uniqueness and the length bound.
 - `test/mc_emcomm/mcp/tools_test.exs`: `nearest_stations` ranking and refusals, and the naming and planning tools.
 - `test/mc_emcomm/members/` and `members_test.exs`: the home-location ranking.
-- LiveView tests (`net_live/show_test.exs`, `operation_live/show_test.exs`, `admin_live/operation_index_test.exs`) cover the DOM ids listed in SPEC.md Appendix C. `active_net_test.exs` does not exercise `attach_before/3` directly.
+- LiveView tests (`net_live/show_test.exs`, `operation_live/show_test.exs`, `admin_live/operation_index_test.exs`) cover the DOM ids these pages expose. `state_race_test.exs` has two stations asking for one name at once. `active_net_test.exs` does not exercise `attach_before/3` directly.

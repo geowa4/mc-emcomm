@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:60477771b921fa40f0c7185221f24e38fb5a9d38cd1ac73e7af703026c953d1b",
+  "pageVersion": "sha256:35279f48558652d77131d173dfd3f3281b577b3562b5e6856e89ccb04a8d1e6c",
   "claims": [
     {
       "id": "claim_590d78827f2f4b69bc7b4e871f8db35e",
@@ -60,7 +60,7 @@
       "evidence": [
         {
           "resource": "repo://assets/js/app.js#L28-L39",
-          "version": "repo-lines-v1:sha256:74dab14e03529ff536986ed1c83386972535fdb9c55c2538c5dc87ba3839b320:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkODU4ZWM1YmFjZTI1ODMwMjI5NDNjMzk2OWNkYmUzNzdkMzE2YzdjZTIyNDlhNWIxN2ZkZDc0NTdiYmRlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZjM0YTEzM2NhNTZhM2JhODlhN2Q4MjFiZDJiM2MxMGUwNTMzZWNiMzljYjQxOWNjZDFlYzYwOGI5ODA0MDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYTg0ZmEyMDFkZjM1YzE3MGY2NDI1YTdlNDlmNjFjODFmODU0ODcxZjg3OTc0N2YzZmRhZjQzOTFiOTY4NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YjhmZWUwMGNkNTk3ZDhmNTdiY2U0MDM0OWRhMzdiYzVjMTExYzFlYTc4NmNlNWQwZGQzM2RhNWU1OTI4YzkifQ"
+          "version": "repo-lines-v1:sha256:c8d104c211e12242b005267e35836b8a6895ef3b560cc6d621649a610ed03d83:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkODU4ZWM1YmFjZTI1ODMwMjI5NDNjMzk2OWNkYmUzNzdkMzE2YzdjZTIyNDlhNWIxN2ZkZDc0NTdiYmRlMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZjM0YTEzM2NhNTZhM2JhODlhN2Q4MjFiZDJiM2MxMGUwNTMzZWNiMzljYjQxOWNjZDFlYzYwOGI5ODA0MDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhYTg0ZmEyMDFkZjM1YzE3MGY2NDI1YTdlNDlmNjFjODFmODU0ODcxZjg3OTc0N2YzZmRhZjQzOTFiOTY4NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ3YjhmZWUwMGNkNTk3ZDhmNTdiY2U0MDM0OWRhMzdiYzVjMTExYzFlYTc4NmNlNWQwZGQzM2RhNWU1OTI4YzkifQ"
         },
         {
           "resource": "repo://assets/js/uploaders.js",
@@ -121,7 +121,7 @@
           "version": "repo-file-v1:sha256:bf207effb94e18ed443b92ff7e3c79289cd30409338a646d9355452df3269800"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L376-L385",
+          "resource": "repo://lib/mc_emcomm_web/live/operation_live/show.ex#L382-L391",
           "version": "repo-lines-v1:sha256:4287a023024f40cdde8d2a87bc89b6c638fc1e7bba233589bfc0fa7042f6ba7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhMTUwYjZiMjRkNTU4NTg4OTBjZDZmZWNiNWM5ZDZjZjE4NTAwY2ZkZjEwMTkxYmExZDZjMjg0NzBmNmRkMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3OGViNzdhMjRiMzAzZDIzZDM1Y2UwNzNjZGQxZGViNmY0MDgzMDRhYWU1ZmJjODNlMmZjZjcxZmZiYjU4MjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4NDMxMWIzNjlkYWY0MjdkOGRiZjhhYjU1MzJkMGFjZGNhOTRjMTBjN2NiYmEwMjgyODc3OTcxNDJmMWJlMzgifQ"
         },
         {
@@ -153,11 +153,11 @@
           "version": "repo-lines-v1:sha256:6682e0c0535f67234bed14a28188fe73e49902165d9221c1f22334236c0f7541:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MWMwZTMzMTkzYWViMGU5OTk2MTA3ODgzZjZiOTdjOGMzNzVkODY5NzcxNTI0ZGIyZjI4OWU4YTY4MzE5YjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlOTRiMWJmYmFhYzE3MWExMDI5Mjk2ZWRhZWU2NTUwMTA0YmM1NjMxODc1NzhiODMzMDZlZjI4Y2M0NjFkZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMjBjNGI5ZGU4ZTEyNjhkMTQxMDIzNmJkYjYzNDlmODFmY2M1NDY0OWE3OTY4NmM1ZjRlNDMzNDZiZDE3YTYifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/account_merge.ex#L209-L252",
+          "resource": "repo://lib/mc_emcomm/account_merge.ex#L218-L261",
           "version": "repo-lines-v1:sha256:761f21ac280758dfb1ea12eff23113a3e2f0e656d4ea3396a465825d63d274e4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0ZTk1NmVkYjNjMDJhZjFkNDJlZDkwNTdkNmUwZjU2Mjc4YjI0MDZlZDYwZDEwY2JjNjYwOGVhZTU2ZGY1NjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyNzZjMWQxZjk3ODVlNTU2MGQwYmI1Zjc5YzJlOTc5OTk3YjcwY2RlZDFmM2I2OGVlYjBjZDE5MTBhZTIyN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZjRhNjA2NzhjMzA2ZGMzOWNmZTUyY2M4ZjFjYjI5ZmIzNzE0N2QzZmE1YjI3YjA2MjE1NGIzNGNjNzA2MmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1NTliMjJiODQyMzM4OTg2NjMwNDIwNGM2NWEwOTQ2NjI0NzBmYjc4ZmQ2YmNhN2ZiNjU3OTg3ZjUwNjM5NDcifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/account_merge.ex#L332-L358",
+          "resource": "repo://lib/mc_emcomm/account_merge.ex#L341-L367",
           "version": "repo-lines-v1:sha256:3cbf575c9b271b39be52153f12fa874d623fc9e3036a9695ea8853607b8411cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZjhmMGYwY2UzOTZlNzdhMDRhOGJjYTk4ZjI3MWJjYTE3MThiOTcyYzM4NTNkNmFjZmRmNGZkOTk2YjhkZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMmU1Zjk4ZThjNDY5ZGZkZjg4NjVmNjUzYTQzOGQxYTlkZTNlMWQyYzgyM2RhN2U0YTdhOTJmZmE2ODA3ZDkifQ"
         },
         {
@@ -319,7 +319,7 @@
       "statement": "On stage the private bucket is a DigitalOcean Space addressed through the S3-compatible API: BUCKET_NAME names it and AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION and AWS_ENDPOINT_URL_S3 drive ReqS3, with an app key scoped read/write to that one bucket.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L252-L262",
+          "resource": "repo://DEPLOY.md#L244-L254",
           "version": "repo-lines-v1:sha256:34faa3d3f7974b30197d87e5d73af179b0fd90b798999389209a263868070b1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNDFlZmUyOWQxYjdkNzE3MGFkYTUwNGYxODQwZDYyYzIwNTcxMWExNTc0YmE3MzBlNzIxYjg5Y2MyNDQyOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxZWY3Mjg5MjUxMTFkZTMxMTczYTQ2OGEwMjdhNjllYTIwN2RhNWVjODhkMjE0MzRjZGYzYzU0NzUyZTQ1M2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjNDAzZGQ4NGMxOTk1MTBhOGJmMzM4ZTg4YTRlZDUzMTMyNTc1ZjQwYWZmNDBkZTE5ZDNkMmUwYjUwZDc2MDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjNjFlZjYwZWNhMWJhNWYwMjVlNTc5YjAwNzI5Njg5MzExNmE2MzFkOTFjM2E2ZWY5Y2JkNTBjY2Y5N2JlODgifQ"
         },
         {
@@ -337,7 +337,7 @@
       "statement": "Browser uploads POST cross-site to the bucket, so the Space carries a CORS rule allowing POST, GET and HEAD from the app origin only; provision.sh sets it on a new Space with a short-lived full-access key because the app's bucket-scoped key cannot change CORS.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L264-L294",
+          "resource": "repo://DEPLOY.md#L256-L286",
           "version": "repo-lines-v1:sha256:46eeffb826fe6be2a657427ec7fb479777bea926ce175b7c7032bc80bf064108:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZmJjMTc2ZjkwM2FhMzBlNTVhZDJmMWEwOTU4ZDBkZmNhYWU0MTU0MWZlOWZjYjk5MWVjZjM0MTgzYzRmOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkMzhlYTVlMmE2ZjgxZTJlNzdlMGYzYjMxOTRlYmQ0OWQxZTk4YjFiZjRhMWY1NWYwNzExYzJjZjQ3NGQ1OWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2Mzk4NWM5YzY1MDhlZDgxY2E1NmRkMGNhYzY0NjEyZDIwNzAxMzEyMmY4MTQ3MjJlZDJjZDc1YTIwOTY1ODIifQ"
         },
         {
@@ -348,7 +348,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-23T00:08:38.420Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

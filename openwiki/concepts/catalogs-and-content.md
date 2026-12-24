@@ -4,8 +4,8 @@ title: Catalogs, Documents and Public Pages
 description: How admin-managed catalogs (capabilities, courses, certifications, positions, default locations), member-recorded records with verified flags, Resources documents, fixed public page copy, and robots/sitemap SEO behavior fit together in McEmcomm.
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex

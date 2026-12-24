@@ -4,8 +4,8 @@ title: Permissions, Tiers and Scope
 description: How the app's three access tiers (public, member, admin) are derived from Accounts.Scope and enforced by live_session on_mount gates, including the public operation view, net and tactical call sign editing rules, the expected redirect for each failure, and the rule that admin-only sighting columns are gated in the query layer.
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -49,7 +49,11 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+  - id: openwiki-source-e59349c9483699dbaa56c7a3
+    resource: repo://test/mc_emcomm_web/route_policy_test.exs
+  - id: openwiki-source-8b844c12b65cdd4d7c609d9b
+    resource: repo://test/mc_emcomm_web/state_invariants_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Permissions, Tiers and Scope
@@ -71,7 +75,7 @@ Related pages: [Web layer and routing](../architecture/web-layer-and-routing.md)
 
 Position-derived admin follows the position. It appears on assignment and disappears when the position is vacated, reassigned, or the holder leaves approved status. Leaving approved status deletes the member's position assignments in the same transaction. The `:approved` check in `Scope.position_admin?/1` is only defense in depth.
 
-Because the scope is computed per request (plug) or per socket mount (`mount_current_scope`), a demotion takes effect on the next request or mount. A long-lived socket is not re-evaluated, but a log-out or session deletion broadcasts `disconnect` on the session topic.
+Because the scope is computed per request (plug) or per socket mount (`mount_current_scope`), a demotion takes effect on the next request or mount. A page that is already open is re-evaluated too: in the `:member` and `:admin` sessions, `MemberAuth` reads the scope again (`Scope.refresh/1`) before every event and redirects when the tier no longer holds. A log-out or session deletion also broadcasts `disconnect` on the session topic.
 
 ## Condensed permissions matrix
 
@@ -119,7 +123,7 @@ Every `live_session` also mounts `McEmcommWeb.ActiveNet`. It is not a gate: it o
 Every protected group is guarded twice:
 
 1. **HTTP pipeline.** `/app`, `/admin`, `/oauth`, and `/dev` pipe through `UserAuth.require_authenticated_user/2`. It rejects an anonymous request before any LiveView mounts. For GET requests it stores the current path in `:user_return_to`, so login returns the user to the page they wanted. The plug redirects to `/users/log-in` with "You must log in to access this page."
-2. **`on_mount` hook.** The hook repeats the check for socket (live) navigation and adds the tier test. `MemberAuth.on_mount/4` first runs `UserAuth.on_mount(:require_authenticated, ...)`. If that halts, the halt passes through unchanged. Otherwise it applies the member or admin check. This is what makes `/app/*` and `/admin/*` unreachable for the wrong tier, not merely unlinked.
+2. **`on_mount` hook.** The hook repeats the check for socket (live) navigation and adds the tier test. `MemberAuth.on_mount/4` first runs `UserAuth.on_mount(:require_authenticated, ...)`. If that halts, the halt passes through unchanged. Otherwise it applies the member or admin check. This is what makes `/app/*` and `/admin/*` unreachable for the wrong tier, not merely unlinked. The same hook attaches the per-event re-check described above.
 
 `/dev/dashboard` is a non-LiveView-session route, so it uses `MemberAuth.require_admin_user/2`, a plug that checks `Scope.admin?/1`. LiveDashboard exposes process state, ETS contents, and the application environment (Resend key, webhook secret, database URL). Registration is open, so being logged in is not enough. This applies in every environment.
 
@@ -154,7 +158,7 @@ The same operation record has two audiences with different routes and different 
 
 - **Public** (`/operations`, `/operations/:id`, `OperationLive.PublicIndex` / `PublicShow`): only operations with `visibility == :public` are reachable. `PublicShow` fetches the operation, and if the visibility is not `:public` *or* the id does not exist it flashes "That operation isn't public." and navigates to `/operations`, so a private operation is indistinguishable from a missing one. The view renders only title, time window, and description (and a meta description). Locations, routes, attachments, RSVPs, attendance, and tactical call signs are not rendered, even though `Operations.get_operation!/1` preloads them. The sitemap likewise lists only public operations.
 - **Member** (`/app/operations/:id`, `OperationLive.Show`): reachable by any approved member or admin, and it does **not** filter by `visibility`; members see private operations too. It shows locations with a geofence radius, routes with downloadable GPX attachments (attachments are served through a presigned storage URL created on click), the planned tactical call sign list, RSVP counts and the member names, call signs and notes behind them, recorded attendance, and the "nearest stations" ranking drawn from nets on the air for that operation (via `ActiveNet.attach_before/3` so it still sees `{:nets_changed, _}` messages).
-- **Acting as a member.** The "Mark my attendance" button and the RSVP form render only when `current_scope.member` is present with status `:approved`. An admin without an approved profile can read the page but cannot RSVP or record attendance. RSVPs also close once the operation window ends (`Operations.rsvp/3` returns `{:error, :operation_ended}`).
+- **Acting as a member.** The "Mark my attendance" button and the RSVP form render only when `current_scope.member` is present with status `:approved`. An admin without an approved profile can read the page but cannot RSVP or record attendance. RSVPs also close once the operation window ends (`Operations.rsvp/3` returns `{:error, :operation_ended}`), and attendance opens when it starts (`{:error, :not_started}` before that).
 - **Editing** an operation, its locations, attachments, routes, and tactical call sign plan is only under `/admin/operations*` (`AdminLive.OperationIndex`, `:admin` live_session). The planning form offers only approved members (`Members.list_members(status: :approved)`).
 
 ## Nets and tactical call signs
@@ -162,7 +166,7 @@ The same operation record has two audiences with different routes and different 
 Nets live under the `:member` gate (`/app/net` console, `/app/net/:id`), so the tier check is "approved member or admin". Finer rules live in `McEmcomm.Net`, not in the router:
 
 - **Starting a net** requires an approved member profile. `Net.start_session/2` pattern-matches `%Member{status: :approved}`, and the console refuses with "Only approved members may start a net." otherwise, so an admin with no profile can browse the console but not start a net. The starter becomes the initial net control and, if the member has a call sign, the first check-in. A net can be assigned only to an operation whose window contains the present (`validate_operation_in_progress/1`).
-- **Net control is advisory, not a permission.** Any user who can open `/app/net/:id` can rename the net, change its APRS keyword, edit or check out any check-in, assign or vacate net control, reassign the operation, and end the net. There is no "only net control may do this" check. Assigning net control requires an approved member (`Net.assign_net_control/2` returns `{:error, :not_approved}` for others), and "Take net control" needs a member profile on the scope. Net control is vacated automatically when its holder checks out.
+- **Net control is advisory, not a permission.** Any user who can open `/app/net/:id` can rename the net, change its APRS keyword, edit or check out any check-in, assign or vacate net control, reassign the operation, and end the net. There is no "only net control may do this" check. Assigning net control requires an approved member (`Net.assign_net_control/2` returns `{:error, :not_approved}` for others), and "Take net control" needs a member profile on the scope. Net control is vacated automatically when its holder checks out or stops being approved.
 - **Tactical call signs** (§33) are the names stations go by on a net (for example `SAG1`). They have two editing paths with different tiers:
   - **Operation plan, admin only.** `Operations.set_tactical_call_sign/3` maps one tactical call sign to one member per operation (case-insensitive) and removes it when blank. It is reachable from the `:admin` operation editor and from the MCP tool `set_op_tactical_call_sign` (role `:admin`, scope `emcomm:operations`; the tool also refuses to plan a name for a member who is not approved, though removal is always allowed). Changing the plan does not rename a station already on the air.
   - **Live net, any approved member.** The check-in form and the edit-check-in form on `NetLive.Show`, `Net.update_checkin/3`, `Net.set_tactical_call_sign/3`, and the MCP tool `set_net_tactical_call_sign` (role `:member`, scope `emcomm:member`, approved member profile required, net must still be on the air) can name or clear a station. A name is refused ("is already in use on this net by …") if another station with an open check-in holds it; the same call sign holding it on several open check-ins is allowed.
@@ -180,6 +184,8 @@ Nets live under the `:member` gate (`/app/net` console, `/app/net/:id`), so the 
 `test/mc_emcomm_web/live/operation_live/show_test.exs` covers the member operation page (including the attendance control).
 
 The test moduledoc says `:admin` "requires `is_admin`". The implementation is broader: `Scope.admin?/1` also accepts position-derived admin, and the fixture used is only the flag-based `admin_scope_fixture`. Treat `SPEC.md` §3 and `Scope` as authoritative.
+
+`test/mc_emcomm_web/route_policy_test.exs` checks the router itself: a route outside `/app` and `/admin` fails until it is listed there as open, and every gated route must have its tier's pipeline, `live_session` and hook. `state_invariants_test.exs` covers an admin and a member who lose their standing while a page is open.
 
 ## Query-layer enforcement for admin-only columns
 

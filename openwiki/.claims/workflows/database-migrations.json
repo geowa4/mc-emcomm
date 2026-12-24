@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:297f6901baa927352184bdc8c27374413ef635c9aaef0ba31d82d433ea831f21",
+  "pageVersion": "sha256:8e0ee8b8be35d58c24c5544210455d7734863c563776dfc1c04ca94af03f2318",
   "claims": [
     {
       "id": "claim_df496557f2644b79bd3f1eaec06abb03",
       "statement": "On the DigitalOcean stage, deploy.sh runs bin/migrate against the database the old release is still serving and only then restarts app.service, so old code runs on the new schema until the restart; this is why CONTRIBUTING.md requires expand-contract (additive migration, roll out code, contract later; never change schema and dependent code in one step).",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L262-L266",
-          "version": "repo-lines-v1:sha256:1a53292b278f3ed7cb5d111a101fdcb95fe4858c73ae55387b0b4b3e686cfbbd:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTg3YjMxNzA5NDA4YzczMTBhY2UyYWQ3ZjM2MzYwMWZlMjVkNDE0ZTkwOTM1YTNkZTM3MTRkODQxOGM0YTM0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ1MWExZTAxMGY1NDU1Njk5MGNlZGQxZWE2OWZhNTVjNWMxMmMyM2Y5ODE1MjUwY2Y1YmYwYTJlN2E5MDQ1MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjJjYmI5MDY0MDgwY2E5NGNlZTE5NGY2ZTc2YzM5MzlmYzA5MmUyY2Y1YjBkMTJmOWNmNTU0NThjMDMyZjM3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmZhNDM4YjY4M2Y5Y2MyMjhkZjU2MWQ3NjI0OTE1NWU5MDc4MzhhNmExOWMyZGJkOTJhMTA5NTNmYjVhZTUyYyJ9"
+          "resource": "repo://CONTRIBUTING.md#L135-L140",
+          "version": "repo-lines-v1:sha256:57b531b38aae9c4dc05de377ae4645d3fcc55cf259e5954baba681396c47c7a8:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI2OTE2YTIwMGVmMDk2ZjZhNjYxNDIwM2E0ZjI5NjljZWFiMjkzZGRhZDk3OTQyZjdkMGFjMWI4ZDY5NzU2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWNjYThjNWVmNzFkNDVmYzhiN2QxZTkxMWUxMDYxMjU3M2MzOWE3OGYxMDRjMjZmZDM4ZmExYWVkNjAyNzFmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDg4ZDM3NDliMmY0MmRkNDk3NDRlYzBmZDcxY2Q5M2YxZmQwNzExYzdkNTI5MTBhNjEzYmI2MzI0MTc5YWNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDcyNzJmZjgwNjJmOTdkNzg2MTM4ZGU0MWM3OGI2MWFhYTFhZDY2ZGY2ZjE2MjYzYmM4YzcxZjIyNDFkZGJlMyJ9"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L100-L104",
-          "version": "repo-lines-v1:sha256:6cfe35cae4dbea1501c83e24725194bd97835ac9ca66eb524fd4c252e5edbe33:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWMyMWMyYWY1ZTM0YWMzYzY1ZWZhOTU0ZjVmY2IwMDM4NDNlOGI4NTZkZTY0MjdhZmVhMjc2YTI3ZDcxMjNiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTgyNDc4NTg3NWRhNmM0ZTgwNmU4ZTQ5YTRkNDBkMjI2ZjMwODRhMDM3MzMxOTMzNzBiY2E4YjdlN2I1NDE1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODkyMGI3ODg2ZGNjYWRhOTAzM2QyNGExNjViNTcwZGNkY2RhYmZmYjc3ZWI3OGIxZDI2YmJjNGI3MWMyZWMwYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDU1YmZlNGJiZjE3OThjY2M3ZmY5NGE3NjIwZDY0MDUxMTUzNzA1M2I3NmE2MzM3MTY4NDg0ODZmOGM3YzYxYyJ9"
+          "resource": "repo://CONTRIBUTING.md#L279-L283",
+          "version": "repo-lines-v1:sha256:bb2732181db7688e2d648f2b3d3b4249be0a960e69dcf1ec449af5cc62689ec9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2RmOWM3NWRiMjM4MjdlYmQ1ZjE5YjU4MjFiNjI4NDY3NmNiOTVmZjhmMzUxMTIwOTM2ZTQwY2EzNDc4YjFmYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGMwNzhiNzRmZjhjZGJlNTBiZDY2ZTgwMTkwYWExNjhhN2FiYjkxZTM5NDI2ZjQ1YTQ0OTFhZDMyNTZlOTBlZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDZmNWJmZGUzMzJiMGIyZGYyMzMzMDNkYjBlNWYyYzI4YTFjMGI4N2I4ZmFmZTBkZjQ3OTEwMDNkOWM5MmUxNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDcxZjhiZjc2OTc4ZTJkNzg4MzgzYTAzYzE3OWMzYWMwYjQ0MWM0ZmYyZTVjODU5MWM5YTM2YjEwZWVjN2QzNyJ9"
         },
         {
           "resource": "repo://deploy/do/deploy.sh#L56-L81",
@@ -22,11 +22,15 @@
     },
     {
       "id": "claim_ba664c7438be4b4baf105db30ed67d62",
-      "statement": "Concurrent index rules: indexes on live tables are created with concurrently: true outside a transaction using @disable_ddl_transaction true and @disable_migration_lock true; CHECK constraints are added NOT VALID then VALIDATEd in a later migration; slow DDL sets lock_timeout/statement_timeout; the Ecto default :table_lock migration lock is kept with :pg_advisory_lock opt-in.",
+      "statement": "Migration safety rules: indexes on live tables are created with concurrently: true outside a transaction using @disable_ddl_transaction true and @disable_migration_lock true, and CHECK constraints are added NOT VALID then VALIDATEd in a later migration, both enforced by the SafeMigration Credo check; slow DDL sets lock_timeout/statement_timeout; the Ecto default :table_lock migration lock is kept with :pg_advisory_lock opt-in.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L105-L111",
-          "version": "repo-lines-v1:sha256:4ff6697f412e1b1e62482008aeddc07f74c3392c9380a813e58b694e36a516db:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAxZGM1ZTk5ZjRiNDczNzMyNWZhYWQ5N2M3M2NlZGZjZGMzN2I1N2ZlMjg0MTFjNTBjMjZkZTgzODBhMzJiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA2NzZiMWE5Mzk5ZmUzYzI2YjAxZTMyZDE1ZTY5ZTdjODA1ZGRkNjYzNTA0ZTU3Nzk3MTNmYzFkMjc1YWQ1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBlOTdmYjJlYjJjNDk0N2Q0NDNjYWJjMzFkY2FjM2FiNDdmMzc4NTczZGNkMzFiZWU1ODdiNmZlYmRkMzNhZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE0MDllZGYwZWYyOTZlZDhlYTMzYzk2YWE3ODdlYzFiNThhNjlhYTk0OTFjMzhmYzk0NTE2MjNiOTUyYTc5NCJ9"
+          "resource": "repo://CONTRIBUTING.md#L141-L143",
+          "version": "repo-lines-v1:sha256:47272ff8062f97d786138de41c78b61aaa1ad66df6f16263bc8c71f2241ddbe3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjhlOTA2Y2I0ZDQ5ZWFmMmZhOWRiMTljNDFhNDE0Y2IxODdiNzQxMzc1NTJjYWQxNWFlMjE3YTNhNTA5NmZiYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjA2NzZiMWE5Mzk5ZmUzYzI2YjAxZTMyZDE1ZTY5ZTdjODA1ZGRkNjYzNTA0ZTU3Nzk3MTNmYzFkMjc1YWQ1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODE0OTE3ZTAzNGMwMTU5ODJjYmU2YjVmZTBjM2QxNDFiNjMxZjEwYjFmMmY5ZjA5ZGI5MWE1ZmY4ZTdkNDJiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE0MDllZGYwZWYyOTZlZDhlYTMzYzk2YWE3ODdlYzFiNThhNjlhYTk0OTFjMzhmYzk0NTE2MjNiOTUyYTc5NCJ9"
+        },
+        {
+          "resource": "repo://credo/safe_migration.ex#L9-L25",
+          "version": "repo-lines-v1:sha256:0505f400d7629feb366dfd0fb733cf1fd43b5a18998981abd3d17b6181e8bb29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNTA0NTM2YTYzNjhiODk0YWJjY2ExMmM4YWVlYTc5OGY2MDU4ZjM1ZmU4ZGIzNDNlNTk5MzMzYTM5YzY3YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMmU2YzMxNzdlZjQ4MmFkZDc3ZTJiY2JiZjVhOGEzMmMwZDE3ZDMwMjk0NTViNzEzMTBkOWI4YWRjYjc5NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ODg1ODllNDZlODc2OGIwZGYwM2IwMzBlMzA1OGJlMjE4YjQ2OGY3MzRhMjkzOWQyMmJmM2NjMDhkZGJmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5NjI3NjY5ZWNjZmQ3YzRlMWFiODg3ZDllOTU5OWE0MDVjMjJiNGM2NzQ1Y2VmMDUwNjA4N2EyMDM2ZDkwMTQifQ"
         }
       ]
     },
@@ -35,7 +39,7 @@
       "statement": "Production migrations run through rel/overlays/bin/migrate (eval McEmcomm.Release.migrate), called by deploy/do/deploy.sh before the restart, which starts :ssl, loads the app, and for each repo in :ecto_repos runs Ecto.Migrator.run(:up, all: true) inside with_repo, matching {:ok,_,_} so failures raise; McEmcomm.Release.rollback/2 runs :down to a version; mix ecto.migrate must not be used on a prod box.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L112-L114",
+          "resource": "repo://CONTRIBUTING.md#L144-L146",
           "version": "repo-lines-v1:sha256:8a409edf0ef296ed8ea33c96aa787ec1b58a69aa9491c38fc9451623b952a794:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEzMjBmY2Q3Yjk4ZjZjN2YxZWM3ZWIxOGVlN2E3MzhlMWY4OWY2ZmNkZjRjYzU5M2JiZDVhOGFhOTE3OWM2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdlMjlhMzQ0NTI3ZDAxMDc0ZGYyMDllOGYwOTc0OTgwOTdjODcxNDcyNzYwMGViMzY1YmNlNGFhMWU3NDIwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcyNzJmZjgwNjJmOTdkNzg2MTM4ZGU0MWM3OGI2MWFhYTFhZDY2ZGY2ZjE2MjYzYmM4YzcxZjIyNDFkZGJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U1YzE2OTRlYzI2YzAwZTI3NWRkNzZlMjYyYjBiOGYzZTYyMDg1M2YzMWZmZTY3ZGFlMWM3M2YxNmNkZDE0OSJ9"
         },
         {
@@ -88,22 +92,14 @@
     },
     {
       "id": "claim_74d23589e49a45cfad8a1acaac586927",
-      "statement": "The test alias runs ecto.create and ecto.migrate before tests, ecto.setup runs create/migrate/seeds, and McEmcomm.Release is excluded from coverage because it runs outside the SQL sandbox; AGENTS.md requires generating migrations with mix ecto.gen.migration and reading CONTRIBUTING.md § Database & migrations before any schema change.",
+      "statement": "The test alias runs ecto.create and ecto.migrate before tests, ecto.setup runs create/migrate/seeds, and McEmcomm.Release is excluded from coverage because it runs outside the SQL sandbox.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L251-L251",
-          "version": "repo-lines-v1:sha256:fd0216f65154e89207435ba1530146bd562e9083afba37b919e271087841aa21:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQwMjE2ZjY1MTU0ZTg5MjA3NDM1YmExNTMwMTQ2YmQ1NjJlOTA4M2FmYmEzN2I5MTllMjcxMDg3ODQxYWEyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQwMjE2ZjY1MTU0ZTg5MjA3NDM1YmExNTMwMTQ2YmQ1NjJlOTA4M2FmYmEzN2I5MTllMjcxMDg3ODQxYWEyMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UzZTNkZjdhYTQ0ODIzMWJhNzMxYjA2YTJhNGI0ZDMyZGVmNTY0ZTM5ZGFkZWYxY2I3MTVjNzdkMjI0ZTMyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2UxNjk2OTdmOWFjOGRhYTc0MjYxNTdlZjc3MWYzYjkxNTI2NjUwODdjM2IzNTU0NjU1NTllMjk1MzExNzMzOCJ9"
-        },
-        {
-          "resource": "repo://AGENTS.md#L29-L35",
-          "version": "repo-lines-v1:sha256:6daad11c49e2c862702df0f15b1a956b4196b6c03591ae06d287413cd21b0220:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTMyNGNhZTgzNTUyN2YzNWZiYWU4NWQ1ZDc4YTZhY2E5YjAwZWMyOGUzNjFlMGNjN2NlMTg3NzJkNDFmNzlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjZiNjBjYjVlMDRlMGM3NDFkNDYyODZiYzcyMDU2YmU4YzllMTRjOGQ0MTk2MTVhYzlkOTAwOTRjZDJhMGM5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWM3NjNjZjUwODUzZmZjYzQ1YWVkNDRjM2EwNGM3YmM3OTMyOGMxMzNjNTI4YmI0YzUxNDU2ZDRkM2FlZDA2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzIzYTRjMjZhMTYyOTBjYjVlYTNiMzdmM2ZmYjRkZmQ1ZjYwMGM2YTlkNjA3ZThjMmExNDg0OTBhNzllZjhlNiJ9"
-        },
-        {
-          "resource": "repo://mix.exs#L176-L180",
+          "resource": "repo://mix.exs#L173-L177",
           "version": "repo-lines-v1:sha256:54f1a202e57cc330876a2b79d0ad003b3b0ba67f2a98fd8d2ecdf39f059f7369:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE1MjdkNDYwYjA2NzQ1NGY5NjFmOTY3MTg1NDM4NTU3ZmY0NmNjOTI1MDI1OWM0YzNjYzYzNjRlZDUzZjFmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRmNmNlYzhhMjgyMjIwYjE4ZmFkNzhjYzVjZjM3ZDE5ZDEzMzBlYTlmZDg1OTQ4ZjYxODFiMTc3ZDQ3MzU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2IyN2M3NDFlNDlmYzhmYTQwYThiMzcyMzIwMjM5NjBkNDM3ZGI3NTZmNTY0N2FhZDNhNWE3YTgzZjIwNGJjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMzNDYwYjU5YTRkOTExOTdlYzA1OTg3MGQ4ZjNiYzNmM2Q0ZDgwYWEwMTFjOTk1YzM1YzZjZDMzYTdlNTYwNyJ9"
         },
         {
-          "resource": "repo://mix.exs#L54-L55",
+          "resource": "repo://mix.exs#L53-L54",
           "version": "repo-lines-v1:sha256:4d29c78715bdb09d048b53e75b2e29edac20bbc14d4214b3ee76c59d70874407:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjE0MjYzNjQ2YmUwMjVlN2I3N2NhMjdjYjEzNGY5YzFhNTViNmM1NGMyNzk3MGQ3ZGFlMjVhMmQ1ZTNlZDc3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOThjYzBjOTA0NjU5OWM4ODMyNjA3MGZiOTI0YjZmZTlhNWUwNjUzNmQ0ZDljY2NmMzBkMWE4YjU4MTg5Y2Q1NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA3OTU0OTMwMTZmMmI1NDRhYTJjMzEzYmYzY2M3NzEyZmU4Mzc3MTE2NTY1ZDJkNGUzNTNjNmRhZDI0NTM0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2EzZjlkYWE1NzQ4NmJkMzQ5MGRmYTYzMjI5OGIyMmQ0NzdhMmEwZDM5ZDRmZTQ3OWNjNjQwMTM5YThkMjYyYyJ9"
         }
       ]
@@ -113,12 +109,12 @@
       "statement": "The migration directory holds a single baseline, 20260831000000_create_initial_schema, into which the pre-launch history was collapsed while the app was not live; it builds every index inside the transaction because the tables start empty, and databases created before the collapse are recreated rather than upgraded (dev: podman.down, podman.up, ecto.setup; stage: the start-over runbook).",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L466-L502",
+          "resource": "repo://DEPLOY.md#L458-L494",
           "version": "repo-lines-v1:sha256:f91e7b32de34ff2991f587deb63a04a8ebf9fbe9eda94afcb347189b91b741b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDhmMjJmYTE4NDA2ZjZmZjE4MzdlZDYzZjY2NmZmNWUwYTQyZWRjNDFlODQ1Nzc4NmRkN2UyNmJkODVlZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZmJmNzQ1MDUyNGY3MzFiNDM2ZTVkYzA4MWM0ZTVkNDk0ODdmYzQyYWY2YjhkNmQ2YjQyNDY5M2EyNTZhYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyYjEyZDBkZmIwYjE5Yzk4YzI0ZDg0NDZhM2VjN2RhMzcxZDhlYWYxNjc1ZTkxNjhiN2UzMTJlN2U0ZDA3NGUifQ"
         },
         {
-          "resource": "repo://SPEC.md#L294-L294",
-          "version": "repo-lines-v1:sha256:a757fcec35fa310e6b6c082d6a08f83b3779d4ae3f853f48a99e6e5ea903c5d0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc1N2ZjZWMzNWZhMzEwZTZiNmMwODJkNmEwOGY4M2IzNzc5ZDRhZTNmODUzZjQ4YTk5ZTZlNWVhOTAzYzVkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTc1N2ZjZWMzNWZhMzEwZTZiNmMwODJkNmEwOGY4M2IzNzc5ZDRhZTNmODUzZjQ4YTk5ZTZlNWVhOTAzYzVkMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FhZjkxZjE4MTAyOGU2Mjk4NWEzMzc4NGYzZDk0MzQxN2MwMjRjOWQ4YjZhOThjOTlhMDI4YmFiMThmNmRiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRjNzczYTQwMzE4MGVhMDY0MTFjNTcxOGQyNWVhMDhiMjY3YzA5ZjhlNmZmMzBhYWIyMjk3ZTIzOWQ1ZGZmNSJ9"
+          "resource": "repo://SPEC.md#L156-L158",
+          "version": "repo-lines-v1:sha256:7ed87717d67d1926ea6e519b3a1a147573c6b713ea0507677ddc0c2838b2d013:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY0MDEyNDA1NWVlYTFlZjAwYzZmODUzMTVjNjNkYjljYjBkNDhlOGMwMDVkMTYzZjJiYTg1MjRmYjkwZjU1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGEyMDhmMjg3MGFlOTlkOGQwZDczZjA5YzcxYzcyOTZmZTZhZTFmZWFlZThjYTZmN2M1YTJkZWFhM2I2NjdjMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZmMTRiMGQxZDNhZDFkNjcwNTFmMGViYjczNjA3YzI2ZGJjMWY1NzBhMTQ2ZmNlZjJmYzAyNDY3ZGQ5ZTg3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRjNzczYTQwMzE4MGVhMDY0MTFjNTcxOGQyNWVhMDhiMjY3YzA5ZjhlNmZmMzBhYWIyMjk3ZTIzOWQ1ZGZmNSJ9"
         },
         {
           "resource": "repo://priv/repo/migrations/20260831000000_create_initial_schema.exs#L4-L7",
@@ -131,7 +127,7 @@
       "statement": "A migration failure in deploy.sh aborts the script before the service restart and before GIT_SHA is recorded, but because the migrator runs after `mix release --overwrite`, the release on disk is already the new code; if the app restarts for another reason before the fix, it runs the new release against the unmigrated schema.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L199-L205",
+          "resource": "repo://DEPLOY.md#L191-L197",
           "version": "repo-lines-v1:sha256:56f18401f8a7a5530d941b667ac2dfef0479e1576688fc6889fa62c3714adc6e:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM2MDYzNGYzZDYyOTJiMTEzYWY4NmM0YWFhNWU3YjU1MjQ5MWY1ZWRmNjdjODg2ZTMzM2I4NjFmYWJkMmFjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDA5YzBjY2U3Y2Y2Zjc0ZGYyN2Q2M2UzYmNjNTZmZmZjNjA3NTdkZThkODk2MWZhM2ZkNWEyYjNlMWMyMTc3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjRiYTU4OTEwYWMzMGFhMWY1OTdlMzJhZDk3MDY3ZTUwMjE5NTRjMDFiNjRlMTk1NGVmMTU1NDUyNDM0Y2I0MyJ9"
         },
         {
@@ -139,10 +135,24 @@
           "version": "repo-lines-v1:sha256:91ade7de1d10654a82fd4aee995b1b41a88622774847136edc23a9d06d753fbb:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ZmM5MGZmOGE0NDE0YzU0NDFkMGY2NzdjNWNiZmRhMzhiNDc0ZTUxYmZkNTU5YTU1NTlkZTBmODc3MDU1MjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZiZGJmNGM1MTVmZjkzOWE5OTVjMDZmNWYzNDUyZGQ2N2UwZWZhMDVjMzBlYjY1ODdlODY0NDNmMDAzNzA0NzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1YzcyMjYzYWI3M2MwNmM5MDE3ODAzOGY2ODE0MzQ3ODU2NWNjZmJlYTg4NTA3MTI4Y2MwYWFhNzJkODZhZjYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_5770f0181c9e4db8967c48a3cc0d9525",
+      "statement": "SafeMigration refuses rename in every migration newer than the baseline, and accepts remove, drop table and modify only with an explicit credo exception that names the deployed commit no longer using the column.",
+      "evidence": [
+        {
+          "resource": "repo://.credo.exs#L146-L146",
+          "version": "repo-lines-v1:sha256:014822a1922c830c3d3ea52b801a3bcfc635b402432368ddcb0632be705c487d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE0ODIyYTE5MjJjODMwYzNkM2VhNTJiODAxYTNiY2ZjNjM1YjQwMjQzMjM2OGRkY2IwNjMyYmU3MDVjNDg3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE0ODIyYTE5MjJjODMwYzNkM2VhNTJiODAxYTNiY2ZjNjM1YjQwMjQzMjM2OGRkY2IwNjMyYmU3MDVjNDg3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY4MmIzOWJhNDhjNDFjNWFlZmI4MGUzZWM1N2E0M2MxNGNjNTUyY2ZmYjNkN2Q1ZGEyODY2ZWU4YTUwNjVlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2M2ZjQwNmFiOWZjYTg3NTVlNmY0MDE4YzA3NmM0N2VjMzIxZGMzZmZjYzBmNWZhMTFmNGZkMWU1ZWE3MjdlNCJ9"
+        },
+        {
+          "resource": "repo://credo/safe_migration.ex#L9-L25",
+          "version": "repo-lines-v1:sha256:0505f400d7629feb366dfd0fb733cf1fd43b5a18998981abd3d17b6181e8bb29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNTA0NTM2YTYzNjhiODk0YWJjY2ExMmM4YWVlYTc5OGY2MDU4ZjM1ZmU4ZGIzNDNlNTk5MzMzYTM5YzY3YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMmU2YzMxNzdlZjQ4MmFkZDc3ZTJiY2JiZjVhOGEzMmMwZDE3ZDMwMjk0NTViNzEzMTBkOWI4YWRjYjc5NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ODg1ODllNDZlODc2OGIwZGYwM2IwMzBlMzA1OGJlMjE4YjQ2OGY3MzRhMjkzOWQyMmJmM2NjMDhkZGJmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5NjI3NjY5ZWNjZmQ3YzRlMWFiODg3ZDllOTU5OWE0MDVjMjJiNGM2NzQ1Y2VmMDUwNjA4N2EyMDM2ZDkwMTQifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.9.0",
-    "at": "2026-12-22T15:41:13.548Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5edde1c03f7049b6f542749ec22d4ba3c7d02416117451e4b9abb8329950e1bb",
+  "pageVersion": "sha256:29e91b60b84970d7c4b863a1a74e3c7af0bbf9cd4a1c6eab5a366f2d74373d67",
   "claims": [
     {
       "id": "claim_cd83097861da4fb194d4fb613c5b2b8c",
@@ -25,10 +25,6 @@
       "statement": "Every live_session lists McEmcommWeb.ActiveNet as its last on_mount hook; it assigns @active_net, which Layouts.app receives, and subscribes to the global nets topic only when the socket is connected.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L361-L361",
-          "version": "repo-lines-v1:sha256:921fdfecc2f3355c9e8402da9faa1fde587d49aa3c6bebec27a9ba5e020893ec:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIxZmRmZWNjMmYzMzU1YzllODQwMmRhOWZhYTFmZGU1ODdkNDlhYTNjNmJlYmVjMjdhOWJhNWUwMjA4OTNlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTIxZmRmZWNjMmYzMzU1YzllODQwMmRhOWZhYTFmZGU1ODdkNDlhYTNjNmJlYmVjMjdhOWJhNWUwMjA4OTNlYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTcyNDdjMDEwMTFkZWFmMjJkZWQ0ZWZmYjdiYjRmOTFkMjY0YTA4M2NmMWU3NWIwZWY1MmViMzBmYjRiZTcyNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzE5MzZiYzU5ZDUxZGE0ZWI0ZmI0ODY5YTc1YzcxNGI0ZTBjN2M4YTAyMTM0ZWM0NDdmN2NmZTMwNWNmZjQ4ZiJ9"
-        },
-        {
           "resource": "repo://lib/mc_emcomm_web/active_net.ex#L17-L25",
           "version": "repo-lines-v1:sha256:e45d64d0c8e51b09e68a94021ee2e0edd97a15dcf8a8ed785f8dabe7e94de4d7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2RmNTYwN2ZiZTI2ZWI0NmI4Njg4NjdiY2E4NThmOGY1NjM3YzdkYjljMDYyMWE4NWZkNzAyYWJjNmYyMDE3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU3NmEyODVlZjVkYzA2ZGJkM2I1YmQ1MDRiNDVkMzIyYzAzZmQxNTVmNjI4NjJmYjBmZjU1NDFkOTg2YWE2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2I2YzBiYmJmNzNkNDExM2IwOGViNjI5Yjk3YTgxOTNhMTczNTAzMzhjYjdjZTU1NjNlMmNhZjczYjMwMzI1ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzkyY2IzNzk4Y2FkNWViNGJmMTI2ZTM1OTVkOTM4ZTI3NDdhNDU0YjAzOTJjYmRkMjI4NTAzYTg4ZDg5MzhiNiJ9"
         },
@@ -39,6 +35,10 @@
         {
           "resource": "repo://lib/mc_emcomm_web/router.ex#L77-L147",
           "version": "repo-lines-v1:sha256:8422a9f85d1f6783119668f6cdd8ddee1e044001caadfdd647cac16906b7b884:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkZWIyMjZhNzZlZTgyY2EyOTdiNTA0YThkYWYwOWU2OWViNjVmMTI5MzI5Y2IwZTExYTA5YTAxMTVhYzEwZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRjYmZmMGVjZDY2ZDJjZWNiYzhjNGZhOTk3ZWQ0NTM5NzU0ODJiZGMzYzg1OTg2ZTUxYzZlOTM1YzdhY2IwMDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNDA1ZGI5MDdhMTMwZjhlNjY2ZmFjOTE1NDczYmMxMDZkODViYzI5MDA5NDgxOTVmNmVjOTk0NWY3YmE4YmYifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L91-L94",
+          "version": "repo-lines-v1:sha256:a6f115509b4bdb91434e55ba9d5cca700c2d54c41a80be378e04572889e50c28:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYxZjM2OWQxZDViNGEwODdhYjM4MWU4ZjQyMjMwYTc2YWY0OTg0ZjUyMmE5ZTliOWRkNmZjMzQxYTBkYTk1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRkMzg5N2EwZjlkNjljOWRiODFiYzk3NzQxNWU0MGI3MjJhNWQ0NGRkZTViZDhmNzI2NDUxYmFlZDI0OGE0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmNlNzM5YTdmZTI3N2ZlNjBiYjJiY2I0MjIzOGExOTQyMzRlNzI2Mjc0NzM3NWI1MDZjZjM4MjVlYzc3MGNlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjFmZGJmYzM3YjcwNDM4MWIxNGI0Y2JiYTZkM2I1MWJkNTEwMmYwMzIyYWRlYWQ5NmZiNTRjMWUxNjBkZGI4OCJ9"
         }
       ]
     },
@@ -47,7 +47,7 @@
       "statement": "ActiveNet's attached :active_net handle_info hook refreshes the active net on :session_started/:session_ended and halts on every other {:nets_changed, _} message, so a LiveView needing those other reasons must use ActiveNet.attach_before/3 from mount/3 rather than a plain attach_hook.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L517-L517",
+          "resource": "repo://SPEC.md#L313-L313",
           "version": "repo-lines-v1:sha256:6616a4ec2b3612384afd7d7c4d8fb954f7c545ea00a77914262bc089f0ad0b3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYxNmE0ZWMyYjM2MTIzODRhZmQ3ZDdjNGQ4ZmI5NTRmN2M1NDVlYTAwYTc3OTE0MjYyYmMwODlmMGFkMGIzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYxNmE0ZWMyYjM2MTIzODRhZmQ3ZDdjNGQ4ZmI5NTRmN2M1NDVlYTAwYTc3OTE0MjYyYmMwODlmMGFkMGIzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODRiZjNlNzk5OGQxZmJiZjc0MTZhOGNlZTc0OGQzYzMxOGE3NThkYzA1NmUxMzhmNTZhYTJlYzRjODMxNTFiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA5ZDYzZmM1MjAxOGQzNDYxNGQ1NDVhYjM2YzU0NzQxZTJhMzE0YjFiZWVmOWJkMGU0MTY3MjJiYjlhZDc4YyJ9"
         },
         {
@@ -61,8 +61,12 @@
       "statement": "Member and admin gating is two-layered: the require_authenticated_user plug rejects anonymous HTTP requests and stores the GET path as :user_return_to, while MemberAuth :require_member/:require_admin on_mount hooks re-run authentication then check the tier (approved member or admin; admin only), redirecting failures to /users/log-in for anonymous visitors and to / with an error flash otherwise. The hooks matter because in-session socket navigation does not re-run plugs.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L1-L78",
-          "version": "repo-lines-v1:sha256:7686f87e30edd76d3991d49b7f3e327e18e780a541777bf5070a5389eaa0eb2b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYWU4Njk2YjQ0OTNjYzc4MzVmMjYyNWMzNzkwNWRhZWMyZjQ2NjMxZjM3YjdjOTFlNzBmYTA1YTFmNzZjZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L46-L80",
+          "version": "repo-lines-v1:sha256:884719426f7b12a23c21f249810f0fa28d847658c62b1468a1352759017f2e0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMmE3NzYxZThkMTQxOGVkNWM5ZDU1NTYxOTc5YWY4MjMyNWMwOWJkODM0YmY1YTRkNWIyOTY5YjQ4YzlhYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MzRlYzBkNGZiOWRkMGVhOTM2MjlkMWZlMjU4OTA2ZDk2NmZlYTVhODFmN2ZlMTdiZDA3YzhlYjQ2YjQwZTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNmI3ODFhNTBkMzBhOTMwMWZlMjE1YmU2NGM5NjA3YWMxYTEwZTg0YmVhZTc2YTk5OWZlM2RhYzg0MzJiOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiZmUwZTE4YWU4MTI4YzIwYzUyYzFhZTM3MjExYWRkNDljZTUyZWNkZTEzNzIwYTYyYjU5MjU4M2U3MTAwMmQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L92-L96",
+          "version": "repo-lines-v1:sha256:61aee7ea9f928c91993b05a571bd2b4ece50966a37a2d0f13ae4fb27757d1e9b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlkODBlZjNlMDAxYWZhZWEzYmRiYWRjMWI1NmViYTlkNGZhNjUxYjA2ZjEwMTA5MzYyZTk0MDJiOTI4ZTQ0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTZiYWMyMWQwZWQzNWViMTE4YzM3MTA5OTlmNjgyZDNhZWE5YThhZmU4ZDUxNDVmODBkNGFjMTczMjQ3MGY5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/router.ex#L103-L147",
@@ -79,7 +83,7 @@
       "statement": "Non-LiveView or cross-session routes need their own HTTP gate: LiveDashboard under /dev pipes through :require_authenticated_user and :require_admin_user (Scope.admin?) because it is outside the project live_sessions, and machine routes use :mcp_api/:mcp_auth, :resend_webhook or no pipeline rather than :browser.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L19-L40",
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L22-L43",
           "version": "repo-lines-v1:sha256:14f3b5f9e5215817369906807ec8c960fbb5254b911716b81f01cc74a15aa4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmZTM0M2VmOTg3ODI0NzlhMzJiNmNlY2ExNTMyOWRhMjcwOTk1Mzc4YjA5ZjcxZmE0OTliNzMwZDY4YTFhOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjYTJhZjJlZjYwMmNiNmM4ZTM4ODQzNmQ4NDJhNzg1NDczMmM1ZDdiNjQ4MDVmNDJlMjUwODUzZWZkYjBhYzgifQ"
         },
         {
@@ -181,7 +185,7 @@
       "statement": "Project convention (SPEC §18 and §23) is that tests assert against element IDs and semantic selectors, and new UI must keep the accessibility contract: Layouts.app provides the skip link to main#main-content, forms use labelled inputs with aria-invalid/aria-describedby (as the shared CoreComponents.upload_field does for file pickers), repeated row buttons carry per-row names, dialogs use the modal component, and pointer-only widgets have a keyboard equivalent.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L611-L611",
+          "resource": "repo://SPEC.md#L375-L375",
           "version": "repo-lines-v1:sha256:fe7baa2aff74f9fd82e3f71f6be3d885b73191063fc25f04986c4ae35e900184:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU3YmFhMmFmZjc0ZjlmZDgyZTNmNzFmNmJlM2Q4ODViNzMxOTEwNjNmYzI1ZjA0OTg2YzRhZTM1ZTkwMDE4NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU3YmFhMmFmZjc0ZjlmZDgyZTNmNzFmNmJlM2Q4ODViNzMxOTEwNjNmYzI1ZjA0OTg2YzRhZTM1ZTkwMDE4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzY2YmRiMjA0ZWZlMzQ3MTNjZWIxMjdiMjBmMzcxNDQwNTQ2NDZhOTY2ZGFhZjBjODEwZWQ3M2Y5YjlmZmZiMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTBmMzkwYTdjMTg1MGE0OTNhNjM0NmFiZGYxMjY4ODkzZDcxYzBiNDU1MWI0ZjA1Nzg0ZDY2MTJmYTNhOTAwMiJ9"
         },
         {
@@ -207,10 +211,20 @@
           "version": "repo-lines-v1:sha256:0c92617ce3d4da192ac697d3f67555e49fe2b185d0c097e62c74bb83feddfa0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3OWNiZDE5M2U1ZWY2MzFmMTU1NzExZDgzZmRmNzVhNDdhMjk5ZjU0Mjk1YTE5MWI1NDJkMmM2ZTIzMDM5ZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY1ZDI5MDAyN2JhMDViMTQ4OTJhMDc2YzIzMzYzOTYyYzk4ODA4NTdkZTVmMTEwODliZmNlZmIzOTE0NGVjMzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczMDU3YzczZTM5MDdhNWM3MTk1YTNiZmE2ODIxZGE5ZTYzNzhmNjI0ZTQ5MjZlZDY2NGM3OTQwMjI3NWU3ZDQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_08462248bdbf4dafbcbf6a3b1550daac",
+      "statement": "A new route outside /app and /admin fails route_policy_test.exs until it is listed as open, for any logged-in account, or for machines.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L51-L60",
+          "version": "repo-lines-v1:sha256:8e1b27d55c8eb46c3004e49fa864e1142da2ae72e5c5494fe8e945035f56ee57:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNTlhZTMwOTMwNjg5ZjA5YzBkYTE1MDc4YTA1ZTc2YzRjNWJjNjViOTQ5YTFjZjdmMTVjZTc3YjlmOTlkNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiOTQ4MThkOGJjMmE2YjI3MzVlZmYzMzZjYTQxZDIyNDIxYzQzNTIwY2IzNDM4MWIyOGVlNjMxYjJlNDlkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NDcxNGNmZjQxMTg5NGI2NTUwOWRlZmIwZjA1ZmUwNWIxZDQwYTVkMzc2MzE3ZTk2ZDA4MDUyYzRlNWE5YzUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-23T00:08:38.420Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

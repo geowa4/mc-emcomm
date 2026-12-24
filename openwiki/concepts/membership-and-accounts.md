@@ -4,8 +4,8 @@ title: Membership, Accounts, Two-Factor and Account Merge
 description: How McEmcomm models users versus members, the audited membership state machine, leadership positions, registration and invitation, magic-link/password/TOTP login, sudo mode, multiple emails with account merge, the member directory, and why members are deactivated rather than deleted.
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -29,6 +29,8 @@ sources:
     resource: repo://lib/mc_emcomm/account_merge.ex
   - id: openwiki-source-2eace9aea7c1cbc13e165d8f
     resource: repo://lib/mc_emcomm/accounts.ex
+  - id: openwiki-source-d4540d564faa5548676b6803
+    resource: repo://lib/mc_emcomm/accounts/email_claim.ex
   - id: openwiki-source-3d4edb0007f3e249db343d3e
     resource: repo://lib/mc_emcomm/accounts/recovery_code.ex
   - id: openwiki-source-96fbceb5bf2216a96b872a24
@@ -53,7 +55,9 @@ sources:
     resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-8552b20f6d4a78456ea108f5
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+  - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
+    resource: repo://test/mc_emcomm/state_race_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -79,11 +83,13 @@ Caption: legal membership transitions; every edge is admin-only and writes a `me
 
 Key properties of `Members.transition_status/4`:
 
-- **Admin-only, audited, atomic.** The status update, the `MembershipAudit` insert (`from_status`, `to_status`, `actor_user_id`, `reason`, `inserted_at`) and the position vacating run in one `Ecto.Multi`. Callers are the admin members page (`AdminLive.MemberIndex`) and the MCP tools `approve_member` and `transition_member`; the function trusts its caller to have checked admin rights.
+- **Admin-only, audited, atomic.** The status update, the `MembershipAudit` insert (`from_status`, `to_status`, `actor_user_id`, `reason`, `inserted_at`) and everything that ends with approval run in one `Repo.transact`, holding a lock on the member's row. The transition starts from the status in the database, not from the one in the caller's struct, because another admin may have decided since the page was loaded. Callers are the admin members page (`AdminLive.MemberIndex`) and the MCP tools `approve_member` and `transition_member`; the function trusts its caller to have checked admin rights.
 - **Illegal edges** return `{:error, :illegal_transition}`. The admin LiveView passes the target as a string so it is validated against the transition map before it is ever turned into an atom.
+- **A merged account's profile stays `inactive`.** `transition_status/4` answers `{:error, :illegal_transition}` for the profile of a deactivated user, since nobody can log in to it, and the members page offers no Reactivate button there.
 - **Reason required** when moving to `rejected` or `inactive`: enforced by `MembershipAudit.changeset/2` (the failure surfaces as a changeset error). There is no separate up-front predicate (the former `Members.reason_required?/1` was removed as unused); the audit changeset is the single place the rule lives.
-- **Leaving `approved` clears `users.is_admin`** in the same transaction (`revoke_admin_unless_approved/3`), because administrators are approved members. Position-derived admin access lapses on the same edge.
+- **Leaving `approved` clears `users.is_admin`** in the same transaction (`end_approval/1`), because administrators are approved members. Position-derived admin access lapses on the same edge.
 - **Leaving `approved` vacates every position** the member holds, in the same transaction, which also removes any position-derived admin access.
+- **Leaving `approved` vacates net control** of any net on the air (`Net.release_net_control/1`); the open net pages are told after the commit.
 - **Approval email.** Reaching `approved` (first approval and reactivation alike) sends `MemberNotifier.deliver_membership_approved/2` from a task under `McEmcomm.TaskSupervisor` after commit, so a mail outage never fails the transition.
 - `list_audit_for_member/1` returns the audit trail newest first.
 
@@ -93,7 +99,7 @@ Account merge also writes audit rows (see below), using the same table but bypas
 
 Positions (`positions`: `name`, unique `sort_order`, `grants_admin`, `notify_on_new_member`) are single-holder leadership roles; a member can hold several, and a member with none is ordinary.
 
-- **Only approved members may gain positions**: `update_member_positions/2` and `assign_position/2` return `{:error, :not_approved}` otherwise. Removal is always allowed.
+- **Only approved members may gain positions**: `update_member_positions/2` and `assign_position/2` return `{:error, :not_approved}` otherwise. Both work from the member's locked row, so an assignment racing a deactivation leaves the member with no position. Removal is always allowed.
 - **Single holder**: assigning a position deletes other members' `member_positions` rows for it in the same `Multi` (a takeover).
 - `holds_admin_position?/1` is true when a held position has `grants_admin`. `Accounts.Scope.for_user/1` consults it only for approved members, so admin access follows the position: it appears on assignment and disappears on vacate, reassign, or leaving `approved`. `Scope.admin?/1` is true for the `users.is_admin` flag **or** a position-derived grant.
 - `delete_position/1` refuses a held position with `{:error, :position_held}`; `reorder_positions/1` renumbers to 1..n in a transaction, first shifting rows by 1,000,000 to avoid transient unique-index violations, and returns `{:error, :stale}` if the id list is not exactly the current set.
@@ -160,7 +166,7 @@ Invariants:
 
 - **TOTP is verified in exactly one place**: `UserSessionController.verify_two_factor/2` (route `POST /users/two-factor`). The challenge LiveView only collects the code and posts it, because a LiveView cannot set cookies. Nothing else should call `Accounts.verify_two_factor/2` or mint a session for a TOTP user.
 - The parked login (`:pending_two_factor` in the signed, not encrypted, session cookie) holds only user id, remember-me, flash text, timestamp, and an attempt counter. It expires after 10 minutes and locks after 5 failures (`{:locked, conn}` discards it and bounces to the login page). The counter is per cookie, not per user, and network rate limiting is out of scope here.
-- `Accounts.verify_two_factor/2` treats exactly six digits as TOTP and anything else as a recovery code. A TOTP code is accepted at most once: `NimbleTOTP.valid?` is called with `since: totp_last_used_at`, which is then updated. A recovery code is spent with a single `update_all ... where used_at is nil`, so concurrent requests cannot both succeed; input is case- and dash-insensitive. A recovery-code login reports the remaining count.
+- `Accounts.verify_two_factor/2` treats exactly six digits as TOTP and anything else as a recovery code. A TOTP code is accepted at most once: `NimbleTOTP.valid?` is called with `since: totp_last_used_at`, which is then updated, with the user's row locked in between so two requests cannot both spend it. A recovery code is spent with a single `update_all ... where used_at is nil`, so concurrent requests cannot both succeed; input is case- and dash-insensitive. A recovery-code login reports the remaining count.
 - The password-change re-login uses `:skip_two_factor` (user is already authenticated and in sudo mode); every other `create/2` path uses `:require_two_factor`.
 - The pending-login challenge does not renew the session, so a sudo re-authentication keeps the user logged in and preserves `:user_return_to`.
 
@@ -171,7 +177,7 @@ A user has one primary `users.email` and any number of verified `users_emails` r
 Adding an address:
 
 1. `change_user_additional_email/2` rejects only an address the user already has (case-insensitive). An address belonging to someone else is **not** a validation error.
-2. `deliver_additional_email_instructions/3` inserts the token and mails the target address. If `get_user_by_email/1` finds an owner it sends the merge-warning variant; otherwise the plain confirmation. The caller cannot tell which, and `UserLive.Settings` shows the identical flash ("A confirmation link has been sent to ...") either way, so the form cannot be used to discover which addresses have accounts (**add-email response parity**). `UserEmail.changeset/2` keeps this property by validating only the address shape and deliberately not reporting ownership by another account.
+2. `deliver_additional_email_instructions/3` inserts the token and mails the target address. If `get_user_by_email/1` finds an owner it sends the merge-warning variant; otherwise the plain confirmation. The caller cannot tell which, and `UserLive.Settings` shows the identical flash ("A confirmation link has been sent to ...") either way, so the form cannot be used to discover which addresses have accounts (**add-email response parity**). `UserEmail.changeset/2` keeps this property by validating only the address shape and deliberately not reporting ownership by another account; only the insert itself refuses an address held by another account (`Accounts.EmailClaim`).
 3. The link lands on `UserLive.EmailClaim`. `fetch_email_claim/2` requires the token to belong to the **logged-in** user. `confirm_additional_email/2` adds an unowned address and spends the token; for an address held by another account it returns `{:merge, other_user}` and leaves the token for the merge.
 4. `make_email_primary/2` swaps addresses (old primary becomes additional); `remove_user_email/2` cannot remove the primary.
 
@@ -180,7 +186,7 @@ Adding an address:
 The logged-in account is the **survivor**; the account that held the address is the **other**. `plan/2` computes what the review page shows: per-item choices (profile fields, capabilities, courses, certifications, each with `mine`/`theirs`/default where default fills gaps and keeps the survivor's data), whether the survivor would adopt the other's profile, and what standing it gains (approval, positions, admin). `merge/3` then runs everything in one `Repo.transact`:
 
 1. Verify the token via `Accounts.fetch_email_claim/2` and resolve the other account with `get_user_by_email/1`.
-2. Lock both user rows `FOR UPDATE` in id order so concurrent merges serialize; either row missing or deactivated yields `:invalid`.
+2. Lock the member profiles, then both user rows `FOR UPDATE`, each in id order, so concurrent merges and status changes serialize; either row missing or deactivated yields `:invalid`.
 3. **Refuse if the other account has TOTP** (`blocked: :two_factor`, result `{:error, :two_factor}`). An account protected by two-factor is never absorbed: reading its mail is not enough to log in to it, so it is not enough to merge it.
 4. Profiles: if the survivor has no member profile the other's is re-pointed to the survivor (with an audit row noting the move). Otherwise ticked profile fields are copied (the other profile releases a unique call sign first), ticked training records replace the survivor's own for the same item, activity moves (attendance, RSVPs and planned tactical call signs, the per-operation rows in `operation_tactical_call_signs`, keep the survivor's row where both profiles have one and the other's stays behind on the retired profile; sightings' `member_id`, net check-ins, started/controlled net sessions always move), an approved status and positions are inherited (positions are vacated if the survivor ends non-approved), and the other profile is set `inactive` with audit rows (`Merged with` / `Merged into`).
 5. Account: authored records (audit `actor_user_id`, operation creator, attachment uploader, and `sightings.user_id`, the visitor account that recorded each sighting) and email rows are re-pointed; the other's session/login tokens, recovery codes and OAuth tokens/authorization codes are deleted; `User.deactivate_changeset/2` drops its password and admin flag, sets `deactivated_at` and `merged_into_id`, and replaces its primary address with a `merged-user-<id>@deactivated.invalid` placeholder, then the old primary address is inserted as a survivor additional address. The survivor inherits the admin flag, and `Members.ensure_approved/2` makes its profile approved too, since administrators are approved members.
@@ -201,7 +207,7 @@ The row is kept so audit rows keep resolving. Deactivated users are filtered out
 
 ## Leaving: deactivation, not deletion
 
-The application has no way to delete a member record. A member who leaves is moved from `approved` to `inactive` through `Members.transition_status/4`, which vacates their positions, clears the admin flag and keeps the profile, its records and its uploaded files, so it can be reversed. Account merge is the one path that erases personal details, from the retired profile.
+The application has no way to delete a member record. A member who leaves is moved from `approved` to `inactive` through `Members.transition_status/4`, which vacates their positions and net control, clears the admin flag and keeps the profile, its records and its uploaded files, so it can be reversed. Account merge is the one path that erases personal details, from the retired profile.
 
 The schema still defines what a direct row delete would do, and `test/mc_emcomm/member_foreign_keys_test.exs` pins it: sightings and net check-ins are de-linked (a check-in keeps its call sign text), net control is vacated, and the database refuses to delete a member who started a net (`net_sessions.started_by_member_id` is `on_delete: :nothing`).
 
@@ -214,4 +220,4 @@ The schema still defines what a direct row delete would do, and `test/mc_emcomm/
 
 ## Tests worth reading
 
-`test/mc_emcomm/members_test.exs` and `members/directory_test.exs` (transitions, positions, directory), `member_foreign_keys_test.exs`, `account_merge_test.exs` (plan, 2FA refusal, re-pointing, deactivation), `accounts_emails_test.exs`, `mc_emcomm_web/controllers/user_session_controller_test.exs` (parked login, lockout, recovery codes), `user_live/email_claim_test.exs`, `two_factor_test.exs`, and `two_factor_challenge_test.exs`.
+`test/mc_emcomm/members_test.exs` and `members/directory_test.exs` (transitions, positions, directory), `state_invariants_test.exs` and `state_race_test.exs` (stale structs and simultaneous requests), `member_foreign_keys_test.exs`, `account_merge_test.exs` (plan, 2FA refusal, re-pointing, deactivation), `accounts_emails_test.exs`, `mc_emcomm_web/controllers/user_session_controller_test.exs` (parked login, lockout, recovery codes), `user_live/email_claim_test.exs`, `two_factor_test.exs`, and `two_factor_challenge_test.exs`.

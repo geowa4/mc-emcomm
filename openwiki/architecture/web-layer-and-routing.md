@@ -4,8 +4,8 @@ title: Web Layer, Router Pipelines and live_sessions
 description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:15:02.333Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -45,6 +45,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-c29de7890a9b5fbf025b0ac4
     resource: repo://lib/mc_emcomm_web/user_auth.ex
+  - id: openwiki-source-96fbceb5bf2216a96b872a24
+    resource: repo://lib/mc_emcomm/accounts/scope.ex
   - id: openwiki-source-543ac4d5daec79e15dfd91c6
     resource: repo://test/mc_emcomm_web/active_net_test.exs
   - id: openwiki-source-fdcd98b7bf333b61a42c0e65
@@ -53,7 +55,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "pi", at: "2026-12-23T00:15:02.333Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -148,6 +150,8 @@ Notes:
 
 - **Defence in two layers.** `require_authenticated_user` rejects anonymous visitors at the HTTP request, storing the GET path in `:user_return_to` so login returns the user there. The `on_mount` hooks repeat the check for navigation over the socket and, for `:member`/`:admin`, add the tier test. Hiding UI links is not the control; the hooks are.
 - **Redirect semantics.** `UserAuth :require_authenticated` redirects to `/users/log-in`. `MemberAuth` hooks first run `:require_authenticated`; a logged-in user who fails the tier test is flashed an error and redirected to `/`. `:require_member` accepts `Scope.approved_member?` *or* `Scope.admin?`, so an admin without a member profile can enter `/app`. `live_session_auth_test.exs` has one test per gate.
+- **A page left open.** Both `MemberAuth` hooks also attach a `:recheck_tier` hook on `:handle_event`. Before every event it reads the user, profile and positions again (`Scope.refresh/1`) and applies the same tier test, so someone deactivated or demoted while a page is open is flashed the error and redirected instead of having the event handled.
+- **Route policy test.** `test/mc_emcomm_web/route_policy_test.exs` fails for a route outside `/app` and `/admin` until it is listed there as open, and checks each tier's pipeline, `live_session` and hooks. See [Project Checks](../testing/project-checks.md).
 - **LiveDashboard** exposes process state, ETS and the application environment (API key, webhook secret, DB URL), so it needs `require_admin_user` in every environment; registration is open to the public, and LiveView in another live_session always costs a full HTTP request, making this pipeline the only way in.
 - **Remember-me and sessions** (in `UserAuth`): a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, `live_socket_id` broadcasts to disconnect sockets on logout, and a parked `:pending_two_factor` session entry (10-minute window, 5 attempts) between a successful primary factor and the TOTP challenge. `on_mount :require_sudo_mode` also exists for re-authentication.
 

@@ -4,8 +4,8 @@ title: CI and Deployment Guards
 description: How the GitHub Actions CI workflow (test and dialyzer jobs), the repository lint that forbids any automatic deploy workflow (stage deploys are manual), the scheduled OpenWiki update workflow that commits regenerated docs and a static docs/ export straight to trunk through a Workload Identity Federation proxy for the Claude API and then asks GitHub Pages to rebuild, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T15:39:14.161Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:30:12.686Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -39,11 +39,13 @@ sources:
     resource: repo://test/deploy_scripts_test.exs
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
+  - id: openwiki-source-52ab31bc2ae057623128b58f
+    resource: repo://test/project/pipeline_test.exs
   - id: openwiki-source-a874582e6e757f05b3f23152
     resource: repo://tools/openwiki/package-lock.json
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "openwiki/0.11.0", at: "2026-12-23T15:39:14.161Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:30:12.686Z" }
 ---
 
 # CI and Deployment Guards
@@ -88,7 +90,6 @@ Steps run in this order, and any failure fails the job:
 | `mix credo --strict` | Static style/design analysis |
 | `mix sobelow --config` | Phoenix security analysis; accepted findings live in `.sobelow-conf` |
 | bridge check (`grep -qxF '@AGENTS.md'` on `CLAUDE.md` and `GEMINI.md`) | Each agent-instruction file contains a line that is exactly `@AGENTS.md` |
-| `mix usage_rules.sync --check` | Drift guard: fails if syncing would change the managed section of `AGENTS.md` |
 | `mix test --cover` | Test suite plus the coverage threshold |
 
 ### `dialyzer` job
@@ -109,7 +110,7 @@ If you add a module that tests cannot reach, add it to this list with a reason. 
 
 ### Credo configuration
 
-`.credo.exs` has a `default` config that covers `dev/`, `lib/`, `test/` and similar directories and excludes `_build`, `deps` and `node_modules`. Its `strict: false` is only the default for local `mix credo`. CI, `precommit`, `prepush` and the pre-commit hook all pass `--strict`, which also surfaces low-priority issues. Notable settings: `Credo.Check.Design.TagTODO` has `exit_status: 2`, `MaxLineLength` is 120 at low priority, and `Design.AliasUsage` is disabled.
+`.credo.exs` has a `default` config that covers `credo/`, `dev/`, `lib/`, `test/`, `priv/repo/migrations/` and similar directories, loads the project's own checks from `credo/*.ex` (see [Project Checks](../testing/project-checks.md)), and excludes `_build`, `deps` and `node_modules`. Its `strict: false` is only the default for local `mix credo`. CI, `precommit`, `prepush` and the pre-commit hook all pass `--strict`, which also surfaces low-priority issues. Notable settings: `Credo.Check.Design.TagTODO` has `exit_status: 2`, `MaxLineLength` is 120 at low priority, and `Design.AliasUsage` is disabled.
 
 ### Dependency advisory handling
 
@@ -120,11 +121,11 @@ The `audit` alias is plain `["hex.audit", "deps.audit"]`: no advisory is acknowl
 `cli/0` in `mix.exs` sets `preferred_envs` so `precommit`, `prepush` and `prepush.ci` run in `:test`.
 
 - **`mix precommit`** is the five-step fast subset: `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `test`.
-- **`mix prepush.ci`** is the full CI mirror: `deps.get`, `audit`, format, unlock check, compile, credo, `sobelow --config`, the `@AGENTS.md` bridge check (a Mix function that raises when `CLAUDE.md` or `GEMINI.md` lacks the line), `usage_rules.sync --check`, `test --cover`, and finally dialyzer.
+- **`mix prepush.ci`** is the full CI mirror: `deps.get`, `audit`, format, unlock check, compile, credo, `sobelow --config`, the `@AGENTS.md` bridge check (a Mix function that raises when `CLAUDE.md` or `GEMINI.md` lacks the line), `test --cover`, and finally dialyzer.
 - **`mix prepush`** is the entry point to use. It checks `ulimit -n` and, if the soft limit is below 10,240, re-runs `prepush.ci` via `sh -c "ulimit -n 10240; exec mix prepush.ci"`. macOS defaults to 256, and the combined run exhausts that with `:emfile`. The re-exec targets `prepush.ci`, not `prepush`, so a shell whose hard cap blocks the raise still runs once and does not recurse.
 - Because the main run is in `:test`, the dialyzer step shells out with `MIX_ENV=dev` to match the CI job and its PLTs.
 
-The comment on `prepush.ci` says to keep it in sync with `ci.yml`. Adding a CI step without adding it there makes local runs pass where CI fails.
+`test/project/pipeline_test.exs` keeps the two in step: a `mix` step in the CI `test` job that `prepush.ci` lacks fails the suite, as does a `precommit` step missing from `prepush.ci`. The same file compares the toolchain pins in `ci.yml`, `bootstrap.sh` and `deploy.sh` with `mise.toml`, and the PostGIS image in CI with the one `mix podman.up` runs.
 
 ### Git hooks
 
@@ -188,7 +189,7 @@ Because the export, push and Pages steps require a successful `openwiki` outcome
 
 - **Merged to trunk but stage did not change.** Expected: nothing deploys automatically. Push the commit to the droplet with `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](deployment-and-configuration.md)).
 - **`McEmcomm.DeployWorkflowTest` fails.** A `deploy*.yml` workflow gained a `push`, `workflow_run` or `schedule` trigger. Remove it; deploys stay manual.
-- **CI passes locally but fails remotely.** The likely causes are that `prepush.ci` has drifted from `ci.yml`, or that you ran only `precommit`, which skips audit, sobelow, usage_rules, coverage and dialyzer.
-- **CI-only failures after dependency changes.** Run `mix usage_rules.sync` and commit the result, and `mix deps.unlock --unused` for lock cleanup.
+- **CI passes locally but fails remotely.** The likely cause is that you ran only `precommit`, which skips audit, sobelow, the bridge check, coverage and dialyzer. (`pipeline_test.exs` keeps `prepush.ci` from drifting from `ci.yml`.)
+- **CI-only failures after dependency changes.** Run `mix deps.unlock --unused` for lock cleanup, and read the message of `test/project/dependencies_test.exs` when a package or its license is refused.
 - **OpenWiki run red or no docs commit.** If the proxy step fails, check that the four `ANTHROPIC_*` repository variables are set and match a federation rule in the Claude Console (there is no `ANTHROPIC_API_KEY` secret to check). A failed generation pushes nothing, so rerun the workflow. A rejected `git push` means `trunk` advanced during generation; rerun rather than force-push. "No OpenWiki changes" in the log is a normal success. If the `update` job shows as skipped, the `check` job found no changes outside `openwiki/` and `docs/` since the commit recorded in `openwiki/.last-update.json`; this is also normal. If the site looks stale after a green run, check that GitHub Pages is enabled (otherwise the rebuild step is skipped) and rerun, since the rebuild request is made even when nothing was pushed.
 - **Local Postgres versus CI.** Local development (`postgis/postgis:18-3.7-alpine` under podman), CI (`18-3.7`) and the DigitalOcean stage cluster all run PostgreSQL 18; the local image is the Alpine variant of the same PostGIS release.

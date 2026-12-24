@@ -4,8 +4,8 @@ title: Deployment and Configuration
 description: How the stage instance is provisioned on a DigitalOcean droplet with managed PostgreSQL and a Spaces bucket, delivered by a manual git push to a bare repo whose post-receive hook runs deploy/do/deploy.sh (build release, migrate, restart app.service), served through a Cloudflare Tunnel, configured through env vars in config/runtime.exs and /etc/mc-emcomm/app.env, and operated (first admin, 2FA reset, DB password rotation, MCP token revocation).
 tags: [deployment, digitalocean, managed-postgres, spaces, systemd, cloudflare-tunnel, release, runtime-config, runbook, operations]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,7 +37,7 @@ sources:
     resource: repo://rel/overlays/bin/server
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "openwiki/0.9.0", at: "2026-12-22T15:41:13.548Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Deployment and Configuration
@@ -91,7 +91,7 @@ Caption: a push to the deploy branch builds, migrates, and restarts in place. A 
 
 Optional inputs: `DROPLET_NAME` (default `NAME` when no argument is given), `DO_REGION` (default `nyc3`; droplet, database and Space share it), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER` (default `NAME-db`), `APP_HOST` (default the stage host, used for the CORS origin).
 
-**Toolchain pins must agree.** `mise.toml` (Erlang `29.2`, Elixir `1.20.5-otp-29`, for local dev), the `otp-version` / `elixir-version` inputs in `.github/workflows/ci.yml` (CI does not read `mise.toml`), and the `ERLANG_VERSION` / `ELIXIR_VERSION` defaults in both `bootstrap.sh` and `deploy.sh` must name the same versions. Bootstrap installs exactly those builds, and `deploy.sh` puts their directories first on `PATH`. A version bump changes all three in one commit, followed by re-running `bootstrap.sh` on the droplet (`ssh root@HOST bash -s < deploy/do/bootstrap.sh`).
+**Toolchain pins must agree.** `mise.toml` (Erlang `29.2`, Elixir `1.20.5-otp-29`, for local dev), the `otp-version` / `elixir-version` inputs in `.github/workflows/ci.yml` (CI does not read `mise.toml`), and the `ERLANG_VERSION` / `ELIXIR_VERSION` defaults in both `bootstrap.sh` and `deploy.sh` must name the same versions, which `test/project/pipeline_test.exs` checks. Bootstrap installs exactly those builds, and `deploy.sh` puts their directories first on `PATH`. A version bump changes all three in one commit, followed by re-running `bootstrap.sh` on the droplet (`ssh root@HOST bash -s < deploy/do/bootstrap.sh`).
 
 ### Database access and TLS
 
@@ -140,11 +140,11 @@ There is no Dockerfile. The only build path is the native one in `deploy.sh` des
 
 ### Dependencies and release composition (`mix.exs`, `mix.lock`)
 
-- The build runs `mix deps.get --only prod`, so the lockfile pins exactly what ships and dev/test-only tooling (credo, dialyxir, mix_audit, sobelow, igniter, usage_rules, tidewave, mox, phoenix_test and so on) is not fetched. The `dev/` directory (podman, `dev.server` and `sync` tasks) is compiled only in `:dev` and `:test` via `elixirc_paths/1`, never into a release.
+- The build runs `mix deps.get --only prod`, so the lockfile pins exactly what ships and dev/test-only tooling (credo, dialyxir, mix_audit, sobelow, tidewave, mox, phoenix_test and so on) is not fetched. The `dev/` directory (podman, `dev.server` and `sync` tasks) is compiled only in `:dev` and `:test` via `elixirc_paths/1`, never into a release.
 - Pinned toolchain: Elixir `~> 1.20` in `mix.exs`; the exact versions are the three pins above.
 - Runtime stack: Phoenix 1.8 / LiveView 1.2 on Bandit, Ecto with Postgrex and `geo`/`geo_postgis`, `req_s3` for the S3-compatible bucket, Swoosh with `req` for Resend, Argon2 and `nimble_totp` for auth, PromEx plus the OpenTelemetry packages and `logger_json` for observability. Assets use the standalone `tailwind` and `esbuild` packages (no Node), with `heroicons` and `daisyui` fetched from GitHub tags as non-compiled sources; `mix assets.deploy` minifies and digests them.
 - `releases/0` lists `opentelemetry_exporter: :permanent` and `opentelemetry: :temporary`, so the exporter starts first and outlives the SDK on shutdown. Keep this ordering if the OpenTelemetry deps change.
-- After any dependency change run `mix usage_rules.sync` and commit the result; CI fails on drift. `mix audit` (`hex.audit` plus `deps.audit`) checks the lock against advisories with none acknowledged. See [CI and Deployment Guards](ci-and-deploy-pipeline.md).
+- A new dependency must pass `test/project/dependencies_test.exs` (allowed licenses, refused packages). `mix audit` (`hex.audit` plus `deps.audit`) checks the lock against advisories with none acknowledged. See [CI and Deployment Guards](ci-and-deploy-pipeline.md).
 
 Release entrypoints (`rel/overlays/bin`):
 

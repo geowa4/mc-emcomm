@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:670a3e3d0f91095262eeef153214032ab1d76076e4da8b0c9ee02c9b6a9a5670",
+  "claims": [
+    {
+      "id": "claim_daa77bb65c5e4f76a7c5c8e9ce3bf775",
+      "statement": "The project's own Credo checks MC0001 to MC0007 live in credo/*.ex, are loaded and configured by .credo.exs, and run wherever mix credo --strict runs: the pre-commit hook, precommit, prepush and CI.",
+      "evidence": [
+        {
+          "resource": "repo://.credo.exs#L47-L47",
+          "version": "repo-lines-v1:sha256:b208e6dbd9c31f8f31e761436a911d3cb8767d90948d1822ba7dcc052a65c176:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIwOGU2ZGJkOWMzMWY4ZjMxZTc2MTQzNmE5MTFkM2NiODc2N2Q5MDk0OGQxODIyYmE3ZGNjMDUyYTY1YzE3NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIwOGU2ZGJkOWMzMWY4ZjMxZTc2MTQzNmE5MTFkM2NiODc2N2Q5MDk0OGQxODIyYmE3ZGNjMDUyYTY1YzE3NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGMzYjAzN2MyZmU3NGMzYzI0MmE4MjFmZDEyODVhMzZkOGZhMTZhNzEyNjNkN2RjZGIyNTVjYjljN2Q4MTE4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTJlYWNkNzdmODQ0NzA5MDhlMTk3MGY0M2NlYmEyMDZjMTRiMWI0NzIwZjc3MTQyNWU0ODY2ZGM2ZDRiMmY0YyJ9"
+        },
+        {
+          "resource": "repo://.credo.exs#L76-L149",
+          "version": "repo-lines-v1:sha256:bd6d781ad19981584155531ea47c1a65eb2e85c1f4b7c19915d322ed003eae2e:eyJzZWxlY3RlZExpbmVDb3VudCI6NzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxN2ExODlmYjNhMzlhMDRjNjljYzE3OGEyZGRlYzI5ZDkzOWZlOGU1ZTZlNTU0YjhmY2ZlNjEyYzIxMDQ1YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMTAwM2IyMjFjMWMxYmE0NmI2YzM3NGE2YjQ5MGM3YzBmY2JlOTQwMTg2YTMxMjc2MjE0ZjQxMzkyNmQ0ZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxODUzMGJiNjc1YjQ4MTNlZDIxY2Q0ZTM2MTgxNDg0MWYyN2MyNDcyNGIwYTlmZDg3ZjZkNTQyMjhlMWRlZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2NjcyNWU1OGRlZDcyNzM2MzZmYjI2NTkwMTRjYzQ1YTVhNmQ3MGQxMzdlZTU1NDEyZTFmYjdjYWM1OWNlMjYifQ"
+        },
+        {
+          "resource": "repo://.githooks/pre-commit#L5-L5",
+          "version": "repo-lines-v1:sha256:f8ccdd3c85f5c786f6f8811551c98d0f5013be4db058536fef8d70e991c6090a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjY2RkM2M4NWY1Yzc4NmY2Zjg4MTE1NTFjOThkMGY1MDEzYmU0ZGIwNTg1MzZmZWY4ZDcwZTk5MWM2MDkwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjY2RkM2M4NWY1Yzc4NmY2Zjg4MTE1NTFjOThkMGY1MDEzYmU0ZGIwNTg1MzZmZWY4ZDcwZTk5MWM2MDkwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5YWI5MzYwNjNkZjAyZDQxMGVkM2Q5MGE2MWM3NTQxZDQ0NmE4N2IzZjQzYWU2N2FhYWU3ZDIyNWQyY2MzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://mix.exs#L188-L193",
+          "version": "repo-lines-v1:sha256:2dff28cd69f2fb55c8f4d996274317be98f3cf740cb307dbc5d528dcf4498dd6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5YWYxZTRjMGU5NGNjOTVjYmVlMDllZGVmOGY5MDQyN2I4NzEyNDczZGQ3OWQyNmE2YTU5NGRiODZhM2FjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg2Y2M2ODhiZmVkMmMwNTFmMDk1ZDQwNDBkNjY0OWE2ZTdmOGQ0MTc5YTkyYjYzNDk3Mzc3Y2EyNDIwNmU4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDFkYTQ0NTE3ODA3MjYxYWNmODY3NGE5YTE5ZTQxNmM1MGM1MzAxMzMwOTEzZTM1NDYzMzAyZGNjMTJiYWViZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMyZTM4M2YyNDdmODJlYTE2NDA3NmY1MTIzZDkwNzU5NzgxODQxZjBkZTRjMTA4N2NjMmVkNWNmM2I3NGQ0YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0feb62c463254cd9b6c71806fbb3538d",
+      "statement": "Boundaries (MC0001) refuses other HTTP clients than Req, Repo and Ecto.Query in the MCP modules and in the web layer except the router and registration, and Process.sleep in tests; each configured rule carries the reason shown in the failure.",
+      "evidence": [
+        {
+          "resource": "repo://.credo.exs#L76-L104",
+          "version": "repo-lines-v1:sha256:07af4635ff70b32850cc6b78611513b12faebc5cd21f58af1dbba030fcd114c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIxN2ExODlmYjNhMzlhMDRjNjljYzE3OGEyZGRlYzI5ZDkzOWZlOGU1ZTZlNTU0YjhmY2ZlNjEyYzIxMDQ1YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlMmQ5MjBkNWRlODc4ZDAwMTg4NTU2OTViMjNlZjcxODBkMzdhMGY2OWQ2MGUxZTNhZjgxM2JmYzllZDBlNmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxODUzMGJiNjc1YjQ4MTNlZDIxY2Q0ZTM2MTgxNDg0MWYyN2MyNDcyNGIwYTlmZDg3ZjZkNTQyMjhlMWRlZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMDAxZWY2NjI1ZjA2ZmM1MzUzNjI4ODczZWE2ZTc1ZTk0YTE0YzczODE0NmEzMDk5MzI4NDU5N2I2NjAzMjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_58bca21599b844f4a04f1b8fa41fc9b3",
+      "statement": "CastProgrammaticField (MC0003) refuses belongs_to keys and the configured privilege and credential columns in cast/3, with a grandfathered list of older schemas that is only meant to shrink.",
+      "evidence": [
+        {
+          "resource": "repo://.credo.exs#L105-L146",
+          "version": "repo-lines-v1:sha256:aa237c34103b095350e6eeacc1a01f2015ec1b06024cea6de04a0cf0bc8b6245:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmMzcxNGNmMGI5MzkyOGZiOTFiNzk3MWI2ZmY3Mjg5MDdiOTc0NzBjNjdlOWQ0MWRmNDM5MDYyMzRiYzNjM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNDgyMmExOTIyYzgzMGMzZDNlYTUyYjgwMWEzYmNmYzYzNWI0MDI0MzIzNjhkZGNiMDYzMmJlNzA1YzQ4N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyNjliYTc2YzA1NDJjOWQxZmE2OGUxOTY1OWIyYTVlNzIzNGE2YzU2NjIzZGQwNGUzZWI5ZTM0MzUyZTE0MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNmY0MDZhYjlmY2E4NzU1ZTZmNDAxOGMwNzZjNDdlYzMyMWRjM2ZmY2MwZjVmYTExZjRmZDFlNWVhNzI3ZTQifQ"
+        },
+        {
+          "resource": "repo://credo/cast_programmatic_field.ex#L9-L15",
+          "version": "repo-lines-v1:sha256:40069e1e5f9b3c67060bcd05d89464e895bc9e6ffb79b69f5af8fdbdf24e576b:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjY3ZjEyZjQ1MGJmZmY0NGQ0NDczYjU0ZjczZTdiZTAwMzExNmRmMjIyMTU0N2Y3OWIwMjJmNTFiM2E3MDkyOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2YyZTZjMzE3N2VmNDgyYWRkNzdlMmJjYmJmNWE4YTMyYzBkMTdkMzAyOTQ1NWI3MTMxMGQ5YjhhZGNiNzk0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjNhMTg2ZjMyMGE5M2U1YmZmN2VlMmZmYjAxZmFiYzM2MjBkYzAxOWUxMTEwMTliMWFhNDUyZWZjMWY2OTFmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDliZjcxOTVjNGJkZTczYWE5MmRmYjU2ZWI2NzAwZjQzYjAwYTA2OWMzNDI0NzgzNmUzZjlkM2U5ZTc4Y2UzNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_113fae01008641679484636c1028cb3b",
+      "statement": "SafeMigration (MC0004) applies to migrations after the baseline and refuses renames, drops, modifications, non-concurrent indexes on existing tables, and check constraints validated immediately; tables created in the same migration are exempt.",
+      "evidence": [
+        {
+          "resource": "repo://.credo.exs#L146-L146",
+          "version": "repo-lines-v1:sha256:014822a1922c830c3d3ea52b801a3bcfc635b402432368ddcb0632be705c487d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE0ODIyYTE5MjJjODMwYzNkM2VhNTJiODAxYTNiY2ZjNjM1YjQwMjQzMjM2OGRkY2IwNjMyYmU3MDVjNDg3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDE0ODIyYTE5MjJjODMwYzNkM2VhNTJiODAxYTNiY2ZjNjM1YjQwMjQzMjM2OGRkY2IwNjMyYmU3MDVjNDg3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY4MmIzOWJhNDhjNDFjNWFlZmI4MGUzZWM1N2E0M2MxNGNjNTUyY2ZmYjNkN2Q1ZGEyODY2ZWU4YTUwNjVlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2M2ZjQwNmFiOWZjYTg3NTVlNmY0MDE4YzA3NmM0N2VjMzIxZGMzZmZjYzBmNWZhMTFmNGZkMWU1ZWE3MjdlNCJ9"
+        },
+        {
+          "resource": "repo://credo/safe_migration.ex#L9-L25",
+          "version": "repo-lines-v1:sha256:0505f400d7629feb366dfd0fb733cf1fd43b5a18998981abd3d17b6181e8bb29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmNTA0NTM2YTYzNjhiODk0YWJjY2ExMmM4YWVlYTc5OGY2MDU4ZjM1ZmU4ZGIzNDNlNTk5MzMzYTM5YzY3YjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMmU2YzMxNzdlZjQ4MmFkZDc3ZTJiY2JiZjVhOGEzMmMwZDE3ZDMwMjk0NTViNzEzMTBkOWI4YWRjYjc5NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ODg1ODllNDZlODc2OGIwZGYwM2IwMzBlMzA1OGJlMjE4YjQ2OGY3MzRhMjkzOWQyMmJmM2NjMDhkZGJmMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5NjI3NjY5ZWNjZmQ3YzRlMWFiODg3ZDllOTU5OWE0MDVjMjJiNGM2NzQ1Y2VmMDUwNjA4N2EyMDM2ZDkwMTQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_25dd830f5f284de58afbdd2c83da2f97",
+      "statement": "dependencies_test.exs refuses a named list of packages with reasons and any locked Hex package whose license is not MIT, Apache-2.0, BSD, ISC, GPL-2.0-or-later or a GPL-3.0 form; AGPL is excluded deliberately.",
+      "evidence": [
+        {
+          "resource": "repo://test/project/dependencies_test.exs#L30-L41",
+          "version": "repo-lines-v1:sha256:620e24a510c1b4114f3563c229e4dd7b6d0f4620cee6d449ea92e1d6d2df0fd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkNjE0MTMyMDc0NDQ1YzM5N2EzZmMyY2NhMzAzZTZhYjNkNTUxYWU0YzUwZDA2MDVmYjUyM2IxNTY3OTBmYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYTQ2YWVjMjI1ZDkxYmNkZTJmMGJlNmU2ZDBlZTA1NzczMzEzYjUxZDZjM2VlYWI3NzI4NjBlNzRlMTZkNDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhYzNjOTAzMmY0ZmRlZTRiYTA4NDNlZmM2ZDNhMmY0ODVmNmYyMWJlYTk0YmVlZGE3YzdiYjI2NDY5NmJhYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ZWFkYThiYjA1NjQzNjI4M2Y1ZjY2YWVkOTdmYjJmZGM2ZjUwMGU4N2VhZTA4NDMyMjYyNDE5MGMzZTMyYjUifQ"
+        },
+        {
+          "resource": "repo://test/project/dependencies_test.exs#L59-L68",
+          "version": "repo-lines-v1:sha256:6aa2526dde6f560a59f5cb6a18a7f27b7713aebfd1b4191db20e5f1d75b343f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxOGNhMjM4MTIzN2I4YjhhYjM1MmY1ZWI2NWQyMWQzY2JjZGI1YzhiYWI5ZDI4NGJjZDBmZDUzNjdlOWRmOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmYjQyY2Y1MmM4MzViOWEyNjY3NGNmNTVjYjEwM2JiODhmNzc0Yzc5NmRjYTFmMjQzNGRiYWQ3NjFkODJmNDEifQ"
+        },
+        {
+          "resource": "repo://test/project/dependencies_test.exs#L9-L27",
+          "version": "repo-lines-v1:sha256:603b0ceefa966b59f5479ad363bdae485f2b8966354888bb43d48ad0ced28b58:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNzYzMDk0MzIzZDNmNjRjNDE0ODI1NzA1ZDBmNWE4ODZhMGMyZGQ1MjExMThmYTVlMzEwMzFlMzEzNTZjMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY5YzY3NjcyYWQzYTA4ODE5NTBlYzcyOWViYTA1ZTQ3OGRmYjRkNmMxZWE5ZjQ0N2RlM2E0N2QzM2RkOTY5NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4MzExZWQ2NmU5MDZmYjlkYjg1NGEyYzdhNjc2Yzc2Mjc5ZTY0OWExMWFhMzc2ZTViNTc1MzVkYWJiODY4ZjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3097cbb714d7408c86a0eab54fec4d95",
+      "statement": "pipeline_test.exs fails when a toolchain pin differs from mise.toml, when CI and local development use different PostGIS images, or when CI's mix steps or precommit's steps are missing from prepush.ci.",
+      "evidence": [
+        {
+          "resource": "repo://test/project/pipeline_test.exs#L8-L39",
+          "version": "repo-lines-v1:sha256:ed695fd47a9c18816d104cc2c75d0c64753085daa7be217e52bb38bdbd591bdc:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJmZTU1ODQzYzMwZGEyYTkxM2JkZGYzMDFiODE3MWI0YmQyNjcwMjJkYmE5MWQwZmE1ZmY1Yzc4NTMwODA0MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2OGU2NjQzZTczYjkzZmY3MDMxMmJkNzUxZDFmNDY1NTJiNDc5YzQ2ZWUwYTg1NGFjNDk5YWVjYjViYTgxODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNDA1ZTQ4MzQwZjY5ZjA3YWI0MTUzNzY0ZjIxMzNlYzc3NjU4MDE3ZTgyYmZlODQ2ZTI1YmYzMDAzMmU0MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiYzE0YWNlMzI2Mjg1NmVkMDAwMDM1MWMyNDRmZDUyMjFhOTMyMjVlMmRkYmRjM2IyYmZmN2ZmOTE0MmUzOGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_24ea347520fa49538f4ad37a68667784",
+      "statement": "docs_test.exs fails when AGENTS.md, CONTRIBUTING.md, DEPLOY.md, README.md or SPEC.md, or a code comment, names a section, function, element id or MC_EMCOMM_ variable that does not exist.",
+      "evidence": [
+        {
+          "resource": "repo://test/project/docs_test.exs#L6-L110",
+          "version": "repo-lines-v1:sha256:41c71c204003f5110cddea668c43e52aff274ff362968e9a78f5b8b228bed03c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMDAyN2Q1N2IwMTZiMTQxNDg4MmUyMjAwYzY2NjZmMTVmYWVkMDliZDM5MTBlMGY5NDk4ZTc2ZDM5NTA2NTJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5OGUzOWYyZGU1MTliMmQ2MzkxNDFmNDkzYzc5ZmE0YTJjMDk3Nzg5YzI2ZTk3NDU0YzY4MjQxZGRhODk4ZmQ0IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YzA1OTFhZTdkM2E4MGI0Y2U0NjA0MTBhZDU4OWZmOTk3ZmIxMGE4NDVjMjEyZTYyZGM2NDc0NTUwYTkwZTJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MWI1OGQ5ZWM0NGVjMmUzNjdjOGJmMzNlODkzN2UzOGQ4Y2QwMzdlMWVkNTcyNmYyOWIxMDY0YTg5MjcyOWJjIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4648ccecce374cfeba4ad604603a9699",
+      "statement": "schema_contract_test.exs reads foreign-key delete rules from PostgreSQL and compares them with its lists, requires a GiST index on spatially searched points, and requires redact: true on stored credentials.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/schema_contract_test.exs#L9-L59",
+          "version": "repo-lines-v1:sha256:6fae1758119205f758a243bd65e5bc53a3aa2d33ba2d0b08641e073f19affafb:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiYjk3ZDhiZmY0ZTU1ZjgzMjFlNDA2YjA2NWU1M2JkNDFkMGY1MDliODQ1MjViNWE3ZjhjMzI1ZWI5Nzc5ODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlYTIwZjFhMGRiOWJlZTJiM2Q4NzZjMzk0ZTNmMzRhM2YwYzQ0NTlhMDEwZmU1ZmMzMThlYzNiYmY4NzU2ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwOTBlMTJmNjViZDdmNzk3NzNkNDA2YzYwNGVhZTg0ODNiMmE3MDRmNTkxNzM5YmZlYzFiYTFjZWJlY2YxYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4NjQyZDA1ODI2YTE4NWZlMzUzYjEwYWQ5NDg5ODYzZjE5YmM2OWI2NThhZGExNjk1MzZjMjhjYzFlNjI2MmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c99e6285eeb2403aaaf5d21d9eb5ecde",
+      "statement": "route_policy_test.exs, tool_catalog_test.exs and template_contract_test.exs fail for a route, MCP tool or template event that has no declared tier, no written-down scope, role and effect, or no handler.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tool_catalog_test.exs#L28-L39",
+          "version": "repo-lines-v1:sha256:1be7e599a348ee44ac3a79333d4e84cbbcb66c26dee8e03cb644e42e29f3eba6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxYjlkNTc3ZjZlZGU3NmFhYjg3ZjE3ZWM4ODYxYzIwZThhNzk3MGIzNmY0ZmMyNDU0NzBmNjAyY2E1OGJjOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5M2Q3OTNkZWZjNTlhMTlhMjE1YjNlYWNhNWFlNmYwMWZjMzI5NTMwZjcxZDlhN2E3MDI2YzNiYWEwOTc0MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNWM5NzQwMDk3Yjg5NjA1NmVjNDRhYzJjMWUyZmQxMjAyZmJmYzA4MGNlMjU5ZWEwZWE5ODQyZWU0NzdlZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOTAyMzM0NTMzNzQxZjNkZGVhYmI1MzQ4YTQ4NWQ5Njg2ZGU3YzZlMjVmYzllYWRhYTJlZTliY2UwMzNkYjYifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L51-L60",
+          "version": "repo-lines-v1:sha256:8e1b27d55c8eb46c3004e49fa864e1142da2ae72e5c5494fe8e945035f56ee57:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNTlhZTMwOTMwNjg5ZjA5YzBkYTE1MDc4YTA1ZTc2YzRjNWJjNjViOTQ5YTFjZjdmMTVjZTc3YjlmOTlkNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiOTQ4MThkOGJjMmE2YjI3MzVlZmYzMzZjYTQxZDIyNDIxYzQzNTIwY2IzNDM4MWIyOGVlNjMxYjJlNDlkYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE3NDcxNGNmZjQxMTg5NGI2NTUwOWRlZmIwZjA1ZmUwNWIxZDQwYTVkMzc2MzE3ZTk2ZDA4MDUyYzRlNWE5YzUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/template_contract_test.exs#L33-L47",
+          "version": "repo-lines-v1:sha256:6361e012a6aceb0ad90ef523c00bbdd731b64f24c45c3a87ca2905a7be5c02dc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNWUyZTM0Y2EwNWQ3OGE2OTgzYTg4ZWJlOThhMWJiMDJjMWZlOGNkMWYzMWJlZmFiYmQxNGFmZDViNzJjOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiZmMxN2Y2MjE5ZjQ5ZTQwN2IxNDM4YzMzMjQwYTE1MDE2MDQ5MTg3NTMzNDM3ODBmOTU2YjM5OGEzNjJjODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a5fdd1cba944a5486eaeb4974fe08fe",
+      "statement": "RaceCase runs two operations on two real database connections in a fixed order; its tests commit their rows and empty the tables afterwards, so they must not be async.",
+      "evidence": [
+        {
+          "resource": "repo://test/support/race_case.ex#L2-L17",
+          "version": "repo-lines-v1:sha256:a9e689c8af700b3404a82d81df60092a4b5d2fa1beca0d949fce39bb455f4d29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YzVhY2VlNTc2OTllNTAwNzRiNTg5N2UyNDg1ZjE1YThjMTY0YWI3NWVjNmM1YmE1MzgwNDE2MzVhYmJlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MjAzMjJjNzIzN2IxY2JiNmU3NjUzZmQyOTQyZWViNjk3YmZlOWY5ZGMzMzM3ZDc0MWFiOTFmZDM2OTk3ODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNTVjYzZkYjAxMDc5YmE5OTJlMjhjNzAwNjdmM2Q1ODM1NjE3ZTJhZDRkNzY2ZWFmYjU2MTQ5ZDAwNWFkNjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAwOWFmY2JmYzEyZTUwMTJkZDFjNmZjYjQ1MDI2NzMxODgxNDllNjkxYjVkN2M2YTY2NzczN2Q0NTA4MDc0ZmMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
+  }
+}

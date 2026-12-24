@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c34d1b887aae233bebea471e8f676dd6a32528fd311547d22fdbc61f3085b5df",
+  "pageVersion": "sha256:c937592e82901ae537f86fe2f036e7f622a483b3a98dbc240842ffb8f50f2df5",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
-      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2, uses a postgis/postgis:18-3.7 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md/GEMINI.md @AGENTS.md bridge check, usage_rules.sync --check, and mix test --cover.",
+      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2, uses a postgis/postgis:18-3.7 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md/GEMINI.md @AGENTS.md bridge check, and mix test --cover.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L1-L57",
-          "version": "repo-lines-v1:sha256:6808643a9a65b28f89f509b97ced81c4f194852aaad6ca03f68144392900e7fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
+          "resource": "repo://.github/workflows/ci.yml#L1-L54",
+          "version": "repo-lines-v1:sha256:d1a836fcb3165ccd891cbe547d3968892a6d985604fda29c106bc02a4e8c59ce:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
         }
       ]
     },
@@ -17,11 +17,11 @@
       "statement": "A separate dialyzer CI job runs in MIX_ENV=dev, caches priv/plts keyed on mix.lock, and runs `mix dialyzer --format github`; dialyzer is not part of `mix precommit`, only CI and `mix prepush`.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L59-L78",
+          "resource": "repo://.github/workflows/ci.yml#L56-L75",
           "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmQyZWI2OGM3NDM3OTYyZTU0NjQxOTE3MzQ1OTFhOGM5ZmJiMGRiMDM2ZDkxNDNhN2ZlNjExZTdlNTBkNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://mix.exs#L285-L294",
+          "resource": "repo://mix.exs#L282-L291",
           "version": "repo-lines-v1:sha256:0c077fe0ecfdef3709302b35799af678a78f3251dd15d12c2f367dd3fe5c8e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2M2NlMGNiYzUzZjQwNjczOTExNjkzZjJkZTUwMTM3NzE2NWNhOGM3Y2QwMTQzZjNlMDRmNjE3MzQ3M2E0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNmFmYzlhN2VjNTc1MWU0MjNjNWJiZjI5NGM3MTUzZGM0MGQ3MTc2ZDUwYzk4ODZjNTk0N2RiODQ5MjAwMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGRhZTBmM2MzNzMzNzAwZGRhZTlkMjg5ZjdkNDM1MmY0MmQ0MjA1Njc4OTMyYzkzOGI2OWJkNWNjZGFmZDkifQ"
         }
       ]
@@ -31,26 +31,30 @@
       "statement": "Test coverage is enforced by a 90% summary threshold in mix.exs test_coverage/0, with ignore_modules excluding podman dev tooling, the release migrator, test support scaffolding, the real S3 client, and generated Postgrex types so the percentage reflects product code.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L44-L73",
+          "resource": "repo://mix.exs#L43-L72",
           "version": "repo-lines-v1:sha256:c2e647d4dd53e86f4810e3bd10009593c212ddf621b743d077c0cf36afbf00a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NzIyMzljZGU4YzZhN2IzOTY2ODlhNTkxMzhlNWRlYTQ3MWZjMmFiMWE1ZGRkZDY5ZGRlYWJhNWQyNzhhM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2ZlZDMyYzEwM2QzMTU3YmFjY2MxMmFjZjQwNzllMTQzM2EyOTI4MmQ0MTM1NTI5YTY2MDNjNjQxOWIwMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YTViZTM2Mjc1NDhmZGNkYjRhNmQ4NjM5N2U3ZTdlNTU3ZmYzMmUwMGEwZDgxZDU5MGYwYWE1N2ZmMjgyN2MifQ"
         }
       ]
     },
     {
       "id": "claim_bc9688629dcf4f869113572d2a1c602c",
-      "statement": "`mix precommit` is the five-step subset (format check, unlock check, compile warnings-as-errors, credo --strict, test), while `mix prepush.ci` mirrors all CI steps including audit, sobelow, the bridge and usage_rules drift guards, coverage, and dialyzer run in a MIX_ENV=dev subshell; these aliases run in the :test env.",
+      "statement": "`mix precommit` is the five-step subset (format check, unlock check, compile warnings-as-errors, credo --strict, test), while `mix prepush.ci` mirrors all CI steps including audit, sobelow, the bridge check, coverage, and dialyzer run in a MIX_ENV=dev subshell; these aliases run in the :test env, and pipeline_test.exs fails when a CI mix step is missing from prepush.ci.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L191-L215",
-          "version": "repo-lines-v1:sha256:7e9025ca239f55300c5a97306a9a2164794b0daaf0dc0d97d6da936bc63e635b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3MjM1ZTlmYzNjMTk0NjllZmQxYjgxMGJjMDgwZDVlOGEzNzhiYmEwMmNmYmM2ZGQ3MzQ2ZDczZTYzZTgxZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgwYjQ5ZmNiYmQ2YWZkNzU5MTA2ZTRiZDk0ZGIwZjE0NzY2NzM0NmE0ODk0NDAyNGQyZmY3OGM5MDVjNWY1NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwOWFmN2UxOWMxZmM1YTBkOTFmOTY1NTIzYzI4ZjJjNDNhMTJlOWE3NzBkMjlkODEzOTg3MjRkMzhhYTY1YmUifQ"
+          "resource": "repo://mix.exs#L188-L215",
+          "version": "repo-lines-v1:sha256:ea114cb8e5d01cbf06f77026359450a6a090077910c1488edbee359d0dfcd249:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMzIzZmFhNjc3YTMzYjZjZjQ3Mjc0ZTQ4MDA1YTFlZmM3NDM2N2I4ZDkwZTYyYzI5Y2E5NDkxMzdmNTMyM2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZGE0NDUxNzgwNzI2MWFjZjg2NzRhOWExOWU0MTZjNTBjNTMwMTMzMDkxM2UzNTQ2MzMwMmRjYzEyYmFlYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjljYmMzMzliM2U2Y2E5MzU0ZTg0NWI3OWRjZThhMmI1ZTMzM2IxYTQ5ZTNjZjMzYTZkMjIwZDNkMzhhMWFlMjkifQ"
         },
         {
-          "resource": "repo://mix.exs#L255-L263",
+          "resource": "repo://mix.exs#L252-L260",
           "version": "repo-lines-v1:sha256:ffea12dfa19c05a85ef415fa330651103709b8cbd4974da34bf0b889f3168c09:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDgzZjNjYjkyZDNhZGZlOWUwMTk3ZmNiOTBhYjBjMGU0NWUxNzU0YzVjYWM2ZjkwYmEzZGQ1ZGE5NmY5N2U1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWFjN2JlM2FjNmFiNTIwOWI3ZmE3NzJjMTc4MDAxNWZmNzhkNjExYTNmNDMyZGVhZTQ1NzgxZTFlY2RmNTVkYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJkM2U5NzQzOTNlZWY5ZTZhNzgyZDIzNDA4MTA1MDZkOTljOWM1MTA2YWVjMzY0NGI0M2ExNWVmNjQ1ZjU5YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjhmYjUzMTNmNmIyYzk1Y2E0NDk4NjVmMmQ2OTc1OWIxM2NiOWUzODBkNGMxNTA5OTIwZTI4YTk4M2VhZWEzNSJ9"
         },
         {
-          "resource": "repo://mix.exs#L27-L35",
+          "resource": "repo://mix.exs#L26-L34",
           "version": "repo-lines-v1:sha256:d18257f284dc4e2d0132f72ff2b71f5252228484228da6647b833487db85d4f1:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk3ZDllNWY3ZWI2NjFjYmVmNjY5ODExNzJkYzY5ZmY3MGYyMjRmMmI3MWVjOGM2NGEwODg5Yzk0MmIzNmY2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRkMjQ0NTgyYjZmYjAzZDIzYjg0MTVhYmVjZDM0NmIwYzlmNDY2YjZmNzUyYjA2ODE4OWNlN2U5YTJkYzM1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjI2NDkyODE1ODQ3NDA0ZWFmOThkYTM5NDJiZDkxOGEwNGJjZjRiNmVmMDY1ZTExNjNkOTZmNjlhODU0OWIzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFjNTcwZjlkNTA2MWQyZmY3MjY5NzJjMmJkZjFmMjNhMDBiYTFmNGZhYjg2OWMzNjRjMDEwYTVhYTUwNDBmYiJ9"
+        },
+        {
+          "resource": "repo://test/project/pipeline_test.exs#L30-L37",
+          "version": "repo-lines-v1:sha256:02c587cfdd6af6b83eb917797531705ac064a1a0c407ad0f7094fb450bd0a56a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGU4MjZjNzhiZDk4MDdmNGRlOTVhNTRjYzY4OGZkYjJjMTA0NjY3N2NkOTBmNmZiODg2NGMyZjA1ODcxMzc3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTQ3MzE1MWE0NTJhZjk0NGJmMDhjN2YwNzdhYzBhMDhiMGVmZTAwN2FjOWYyZDU4YWRiODIyYzgxYjE5ODk4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWRlZDFiZGU3OGQxN2QxZGY5MGVhMjg5YzVjMjIzMmMyZjUxODM5MWNmNWMyOWYwZTc0NGEyYTIzYWNiZTdjZiJ9"
         }
       ]
     },
@@ -59,8 +63,8 @@
       "statement": "`mix prepush` re-execs `prepush.ci` in a shell with `ulimit -n 10240` when the open-files soft limit is below 10,240 (macOS default 256 causes :emfile), and re-execs prepush.ci rather than prepush to avoid recursion when the hard cap blocks the raise.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L196-L251",
-          "version": "repo-lines-v1:sha256:5225977d970b145b150bbee24aaeef4263b521377eeb7502306ac74f04e02e12:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmNjNjg4YmZlZDJjMDUxZjA5NWQ0MDQwZDY2NDlhNmU3ZjhkNDE3OWE5MmI2MzQ5NzM3N2NhMjQyMDZlOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3ZDU3ZDQ1MDM3MDVkYTNkOTFkY2RjYTRhNjFmNjk5OWMxZTZiMzAzM2E0MGVmMTE1ZGQ2OGJiZjdkM2QyNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiZDNlOTc0MzkzZWVmOWU2YTc4MmQyMzQwODEwNTA2ZDk5YzljNTEwNmFlYzM2NDRiNDNhMTVlZjY0NWY1OWEifQ"
+          "resource": "repo://mix.exs#L225-L249",
+          "version": "repo-lines-v1:sha256:6976dbd3e468652bf2fbae626c7e35aca3fb6968e1a7df9aeffef9459aa9116c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiZDlhOTkwMGE5MTNlMDNjYWZlMjg0NTMxNTJjNmVhODNiYzUzN2Y3OTRkMDU5MWEzY2ZjMDg3MjI5MjA1Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzOTU2M2NkYzVlN2ZiMjNjOTljNTI3MTk5M2FhY2RjY2RhODI2NjMyYTUzMDVlNGYxMDcyNmQxZDdlMmNiYTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFhMmU3YmI4MTdlOTllMDZmZTEzNzk4OTVlNDNiOWUyZWFjZDE3YWMwMDg4MjFjMDI5NmE3ODA4NWI2MzdjNmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2MDIzZmQ5ZGJkZjFjYzFkZmY5ZDE0Y2NhNzVjYjc3NDQwNWQ3ZjVlNjNjNjAyMzY0MWIxMGRiM2I0NzRkMWIifQ"
         }
       ]
     },
@@ -83,7 +87,7 @@
       "statement": "The `audit` alias runs hex.audit and deps.audit with no advisories acknowledged; acknowledging one would mean adding --ignore-advisory-ids with a reviewed justification to the alias.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L187-L190",
+          "resource": "repo://mix.exs#L184-L187",
           "version": "repo-lines-v1:sha256:bb65350d8f92a08624297400b6f6e9578766cb030311f9048e3d3fabaea89325:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdlZWU5ODVhN2RhMDhlZjBhMTA5YjYzMWRkZjM3MmQ1OTA2ZmM1NzRiYjFkNDVhNjQ1ZDM3ZjNhZjdjMGRiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY5YTI2ODNmNDY1YzE5Zjk1MjU4MGRkYjU2ZTc4Mjg1NTMwYTU0MTBiNzc5NGE2MTI3MDIzYmM2Zjk5NzRiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBhMjM3YjkwYTI2OGNkOGE1NTk4YzNlMWQ0YzRjZGJmNWU0NWUxZDhlY2M3YmE3YzFkMzQ0ZGRjNzdmNTM3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc3N2E3OWIxYmU0MjMyYzA5YjllMjQ0Y2RhMzNmMDdkNDgzYWE1OGQyNTcxYWNkYzY5ZDNkZTA0YTE2YjY2YyJ9"
         }
       ]
@@ -93,12 +97,16 @@
       "statement": "Credo is configured in .credo.exs with strict: false as default, but CI, precommit, prepush and the pre-commit hook all invoke `credo --strict`; the TagTODO check uses exit_status 2.",
       "evidence": [
         {
-          "resource": "repo://.credo.exs",
-          "version": "repo-file-v1:sha256:f2cbc234ed4cd09ab6b3e56687777feddc19b189d1fe41ab93729b946fe4a32c"
+          "resource": "repo://.credo.exs#L173-L173",
+          "version": "repo-lines-v1:sha256:ef11c7715bf3c5ea5395bdcf5bf2796356118829c05d608ea178e00ba0e3dc25:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxMWM3NzE1YmYzYzVlYTUzOTViZGNmNWJmMjc5NjM1NjExODgyOWMwNWQ2MDhlYTE3OGUwMGJhMGUzZGMyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYxMWM3NzE1YmYzYzVlYTUzOTViZGNmNWJmMjc5NjM1NjExODgyOWMwNWQ2MDhlYTE3OGUwMGJhMGUzZGMyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDExNDM5OTlhOTUzY2MxNWI1MGE1OTdhYTEyODlmNmZhZTRiZmYwOTM0M2QxODMxMGE0MWM5MWIyMWNlYTk1NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTk0NDI2NjA1NWEwODExMzY2NzRkZWRlZjgyNjlkMTI4MDhiN2NkMGRjM2MyODU5MDdmODVmOTBjNTUwNzMwZCJ9"
         },
         {
-          "resource": "repo://.githooks/pre-commit",
-          "version": "repo-file-v1:sha256:a482221994c2a3637d0d1fc9bb45c3ed4b6d7200928a53d29d509782f4b036a6"
+          "resource": "repo://.credo.exs#L52-L52",
+          "version": "repo-lines-v1:sha256:388296b5343d48de6316ad8be1146d28dbbc9efbb155a010f2213c1c5218cbf3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzg4Mjk2YjUzNDNkNDhkZTYzMTZhZDhiZTExNDZkMjhkYmJjOWVmYmIxNTVhMDEwZjIyMTNjMWM1MjE4Y2JmMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzg4Mjk2YjUzNDNkNDhkZTYzMTZhZDhiZTExNDZkMjhkYmJjOWVmYmIxNTVhMDEwZjIyMTNjMWM1MjE4Y2JmMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTc0OTMwZDViN2Y3ZWRmYmFiNTFlZWZiOTViZWUzNzA5YTEwMzMzNWYxOWQ1YWE1ZWQxNWQzYTMwZWRmNTExYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODk2NDM1MGE4Njc1OTkwZDdkYjdlMTM4MjgwZjNjNmQwMjA1ZmQ4ODNjYWE4YzNmOTg3Yjc4ZGQ0ZmZjMjI5ZiJ9"
+        },
+        {
+          "resource": "repo://.githooks/pre-commit#L5-L5",
+          "version": "repo-lines-v1:sha256:f8ccdd3c85f5c786f6f8811551c98d0f5013be4db058536fef8d70e991c6090a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjY2RkM2M4NWY1Yzc4NmY2Zjg4MTE1NTFjOThkMGY1MDEzYmU0ZGIwNTg1MzZmZWY4ZDcwZTk5MWM2MDkwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjY2RkM2M4NWY1Yzc4NmY2Zjg4MTE1NTFjOThkMGY1MDEzYmU0ZGIwNTg1MzZmZWY4ZDcwZTk5MWM2MDkwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5YWI5MzYwNjNkZjAyZDQxMGVkM2Q5MGE2MWM3NTQxZDQ0NmE4N2IzZjQzYWU2N2FhYWU3ZDIyNWQyY2MzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
           "resource": "repo://.github/workflows/ci.yml#L42-L42",
@@ -151,38 +159,20 @@
       ]
     },
     {
-      "id": "claim_d193e9e10776418fb7978ccc8485e7c9",
-      "statement": "AGENTS.md has an OpenWiki-owned block delimited by OPENWIKI:START/END after the usage-rules-end marker, separate from the usage_rules-managed section that ci.yml and prepush.ci guard with `mix usage_rules.sync --check`, which targets AGENTS.md per usage_rules/0 in mix.exs.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/ci.yml#L49-L57",
-          "version": "repo-lines-v1:sha256:da72574e479d871731bb8f0249f68e641ce4db2be49b0854425b326bab2bcf40:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZTIzZDhlN2FhZjA2ZjhhMGY5ZGM1NWYxNWY4YWEyN2JlMDU1NzY4NWEwYmI2MThkZTRiY2MxZGE0ZDVjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBiYzJlYWU1YWI1NWNjOWMwYTY2NGViOWM3MjQ3YWY4N2I4MmQzZmVkZDI0MjBiMGY4OTY3MTU3NTI3NTlhMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJkZWY1MWM5YTUxYjliMjdlZDBlNDFjNDZiOTlhNGVjMmI4OGI0MDg2YTcxMWRkMWZhYTIwYjA3NTliMzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzZlMjk2OTc2MGYwNmMyMTM0MmVmOTQ5ZTAzZTRiNWIwOGVhMGYxYTQwMjc2NjMyY2MyNmIzYjgwMzVhYjk3NSJ9"
-        },
-        {
-          "resource": "repo://AGENTS.md#L648-L665",
-          "version": "repo-lines-v1:sha256:a682fc75ed90792dab1c119227e963c0c24383eda2669d75e5adba684dd41550:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZmQyMmU4NTJhY2NiMzVlOWI2Y2E2Y2Q3MTY4ZjZjOWQ2NmQwMWIzMjBjZjhkY2Q0OGUwNTIwOGE4ZWExNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5Zjc4NzE0ODkzYWE3Nzk0MmNlYTFjNGEyZTAyMzFkYmI3ZmEyYTQxYTcwYzgxNDYwYTNjNjc1NjJkYTNhYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAyZTNiNGY1YzQ5MWE4NWVkNWFiZGFiMzRlNjQzZDhhNmEzMzMxZjRjZmY1OWVmYzFmMzI4NzdjZGViOGFhODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://mix.exs#L296-L313",
-          "version": "repo-lines-v1:sha256:258f1e321be0e8a474d3c4886cecc8580bf6c45ef935e8b3a6849d929983586a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3NzcwMjJjNmNlNWE2OTllODBmMmQyNTI2ODEzMDAzYzJlNTY0YTJkNDgxNjI2OTAzM2Y1MTlmN2NhYzcwNDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjYTI5NDllMjA4YTEyZGQ3ZmU2ZmIxMWI4N2ViZmUzMDMwMjJhMmIxOGE2NWI3YjQxY2RhYTgxNWNmZDM0ZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_0454a793b3e04916aeeaedc06e8fae18",
       "statement": "The `@AGENTS.md` bridge check requires CLAUDE.md and GEMINI.md to each contain a line exactly equal to `@AGENTS.md`; CLAUDE.md currently contains just that line.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L49-L55",
-          "version": "repo-lines-v1:sha256:bb82ff179ba87a30ebd5abe7e4dadca1bda88e3ea0f3aa7bae29f2bbb161b87c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjA4ZTIzZDhlN2FhZjA2ZjhhMGY5ZGM1NWYxNWY4YWEyN2JlMDU1NzY4NWEwYmI2MThkZTRiY2MxZGE0ZDVjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2IwY2VhMjViYTg1NzdiNWIwZjg5NjY5NTg2ZTdjZjI4MWJkMzlhYWZmZjdiOTQ2NGIzMWJkNjU2NzQ1ZTg2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjJkZWY1MWM5YTUxYjliMjdlZDBlNDFjNDZiOTlhNGVjMmI4OGI0MDg2YTcxMWRkMWZhYTIwYjA3NTliMzNlMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjU3MTY3ZTE3M2FlYzJlZjlhMDU1MGNhZTNjZDZiNjY4ZjYzMDBlODdhNjUyZDhhYTlmZjQyOWVlYTY5MTUxNCJ9"
+          "resource": "repo://.github/workflows/ci.yml#L52-L53",
+          "version": "repo-lines-v1:sha256:1e0ded77a1c2eac8d82d2fe680a9d968434eea53b8c704a26240775ff2a13018:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzEzZGMxNzllN2UzMWQ3ZTEyYzNhMGU4YTZkZDg3ZThjMWQyYmMxOTc5OTM4YmM1YmIwODY5NGI4YTY2NzE1YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWRjOGE1NjMwNGMyODI3MTJhNjU5ODYzZDEwNjRlYzE0NTY2ODQxNjdkZTcyZGIwNjA0MGNjMjlmMmY2ZDU4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGFhYTBkZmQ3YmIzYzQyZjM4ZjY0NWEyZmVjYzEzYjJkMWFiOGQ3N2NhMzg2ZjIxMGE0ZjIwMWUxYTUyMjhmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTAxODA1NGNkNjFmNGQ3ZTM0NjRiZjRkNGJkOWVmMWI4ZWE5NDUzMzllYzBkYmExZGQxNzIwMzNmNjMxMWM4YiJ9"
         },
         {
-          "resource": "repo://CLAUDE.md",
-          "version": "repo-file-v1:sha256:336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+          "resource": "repo://CLAUDE.md#L1-L1",
+          "version": "repo-lines-v1:sha256:336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM2Y2M0ZmJmMTliZWFhZGE3Y2NmOTk4NjQxNGZhOTE4NTFhOGQ3YTA3ZGZiM2NjYmU4MDBhNjllZWQwYWI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM2Y2M0ZmJmMTliZWFhZGE3Y2NmOTk4NjQxNGZhOTE4NTFhOGQ3YTA3ZGZiM2NjYmU4MDBhNjllZWQwYWI0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://mix.exs#L251-L259",
-          "version": "repo-lines-v1:sha256:dbe72759490a153a4dac565db74997b60dc1c63c62699aa130ca646b93ef60cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThhNjRjMjBlZjI3YmIxOWNjOThjNjQxOTJiMDdmMDJiYTBlY2EzY2Q3ODI1MGEzNTIwMWM2MGM5ZDIzNzUzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTA5ZjEzNmFjODBmNTQ0NmI1YzRmY2Q3NzlmY2NlYmJkOWM4ZmMzMjNlMzEwZjljNTQ2YzI1MzNhODI5MGRjOSJ9"
+          "resource": "repo://mix.exs#L248-L256",
+          "version": "repo-lines-v1:sha256:dbe72759490a153a4dac565db74997b60dc1c63c62699aa130ca646b93ef60cb:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThhNjRjMjBlZjI3YmIxOWNjOThjNjQxOTJiMDdmMDJiYTBlY2EzY2Q3ODI1MGEzNTIwMWM2MGM5ZDIzNzUzYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDkyZGMwZjNhMzVkN2RlZDBlODEwODUwZjg0M2ViZTlkOGEzZmIwZTQ1N2MwNjZlNjhhODdjNzcxZjM2N2Y5NyJ9"
         }
       ]
     },
@@ -295,7 +285,7 @@
           "version": "repo-lines-v1:sha256:ded00fe3f8898de011649911a275f170f41d452ed3dabd47082fc1604a40b38e:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVkMDBmZTNmODg5OGRlMDExNjQ5OTExYTI3NWYxNzBmNDFkNDUyZWQzZGFiZDQ3MDgyZmMxNjA0YTQwYjM4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVkMDBmZTNmODg5OGRlMDExNjQ5OTExYTI3NWYxNzBmNDFkNDUyZWQzZGFiZDQ3MDgyZmMxNjA0YTQwYjM4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTc3YTFmOGQ4NTNhOTViMDZlNWRhMzcxYTUyOTdkNWYxNWY0MzM0OTEzNTRhZmFlOTczZDgxZmRmNjQ5NmQzZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNmOTBiNWU0NjZhOWYxZGNjMjMyMTFiNzUzNDJmMjg4M2M4NTQ2NGQ5NGFmYTU5OTBiM2Q2ZmMyYWVjZjgxYSJ9"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L88-L100",
+          "resource": "repo://CONTRIBUTING.md#L84-L96",
           "version": "repo-lines-v1:sha256:75e9fa92eb9158afd2d783e58311e89a7733ea9ff5c73f37c8f14b95769fe921:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMjcwY2QxNWYyNWI2YzRiZGIxZTNlODkzYzA5MmQxNTg1NzUwN2U1Y2E3OTZlMWRlZDllMjU4NmI0MzFhYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjExNDUwYTQzODhjNTZlNmRkNzU1NTYxZjU5MzE2MTVhODFkMDc4Y2ZjMDFiZDBlNjcyZmFlNDE0YTQ2NjkxNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MjJhZjk5NmUyNzNiZWI3ZWQxZTc3ODZlODBhZWQyYWJmZWUyMjg4MDBlMTlmOGRlN2FhODI0MjA5MjJkYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVlZGFiN2Y5MzY4MjE4NTJkMjIwNjYzZjE1NzAxMjJjYjhiNDQ3MTI4OTM2OWY2OWI3MDYyNDViMTQ4OTMyMzEifQ"
         },
         {
@@ -321,7 +311,7 @@
           "version": "repo-lines-v1:sha256:551c8ecb5d8f1c1b2e46a44680f41662f155dad3fe61e50810d57d480481ab9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZjZTBiMGQzYjM4MTIyYmMyNzUxNWE4ZDk2OTYxNWQ5ZTEwZTI4MDY0NGY3NjEyMjFkMDQ0NzlhZDI1MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg0NjU5NTU3M2JhYWU1MDUwN2FlOTUzZTE1MjBjYTA5ZmQyODQ4MTdjYTYxMThiYWE5NzBkODIzZGJkMDY2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzkxNTY4YTNkM2ZiMjAwNGY0Y2JiZjc5NjM3ZWNiMDEzODlhMDQwYzQyYmUxMTkxMDM0NTc2OWFkNDE3YjczNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVkNTBlODQxZWQ0MTY3N2Y3MzQ3ZTExOWIxMGMzYzlhYTc5YTEyMDQ0MjU1YmExODVlMWJiYjU5MWRiY2EyYyJ9"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L88-L96",
+          "resource": "repo://CONTRIBUTING.md#L84-L92",
           "version": "repo-lines-v1:sha256:4f90554562183102fd2c79bad68e6d03d856b24fa5b9beaf0c609c9e048a89dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQyNzBjZDE1ZjI1YjZjNGJkYjFlM2U4OTNjMDkyZDE1ODU3NTA3ZTVjYTc5NmUxZGVkOWUyNTg2YjQzMWFjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQyMmFmOTk2ZTI3M2JlYjdlZDFlNzc4NmU4MGFlZDJhYmZlZTIyODgwMGUxOWY4ZGU3YWE4MjQyMDkyMmRjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWJjZDViNmJhZDk3Y2UyYjhkNDBmMDgzOTcwYmQzNGZhYzE0ZDZiOGQ1OTBlMWNkYmEzNThjOTFlMmE4NjY3ZSJ9"
         },
         {
@@ -329,10 +319,20 @@
           "version": "repo-lines-v1:sha256:bab7c78a77173eb975b88b9c6184b0961b6525c1141c579e58aa81f357477439:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_038ce46c04dc4d6bb67710b90eea1873",
+      "statement": "AGENTS.md is hand-written apart from the OpenWiki-owned block between OPENWIKI:START and OPENWIKI:END; no CI step regenerates or compares it.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L1-L23",
+          "version": "repo-lines-v1:sha256:e33c39e3ef05fb5d654d7c22c7edbfef0bd0af2846493128aee4874606cdb467:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjN2Y0NDA4YTJmOTM4NjU1OGZmNGJiYjNlNDM4NTZiNTE2Y2I4NzNjOWRmNGM0MGVlY2Q5YzhlOGY3YzRlMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVmMTgwZjljMTI2OTAzYmNjMzMxYWE5NTQ1NmU0OTQ0NGE3ZDRkMDExZThhMmE4M2Y1ZGM4NzAyMzkxODEyZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFhZmI5NjA2ZjViMGQ4ZjYzNGIyNjAzNzhkNmVjZTI1M2I1YzE0NDdhOWJmMWQwNDkzNDk0NDBhOGI1ZWJmMDkifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-23T15:39:14.161Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:30:12.686Z"
   }
 }

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f1b262b52f761ddae99372c5f078e7e0b84ca6d6f14528c8111463a2dcbd836b",
+  "pageVersion": "sha256:38e564b8a16b190eacf08419dcad1ce005305e9c7436605c85792d11bcfa8595",
   "claims": [
     {
       "id": "claim_27091fb85349476e900e0a9fcdaf230e",
       "statement": "Leaflet 1.9.4 is vendored under assets/vendor/leaflet (no npm) and bundled by esbuild; leaflet.js pins L.Icon.Default.imagePath to /images/leaflet/ because digested marker-icon filenames from mix phx.digest would break Leaflet's CSS-based path guessing and render broken marker images.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L493-L493",
+          "resource": "repo://SPEC.md#L287-L287",
           "version": "repo-lines-v1:sha256:7e405fd0747f82f93cfae794be5450a496890b7b1927c5ca33777e4945c1e621:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U0MDVmZDA3NDdmODJmOTNjZmFlNzk0YmU1NDUwYTQ5Njg5MGI3YjE5MjdjNWNhMzM3NzdlNDk0NWMxZTYyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2U0MDVmZDA3NDdmODJmOTNjZmFlNzk0YmU1NDUwYTQ5Njg5MGI3YjE5MjdjNWNhMzM3NzdlNDk0NWMxZTYyMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI3ZDkzOGNmODFkNzAxMWY5MDBlODRjMTRmMDJmMzZkMjVhM2YyYjAxN2M4ODYwN2M3ZmRkMDU2MWVmNmQ4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2Y2ZGZkZDUyZTRiNjAwYWI5ZTdjMDgyMjRkZTJkZGE5ZWY0MjYzNjFlZjhhZGNiY2VjZDRhYzRkNTRjNjhiZiJ9"
         },
         {
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://assets/js/app.js#L19-L50",
-          "version": "repo-lines-v1:sha256:1ab70e1af5e86b45c6e96732731153898c7cfe0fb40b3ff6c7aed9d978ef1d0b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NjQ4MTg5NjU4ZTNkMjFhZWQxZTY1ZGQ3NGRmMjA4MDg5ZmVmOWJlOTNmNzdkOGZlMjVlYjUxNDNhODZiZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NDQ1OTRlNzI0YWRlMzZlZGFmMjY5NWVmM2UxZmExNDk2YmYxZTIzNzU2YzVkMjcxY2UzMWEyMmZhZmQ3NDQifQ"
+          "version": "repo-lines-v1:sha256:97ef7cd2d6c44c4ecbc0878abbd84508d0b881b9a0f929d059e2dd592859c375:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NjQ4MTg5NjU4ZTNkMjFhZWQxZTY1ZGQ3NGRmMjA4MDg5ZmVmOWJlOTNmNzdkOGZlMjVlYjUxNDNhODZiZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NDQ1OTRlNzI0YWRlMzZlZGFmMjY5NWVmM2UxZmExNDk2YmYxZTIzNzU2YzVkMjcxY2UzMWEyMmZhZmQ3NDQifQ"
         },
         {
           "resource": "repo://assets/js/hooks/index.js#L1-L7",
@@ -39,7 +39,7 @@
       "statement": "static_map renders a phx-update=\"ignore\" region with a required aria-label, a data-markers JSON payload and a data-routes JSON payload (default \"[]\"); the LeafletMap hook redraws a layer group on mounted and updated, drawing route polylines first (colored, with a name popup), then a titled marker per item and an optional geofence radius circle, fitting bounds over all route points and markers (zoom 15 for a single point) and falling back to a default Monroe County/Rochester-area view when there is nothing to show.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L494-L494",
+          "resource": "repo://SPEC.md#L288-L288",
           "version": "repo-lines-v1:sha256:aa9b67969d843609ba4c1a46699a302f44b313c46768cacb3e4cf0268f9dee2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE5YjY3OTY5ZDg0MzYwOWJhNGMxYTQ2Njk5YTMwMmY0NGIzMTNjNDY3NjhjYWNiM2U0Y2YwMjY4ZjlkZWUyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE5YjY3OTY5ZDg0MzYwOWJhNGMxYTQ2Njk5YTMwMmY0NGIzMTNjNDY3NjhjYWNiM2U0Y2YwMjY4ZjlkZWUyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdlMmU2ZTU5YzM1YTczYWIyOWI2Yzk0ODJmOGFlYzkzNzkzNGFlOTE4OWVlODQwYzA4ODQ0YzgzYjRlZTE4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQwMTIxNDE2ODU0ODA3YTFkNmI3OGYyODgwOTRlZGU1YWYxYjljM2IyOWM4ODk1NTAxYTQ4MjNiNjEwODBjZSJ9"
         },
         {
@@ -83,7 +83,7 @@
       "statement": "map_picker pairs a role=\"application\" map (labelled and described by an instructions paragraph) with a latitude/longitude number form (ranges -90..90 and -180..180, required, own aria-label) that serves as the keyboard and screen-reader equivalent of clicking the map.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L495-L495",
+          "resource": "repo://SPEC.md#L289-L289",
           "version": "repo-lines-v1:sha256:2cbdb9d8c25f85de324f41e83ecb2b9f3435c425ad79477b6d0a408af15731fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNiZGI5ZDhjMjVmODVkZTMyNGY0MWU4M2VjYjJiOWYzNDM1YzQyNWFkNzk0NzdiNmQwYTQwOGFmMTU3MzFmZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmNiZGI5ZDhjMjVmODVkZTMyNGY0MWU4M2VjYjJiOWYzNDM1YzQyNWFkNzk0NzdiNmQwYTQwOGFmMTU3MzFmZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcwMGQ1Y2FkMzI0MDUwMjFiMjYzNjE5ZmI3YzRmNTZhMDFlMjlhNzcwNGY0MmMxOTMxNDg3MjliZTA4NmUwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGE3NGNkZDIyNGRiY2EwOTkzM2RjMjI0MjU0MWM0ZWMxMGI5MGYyY2M5MzUxNzkxYWViYzNmNGUxMWNiMDUxMiJ9"
         },
         {
@@ -171,7 +171,7 @@
       "statement": "SPEC §12 requires OSM Tile Usage Policy compliance (identifying User-Agent, attribution, no bulk download or offline tile caching) and Nominatim geocoding (§13) is currently unused, with map click and typed coordinates as the primary input.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L497-L501",
+          "resource": "repo://SPEC.md#L291-L295",
           "version": "repo-lines-v1:sha256:bcd26f6dea30a6004bde2fd9d6fde88d770f7dcc60ed48e5913218c49028225e:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWJiNjJlOTIzYmM1NGMzNjQ3MGVlZTU2MmRiNDA2ZjE2MTkzNjBmZjVkYTAxMjMxMjc1NmJiNjg1N2E2Nzg4YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTIxODk4YmQxZGEwNDk0ZmFjZTc2NmQ3NDViMTE4N2YzMWI0YzI4MmM2NjVlNDhmMDNiMjUxOTRmZTE5MzBkNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2Y2ZGZkZDUyZTRiNjAwYWI5ZTdjMDgyMjRkZTJkZGE5ZWY0MjYzNjFlZjhhZGNiY2VjZDRhYzRkNTRjNjhiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTZhOTZiMTFmNTRiYTQwYmY2YWU3NzA4MGE1OTcwNTgwNjU5YWVkNTgyMmI0YzhkYTZkZWUyNTU2NzI1NGY5MSJ9"
         }
       ]
@@ -239,7 +239,7 @@
       "statement": "LeafletMap builds popups as DOM text nodes rather than HTML strings, because marker titles and route names come from member-entered text and uploaded GPX files.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L494-L494",
+          "resource": "repo://SPEC.md#L288-L288",
           "version": "repo-lines-v1:sha256:aa9b67969d843609ba4c1a46699a302f44b313c46768cacb3e4cf0268f9dee2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE5YjY3OTY5ZDg0MzYwOWJhNGMxYTQ2Njk5YTMwMmY0NGIzMTNjNDY3NjhjYWNiM2U0Y2YwMjY4ZjlkZWUyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWE5YjY3OTY5ZDg0MzYwOWJhNGMxYTQ2Njk5YTMwMmY0NGIzMTNjNDY3NjhjYWNiM2U0Y2YwMjY4ZjlkZWUyZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzdlMmU2ZTU5YzM1YTczYWIyOWI2Yzk0ODJmOGFlYzkzNzkzNGFlOTE4OWVlODQwYzA4ODQ0YzgzYjRlZTE4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTQwMTIxNDE2ODU0ODA3YTFkNmI3OGYyODgwOTRlZGU1YWYxYjljM2IyOWM4ODk1NTAxYTQ4MjNiNjEwODBjZSJ9"
         },
         {
@@ -286,7 +286,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-22T23:45:55.866Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

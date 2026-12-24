@@ -5,7 +5,7 @@ description: Step-by-step flow of running a net in the app, from starting a sess
 tags: [workflow, net-logger, aprs, liveview, check-ins]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T01:15:08.455Z
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-115ebdcb14c413bd2ee3071c
     resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
@@ -31,7 +31,7 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-f7e03958e519528a282273a2
     resource: repo://lib/mc_emcomm/net/net_session.ex
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 
@@ -98,7 +98,7 @@ All paths converge on `Net.check_in/2` (manual and MCP) or `Net.record_aprs_posi
 4. The row is inserted and `{:checkin_added, checkin}` is broadcast on `net_session:<id>`.
 5. Note that `check_in/2` itself does **not** broadcast `:nets_changed` (only start, end, update, check-out, keyword, operation and APRS changes do).
 
-The MCP `add_checkin` tool adds several guards around this: the net must exist (`Net.get_session/1` returns `nil`, so the tool answers "not found" instead of crashing), it must still be on the air (an ended net returns an error telling the caller to start a new one), its optional `tactical_call_sign` is passed straight through to `Net.check_in/2`, and its human-friendly `location` argument is mapped to a `location_ref` by case-insensitive name match against catalog locations and then the net's operation locations, with an error listing the valid names when nothing matches. Its `idempotency_key` is passed through: a retry with the same key on the same net trips the unique index `net_checkins_idempotency_key_index`, and `Net.check_in/2` then returns the originally created row with **no** broadcast. The tool is annotated idempotent for this reason.
+The MCP `add_checkin` tool adds several guards around this: the net must exist (`Net.get_session/1` returns `nil`, so the tool answers "not found" instead of crashing), it must still be on the air (an ended net returns an error telling the caller to start a new one), its optional `tactical_call_sign` is passed straight through to `Net.check_in/2`, and its human-friendly `location` argument is mapped to a `location_ref` by case-insensitive name match against catalog locations and then the net's operation locations, with an error listing the valid names when nothing matches. Its `idempotency_key` is passed through: `Net.check_in/2` looks for the key on the net first, with the net's row locked, and returns the originally created row with **no** broadcast; the unique index `net_checkins_idempotency_key_index` backs that up. The tool is annotated idempotent for this reason.
 
 ### APRS: position beacons
 
@@ -119,13 +119,13 @@ Consequences worth knowing: a home station and a mobile beacon under different S
 ## 3. Net control
 
 - The starter is the initial net control operator. In `NetLive.Show`, a viewer can **Take net control**, **Change** (a modal that searches members by call sign), or **Vacate**.
-- `Net.assign_net_control/2` accepts only approved members (otherwise `{:error, :not_approved}` and a flash); `vacate_net_control/1` sets it to `nil`. The id is never cast from user input.
+- `Net.assign_net_control/2` accepts only members who are approved at that moment (otherwise `{:error, :not_approved}` and a flash); `vacate_net_control/1` sets it to `nil`. The id is never cast from user input.
 - Both broadcast `{:session_updated, session}` with a freshly reloaded session.
-- If the net control operator **leaves** (see below), the role is vacated automatically; this runs only while the net is still active and only when the check-in's member is the current net control.
+- If the net control operator **leaves** (see below), the role is vacated automatically; this runs only while the net is still active and only when the check-in's member is the current net control. It is also vacated when the member stops being approved (`Net.release_net_control/1`).
 
 ## 4. Leaving and returning
 
-- **Leave** (`Net.check_out/2`) sets `ended_at` on the open check-in, keeping its start time so the roster shows joined, left and duration. It vacates net control if applicable, broadcasts `{:checkin_updated, ...}` and `:nets_changed(:checkin)`. The Leave button only shows for open rows on a live net, and the LiveView ignores a stale click on an already-ended row.
+- **Leave** (`Net.check_out/2`) sets `ended_at` on the open check-in, keeping its start time so the roster shows joined, left and duration. It vacates net control if applicable, broadcasts `{:checkin_updated, ...}` and `:nets_changed(:checkin)`. The Leave button only shows for open rows on a live net, and the LiveView ignores a stale click on an already-ended row. `check_out/2` returns a check-in that is already closed as it is, with the end it has, and broadcasts nothing.
 - **Return**: the operator simply checks in again. Each stint is its own `NetCheckin` row, so the log preserves every join and leave. Via APRS, the same happens automatically: once the old row is closed there is no open check-in, so the next keyword beacon inserts a new row.
 - **Edits** (`Net.update_checkin/3`): call sign, tactical call sign and notes can be corrected; the member link is re-matched when the call sign changes, and a non-blank `location_ref` re-resolves the snapshot (blank or absent keeps the existing one, and the edit form's `"qth"`/`"none"` values are explicit choices). A present `tactical_call_sign` renames the station, or clears it when blank, and is refused if another station on the air holds it. It broadcasts `checkin_updated` and `nets_changed(:checkin)`.
 - **Naming a station from MCP:** `Net.set_tactical_call_sign/3` (used by the `set_net_tactical_call_sign` tool) finds the call sign's open check-in and goes through `update_checkin/3`; it returns `{:error, :not_on_net}` when there is none.
@@ -179,6 +179,7 @@ The diagram shows the `Aprs.Client` connection status as driven by filter refres
 ## Failure and invariant summary
 
 - No check-in outlives its net (single transaction in `end_session/1`).
+- Every write to a net on the air locks the net's row and works from it (`on_air/2`), so nothing joins a net that is ending and two stations cannot take one tactical call sign.
 - An ended net is never revived by a late APRS packet (row lock plus `ended_at` guard).
 - Keywords are unique among active nets, so a beacon is attributed unambiguously; the same packet may still be applied to several nets if it contains several keywords.
 - MCP retries are safe: `add_checkin` through `idempotency_key`, `end_net` by being a no-op once ended.

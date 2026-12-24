@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:991d4155bebb5f68b4564ad230dd9ef61988bb564c0efe0eef518e8d78eb629e",
+  "pageVersion": "sha256:c17e8185029cdadcb25cbcada7083d6bbe252666db0b7cd05709119b87eae06b",
   "claims": [
     {
       "id": "claim_c9b5c706e1384a04bf60dcedd5189d1c",
@@ -31,7 +31,7 @@
       "statement": "The MCP connector is always on in every environment with no enable switch; its resource URL and OAuth issuer default from PHX_HOST in prod, and the environment is not consulted in test, so the stage droplet needs no MCP configuration unless the public URL differs from PHX_HOST.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L529-L561",
+          "resource": "repo://DEPLOY.md#L521-L553",
           "version": "repo-lines-v1:sha256:8410b682e2b72b111ca451502ef463352b001600986508fffef1358af6c1dbc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg2MTExODZiNzc5N2Q4YWQ4NDBkYzQ2OGIzNDE4M2FjNTQ1NGUzMzMxNmQ0Yjk5OTNlNTNmZWQzNzRmOTJiODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NDU4ZDEwOWFjZDliMDk0MzVjNTU4ZDIxYWFmNzBiZGY4YTRiMzRlYjQ2YjFmZjRkMmJhZTg4YWY3MTBhNzIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM5MzdjMWRlZjcwOWE0M2JiNzIyZWM1N2Q3YzZhMWFhMDM0YWVlNmRjMTE4ZWViMTBlN2NiOTRiNmMwMjVmYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmZDZlMTE4Njk5MjdiZGIzNWUxYjkwZWI4Njk0ZjlkMzQwYzFkODY4YzNiZWYwYWNkMWRiNTk0M2E0Y2I3NmQifQ"
         },
         {
@@ -45,7 +45,7 @@
       "statement": "Sighting QR codes encode MC_EMCOMM_QR_BASE_URL, which is read separately from PHX_HOST (used for email links, canonical/OG URLs and sitemap), so a host change requires setting both to the same origin; deploy.sh appends both for stage.monroecountyemcomm.org when they are missing.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L247-L250",
+          "resource": "repo://DEPLOY.md#L239-L242",
           "version": "repo-lines-v1:sha256:607fbffde70b89eba0d3a50ac0caa1de7e5d4b3458ad5cadd4697ccb66c00ac4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTk5N2M3ZGRhODU2Nzk5OGJlZTQ0NzdhYTU5ZWY3NTZkMjBkMmY3MzNhMDhkZjhkMjczMTllMDE3YmNmOWQ4ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjY1NzM1NzM5MTc2MDRhYjg0ODU4ODBiNGI4ZjU2MTZkMWQ5ZTk2OTdmMGZkOGQxZGE5ZWRlZjIyMDY2OTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTMzODY4OTg1NmM5ZTllNjVkZjcxMWVmNjAxMmQzYzk1OTJmMjEzZjJmNzA5MzBkMjY4MzI3Njc2NjVjNWUyNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDQ1ZjU2ZTAzY2RmZDJkODFmM2Y2YjhiY2Y0YzQ3YmNhOTdjODhmODcxMmJiMzc0MzNjMzBiM2NiNzhjNDRjZiJ9"
         },
         {
@@ -77,7 +77,7 @@
       "statement": "No deploy step seeds an admin; the first administrator is promoted from the release with McEmcomm.Release.promote_admin(email), which is idempotent, approves the account's member profile (with an audit row and no email), returns {:error, :no_profile} when the account has no profile, and returns {:error, :not_found} for an unknown email.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L355-L399",
+          "resource": "repo://DEPLOY.md#L347-L391",
           "version": "repo-lines-v1:sha256:d0f663864818e4db11cdf466a1220e5e35fbe3f5c6923d5aee093ddca4330491:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ1YTA4MTFlYmQ3NzRhZGNmNzM1NmZmMWM5Y2QwNDc5OTU2Njg5ZTQxYWQwMzY3MmMzYzBmOGZiMzcyY2Y0Y2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxOTNjYTNjY2FjMmNkY2RiMzgwZDdkOWQ1YjdkNTEwN2Q5YTZmNWU3ZWU4NzA4N2E3NWIxMjUxMzdhY2ExMTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2MGQzYjkxY2M4MDU5NWMyZjYzMWYyYWEyZDA0MjIyZmY3YmQyYWJkZjUyOGVmOTY2ZDAxNzgzYzJhZTlkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MjFjZDBmYTY0MGQxOGRiNzUzMzg3MTRkYjM1MWM2NGNkMjYyNmY3M2Q3MTEyY2U5ZGNkN2Y5YzRlOGM3NWUifQ"
         },
         {
@@ -91,7 +91,7 @@
       "statement": "McEmcomm.Release.disable_totp(email) clears a user's TOTP secret and recovery codes idempotently without touching existing sessions, as the escape hatch for members who lost authenticator and recovery codes.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L401-L412",
+          "resource": "repo://DEPLOY.md#L393-L404",
           "version": "repo-lines-v1:sha256:9aa307e1eb85531ebbcb9cd8d580086a0b734d3077244db8026a1becce8151b3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNWU5YjU0MjZkNjFlNTdhZGU0Y2FjNWI1NDFiNjI4MDQxMDA0NWJkMmFiYzkwZGQ5OTBhODY1NWEwMDhiNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZTY3OTc1Zjk1NWNlMjM5OWViMTVhZWRkYzM0NjMzMzhlM2IzZTM2OTU2MWNhMWE1N2FiOTJiN2FjMmRmOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5YTIyODZlOTg1NjBkNDBiYzA5NzhlZDIxOTQyMGM1ZmFkNGNhMTI5ZTY1YTM1NzMxOTczNWVjYTY4NzA3ZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5OGYxYWZmZTNlODY1M2E2ZjYxM2EyNGYxMjA5ZDdmNzViMWQxM2Q0NzcxMmEzYjQ3OWIwM2E4ZDdkMmE2MzYifQ"
         },
         {
@@ -105,11 +105,11 @@
       "statement": "mix.exs releases/0 marks opentelemetry_exporter :permanent and opentelemetry :temporary so the exporter outlives the SDK on shutdown; the dev/ tooling directory is compiled only in :dev and :test, never into releases.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L250-L262",
+          "resource": "repo://mix.exs#L247-L259",
           "version": "repo-lines-v1:sha256:513e225dd07dd4e1f1f4a714da97bf047b0c8ce3713411152082db1c3ccc7363:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MGY4ZWU0MDU5YjA2ODM0ZmQ0ZjY0ZjRjNDk4OTVlYTQzYWRiZTBiMTE0YWQ2N2VmYTc3MTk2ZGJiYmQ5YmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiM2ZhYmY2ZjIyZWJmM2EwYjQyNTg2NDM1MDc4Mjc4NmRhOGE2YmQ2MTcyNTZjNjI4MDM1OWI3OTY4ZTQxOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJiYjZjOWQ4ZmFhMTM4MGY4MGJjZmY1NTM1ZDhmNjdhMzkxYjEyYmU5YWRmODM0MTIxZWI3ZDMyZTU1NjBkYzMifQ"
         },
         {
-          "resource": "repo://mix.exs#L36-L42",
+          "resource": "repo://mix.exs#L35-L41",
           "version": "repo-lines-v1:sha256:f9ef3c457ebe064a992b61884921475e016c4d0c3a37c9e5bc88cb69bb6bcfce:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA4ODJmOTVmNzczZGI3YWFhNTViZGZjOGQ3MWE1ZTA3YzI3NGM4ZTY4ZGIwZjkxZGU5YjFmZmNjMGM4ZDdmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDdjYzI1Nzk0NzlhODBhZGI1YmI2NmQ4OGZhZTdkYTdiNGUwZGUzNWY3MzQzZjNjMWFjMDJiMWIxYjQxMTkzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDcxNDhjNGNlNGVjODRkYTQ0YjQxNDNmMWFjMTk5NTMxZmYxM2Y1MWNiNjU3MTRkMjc5NjljYzUyNDNjOWY5NCJ9"
         }
       ]
@@ -119,11 +119,11 @@
       "statement": "Dependency changes must be followed by mix usage_rules.sync (CI fails on drift), and mix audit checks mix.lock against advisories with a single acknowledged GHSA id for gun, which is reachable only via the dev-only Sprites SDK.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L167-L175",
+          "resource": "repo://mix.exs#L164-L172",
           "version": "repo-lines-v1:sha256:e63d94b54c26cb0a908d305ec70ca2dd2ae17088c584b9837f96d9373c109445:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjJiZjNmNmRjNjRlMDIzODQ4YmFhMjI0NGNhMWVlNzliMjY5YzFjNjA2MzU4NDE0NDYyYWQwNWIxN2U0MDc0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTgyYzc4YjVjYmY5MzEwYjE2NjM1YTc0MTBjNWQ3MjRjODY4MTEzOWRlMjJkMDJjYTAyOTVjM2RiYWI2YmY1OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjI3OGE0ZDgwOTlmZDVkMDg1YjhjOWQwODk1OTMxZmFjMjE4ZDcxNDgxYjE3YmNkZTJiNmMwNjBkZGIxOGEwZiJ9"
         },
         {
-          "resource": "repo://mix.exs#L265-L289",
+          "resource": "repo://mix.exs#L262-L286",
           "version": "repo-lines-v1:sha256:137afd68e01ddcd88a14caf235f89bf4813671846810fd05d4056ace28b45c3a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyYmYzZjZkYzY0ZTAyMzg0OGJhYTIyNDRjYTFlZTc5YjI2OWMxYzYwNjM1ODQxNDQ2MmFkMDViMTdlNDA3NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA0ZWVjOGRlNjA2NzhmNzFiM2JiODdiY2RhMzVjMzg1ZDZiYThlNmRiZjVmNDBjNmJkNTBhMzE4YTU4ZTQyOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxYmU3OTI5Y2Y1NWU4ZWJiYmJhYWVhMzYyYzBiZDQ5YzBiNmY0MWM1M2IxNjg4MmIzOGU4MzE0Y2IwNzczOGYifQ"
         }
       ]
@@ -169,7 +169,7 @@
       "statement": "Stage deploys are manual: deploy/do/git-push.sh pushes a ref as root to the droplet's bare repo at /root/mc-emcomm.git on DEPLOY_BRANCH (default trunk), and the post-receive hook, which acts only on that branch, checks the commit out into /opt/mc-emcomm and runs deploy.sh with GIT_DIR unset and GIT_SHA set to the new commit.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L156-L182",
+          "resource": "repo://DEPLOY.md#L148-L174",
           "version": "repo-lines-v1:sha256:27fa38cf7925e635c3b6ca0eeb1d497f727cf14531781ac0b70a7a3330b7bf61:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0NTMyNDJiNGU1MGZiZjFiMmEyZDYwNDE1N2RiMzM4Y2JmYzU1NzVlZmZiOTQ5NjNkMjczMTU1ZWM4M2Y3NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyYjBkZDNiYTE1YTE2MDQxYjE4MTUzMzlmNTYxMGQzMzMyNTgzZWMzYTMzYmVkYTYxYjQ0MDI5MTMxMmIyZWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyYWFlNzFjNGE2MjE1YmM2NjkyYTkxNmQ2MDc1YTU1NWJkYWNhMmZlYTJlMTQ5ZTE2MDQ4ZjYzNTI5NjEwYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3NjMzODg3NWZlOWZiNWY4Y2ZjMTUwNjgzOTM1ZjRhNWUxYjA2ZDdjMmY2NTgzZWRmOTYxODgyYzNhYzJlNzMifQ"
         },
         {
@@ -183,7 +183,7 @@
       "statement": "deploy.sh appends missing defaults to /etc/mc-emcomm/app.env without overwriting existing values (fresh SECRET_KEY_BASE, stage PHX_HOST and QR base URL, Resend and MAIL_FROM placeholders), refuses to continue without DATABASE_URL, BUCKET_NAME and the Spaces credentials, builds the release, runs bin/migrate, records the hook-supplied GIT_SHA only after that succeeds, and then installs and restarts app.service; under set -euo pipefail a failed build or migration leaves the running service and recorded GIT_SHA untouched.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L174-L211",
+          "resource": "repo://DEPLOY.md#L166-L203",
           "version": "repo-lines-v1:sha256:d277ecaaa127c18eef328d15dc43273d9edc3d9e6b44b53e38e8d57ba8866aa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwN2YxMjRlNjM2YzM0NmFjMTk4MDViNDVhMWJiZjZmMmM2MGNlYTZkMjVmMGE1Y2FlOWViNGFiNGNlNWFiYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3YzA2YzU2MWQ1YzMyNzM0MzY4NTI2OGE0NmIzMzkxZjM5OThlZWU4OTBkMmJlNTFmMGQyMWNjNGE1M2FlNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiNDZlZTQzMDFhYjRjNTIzYzE3MDlhYzQ1ZWY3MWE2M2IwMjg4M2MxZmNmMjIxODdjY2NlZmRhZThjNmFmMTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNmExYzI3YzczZGNiM2EyMWNjMDgwNjNkZTZiNWZlOTNhZTQ1ZTkyNzM0ODAyOWQ2MDkxNGM0NjE0MGEyYWMifQ"
         },
         {
@@ -197,8 +197,8 @@
       "statement": "provision.sh idempotently creates the droplet, an SSH-only cloud firewall, a managed PostgreSQL 18 cluster whose trusted sources are the droplet alone, the mc_emcomm_stage database and mc_emcomm user, and bootstraps the droplet with bootstrap.sh, which installs swap, the psql client, cloudflared and the pinned Erlang 29.2 / Elixir 1.20.5-otp-29; these pins must match mise.toml, ci.yml and the PATH in deploy.sh.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L141-L155",
-          "version": "repo-lines-v1:sha256:40992017856606407fc0ad2e41fbbbccec1b78d223cab063bc0fc90ca7763fcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YTBiOGE0MzhhNGJjNzBmYzc5NTVmNDQ5MDYyYWUxOGY4OTY2ODhjOWYxZDAyYzFmY2ZiOGJhYzkyMzIwZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5NzFiMjA2ZmM3ZTcxOGZkNWNjMmI5Njk0OWVlNDAwODkyNjQ4N2FlMmFkM2ZjYTE4NzkyZGE1MzA1ZDkxN2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxMGNlYTQ5MjhkMGJhNWNkM2ZiMjU4N2Q5ZTc1ZGNkMjZjYTkxNjFiYzQ0NjUxMTRiMTUxMzM4ZmM0YzM3ZTUifQ"
+          "resource": "repo://DEPLOY.md#L141-L147",
+          "version": "repo-lines-v1:sha256:29ae9504b9b9ba782f08bd34735c1a43f1e44a8516268396dafff11228c0e56d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdhMGI4YTQzOGE0YmM3MGZjNzk1NWY0NDkwNjJhZTE4Zjg5NjY4OGM5ZjFkMDJjMWZjZmI4YmFjOTIzMjBkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTk3MWIyMDZmYzdlNzE4ZmQ1Y2MyYjk2OTQ5ZWU0MDA4OTI2NDg3YWUyYWQzZmNhMTg3OTJkYTUzMDVkOTE3ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjEwY2VhNDkyOGQwYmE1Y2QzZmIyNTg3ZDllNzVkY2QyNmNhOTE2MWJjNDQ2NTExNGIxNTEzMzhmYzRjMzdlNSJ9"
         },
         {
           "resource": "repo://DEPLOY.md#L52-L118",
@@ -223,7 +223,7 @@
       "statement": "The release runs as systemd app.service (bin/server as root, EnvironmentFile /etc/mc-emcomm/app.env, Restart=always with RestartSec=2, WantedBy multi-user.target, no local postgresql dependency), and cloudflared-stage.service (after network-online.target and app.service, Restart=always) runs a token-configured Cloudflare Tunnel from /etc/cloudflared/stage.env whose public hostname routes stage.monroecountyemcomm.org to http://localhost:4000; deploy.sh installs the tunnel unit only when the token file exists, and the droplet needs no public web port.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L213-L250",
+          "resource": "repo://DEPLOY.md#L205-L242",
           "version": "repo-lines-v1:sha256:36a90e0dc00b99f70cdcd3e44fb446b14a1874b68651b806e5351bb979cd8b02:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkZTU0OWViYzhhOGIzMGIzNDc3YTgzZGIxMWE4NGRhODYzMWU1ODk5NjQ3NGFlZmVkYjYxOGI4YWQ1YTQ3MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2NTczNTczOTE3NjA0YWI4NDg1ODgwYjRiOGY1NjE2ZDFkOWU5Njk3ZjBmZDhkMWRhOWVkZWYyMjA2Njk0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwYTM4MWFkMzYxNTUxNDlhYzdjMjQ5NjRlZGYyMzk4N2ZiYmUzZjA5MDE1MGJmOGJkNWMxZGUwNDc3MWM3ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NWY1NmUwM2NkZmQyZDgxZjNmNmI4YmNmNGM0N2JjYTk3Yzg4Zjg3MTJiYjM3NDMzYzMwYjNjYjc4YzQ0Y2YifQ"
         },
         {
@@ -245,7 +245,7 @@
       "statement": "Database credential rotation resets the mc_emcomm user's password with doctl, rewrites DATABASE_URL in /etc/mc-emcomm/app.env by hand with the private host and percent-encoded password, and restarts app immediately, since the app cannot reach the database between the reset and the restart.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L414-L442",
+          "resource": "repo://DEPLOY.md#L406-L434",
           "version": "repo-lines-v1:sha256:fce40587051fba6fac3381972f64d4ddaf31cfe05fbdb55166ad3eda078b1975:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZjgyZGQ3MzU2ZDJmZTMyZGU3OTMzMzY2MDg2ZTc3ZWJiMDU3Njg1YWNjNWQ4MTU0N2RjYTk5YzY2Nzk4ZmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0MWQzOWM4ODQ3ZjE2YWNmNWVkOTA2YmEwYzFmZDRkODg1OGM0OThiZDcxZGI0MDY4NDFmNjBkZWQ0MTYwYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmZTQ1MDQwMjU0NzdhNjljNmY5MGUxMDcxOWE5NWMwY2Q0NjE0ZDNmMjI1YzQ5NWJiMDcwYjBiNjU0YTU1ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNGUzZWNkMGViMjhkZjI2ODk4NGU0MGFhYjhlYjdkOGMwMjBjNmMwY2E2ZGU2NGZlNTcyMWQ0MTEwM2ZkYTUifQ"
         }
       ]
@@ -265,7 +265,7 @@
       "statement": "Before launch, a change to the migration history is applied to stage by starting the database over: stop app, delete and recreate mc_emcomm_stage, re-enable citext and postgis and hand ownership back to mc_emcomm as doadmin from the droplet (the GRANT to doadmin survives, admin connection string fed on stdin), then redeploy and recreate the first administrator; this deletes all stage data including the administrator.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L466-L502",
+          "resource": "repo://DEPLOY.md#L458-L494",
           "version": "repo-lines-v1:sha256:f91e7b32de34ff2991f587deb63a04a8ebf9fbe9eda94afcb347189b91b741b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNDhmMjJmYTE4NDA2ZjZmZjE4MzdlZDYzZjY2NmZmNWUwYTQyZWRjNDFlODQ1Nzc4NmRkN2UyNmJkODVlZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZmJmNzQ1MDUyNGY3MzFiNDM2ZTVkYzA4MWM0ZTVkNDk0ODdmYzQyYWY2YjhkNmQ2YjQyNDY5M2EyNTZhYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyYjEyZDBkZmIwYjE5Yzk4YzI0ZDg0NDZhM2VjN2RhMzcxZDhlYWYxNjc1ZTkxNjhiN2UzMTJlN2U0ZDA3NGUifQ"
         }
       ]
@@ -275,7 +275,7 @@
       "statement": "There is no Dockerfile: the only build path is deploy.sh building the release natively on the droplet, and runtime.exs reads GIT_SHA from the environment at runtime (default unknown), exposing it at /healthz/version and as the OpenTelemetry service.version.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L533-L533",
+          "resource": "repo://SPEC.md#L329-L329",
           "version": "repo-lines-v1:sha256:1d7afbf4d1519b0f09c48a57b14a5c21a1107371286afa7aefea4e532cfeb68b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3YWZiZjRkMTUxOWIwZjA5YzQ4YTU3YjE0YTVjMjFhMTEwNzM3MTI4NmFmYTdhZWZlYTRlNTMyY2ZlYjY4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3YWZiZjRkMTUxOWIwZjA5YzQ4YTU3YjE0YTVjMjFhMTEwNzM3MTI4NmFmYTdhZWZlYTRlNTMyY2ZlYjY4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWJjOTBlN2E0YjBjNTQwYzBmM2YwNmI2NzZmZDI2OGJlMjJmMjQ2MGIwYjJjMmZkOGI0MWJhYjMzYmY0NWFmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVlM2U4YjE0ZGUzYzRhZTA3ZmI1YjdjMTMxYTJjMDgwZDg4N2M3OGEyNzY4ZTlkMDM4YjQxZTQyZTY1ZGNiNSJ9"
         },
         {
@@ -293,7 +293,7 @@
       "statement": "Rebuilding the stage droplet reuses the existing cluster and Space by running provision.sh with DB_CLUSTER and BUCKET_NAME set; it writes a fresh app.env with a new NAME-app bucket key and replaces the cluster's trusted sources with the new droplet, cutting the old droplet off immediately.",
       "evidence": [
         {
-          "resource": "repo://DEPLOY.md#L503-L528",
+          "resource": "repo://DEPLOY.md#L495-L520",
           "version": "repo-lines-v1:sha256:4a345055e2a879610b0242b3cab49ff0c2e2d891c6204d46e3309fd38f999649:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OGNkNWMyZmZjYWU4YTZlYjQ3YjkwODg5ZGI4MDM4NmFjZjFiZDA1NjBmZjk3MGQ4NTZmYmM5MzI1MGRlMzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMmQ5YmJjMDUzOWVlOWEwNThhNWQzNThhZmU2NDBmNWUzMWNhYzYzMjJlODg0OGFhZDNlYWI1NmQxYmYxMjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5Njc0ODM5ZGMzZGQ5NGFlZjVjNGQ1ZWFmYzg0OWQ1ZmViNWUyNmZlYzk2NDE1OGYxMTFkMmYxOGZiMGZiMGQifQ"
         },
         {
@@ -308,7 +308,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-23T00:08:38.420Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

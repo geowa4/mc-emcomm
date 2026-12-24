@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6bbe6e0cb4c8f2af32568e4b0a945456aa2ee58fd7e0de9ab006f4a41a337b34",
+  "pageVersion": "sha256:2465f0d600bafbc741912b443b8a2e572978445b03ed3a8003e1ac8e39977b16",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -39,7 +39,7 @@
       "statement": "`Members.list_positions/0` returns every leadership position ordered by `sort_order` with only approved holders preloaded, so unfilled positions still appear (rendered as Vacant on the About page); `holders: :all` includes non-approved holders for admin use.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L300-L320",
+          "resource": "repo://lib/mc_emcomm/members.ex#L301-L321",
           "version": "repo-lines-v1:sha256:b9c82f0f793830359d8fd9b0e898e11ed9e78be31fc930a017b2b2e130ac146a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0YTliOGIzN2M1NGYzNWVkYzgyNDhlMDdiYmUyNGRiNjRiODljZjc0YmQ0MDhkY2QyODU4ODY3YTJkOTQ0OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmZjY3ZjAyZDQ2MTkwMzg4OTM0MjgwNWM3OTYyZTczYjQ1NjQ5OGU2ZDI3NjFjZWVmY2FhOTgzMmI0MTU5MTMifQ"
         },
         {
@@ -57,7 +57,7 @@
           "version": "repo-file-v1:sha256:e4e5ad74b2393879ce59a9073661c5c447adf13da8f8336b13f6f86ba1c04378"
         },
         {
-          "resource": "repo://lib/mc_emcomm/net.ex#L545-L575",
+          "resource": "repo://lib/mc_emcomm/net.ex#L583-L613",
           "version": "repo-lines-v1:sha256:072440c3b84f2c25dd5dad3e9128caefa60b483a8e70cd0236cf1444dfcbdbeb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjYjUzM2QzNDI3M2RhMmVjMGQ5OWQxM2VhYWJiMWY5MWMzYTBlMTBkMTE1MDQ2ODYwNDBmNmE2Y2UzYTM0M2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNTIyYTJlZTRhNzkxODM1ODU4Y2FmY2UwOWZkNmVmMWI4YmU4NGIwM2RkMzc1N2RkNzRmYzViNDQzYmFkODUifQ"
         },
         {
@@ -89,7 +89,7 @@
       "statement": "The `verified` flag on member courses and certifications defaults to false and is not cast by member_changeset, so members cannot self-verify; nothing in the application writes it, although the profile displays a Verified badge when it is set, and admin verification is listed as future work.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L609-L609",
+          "resource": "repo://SPEC.md#L373-L373",
           "version": "repo-lines-v1:sha256:8bbd7c34f9370cf9b432795713013c3142554a7792ae06f72a253635d0915748:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJiZDdjMzRmOTM3MGNmOWI0MzI3OTU3MTMwMTNjMzE0MjU1NGE3NzkyYWUwNmY3MmEyNTM2MzVkMDkxNTc0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGJiZDdjMzRmOTM3MGNmOWI0MzI3OTU3MTMwMTNjMzE0MjU1NGE3NzkyYWUwNmY3MmEyNTM2MzVkMDkxNTc0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTM1MzBjODVmOWFkNTEwMTBhNTIzYmY0YjU1MmE1NzdlOGMwZTJlMGE0NjMyYTIxYmVkMzY2Nzg5MjhmN2NkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI3YmMxOGUxOTY1MDVjNTZiZjM2ZjdkZTg3YTUzYzhhYWNlNjFiYmI5MmJjOTcwZjAxYTE1ZmQzN2MxY2UyZiJ9"
         },
         {
@@ -217,7 +217,7 @@
       "statement": "The About page's weekly net and repeater details (W2ARM 146.610 MHz primary and 444.450 MHz 70 cm, PL 110.9 Hz, N2MPE-to-W2ARM callsign change, Thursday 7:00 PM net, fourth-Thursday meetings except July, August, December) were confirmed by leadership on 2026-09-04 and per the spec must change only on instruction from leadership.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L523-L523",
+          "resource": "repo://SPEC.md#L319-L319",
           "version": "repo-lines-v1:sha256:e7f488716935094907f1971cb745d0c4cb842b6f46a714a1f054ac450a28c6f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmNDg4NzE2OTM1MDk0OTA3ZjE5NzFjYjc0NWQwYzRjYjg0MmI2ZjQ2YTcxNGExZjA1NGFjNDUwYTI4YzZmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmNDg4NzE2OTM1MDk0OTA3ZjE5NzFjYjc0NWQwYzRjYjg0MmI2ZjQ2YTcxNGExZjA1NGFjNDUwYTI4YzZmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGU5MTQyMzkyZDYwMWJjZDMxNGI0MDIyZGQ0YTM2MTJhODdjZjUxNWE4NTcyYTY0MWVlYTA0ZDYwNTVlOWZhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ0NThkYWM5MzNkNDNjYmFhOTcwMDQ2OGI5ZGQzYWYwNzkyODRiMjBiM2Y5Y2ZmYjJmNjhhN2I0ZjdlYTJkMyJ9"
         },
         {
@@ -287,7 +287,7 @@
       "statement": "Default locations (global catalog rows) are distinct from operation locations (per-operation). The net check-in and edit-check-in selects offer the member's QTH, every default location (`default:<id>`), and the locations of the net's assigned operation (`op:<id>`); the APRS filter adds each active net's operation location points to the default points.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/net.ex#L538-L560",
+          "resource": "repo://lib/mc_emcomm/net.ex#L576-L598",
           "version": "repo-lines-v1:sha256:865ad59c2d23b3722a34962eb8fd34e98e16158348941e7540c954b550d9abf9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0ODkwMDZmYzljMDY5Nzk3N2MyNzUxOGM3NzA2MWQ5MmIwN2UxMzIyM2IxZGYwYzQ4YjAyZWM1YmIyYjMxMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNmQ2ODgzZWZhYjk0OWIxMTllMjZiOWY3NTM4NmI2ZWZiN2JlZThlZDE5ODgzYTljZmVlYjAxMzIyNjM5YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYTk1MWMzZGVlMTU5NjNjM2Y4ZTU4NjJkZjhkMDFkZmQ2OWNhZTBhMDY1ZmZlMWNlYWFkNTUyZTI3YTc3NGYifQ"
         },
         {
@@ -301,8 +301,8 @@
       "statement": "GPX waypoints from an operation attachment are only offered as locations: `Operations.import_gpx/1` returns them with usable names and `Operations.import_waypoints/3` adds the admin-chosen ones as operation locations (not default locations), skipping names the operation already uses so re-import adds nothing.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L808-L808",
-          "version": "repo-lines-v1:sha256:1f1bc5925e0fae778315fecd0890c694dbc3917d32e4995a99b5d35a41e9de3b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWYxYmM1OTI1ZTBmYWU3NzgzMTVmZWNkMDg5MGM2OTRkYmMzOTE3ZDMyZTQ5OTVhOTliNWQzNWE0MWU5ZGUzYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU0YWFjODc5OWU2OTQ1YWJiZDcxYTI4OGJhYTkwZjcyMmY2ODhlMGMxZTY4ZGI4NjA4Nzk5ZTVmMmMzMDViYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5OGEzYTBlNzNjMzRiMmE0YzIzNDY2ZDIxMzZhYWMwY2I4YTYwN2E2YTljMTM5ZDJlYzM0MDc4NGNjZjg0NCJ9"
+          "resource": "repo://SPEC.md#L530-L530",
+          "version": "repo-lines-v1:sha256:d7099b45368e07e82e8e1424a306b2cc63e97544c4d5b2dfdcb17b4eb7adcd28:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcwOTliNDUzNjhlMDdlODJlOGUxNDI0YTMwNmIyY2M2M2U5NzU0NGM0ZDViMmRmZGNiMTdiNGViN2FkY2QyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcwOTliNDUzNjhlMDdlODJlOGUxNDI0YTMwNmIyY2M2M2U5NzU0NGM0ZDViMmRmZGNiMTdiNGViN2FkY2QyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjQyMDdhOTgzYWFkNTA2ZmIxYjY0ZjFmODliNGM0MDI5OWE0ZjljNTNjZWMyNzE2N2RlZTI2MjMyNmQ0M2E3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5OGEzYTBlNzNjMzRiMmE0YzIzNDY2ZDIxMzZhYWMwY2I4YTYwN2E2YTljMTM5ZDJlYzM0MDc4NGNjZjg0NCJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm/operations.ex#L272-L439",
@@ -330,7 +330,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-23T00:08:38.420Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

@@ -1,11 +1,11 @@
 ---
 type: workflow
 title: "Making a Change: Checklist"
-description: End-to-end checklist for an agent or contributor changing this repository. It covers reproducing with the narrowest test, following conventions, running mix precommit, syncing usage_rules, the precommit vs prepush vs CI differences, the CLAUDE.md/GEMINI.md bridge check, commit rules, and which docs to keep in sync.
-tags: [workflow, checklist, precommit, prepush, ci, usage-rules, agents-md, contributing, git-hooks]
+description: End-to-end checklist for an agent or contributor changing this repository. It covers reproducing with the narrowest test, following conventions, running mix precommit, what a new dependency must satisfy, the precommit vs prepush vs CI differences, the CLAUDE.md/GEMINI.md bridge check, commit rules, and which docs to keep in sync.
+tags: [workflow, checklist, precommit, prepush, ci, dependencies, agents-md, contributing, git-hooks]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-bf5be0c9253ed1d07b502e10
     resource: repo://.githooks/pre-commit
@@ -19,29 +19,35 @@ sources:
     resource: repo://CLAUDE.md
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-b64d8f21cdd0d721a145c34a
+    resource: repo://credo/markup_assertion.ex
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-92963c5f6983e09757957fff
     resource: repo://test/deploy_workflow_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+  - id: openwiki-source-95033c4389f7f9e1917b79de
+    resource: repo://test/project/dependencies_test.exs
+  - id: openwiki-source-fc90815399c0f83f610478c8
+    resource: repo://test/project/docs_test.exs
+  - id: openwiki-source-52ab31bc2ae057623128b58f
+    resource: repo://test/project/pipeline_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Making a Change: Checklist
 
-This page is the short path from "I have a task" to "the change is ready to push" in this Elixir/Phoenix LiveView repository. The rules come from three places: `AGENTS.md` (always-loaded agent rules), `CONTRIBUTING.md` (the detail those rules point to), and the Mix aliases in `mix.exs`. Where they overlap, `mix.exs` and `.github/workflows/ci.yml` are the executable truth.
+This page is the short path from "I have a task" to "the change is ready to push" in this Elixir/Phoenix LiveView repository. Most rules are executable: the Mix aliases in `mix.exs`, the project's own Credo checks, and its contract tests (see [Project Checks](../testing/project-checks.md)). `SPEC.md` holds policy, `CONTRIBUTING.md` holds how-to, and `AGENTS.md` is a short pointer to both.
 
 ```mermaid
 flowchart TD
     A["Read the relevant CONTRIBUTING section"] --> B["Reproduce with the narrowest test"]
     B --> C["Make the change following conventions"]
     C --> D{"Dependencies changed?"}
-    D -- yes --> E["mix usage_rules.sync and commit AGENTS.md"]
+    D -- yes --> E["Check license and refused packages"]
     D -- no --> F["mix precommit"]
     E --> F
     F --> G["Update docs that describe the change"]
@@ -54,21 +60,22 @@ flowchart TD
 
 ## 1. Orient before editing
 
-- Read the `CONTRIBUTING.md` section that matches the area you are touching. `AGENTS.md` says this explicitly for database work, inbound webhooks, the MCP connector, and deployment.
-- Re-verify tool and dependency versions at bootstrap. `AGENTS.md` warns it "may lag reality"; the toolchain is pinned in `mise.toml`.
-- Several areas have hard "do not weaken / do not add" rules in `AGENTS.md`. Check them before designing a solution:
-  - Do not add an HTTP client other than `Req`.
-  - Do not add an MCP or OAuth framework. New dependencies must be MIT, Apache-2.0, or BSD.
-  - Do not add a `svix` dependency. Webhook signature verification is manual on purpose.
-  - Do not weaken login-required-at-confirmation, TOTP verification living only in `UserSessionController.verify_two_factor/2`, or the account-merge protections.
-  - Never list programmatically set fields such as `user_id` in `cast/3`.
-  - Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)`.
+- Search `SPEC.md` for the area you are touching. `AGENTS.md` says a request does not override a MUST there: say which one it runs into, do what can be done within it, and leave reversing it to the maintainer.
+- Read the `CONTRIBUTING.md` section that matches, for example "Database & migrations" or "Inbound webhooks".
+- Decisions that have been made, and what holds each one:
+  - `Req` is the only HTTP client (`MC0001`, `dependencies_test.exs`).
+  - No MCP or OAuth framework, no `svix`, no job framework (`dependencies_test.exs`).
+  - Dependencies are MIT, Apache-2.0, BSD, ISC or GPL-3.0 compatible GPL (`dependencies_test.exs`).
+  - Users are looked up with `Accounts.get_user_by_email/1` (`MC0002`).
+  - Programmatically set fields such as `user_id` stay out of `cast/3` (`MC0003`).
+  - Login is required at confirmation, TOTP is verified only in `UserSessionController.verify_two_factor/2`, and the account-merge protections stay (`SPEC.md` §24, §29, and their tests).
+- Deciding from a row's state and then writing? Do both under a lock on that row, and test it with `McEmcomm.RaceCase`.
 - Schema or migration change? Stop and follow [Database Migrations](database-migrations.md). Old and new code share the database during a deploy (the stage `deploy.sh` migrates before it restarts the running release), which makes expand-contract mandatory.
 - New page or route? Follow [Adding a LiveView or Route](adding-a-liveview-or-route.md).
 
 ## 2. Reproduce with the narrowest test
 
-`AGENTS.md` § Testing: reproduce the problem with the narrowest test first, then run the full gate. Commands from `CONTRIBUTING.md` § Testing:
+Reproduce the problem with the narrowest test first, then run the full gate. Commands from `CONTRIBUTING.md` § Testing:
 
 | Goal | Command |
 |---|---|
@@ -84,25 +91,24 @@ Notes that affect how you write the test (see [Test Strategy](../testing/test-st
 - Use the Ecto SQL Sandbox. Mark a test `async: true` only when it shares no mutable global state.
 - For LiveViews, use `Phoenix.LiveViewTest` and PhoenixTest. Assert on element IDs you added to the template (`element/2`, `has_element?/2`), never on raw HTML strings. Add unique DOM IDs to key elements.
 - Object storage is stubbed behind a behaviour with the one Mox mock in `test/support/mocks.ex`; mail and APRS-IS use a test adapter and a fake server instead. Tests never reach real storage, because `McEmcomm.Storage` dispatches to `McEmcomm.StorageMock` in test.
-- Prefer `start_supervised!/1`, `Process.monitor/1` and `:sys.get_state/1` over `Process.sleep/1`, per the managed usage rules.
+- Prefer `start_supervised!/1`, `Process.monitor/1` and `:sys.get_state/1` over `Process.sleep/1`, which `MC0001` refuses in tests.
 - Coverage ignores certain modules (dev tooling, `McEmcomm.Release`, test support, `McEmcomm.Storage.S3`). If new code can only be exercised outside the sandbox, the exclusion list in `test_coverage/0` in `mix.exs` is where that is decided. Do not add to it casually.
 
 ## 3. Follow conventions while editing
 
-- The Elixir, OTP, Ecto, HEEx and LiveView rules live in the **usage_rules managed section** at the bottom of `AGENTS.md`, between `<!-- usage-rules-start -->` and `<!-- usage-rules-end -->`. They are generated, so do not hand-edit them. The separate `<!-- OPENWIKI:START -->` block after the managed section is owned by the OpenWiki workflow, not by `usage_rules`. Consult them before writing code. Look up version-accurate docs with `mix usage_rules.docs Module.fun` and `mix usage_rules.search_docs "<query>"`.
+- Conventions are checked, not listed. Run `mix credo` while you work; `mix credo explain MC0003` prints a check's reasoning and the accepted form. A justified exception is a `# credo:disable-for-next-line` with its reason.
 - Create migrations with `mix ecto.gen.migration name_with_underscores`, so the timestamp and conventions are right.
 - Release-time operator commands belong in `McEmcomm.Release`. Do not run `mix ecto.migrate` on a prod box.
 - Any absolute URL (emails, canonical links, sitemap, QR codes) must derive from `PHX_HOST` / `MC_EMCOMM_QR_BASE_URL`, not from the request.
 - New runtime configuration is read from environment variables in `config/runtime.exs`. Never commit secrets.
 - Tidewave MCP (dev only, `http://localhost:4000/tidewave/mcp`) can evaluate code, read logs and query the dev database while you work.
 
-## 4. Dependency changes: `usage_rules.sync`
+## 4. Dependency changes
 
-`mix.exs` configures `usage_rules` (`file: "AGENTS.md"`, with `usage_rules:all`, `phoenix:all` and `~r/^phoenix_/`). It renders each dependency's published rules into the managed section of `AGENTS.md`.
-
-- After **any** dependency change, run `mix usage_rules.sync` and commit the resulting `AGENTS.md` diff.
-- `mix usage_rules.sync --check` reports drift without writing. CI and `mix prepush` run it and fail on drift, so a forgotten sync passes `precommit` but fails later.
-- Also remove stale lock entries. `mix deps.unlock --check-unused` is part of `precommit`.
+- `test/project/dependencies_test.exs` reads `mix.lock` and each package's metadata. It refuses a list of packages with the reason for each (another HTTP client, an MCP or OAuth framework, a job framework, `svix`, a user-agent parser), and any license other than MIT, Apache-2.0, BSD, ISC or GPL that can be combined with GPL-3.0. The project itself is GPL-3.0.
+- AGPL and GPL-2.0-only are refused deliberately. Ask the maintainer rather than extending the list.
+- After removing or changing a dependency, restart a running dev server: it recompiles code, not its dependency list.
+- Remove stale lock entries. `mix deps.unlock --check-unused` is part of `precommit`.
 - `mix audit` (`hex.audit` plus `deps.audit`) fails on any retired package or advisory; none is acknowledged. If one must be, add `--ignore-advisory-ids GHSA-...` to the `audit` alias in `mix.exs` with a reviewed justification beside it, and remove it once a fix ships.
 
 ## 5. The quality gate: `mix precommit`
@@ -125,17 +131,17 @@ There are three layers, each a superset of the previous. Do not treat a green `p
 |---|---|---|
 | `.githooks/pre-commit` | `git commit`, if hooks enabled | `mix format --check-formatted` and `mix credo --strict` only. No compile and no tests |
 | `mix precommit` | Run by hand when done | format check, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `test` |
-| `mix prepush` (`prepush.ci`) | `.githooks/pre-push`, or by hand | `deps.get`, `audit`, format check, unused-deps check, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, CLAUDE.md/GEMINI.md bridge check, `usage_rules.sync --check`, `test --cover`, dialyzer (in `MIX_ENV=dev`) |
+| `mix prepush` (`prepush.ci`) | `.githooks/pre-push`, or by hand | `deps.get`, `audit`, format check, unused-deps check, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, CLAUDE.md/GEMINI.md bridge check, `test --cover`, dialyzer (in `MIX_ENV=dev`) |
 | CI `test` job | push to `main` or `trunk`, and every pull request | The same list as `prepush.ci`, up to `test --cover`, on Ubuntu with a `postgis/postgis:18-3.7` service |
 | CI `dialyzer` job | same triggers | `mix dialyzer --format github` in `MIX_ENV=dev` with PLTs cached under `priv/plts` |
 
 Key differences:
 
 - Hooks are **opt-in**: run `git config core.hooksPath .githooks` once per clone. Without it nothing runs automatically.
-- `precommit` runs tests but skips the audits, sobelow, both drift guards, coverage enforcement and dialyzer. `prepush` adds them, so it is the full local CI mirror.
+- `precommit` runs tests but skips the audits, sobelow, the bridge check, coverage enforcement and dialyzer. `prepush` adds them, so it is the full local CI mirror.
 - The `prepush` entry point re-executes `prepush.ci` under `ulimit -n 10240` when the shell's open-file limit is lower. macOS defaults to 256 and the combined run would fail with `:emfile`. Run `mix prepush`, never `mix prepush.ci` directly.
-- `prepush.ci` is hand-maintained to mirror `.github/workflows/ci.yml`. `mix.exs` says "Keep in sync with the workflow", so if you add, remove or reorder a CI step, edit both. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md) for the workflow, the deployment lint and coverage configuration.
-- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a `deploy*.yml` workflow that triggers on `push`, `workflow_run` or `schedule`: `test/deploy_workflow_test.exs` fails on it. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `.github/workflows/ci.yml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together.
+- `prepush.ci` mirrors `.github/workflows/ci.yml`, and `test/project/pipeline_test.exs` fails when a CI step is missing from it. Edit both together. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md) for the workflow, the deployment lint and coverage configuration.
+- Merging to trunk does **not** ship. No workflow deploys; the stage droplet is updated only when an operator runs `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](../operations/deployment-and-configuration.md)). Do not add a `deploy*.yml` workflow that triggers on `push`, `workflow_run` or `schedule`: `test/deploy_workflow_test.exs` fails on it. Changes under `deploy/do/` must keep `test/deploy_scripts_test.exs` passing (executable, `bash -n` and `shellcheck` clean), and a toolchain bump changes `mise.toml`, `.github/workflows/ci.yml`, `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh` together (`pipeline_test.exs`).
 
 ## 7. The CLAUDE.md / GEMINI.md bridge check
 
@@ -152,22 +158,21 @@ Consequences: `precommit` does not check this. Never put agent instructions into
 
 | If you change… | Update |
 |---|---|
-| Behaviour that `SPEC.md` specifies (tiers, routes, data rules, MCP/OAuth) | `SPEC.md`. It is normative (RFC 2119 keywords), and code comments and tests cite it by section number such as `§28`. Keep existing section numbers stable (§1–§22 are the original numbering, §23–§33 were added later) and add new material in new sections after §33. Appendix C lists the DOM ids, client events and PubSub messages that tests treat as a contract, so update it when you change them |
-| Setup, commands, testing stack, DB rules, webhooks, MCP how-to, observability, config variables, privacy | `CONTRIBUTING.md`. Its configuration table lists the application-specific environment variables, so add new ones there and in `config/runtime.exs` |
-| An always-on agent rule (a "never do X") | The hand-written part of `AGENTS.md`, above the managed block. Keep it short and put detail in `CONTRIBUTING.md` |
-| Dependencies | The managed block of `AGENTS.md`, via `mix usage_rules.sync` only |
+| Behaviour that `SPEC.md` specifies (tiers, routes, data rules, MCP/OAuth) | `SPEC.md`, in the same change. It is normative (RFC 2119 keywords) and holds intent, permissions and policy; it does not repeat columns, routes, tools or environment variables. Code and tests cite it by section number such as `§28`, so sections keep their numbers and new ones go after §33. `test/project/docs_test.exs` checks the citations, functions and element ids it names |
+| Setup, commands, testing stack, DB rules, webhooks, MCP how-to, observability, config variables, privacy | `CONTRIBUTING.md`. Its configuration table lists the application-specific environment variables, so add new ones there and in `config/runtime.exs`; `docs_test.exs` compares the two |
+| Who may reach a route, or an MCP tool's scope or role | The list in `route_policy_test.exs` or `tool_catalog_test.exs` |
+| An always-on agent rule (a "never do X") | A Credo check or a contract test. Only a decision that no check can express goes in `AGENTS.md`, above the OpenWiki block |
 | The CI workflow | `.github/workflows/ci.yml` **and** `prepush.ci` in `mix.exs`, plus the `precommit`/`prepush` mentions in `AGENTS.md` and `CONTRIBUTING.md` if the gate's meaning changes |
 | Stage deploy on DigitalOcean (`deploy/do/`), first-admin promotion, 2FA reset, DB credential rotation, backups | `DEPLOY.md` (operator runbook) and the matching `McEmcomm.Release` function |
 | User-facing description | `README.md` |
 
-`AGENTS.md` and `CONTRIBUTING.md` split responsibility. The former holds the short always-loaded rules and points at sections. The latter holds the how-to. `SPEC.md` states that where it is silent, those two (and `DEPLOY.md`) govern. Do not duplicate detail between them. Cite by section instead.
+`AGENTS.md` and `CONTRIBUTING.md` split responsibility. The former is a short pointer, loaded into every agent session. The latter holds the how-to. Do not duplicate detail between them. Cite by section instead.
 
 The generated `openwiki/` pages are not hand-edited. Source and docs are updated, and the wiki is regenerated.
 
 ## 9. Commit and push
 
 - Make focused, imperative commits. Never commit generated artifacts, `_build`, `deps`, or secrets.
-- The one generated file you **do** commit after a dependency change is `AGENTS.md` (from `usage_rules.sync`).
 - `mix sync` fetches and rebases the current branch onto origin's default branch. It lives in `dev/` and is dev/test only. A conflicting rebase is left in progress for you to resolve, and the task fails.
 - Pushing with hooks enabled runs the full `mix prepush`, which includes the dialyzer run and so can be slow. It is the best predictor of CI.
 
@@ -176,9 +181,9 @@ The generated `openwiki/` pages are not hand-edited. Source and docs are updated
 1. Narrow test reproduces, then passes.
 2. New or changed behaviour has a test asserting element IDs, not raw HTML.
 3. Migration (if any) is additive and expand-contract safe. See [Database Migrations](database-migrations.md).
-4. Dependencies changed → `mix usage_rules.sync` run and `AGENTS.md` committed.
+4. Dependencies changed → `mix test test/project/dependencies_test.exs` passes.
 5. `mix precommit` is clean.
-6. `mix prepush` is clean, or at minimum you accept the audit, sobelow, drift, coverage and dialyzer risk.
+6. `mix prepush` is clean, or at minimum you accept the audit, sobelow, coverage and dialyzer risk.
 7. `SPEC.md`, `CONTRIBUTING.md` and other docs from the table above are updated.
 8. `CLAUDE.md` and `GEMINI.md` still each contain the exact line `@AGENTS.md`.
 9. No secrets, build output or unrelated files are staged. The commit message is imperative and focused.

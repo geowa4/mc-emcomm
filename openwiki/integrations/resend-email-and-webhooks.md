@@ -5,7 +5,7 @@ description: How McEmcomm sends mail through Swoosh and Resend (account and memb
 tags: [resend, swoosh, email, webhooks, svix, inbound, security]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T01:15:08.455Z
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -51,7 +51,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/webhook_controller_test.exs
   - id: openwiki-source-206473dedc03332cba902d8b
     resource: repo://test/support/resend_helpers.ex
-generated: { by: "claude-code", at: "2026-12-07T22:04:48.804Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Resend Email and Inbound Webhooks
@@ -132,7 +132,7 @@ HMAC verification needs the exact bytes Resend signed, but `Plug.Parsers` consum
 
 ### Signature verification
 
-`McEmcommWeb.Plugs.VerifyResendSignature` implements the Svix scheme by hand. This is deliberate: **do not add a `svix` dependency** (CONTRIBUTING.md, "Inbound webhooks").
+`McEmcommWeb.Plugs.VerifyResendSignature` implements the Svix scheme by hand. This is deliberate: **do not add a `svix` dependency** (CONTRIBUTING.md, "Inbound webhooks"; `test/project/dependencies_test.exs` refuses it).
 
 1. Exactly one each of `svix-id`, `svix-timestamp` and `svix-signature` must be present.
 2. The timestamp must be an integer, and `abs(now - t)` must be at most 300 seconds. Both stale and future timestamps are rejected.

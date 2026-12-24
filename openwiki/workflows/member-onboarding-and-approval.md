@@ -4,8 +4,8 @@ title: "Workflow: Registration to Approved Member"
 description: End-to-end trace of how a visitor registers, confirms their email through a magic link, triggers a leadership notice, is approved or invited by an admin, receives the approval email, and first reaches the /app member portal.
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -47,7 +47,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-a181d4cb6e2d594e0edc387f
     resource: repo://test/mc_emcomm/account_merge_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Workflow: Registration to Approved Member
@@ -91,7 +91,7 @@ sequenceDiagram
     L->>Idx: open /admin/members
     A->>Idx: Approve
     Idx->>Mem: transition_status(member, approved, admin)
-    Mem->>DB: Multi update status plus audit row
+    Mem->>DB: lock row, update status plus audit row
     Mem->>TS: start_child approval email
     TS->>Notif: deliver_membership_approved
     Notif-->>V: approval email with log-in URL
@@ -149,9 +149,9 @@ Admins work in `McEmcommWeb.AdminLive.MemberIndex` (`/admin/members`, behind the
 
 - **Approve** calls `Members.transition_status(member, :approved, actor, nil)`.
 - **Reject** opens a reason modal and then submits `do_transition` with a reason. Reasons are required for transitions into `rejected` or `inactive`.
-- **Reactivate** (`inactive → approved`) and **Reopen** (`rejected → pending`) use the same function.
+- **Reactivate** (`inactive → approved`) and **Reopen** (`rejected → pending`) use the same function. Reactivate is not offered for the retired profile of a merged account.
 
-`transition_status/4` enforces the legal transition map: `pending → approved|rejected`, `approved → inactive`, `inactive → approved`, `rejected → pending`. Anything else returns `{:error, :illegal_transition}`, and the LiveView flashes "That status change isn't allowed." A successful transition runs one transaction that updates `members.status` and inserts a `membership_audit` row (from/to status, acting admin, reason). Moving to any status other than `approved` also deletes all of the member's position assignments in the same transaction, which removes any position-derived admin access.
+`transition_status/4` enforces the legal transition map: `pending → approved|rejected`, `approved → inactive`, `inactive → approved`, `rejected → pending`. It starts from the status in the database, read under a lock on the member's row, not from the one the page shows, because another admin may have decided meanwhile. Anything else returns `{:error, :illegal_transition}`, as does any transition of a merged account's profile; the LiveView flashes "That status change isn't allowed." and reloads the list. A successful transition runs one transaction that updates `members.status` and inserts a `membership_audit` row (from/to status, acting admin, reason). Moving to any status other than `approved` also deletes all of the member's position assignments in the same transaction, which removes any position-derived admin access, clears the admin flag, and vacates net control of any net on the air.
 
 Only after the transaction commits does the code, for transitions to `approved`, load the `User` and start `MemberNotifier.deliver_membership_approved/2` under `McEmcomm.TaskSupervisor`. The email is sent on first approval and on reactivation, never on rejection, and a mail failure cannot undo the already committed transition. It greets the member by name and links to `/users/log-in` (not a one-time token).
 
@@ -182,7 +182,7 @@ A membership can later change through an account merge, or end when an admin dea
 `McEmcomm.AccountMerge` (driven by `UserLive.EmailClaim`) handles one person who ended up with two accounts. It starts when a logged-in user claims an email address that belongs to another account and follows the link mailed to that address, which proves they can read the mailbox. The logged-in account is the **survivor**; the account that held the address is the **other** one.
 
 - `plan/2` describes the merge for the review page: profile and training items that differ (with a default of "bring over what fills a gap, keep what the survivor already has"), a `blocked: :two_factor` flag, and `gains` (inherited approval, positions, admin flag). Items are only offered when both accounts have a member profile; if the survivor has none, the other profile is adopted wholesale (its `user_id` is moved and an audit row records "Moved from account …").
-- `merge/3` runs in one transaction. It validates the add-email token, locks both user rows in id order (so concurrent merges serialize), re-plans, and refuses with `:invalid` (bad, expired, someone else's token, or the address no longer belongs to another active account) or `:two_factor` (the other account has TOTP on).
+- `merge/3` runs in one transaction. It validates the add-email token, locks the member profiles and then both user rows, each in id order (so concurrent merges and status changes serialize), re-plans, and refuses with `:invalid` (bad, expired, someone else's token, or the address no longer belongs to another active account) or `:two_factor` (the other account has TOTP on).
 - Activity moves to the survivor's profile: attendance, RSVPs, and tactical call signs (only where the survivor has no row for that operation), plus sightings, net check-ins, and nets started or controlled by the other profile.
 - The survivor inherits standing: if the other profile is `approved` and the survivor's is not, the survivor becomes `approved` with a `membership_audit` row ("Merged with …"); the other profile's positions move across only if the surviving profile ends up approved, otherwise they are vacated. The admin flag is inherited too.
 - Everything the other user authored is re-pointed to the survivor: `membership_audit.actor_user_id`, `Operation.created_by_id`, attachment uploader, `Sighting.user_id`, and the email addresses. Because sightings now record the scanning **user** as well as the member, a merge must update both the member link (activity move) and `sightings.user_id`.
@@ -192,7 +192,7 @@ The other account's row is kept so audit rows keep resolving; a deactivated acco
 
 ### Leaving
 
-A member record is never deleted. An admin moves the member from `approved` to `inactive` with `Members.transition_status/4` (a reason is required), which writes the audit row, vacates positions and clears the admin flag. The profile, its records and its uploaded files are kept, and `inactive` to `approved` reverses it. While the member is inactive, other members no longer see their email or call sign on sightings; the admin sighting log still does.
+A member record is never deleted. An admin moves the member from `approved` to `inactive` with `Members.transition_status/4` (a reason is required), which writes the audit row, vacates positions and net control, and clears the admin flag. If they have a member or admin page open, their next click there redirects them away (see [Permissions and Tiers](../concepts/permissions-and-tiers.md)). The profile, its records and its uploaded files are kept, and `inactive` to `approved` reverses it. While the member is inactive, other members no longer see their email or call sign on sightings; the admin sighting log still does.
 
 See [Privacy and Retention](../operations/privacy-and-retention.md) for retention implications.
 
@@ -206,6 +206,7 @@ See [Privacy and Retention](../operations/privacy-and-retention.md) for retentio
 ## Tests
 
 - `test/mc_emcomm/members_test.exs`: transition legality, reasons, audit rows, approval email on first approval and reactivation but not rejection, position vacating on leaving approved, invitation cases (new, pending, duplicate, rollback on duplicate call sign), and recipient resolution for the new-member notice (each holder once, excludes non-approved holders, no-ops).
+- `state_invariants_test.exs` (core and web) and `state_race_test.exs`: approval from a stale struct, a merged profile that stays inactive, an admin deactivated with the page open, and an assignment racing a deactivation.
 - `test/mc_emcomm/account_merge_test.exs`: plan items and defaults, adoption of a lone profile, two-factor blocking, token refusal, chosen-item copying, training replacement with file purge, activity moves, standing and position inheritance with audit, and re-pointing of authored records including `sightings.user_id`.
 - `test/mc_emcomm/member_foreign_keys_test.exs`: what the schema does if a member row is deleted directly: de-linked sightings and check-ins, vacated net control, and refusal for a member who started a net.
 - `test/mc_emcomm_web/live/user_live/registration_test.exs`: registration creates an account without logging in, emails flagged position holders, answers an already registered address exactly like a new one (its holder only gets a login link), and drops a call sign another member holds instead of reporting it.

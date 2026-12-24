@@ -4,8 +4,8 @@ title: "Workflow: QR Scan to Attendance"
 description: End-to-end trace of a QR scan on /a/:public_id/s through the login requirement, the RecordSighting plug, the SightingLive.Show mount, the SightingClient JS hook, form submit, geofence matching and automatic operation attendance.
 tags: [sightings, qr, geofencing, attendance, liveview, workflow]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js
@@ -25,9 +25,11 @@ sources:
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
+  - id: openwiki-source-8b844c12b65cdd4d7c609d9b
+    resource: repo://test/mc_emcomm_web/state_invariants_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Workflow: QR Scan to Attendance
@@ -118,7 +120,7 @@ The page renders only the asset image, name, description and the form, plus a hi
    - On success it pushes `geolocation` with `lat`, `lng`, `accuracy`, `altitude`, `heading` and `speed`. The handler builds a `Geo.Point` through `MapHelpers.point/2` and stores it with `located_at`.
    - If the API is missing, the user denies the prompt or the call times out, it pushes `geolocation_denied`. The server then records only `geo_denied: true`.
 
-A geolocation handler updates the socket's `sighting` assign with the returned row. This is important because the submit step reads the point from that assign. The `client_env` handler does not reassign it.
+A geolocation handler updates the socket's `sighting` assign with the returned row. `Sightings.record_geolocation/2` keeps only the first answer, so a sighting is located or denied, not both. The `client_env` handler does not reassign it.
 
 ## Update point 2: submit, geofence match, attendance
 
@@ -127,10 +129,12 @@ The form has an optional `note` and a `claimed_responsibility` checkbox. The `su
 `submit/3` proceeds as follows:
 
 1. **Member link.** The linked member is `current_member` and nothing else. The form asks for no call sign, and a forged `call_sign` param is dropped, so nobody else can be credited. An account with no member profile links no member; the sighting still names the user.
-2. **Geofence match.** `geofence_match/2` runs only if the sighting has a `Geo.Point`. It calls `Operations.match_location(point, now)`. That query joins `OperationLocation` to `Operation` and keeps operations whose `starts_at..ends_at` window contains the submit time. It requires `ST_DWithin(location.point, point, geofence_radius_m)`, orders by `ST_Distance` and takes one row. The result is the nearest location of a currently running operation, or `nil`. If the visitor denied location, no operation is matched.
-3. **Attribute whitelist.** The form payload comes over the socket and a client can shape it freely. `submit/3` keeps only `note` and `claimed_responsibility`. It then adds server-resolved `submitted_at`, `member_id`, `operation_id` and `operation_location_id`. `verified` is never writable here, and no other application code sets it.
-4. **Persist.** `Sighting.submit_changeset/2` casts those fields and the repo updates the row.
-5. **Attendance.** `maybe_record_attendance/3` fires only if the update succeeded, the matched member has `status: :approved` and an `operation_id` was found. It calls `Operations.record_attendance(operation_id, member.id, :asset_checkin, sighting_id: ..., recorded_at: submitted_at)`. That insert uses `on_conflict: :nothing` on `[:operation_id, :member_id]`. Repeated check-ins, or an earlier manual record, never duplicate or overwrite attendance.
+2. **Attribute whitelist.** The form payload comes over the socket and a client can shape it freely. `submit/3` keeps only `note` and `claimed_responsibility`, and adds the server-resolved `submitted_at` and `member_id`. `verified` is never writable here, and no other application code sets it.
+3. **Persist, once.** The row is locked (`update_locked/2`) and updated through `Sighting.submit_changeset/2`. A sighting that was already submitted is returned as it is.
+4. **Geofence match.** `match_operation/1` runs only if the sighting has a `Geo.Point`. It calls `Operations.match_location(point, submitted_at)`. That query joins `OperationLocation` to `Operation` and keeps operations whose `starts_at..ends_at` window contains the submit time. It requires `ST_DWithin(location.point, point, geofence_radius_m)`, orders by `ST_Distance` and takes one row. The result is the nearest location of a currently running operation, or `nil`. `Sighting.match_changeset/3` stores the link. If the visitor denied location, no operation is matched.
+5. **Attendance.** `record_attendance/1` fires only if an operation was matched and the linked member has `status: :approved`. It calls `Operations.record_attendance(operation_id, member.id, :asset_checkin, sighting_id: ..., recorded_at: submitted_at)`. That insert uses `on_conflict: :nothing` on `[:operation_id, :member_id]`. Repeated check-ins, or an earlier manual record, never duplicate or overwrite attendance.
+
+**A location that arrives after the form** is handled too: `record_geolocation/2` locks the same row, stores the point, and runs steps 4 and 5 itself, still as of `submitted_at`. Whichever half comes second does the matching.
 
 On success the LiveView sets `submitted: true`. On a changeset error it re-renders the form with the errors.
 

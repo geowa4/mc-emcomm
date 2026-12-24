@@ -4,8 +4,8 @@ title: APRS-IS Integration
 description: How McEmcomm keeps one receive-only APRS-IS TCP connection, including env-var configuration, idle versus connected behavior, debounced filter updates, reconnect backoff, and how to test it against a fake server.
 tags: [aprs, aprs-is, tcp, genserver, net-logger, configuration, reconnect, testing]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -31,13 +31,17 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
+  - id: openwiki-source-19fbc20699a8fb92055ed928
+    resource: repo://mix.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-31fbaa3e8a724cc3176174ad
     resource: repo://test/mc_emcomm/aprs/client_test.exs
+  - id: openwiki-source-784219a598707e26d0678d23
+    resource: repo://test/mc_emcomm/aprs/packet_test.exs
   - id: openwiki-source-c445b1cac273290deae40632
     resource: repo://test/mc_emcomm/net_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # APRS-IS Integration
@@ -57,6 +61,12 @@ generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
 | `McEmcommWeb.ActiveNet` (`lib/mc_emcomm_web/active_net.ex`) | LiveView `on_mount` hook that also listens to `{:nets_changed, reason}`. |
 
 `Packet.position_report/1` accepts only position-bearing packet types: plain, compressed, timestamped, with or without messaging, and both Mic-E variants. Status, message, object, item, telemetry, weather, `#` comment lines, unparseable lines and out-of-range coordinates are all dropped as `:error`. A parser crash on a hostile line is also treated as `:error`.
+
+The parser is the `aprs` package, version 2 (GPL-3.0-or-later, which is part of why this project is GPL-3.0). Three details matter when changing `Packet` or the dependency:
+
+- Only the line ending is stripped before parsing, not other trailing whitespace: the last bytes of a compressed position are data and may be spaces. The comment is trimmed after parsing.
+- Lower-case hemisphere letters (`4309.40n/07736.50w`) are valid. Version 1 lost them and put the station in the wrong hemisphere, so `packet_test.exs` keeps cases for them.
+- A `!` position may start late in a packet, within the first 40 bytes, as some digipeaters send it.
 
 ## Configuration
 

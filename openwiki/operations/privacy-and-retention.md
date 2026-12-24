@@ -4,8 +4,8 @@ title: Privacy and Retention
 description: How member PII and sighting telemetry (recorded against the authenticated user_id, with raw unparsed user agent) are partitioned between public, member and admin audiences, how the hourly RetentionScrubber nulls raw sighting telemetry after 90 days, why member records are deactivated rather than deleted, how the member directory restricts columns, and which logging redaction rules apply.
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -19,6 +19,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/user_live/login.ex
   - id: openwiki-source-f3d4fa9331c605b80166ae1c
     resource: repo://lib/mc_emcomm_web/plugs/trace_context.ex
+  - id: openwiki-source-4550d620752485f245caab64
+    resource: repo://lib/mc_emcomm/accounts/user_token.ex
   - id: openwiki-source-416a374992ad94204d3db054
     resource: repo://lib/mc_emcomm/accounts/user.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
@@ -45,9 +47,11 @@ sources:
     resource: repo://test/mc_emcomm/members/directory_test.exs
   - id: openwiki-source-e4ed56ee732f6bf5a283213c
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
+  - id: openwiki-source-f067984a755eec8f8d1c18b2
+    resource: repo://test/mc_emcomm/schema_contract_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Privacy and Retention
@@ -120,7 +124,7 @@ Because the filter requires `scrubbed_at` to be null, the scrub is idempotent: s
 - The timer lives inside the app process, so the release must run continuously; on stage systemd keeps `app.service` up.
 - Other housekeeping (expired OAuth authorization codes and tokens) is **not** done by the scrubber; see the OAuth page's note that purge functions exist but are unscheduled.
 
-**Tests.** `test/mc_emcomm/sightings_test.exs` ("scrub_before/1 — retention") checks that an old sighting loses `remote_ip`, `user_agent` and `point`, gets `scrubbed_at`, keeps its `note`, and that a recent sighting is untouched. `test/mc_emcomm/retention_scrubber_test.exs` is only a liveness test: it starts the server with a 24-hour interval, sends `:scrub`, and asserts the process survives.
+**Tests.** `test/mc_emcomm/sightings_test.exs` ("scrub_before/1 — retention") checks that an old sighting loses `remote_ip`, `user_agent` and `point`, gets `scrubbed_at`, keeps its `note`, and that a recent sighting is untouched. `test/mc_emcomm/retention_scrubber_test.exs` is only a liveness test: it starts the server under the test supervisor with a 24-hour interval, sends `:scrub`, and asks the process for its state, which it can only answer after handling the message.
 
 ## Members are deactivated, never deleted
 
@@ -152,7 +156,7 @@ The approved-member directory (SPEC §30; web and MCP `search_members`) is built
 
 ## Logging and redaction rules
 
-- **Ecto redaction.** Secret-bearing schema fields are `redact: true` so they print as `**redacted**` in inspect output and logs: `users.password`, `current_password`, `hashed_password`, `totp_secret`, recovery codes' `hashed_code`, and OAuth `hashed_code`, `hashed_secret` and `hashed_token`. Add `redact: true` to any new credential or token column.
+- **Ecto redaction.** Secret-bearing schema fields are `redact: true` so they print as `**redacted**` in inspect output and logs: `users.password`, `current_password`, `hashed_password`, `totp_secret`, recovery codes' `hashed_code`, OAuth `hashed_code`, `hashed_secret` and `hashed_token`, the raw session token in `users_tokens.token`, and `sightings.session_token`. `test/mc_emcomm/schema_contract_test.exs` fails for a new credential or token column without `redact: true`.
 - **Stored hashed.** OAuth tokens, codes and client secrets, and recovery codes are persisted as SHA-256 digests; raw values are returned once. Per `CONTRIBUTING.md`, tokens never appear in logs.
 - **JSON logs with correlation only.** `config/runtime.exs` configures `LoggerJSON.Formatters.Basic` with metadata `[:request_id, :trace_id, :span_id]`; `McEmcommWeb.Plugs.TraceContext` copies the OpenTelemetry ids into `Logger.metadata`. Other request data is not attached to log lines by default, and there is no separate parameter-filtering configuration in the repo, so avoid putting PII or secrets into log messages or metadata.
 - **Identify by id, not address.** Delivery-failure logs in the login, registration and settings LiveViews reference `user #{user.id}` and the error reason rather than the email or token, and the login flow does not reveal whether an address is registered (the reason is only logged). Keep new log lines in that style.

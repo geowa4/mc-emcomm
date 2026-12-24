@@ -5,7 +5,7 @@ description: The hand-rolled OAuth 2.1 authorization server built into the app f
 tags: [oauth, mcp, authorization-server, pkce, security, tokens, liveview]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,7 +37,9 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/tokens.ex
   - id: openwiki-source-954495f7a92f7ea3e08d6185
     resource: repo://lib/mc_emcomm/retention_scrubber.ex
-generated: { by: "claude-code", at: "2026-12-21T01:05:17.717Z" }
+  - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
+    resource: repo://test/mc_emcomm/state_race_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # OAuth 2.1 Authorization Server
@@ -163,6 +165,7 @@ Tokens are opaque (not JWTs). `Tokens.issue/5` inserts an access token and a ref
 - **Verification:** `Tokens.verify_access/2` looks up by digest. The token must be of kind `access`, not revoked, unexpired, and have an audience equal byte for byte to `MC_EMCOMM_MCP_RESOURCE_URL`. `MCPAuth` calls it for every `/mcp` request.
 - **Refresh rotation:** the presented refresh token must belong to the authenticating client and be unrevoked and unexpired. It is then revoked, and a new access/refresh pair is issued in the same family with scopes re-intersected against the live role.
 - **Reuse detection:** presenting a refresh token that is already revoked (that is, already rotated) is treated as theft. `revoke_family/1` revokes every token in the family and the grant fails with `invalid_grant`. A refresh token that is merely expired, unknown, or owned by another client fails without family revocation.
+- **Concurrency:** refresh and revocation first lock every token of the family, in id order (`lock_family/1`), and then read the presented token again. A token presented twice at once is therefore answered as reuse, and a pair being issued while the family is revoked is revoked too. A refused grant is returned as a value, not a rollback, so that the family revocation commits. `state_race_test.exs` covers both.
 - **Revocation (RFC 7009):** `POST /oauth/revoke` requires client authentication. Revoking a refresh token revokes its whole family, while an access token is revoked alone. Unknown tokens and tokens owned by other clients are ignored, and the endpoint answers 200 with `{}` either way.
 
 ```mermaid

@@ -4,8 +4,8 @@ title: Operations and RSVPs
 description: How operations (events with a time window, visibility, geofenced locations, attachments, GPX routes and planned tactical call signs) are modelled, copied, shown to the public, members and admins, and how RSVPs (intent) differ from attendance (who showed up). Also covers the nearest-stations view, account-merge behavior and the default-location catalog.
 tags: [operations, rsvp, attendance, geofence, visibility, routes, tactical-call-signs, nearest-stations, default-locations, liveview]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-22T23:34:12.152Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex
@@ -55,7 +55,7 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
-generated: { by: "pi", at: "2026-12-22T23:34:12.152Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Operations and RSVPs
@@ -99,10 +99,10 @@ The moduledocs draw the line explicitly: an RSVP is intent to attend, recorded b
 **RSVPs** (`Operations.rsvp/3`):
 - Upsert on `[:operation_id, :member_id]`, replacing `response`, `note`, `responded_at` and `updated_at`, so a member holds one current answer.
 - Only `response` and `note` are cast from user input. `operation_id`, `member_id` and `responded_at` are set by the context, so a client cannot RSVP on someone else's behalf by shaping params.
-- Return `{:error, :operation_ended}` once `ends_at` is in the past (`ended?/2`). RSVPs may be made before the start and during the window. After the end, attendance is the record.
+- Return `{:error, :operation_ended}` once `ends_at` is in the past (`ended?/2`), judged from the row in the database, since the window may have changed after the page was opened. RSVPs may be made before the start and during the window. After the end, attendance is the record.
 - `list_rsvps/1` sorts going, then maybe, then no, each group by member name. `rsvp_counts/1` always returns all three keys, with zero for empty ones.
 
-**Attendance** (`Operations.record_attendance/4`) inserts with `on_conflict: :nothing` on `[:operation_id, :member_id]`. The first record wins and later calls with a different source are silently ignored. There are three producers:
+**Attendance** (`Operations.record_attendance/4`) inserts with `on_conflict: :nothing` on `[:operation_id, :member_id]`. The first record wins and later calls with a different source are silently ignored. Before the operation starts it answers `{:error, :not_started}`; after the end it stays open, for whoever records theirs late. There are three producers:
 
 | Source | Producer |
 | --- | --- |
@@ -175,7 +175,8 @@ Public pages also feed SEO. The public show page builds a `meta_description` fro
 
 ### Member page behavior
 
-- RSVP controls render only for an `:approved` member while the operation is open. They show "RSVPs closed when the operation ended." after `ends_at`. The `rsvp` handler still calls `Operations.rsvp/3`, so an ended operation yields an error flash even if a stale form is submitted.
+- RSVP controls render only for an `:approved` member while the operation is open. They show "RSVPs closed when the operation ended." after `ends_at`. The `rsvp` handler still calls `Operations.rsvp/3`, so an ended operation yields an error flash and a reloaded page even if a stale form is submitted.
+- "Mark my attendance" appears once the operation has started; an earlier attempt from a stale page is answered with "That operation hasn't started yet."
 - Counts and the RSVP list are reassigned after every save. The member's own prior RSVP is found in the list and prefills the form.
 - Attachment download uses a `download_attachment` event. The id is resolved against the operation's own preloaded attachments (unknown ids show "That attachment is no longer available."), then the socket redirects to `Storage.presign_download_url/1`, so downloads are short-lived signed URLs rather than public links.
 - The map markers are built from location points and radii via `MapHelpers.markers_json/1`; routes use `MapHelpers.routes_json/1`.
@@ -187,7 +188,7 @@ Public pages also feed SEO. The public show page builds a `meta_description` fro
 
 ## Programmatic access
 
-The MCP connector exposes parallel tools (`list_ops`, `get_op`, `create_op`, `update_op`, `delete_op`, `add_op_location`, `remove_op_location`, `list_op_rsvps`, `list_op_attendance`, `rsvp_op`, `mark_op_attendance`, and `list_op_routes` for routes). They call the same context functions, so the same rules apply, including the ended-operation RSVP refusal and the idempotent attendance insert.
+The MCP connector exposes parallel tools (`list_ops`, `get_op`, `create_op`, `update_op`, `delete_op`, `add_op_location`, `remove_op_location`, `list_op_rsvps`, `list_op_attendance`, `rsvp_op`, `mark_op_attendance`, and `list_op_routes` for routes). They call the same context functions, so the same rules apply, including the ended-operation RSVP refusal, the refusal of attendance before the start, and the idempotent attendance insert.
 
 ## Operational notes and gotchas
 

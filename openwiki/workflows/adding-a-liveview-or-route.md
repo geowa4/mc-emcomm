@@ -4,8 +4,8 @@ title: Adding a LiveView or Route
 description: Step-by-step guide to adding a LiveView or controller route in McEmcommWeb - choosing the pipeline and live_session, on_mount gating, stable element IDs, accessibility rules, SEO and robots handling, safe event-param handling, and the tests each gate needs.
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -37,9 +37,11 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/seo_controller_test.exs
   - id: openwiki-source-6dd25bcd89a48e01aa906460
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
+  - id: openwiki-source-e59349c9483699dbaa56c7a3
+    resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-e1f395dcb87108643e23efba
     resource: repo://test/mc_emcomm_web/seo_metadata_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Adding a LiveView or Route
@@ -97,7 +99,7 @@ Caption: the two-layer gate for a member page. The plug runs on the HTTP request
 How each layer behaves:
 
 - **HTTP plug (`UserAuth.require_authenticated_user/2`).** It rejects an anonymous visitor on the HTTP request and, for `GET` requests, stores the requested path in the session as `:user_return_to`. After login the visitor therefore lands on the page they asked for. It is attached to `/app`, `/admin`, `/users/settings` and `/oauth` scopes.
-- **`on_mount` hook (`MemberAuth`).** `:require_member` and `:require_admin` first run `UserAuth.on_mount(:require_authenticated, ...)`, which assigns `current_scope` and redirects an anonymous visitor to `/users/log-in`. They then check the tier. A failed tier check halts the socket with an error flash and a redirect to `/`. The hooks exist because navigation over the socket between pages in one `live_session` does not re-run plugs. Hiding a link is never the gate.
+- **`on_mount` hook (`MemberAuth`).** `:require_member` and `:require_admin` first run `UserAuth.on_mount(:require_authenticated, ...)`, which assigns `current_scope` and redirects an anonymous visitor to `/users/log-in`. They then check the tier. A failed tier check halts the socket with an error flash and a redirect to `/`. The hooks exist because navigation over the socket between pages in one `live_session` does not re-run plugs. The same hooks read the scope again before every event, so a user who loses the tier is redirected on their next click. Hiding a link is never the gate.
 - **Tier predicates.** `:require_member` passes when `Scope.approved_member?/1` or `Scope.admin?/1` is true. `:require_admin` needs `Scope.admin?/1`, which is true for `is_admin` users and for position-derived admins. An admin without an approved member profile can still enter `/app`.
 - **Public pages still mount a scope.** `:public` uses `UserAuth :mount_current_scope`, which assigns `current_scope` from the session token. That value is `nil` for a visitor with no matching user. Public LiveViews must not assume a user is present.
 - **Authorize data as well as pages.** The project rule is that checks live in the query or context, not only in the template. A public LiveView must call a context function that filters by visibility, for example `OperationLive.PublicShow` on `/operations/:id`. Do not hand a public page a record and hide fields in HEEx.
@@ -147,7 +149,7 @@ SPEC §22 (open questions) records that the net page still calls `String.to_inte
 
 ## 4. Stable element IDs for tests
 
-SPEC §18 (Testing) requires tests to assert against key element IDs and semantic selectors, never raw HTML. So that a test can find an element:
+Tests assert against key element IDs and semantic selectors, never raw HTML (`MC0005`). `template_contract_test.exs` fails for a form without an id, an id that nothing defines, and an event without a handler. So that a test can find an element:
 
 - Give each form, list, modal and key link a deterministic `id`. Existing examples are `#dashboard-directory`, `#leadership-list` and `#position-<id>` on the About page, `#registration_form`, and `#nav-home`.
 - Give each repeated row an id derived from the record (`position-#{position.id}`), so a test can target one row.
@@ -185,7 +187,7 @@ Decision guide:
 
 ## 7. Tests per gate
 
-The model is [`live_session_auth_test.exs`](../../test/mc_emcomm_web/live_session_auth_test.exs): one authorization test per gate rule, driving `live/2` and asserting on `{:error, {:redirect, %{to: ...}}}`, so it tests the mount-time gate and not only the rendered page. For a new page, write tests for each outcome of its `live_session`:
+The model is [`live_session_auth_test.exs`](../../test/mc_emcomm_web/live_session_auth_test.exs): one authorization test per gate rule, driving `live/2` and asserting on `{:error, {:redirect, %{to: ...}}}`, so it tests the mount-time gate and not only the rendered page. `route_policy_test.exs` then checks every route: one outside `/app` and `/admin` fails until you list who may reach it. For a new page, write tests for each outcome of its `live_session`:
 
 | Gate | Cases to cover | Expected outcome |
 |---|---|---|

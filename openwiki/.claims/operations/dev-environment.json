@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:076bf55e4638559b583808eaaaaa78db26ab504cef396c4e82d03f1b4cb06d3b",
+  "pageVersion": "sha256:494f2c3a5941101b8dcef7b8202606f17f3b64fe6d7d4ea674c0f94acc6ecadd",
   "claims": [
     {
       "id": "claim_e5b2391dabf74d2ab00d8306a68e83a4",
@@ -17,11 +17,11 @@
       "statement": "The dev/ directory is added to elixirc_paths only in :dev and :test, so podman, dev.server and sync tasks are never compiled into releases; the podman and dev.server modules are excluded from the 90% coverage threshold.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L38-L42",
+          "resource": "repo://mix.exs#L37-L41",
           "version": "repo-lines-v1:sha256:5fe6d4c1f893b8a5dd144dadf45041af691ac6040a6b2d4d35673584f8116526:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTNlNTAxODQyYWM1NDg0MGZiYzQxYmQ5YmEzNWNkOTUyYThhODE4MWVkYjZhMjFjNTRiOWQzNWUzYTk4MTFmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzA4ODJmOTVmNzczZGI3YWFhNTViZGZjOGQ3MWE1ZTA3YzI3NGM4ZTY4ZGIwZjkxZGU5YjFmZmNjMGM4ZDdmYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTA2YWZjOWE3ZWM1NzUxZTQyM2M1YmJmMjk0YzcxNTNkYzQwZDcxNzZkNTBjOTg4NmM1OTQ3ZGI4NDkyMDAwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDcxNDhjNGNlNGVjODRkYTQ0YjQxNDNmMWFjMTk5NTMxZmYxM2Y1MWNiNjU3MTRkMjc5NjljYzUyNDNjOWY5NCJ9"
         },
         {
-          "resource": "repo://mix.exs#L46-L53",
+          "resource": "repo://mix.exs#L45-L52",
           "version": "repo-lines-v1:sha256:a7c5ca7e1384087435bd05dc4583c201769c369f6a5cef53c337bbfacbf1b95c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIyMjdlOGY5YzkyMzg1ODI5ZGQxNTc1NDk4YjU5ZGM3ZDJkYmYxZGU2MmEyMzViMGIwYjc1YTc3Njc4NTFlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdiYTJkNjFkM2U2ZjUxMzFlOTM1NDM2MDVlNWUyZDAyZDlhYTg5YmEyOWVjMzI3MDJiYTFiMTU3ZjJkNjc4MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDcxNDhjNGNlNGVjODRkYTQ0YjQxNDNmMWFjMTk5NTMxZmYxM2Y1MWNiNjU3MTRkMjc5NjljYzUyNDNjOWY5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjRkYjQ3YmI4NjMxZTJjY2I2YWRlZDc1ZDIzMTFiYTRiNTU0YTVjOWZhYTA1OWNkNjg4OWUyYzU1MTFhN2Y5ZSJ9"
         }
       ]
@@ -75,11 +75,11 @@
       "statement": "priv/repo/seeds.exs is an idempotent, dev-only script (run by mix ecto.setup and mix dev.server) that creates records only when missing, except that capability descriptions are updated on each run. It seeds a confirmed admin (admin@monroecountyemcomm.org, also holding Director-at-Large 3, with an emergency contact) and nine fictional members (eight approved via a status transition with QTH points, one left pending with no QTH) sharing the password seed-password-12345; the nine-seat positions catalog (only Secretary notifies on new members, Assistant Emergency Coordinator left vacant); capabilities, courses and certifications; two operations (a members-only single-location one and a public three-location one); four NW/NE/SW/SE default locations; and three sample assets, then prints the admin login and member count.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L64-L69",
+          "resource": "repo://CONTRIBUTING.md#L63-L68",
           "version": "repo-lines-v1:sha256:2bb1d9387d84704528c8cce7259d77944d5a40c1077b2be8dbe0df7546b67670:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGM2MDcxNWVhZTY4NWI4YTVjZWY0ZGVhM2RkMmI4NTJmNTJjYzRjZmE5MzBiMTBiNTI1YjI4NWM0ODE5NzEwNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWM1ZWU0MjhmMWU4ZTczN2Y4NWFkMjZmM2Q1NzNjYzBhNzM5ZmUwM2Y0MmI3YjQyYTA0YjVlMTU0MWJhZmY2OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTljZTIzZTJiODkyNTAzYjA5ZTNiNDExYzZhOTI0ZjQ1N2Y2MGJmMGU4MzliZmIyN2UzODdkZGEyYjkwMzg4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjk5NDUxYWUyMjgzOGY1YTE4NjA0MmFkODMyMWU5YjgxNWU2Y2UyOTM4NWYyNjI4YWI4YmMyNTEzNjA0NzZjMiJ9"
         },
         {
-          "resource": "repo://mix.exs#L174-L182",
+          "resource": "repo://mix.exs#L171-L179",
           "version": "repo-lines-v1:sha256:513ec2d6e920dfbfbdb97248f2bcbc3f148d26fe0a36407cd14b4efcafd1b7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ2NjliZWNiY2FlOWQwY2NjMzI1NjJlMTQwMDk5OWFjYzljZDgwZDAwYTg3M2ZlYjU0YzkwNTQwNWQ4NDcwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMxZmUzNDU2ZjJiM2ZkZWE1ZTFjZjBmMWQxN2MwYzcxZmQ0OWI4MjNmODk4MzY4NzA1Yzk2ZGRiNjNhYTA2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE2ZGY2N2NiYTg5YjVmNGNiNDI4OWZiNzM3ZmI3NmRmOTM2MzYzMTI2YjkzM2Y5MWFkYjRiZjhlOTY0YjMxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzUyNjc1MzZjYWMwZWQ3ZTI1NjgzNGYxMzE3NTQ0YTYxM2M5N2U5NTVkMWM4N2RlYTQ0MmZmMzhkMjhkOTU0MiJ9"
         },
         {
@@ -93,7 +93,7 @@
       "statement": "The mix setup alias runs deps.get, ecto.setup, assets.setup and assets.build, and ecto.setup creates, migrates and runs priv/repo/seeds.exs; ecto.reset drops then runs ecto.setup.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L174-L182",
+          "resource": "repo://mix.exs#L171-L179",
           "version": "repo-lines-v1:sha256:513ec2d6e920dfbfbdb97248f2bcbc3f148d26fe0a36407cd14b4efcafd1b7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ2NjliZWNiY2FlOWQwY2NjMzI1NjJlMTQwMDk5OWFjYzljZDgwZDAwYTg3M2ZlYjU0YzkwNTQwNWQ4NDcwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMxZmUzNDU2ZjJiM2ZkZWE1ZTFjZjBmMWQxN2MwYzcxZmQ0OWI4MjNmODk4MzY4NzA1Yzk2ZGRiNjNhYTA2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjE2ZGY2N2NiYTg5YjVmNGNiNDI4OWZiNzM3ZmI3NmRmOTM2MzYzMTI2YjkzM2Y5MWFkYjRiZjhlOTY0YjMxNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzUyNjc1MzZjYWMwZWQ3ZTI1NjgzNGYxMzE3NTQ0YTYxM2M5N2U5NTVkMWM4N2RlYTQ0MmZmMzhkMjhkOTU0MiJ9"
         }
       ]
@@ -123,7 +123,7 @@
       "statement": "A local volume from an older PostgreSQL major will not start under 18; it is recreated with mix podman.down then mix podman.up, which deletes the local database.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L32-L35",
+          "resource": "repo://CONTRIBUTING.md#L31-L34",
           "version": "repo-lines-v1:sha256:e837c324401d1fc29ac113254b877714e6989546daf6a84aff193cc40e68f125:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjZmOTA1ZDRjM2NjNTZkMjFlMjc4Zjk3YTI5MDUyNTY2ZWRjM2FkZmQxMzBjZTU4MTFmYTM3NmUxMGM4MGU4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc4Zjc3ZTE3NzRiNzViMGY0YjdmNWE4Njg5YjlhM2QzN2NlMTUxNWU4YjFmMjhiNjFlYmI2OTE2OGJiYjQzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTNlOTZjMWI5ZGU0MDAzZDcxMGNjNWIxMTFiMDAwNGFiNjRkNmU1ZTM3YjgyMzQ1YzhmNThkZmUxOTE5YTIzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTJhZDk1ZWZlYzUyNDJhMjZhMWYxNGQ1MjQwMWRiYzcxYmE3N2U1Yzc2NzM4Nzk2NGZmOTQzMmRlYjcyNTViZSJ9"
         }
       ]
@@ -183,8 +183,8 @@
           "version": "repo-lines-v1:sha256:09044816618178a8ad79f11137255caf65ae1d738dac14f1f2126c56b7d97274:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRlNDFmMGM4NjQzOGRjYmJjMzY0MmMxZGExM2E2M2M2YTFhNmNlYjEwNzBjMzI5ZjQ3YTUwMmFkODQxOTZkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTViYmExMGQ2ZmQzOTEwNmY2NTliYTVlZWQ2OTViOGZjNTVlNTUxNjZjYTViMWI3ZGNjMWEyOGUyOTA0NmE5YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTVlNzJhNDZlMGRjZjIwZDdiOTdiNjg0NjU5YjEwZWJlY2NiNWRlZmUzOGMzOTRjZjgxMTU4YTc0Yzc4Y2Y3OCJ9"
         },
         {
-          "resource": "repo://CONTRIBUTING.md#L108-L123",
-          "version": "repo-lines-v1:sha256:d390fe9fd71b5bd65dc276228de40584151f076ac4de23d289569fcc98ec8d25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhNTY3N2IzNjlkODY4MjNhNTcxNzg0ZWQ5Njk1OTU2YTFkZjU4Y2M3ZmViNTRkOTY3MDdiM2ExODA5MTI5N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwNTUyZTBlMWYzY2I0MTkwMzE2YjFlNWE0NjU0MmUxODFjOGYxYmIxMGQxMDY4YTE3MTNhYmYwYWU4ZjdmOTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NDdhNmI4OTg2ODdhMjJlMTAxY2I0MzEzNjY2YWU3NmIwZjdiNDIxMGMxN2I4NzE5YjA0NGQxZjE5YjUyODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MjcyZmY4MDYyZjk3ZDc4NjEzOGRlNDFjNzhiNjFhYWExYWQ2NmRmNmYxNjI2M2JjOGM3MWYyMjQxZGRiZTMifQ"
+          "resource": "repo://CONTRIBUTING.md#L86-L98",
+          "version": "repo-lines-v1:sha256:e11e640f4250830a1a1494526864168b51240b4a91011f0e2fbcf16425c142b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZDQ5MWJmZDQxYjE0ZGQyNjY4MDc2YWU4ZTlmZTIyZjQwMWUwYjYxODA4ZWQzZWVmNDJiOWI0ZGQyZDE4MzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4OTI3ZmRkNGMxOTdiZmRlZmMwNDkyYzg1NGI5YjFiYjQ4YzdlYTA2YjM2M2FkNWM2Mjc5NDg5YTBjN2RmMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0NjM4MDEyODhjNDIwMTRkMzYwNzRhZmViMmJjZmFlOTg3NWI2ZmMzZDgyNzhjNTNlMTBhZDgyZGEwNGEzOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1NDg5OGYzOThmMGE4OTY0YmJjZGNlNzgyNjYxMDM2OGVkYjRiODUxM2VmOTYwOTFmNTI3ODdhMDliZmU0NDUifQ"
         },
         {
           "resource": "repo://mise.toml#L9-L16",
@@ -212,7 +212,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-23T15:39:14.161Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-24T17:20:22.910Z"
   }
 }

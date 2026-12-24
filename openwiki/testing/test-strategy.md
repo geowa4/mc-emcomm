@@ -4,13 +4,17 @@ title: Test Strategy and Support
 description: How the mc_emcomm test suite is organized and run, including the Ecto SQL sandbox, Mox storage mock, Swoosh test adapter, disabled config-gated processes, LiveView and PhoenixTest conventions, and the precommit and prepush quality gates.
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
-  - id: openwiki-source-8037e2358a2c4f9b2c722a11
-    resource: repo://AGENTS.md
+  - id: openwiki-source-164e2da859b5277df81c7d94
+    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-fa15ffc6f9454a0d3c49d23a
     resource: repo://config/test.exs
+  - id: openwiki-source-9d03ac9aea34d75e927ca1c9
+    resource: repo://credo/async_global_state.ex
+  - id: openwiki-source-b64d8f21cdd0d721a145c34a
+    resource: repo://credo/markup_assertion.ex
   - id: openwiki-source-33d5629953d63ec6ef5e131d
     resource: repo://lib/mc_emcomm/storage.ex
   - id: openwiki-source-b6d5454407dd485db72748bc
@@ -79,15 +83,17 @@ sources:
     resource: repo://test/support/fixtures/mc_emcomm_fixtures.ex
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
+  - id: openwiki-source-33d14ebf5ff23e2d6595cb42
+    resource: repo://test/support/race_case.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 
 # Test Strategy and Support
 
-The suite is plain ExUnit on Phoenix 1.8 and LiveView, run against a real PostGIS-enabled PostgreSQL. Every test case template, fixture module and mock lives in `test/support`, which is compiled only in `:test`. The spec for the whole approach is `SPEC.md` §18. Contributor commands are in `CONTRIBUTING.md` § Testing. MCP-specific testing is covered in [MCP Testing](mcp-testing.md). How CI runs the suite is covered in [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md). The pre-merge routine is in [Change Checklist](../workflows/change-checklist.md).
+The suite is plain ExUnit on Phoenix 1.8 and LiveView, run against a real PostGIS-enabled PostgreSQL. Every test case template, fixture module and mock lives in `test/support`, which is compiled only in `:test`. The few rules that are policy are in `SPEC.md` §18; the conventions are enforced by the checks in [Project Checks](project-checks.md). Contributor commands are in `CONTRIBUTING.md` § Testing. MCP-specific testing is covered in [MCP Testing](mcp-testing.md). How CI runs the suite is covered in [CI and Deploy Pipeline](../operations/ci-and-deploy-pipeline.md). The pre-merge routine is in [Change Checklist](../workflows/change-checklist.md).
 
 ## Stack and entrypoints
 
@@ -176,7 +182,7 @@ Error branches are covered with purpose-built stand-ins, not mocks:
 
 ## Async versus synchronous tests
 
-A test may be `async: true` only if it shares no mutable global state. `SPEC.md` §18 names the global state that forces synchronous tests, and each maps to concrete test files:
+A test may be `async: true` only if it shares no mutable global state. The Credo check `McEmcomm.Credo.AsyncGlobalState` (`MC0006`) refuses an `async: true` module that changes the application or OS environment, the working directory or global Mox. The global state in use, and the tests that touch it:
 
 | Global state | Synchronous tests |
 | --- | --- |
@@ -187,6 +193,7 @@ A test may be `async: true` only if it shares no mutable global state. `SPEC.md`
 | Working directory, Mix shell, git env | `test/mix/tasks/sync_test.exs` |
 | MCP rate-limit override (`:mcp` env) | `plugs/mcp_rate_limit_test.exs` |
 | OS environment variables | `test/config/runtime_config_test.exs` |
+| Committed rows on real connections (`McEmcomm.RaceCase`) | `test/mc_emcomm/state_race_test.exs` |
 
 Rules of thumb that follow from the code:
 
@@ -195,9 +202,15 @@ Rules of thumb that follow from the code:
 - `Mix.Tasks.Sync` tests use `@moduletag :tmp_dir`, build bare-origin plus clone git repos, isolate git config via `GIT_CONFIG_GLOBAL` and `GIT_CONFIG_NOSYSTEM`, unset `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_COMMON_DIR` and `GIT_PREFIX` (a git hook such as `pre-push` exports them, and inherited they would point every fixture command at the developer's own repository), restore all of these in `on_exit`, and swap in `Mix.Shell.Process`. They `cd` into the repo, which is why they cannot run concurrently.
 - Everything else, including most LiveView, context and plug tests, is `async: true`. Uniqueness helpers (`System.unique_integer`, `unique_aprs_keyword/0`) exist so that it can be.
 
+## Races between requests
+
+The sandbox gives a test one connection, on which nothing ever blocks, so it cannot show that two requests interleave safely. `McEmcomm.RaceCase` (`test/support/race_case.ex`) can: `race/3` runs one operation, starts a second in another process right after a chosen query of the first, and lets the first continue once the second has finished or is waiting on a lock. `state_race_test.exs` uses it for nets, positions, email addresses, TOTP codes and OAuth refresh. These tests commit and then empty the tables, so they are never `async`, and two test runs must not share a database.
+
+The sequential half, stale structs and pages left open, is in `test/mc_emcomm/state_invariants_test.exs` and `test/mc_emcomm_web/state_invariants_test.exs`, which use the normal case templates.
+
 ## Assertion style: element IDs and semantic selectors
 
-The project rule (`AGENTS.md`, `SPEC.md` §18) is that tests assert against element IDs and semantic selectors that templates deliberately expose, not against raw HTML strings. In practice:
+The project rule, enforced by `McEmcomm.Credo.MarkupAssertion` (`MC0005`), is that tests assert against element IDs and semantic selectors that templates deliberately expose, not against raw HTML strings. In practice:
 
 - LiveView tests drive the UI with `live/2`, then `form(lv, "#registration_form", ...)`, `element(lv, "#document-form")` and `has_element?(lv, "#nav-home")`. Authors add stable DOM IDs in templates for exactly this purpose.
 - Component tests render with `rendered_to_string/1`, parse with `LazyHTML.from_fragment/1`, and query with `LazyHTML.query/2` and `LazyHTML.attribute/2` (see `core_components_test.exs`). They never regex the markup.
@@ -205,7 +218,7 @@ The project rule (`AGENTS.md`, `SPEC.md` §18) is that tests assert against elem
 
 ### Authorization tests
 
-`test/mc_emcomm_web/live_session_auth_test.exs` is the model for gate tests: one test per `live_session` rule (SPEC §18 lists the required permissions coverage).
+`test/mc_emcomm_web/live_session_auth_test.exs` is the model for gate tests: one test per `live_session` rule (SPEC §18 requires a test for every tier gate). `route_policy_test.exs` checks the router as a whole, so a new route cannot miss its gate.
 
 - `:public` (`/about`) is reachable anonymously.
 - `:member` (`/app`, via `MemberAuth :require_member`): an anonymous visitor is redirected to `/users/log-in`. A logged-in user with no member profile, or a *pending* member, is redirected to `/`. An approved member and an admin without a member profile are allowed in.
@@ -237,7 +250,7 @@ Geography columns (member QTH points, operation locations, sighting points, net 
 - Test scaffolding compiled from `test/support`: the case templates, fixtures, `ResendHelpers`, `FailingBodyAdapter`, `MCPHelpers` and `StorageMock`.
 - The real S3 client `McEmcomm.Storage.S3` and the generated `McEmcomm.PostgrexTypes`.
 
-Note that `FailingMailAdapter` is not in this list. If you add a new support module, check whether it needs excluding. `mix prepush` is the full local mirror of CI (audits, formatting, `compile --warnings-as-errors`, `credo --strict`, sobelow, drift guards, `test --cover`, dialyzer in dev).
+Note that `FailingMailAdapter` is not in this list. If you add a new support module, check whether it needs excluding. `mix prepush` is the full local mirror of CI (audits, formatting, `compile --warnings-as-errors`, `credo --strict`, sobelow, the bridge check, `test --cover`, dialyzer in dev).
 
 ## Where tests live
 
@@ -257,7 +270,9 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Health, metrics, telemetry, release | `health/*`, `controllers/health_controller_test.exs`, `metrics_endpoint_test.exs`, `telemetry_test.exs`, `prom_ex_mcp_plugin_test.exs`, `release_test.exs` |
 | Security headers, SEO, caching | `plugs/content_security_policy_test.exs`, `cache_control_test.exs`, `seo_controller_test.exs`, `seo_metadata_test.exs`, `plugs/trace_context_test.exs` |
 | Components and layouts (accessibility) | `components/core_components_test.exs`, `components/layouts_test.exs` |
-| Dev tooling and repo lint | `test/mix/tasks/sync_test.exs`, `test/deploy_workflow_test.exs`, `test/deploy_scripts_test.exs` |
+| Dev tooling and repo lint | `test/mix/tasks/sync_test.exs`, `test/deploy_workflow_test.exs`, `test/deploy_scripts_test.exs`, `test/project/*`, `test/credo/project_checks_test.exs` |
+| Contracts (schema, routes, MCP tools, templates) | `test/mc_emcomm/schema_contract_test.exs`, `test/mc_emcomm_web/route_policy_test.exs`, `test/mc_emcomm/mcp/tool_catalog_test.exs`, `test/mc_emcomm_web/template_contract_test.exs` |
+| Stale state and races | `state_invariants_test.exs` (core and web), `state_race_test.exs` |
 | Production runtime config | `test/config/runtime_config_test.exs` |
 
 `deploy_workflow_test.exs` is a repository lint rather than a behaviour test. Stage deploys are manual, so it fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`; that is its only check. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
@@ -271,5 +286,6 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 3. Build data with the fixtures. Reach `approved` through a transition and give APRS keywords unique values.
 4. For storage, `import Mox`, `setup :verify_on_exit!`, and expect `McEmcomm.StorageMock` calls. Never call real S3.
 5. Add an element ID in the template and assert with `has_element?/2` or `element/2`. Keep or add the matching ARIA assertion.
-6. Exercise error paths with a failing adapter or fake server rather than skipping them, since the 90% gate counts them.
-7. Run the single test, then `mix precommit`. For changes that touch CI-only steps, run `mix prepush`.
+6. When the code decides from a row's state and then writes, add a `RaceCase` test, or at least one with a stale struct.
+7. Exercise error paths with a failing adapter or fake server rather than skipping them, since the 90% gate counts them.
+8. Run the single test, then `mix precommit`. For changes that touch CI-only steps, run `mix prepush`.

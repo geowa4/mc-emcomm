@@ -4,13 +4,13 @@ title: Security Hardening and Invariants
 description: Cross-cutting security rules of the Phoenix app - per-request nonce CSP, no-store caching, Secure/SameSite cookies, mass-assignment and event-param narrowing, auth and 2FA invariants, manual Svix webhook verification, secrets handling, and CI supply-chain audits (Sobelow, mix audit).
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-23T00:08:38.420Z
+  - by: openwiki/0.10.1
+    at: 2026-12-24T17:20:22.910Z
 sources:
+  - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
+    resource: repo://.credo.exs
   - id: openwiki-source-595f351b5cb319ba176d5a86
     resource: repo://.sobelow-conf
-  - id: openwiki-source-8037e2358a2c4f9b2c722a11
-    resource: repo://AGENTS.md
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
   - id: openwiki-source-c13bf2ea2bdf4091e10f3e07
@@ -19,8 +19,12 @@ sources:
     resource: repo://config/runtime.exs
   - id: openwiki-source-f317ee207e1653d2033c81a4
     resource: repo://CONTRIBUTING.md
+  - id: openwiki-source-2f8a875800aaff407efad163
+    resource: repo://credo/user_email_lookup.ex
   - id: openwiki-source-284e686492738056ea4790fc
     resource: repo://lib/mc_emcomm_web/client_ip.ex
+  - id: openwiki-source-c61de00df69b9aecaee7714e
+    resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
   - id: openwiki-source-dd8f2a5b6db98b770fc0a0b9
     resource: repo://lib/mc_emcomm_web/controllers/webhook_controller.ex
   - id: openwiki-source-35e7648cdfb7262dbe3eb892
@@ -31,6 +35,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/param_helpers.ex
   - id: openwiki-source-261217f2975e148683a53ed5
     resource: repo://lib/mc_emcomm_web/live/user_live/two_factor.ex
+  - id: openwiki-source-291e64a593dcc1d316bf823a
+    resource: repo://lib/mc_emcomm_web/member_auth.ex
   - id: openwiki-source-be986e8f8e2a129d00d57f1d
     resource: repo://lib/mc_emcomm_web/plugs/cache_raw_body.ex
   - id: openwiki-source-abcd2dbcc077255d582ffb87
@@ -51,6 +57,8 @@ sources:
     resource: repo://lib/mc_emcomm/sightings/sighting.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
   - id: openwiki-source-3b3c66e629dfe5ebc8b89db5
     resource: repo://test/config/runtime_config_test.exs
   - id: openwiki-source-fdcd98b7bf333b61a42c0e65
@@ -59,12 +67,14 @@ sources:
     resource: repo://test/mc_emcomm_web/client_ip_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+  - id: openwiki-source-95033c4389f7f9e1917b79de
+    resource: repo://test/project/dependencies_test.exs
+generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
 ---
 
 # Security Hardening and Invariants
 
-This page collects the security rules that cut across the web layer, accounts, webhooks, the MCP connector and CI. Most are enforced in a few small modules; the rest are conventions recorded in `AGENTS.md`, `CONTRIBUTING.md` and `SPEC.md` that reviewers and agents must not erode. See also [Membership and Accounts](membership-and-accounts.md), [Permissions and Tiers](permissions-and-tiers.md), [MCP Connector](../integrations/mcp-connector.md) and [Resend Email and Webhooks](../integrations/resend-email-and-webhooks.md).
+This page collects the security rules that cut across the web layer, accounts, webhooks, the MCP connector and CI. Most are enforced in a few small modules, and the conventions around them are Credo checks and contract tests (see [Project Checks](../testing/project-checks.md)). `SPEC.md` §24 holds the policy; `AGENTS.md` says that a request does not override a MUST in `SPEC.md`. See also [Membership and Accounts](membership-and-accounts.md), [Permissions and Tiers](permissions-and-tiers.md), [MCP Connector](../integrations/mcp-connector.md) and [Resend Email and Webhooks](../integrations/resend-email-and-webhooks.md).
 
 ## Browser pipeline: CSP, headers, caching
 
@@ -111,7 +121,7 @@ The only browser-session part of the OAuth server is the consent screen `/oauth/
 
 ### Mass assignment
 
-Fields set programmatically (for example `user_id`) must **not** be listed in `cast/3`; set them explicitly when building the struct (`AGENTS.md`). The sighting schema is the worked example: `user_id` is set on the struct by `Sightings.record_visit/2` and never cast, `Sightings.submit/3` keeps only `note` and `claimed_responsibility` from the submitted params before adding the ids it resolved itself, and `verified` is never cast. Nothing in the application writes `verified`, on sightings or on member courses and certifications (`lib/mc_emcomm/sightings/sighting.ex`, `lib/mc_emcomm/sightings.ex`).
+Fields set programmatically (for example `user_id`) must **not** be listed in `cast/3`; set them explicitly when building the struct. The Credo check `McEmcomm.Credo.CastProgrammaticField` (`MC0003`) refuses a `belongs_to` key or a privilege or credential column in `cast/3`; the older schemas that still do it are listed in `.credo.exs`, and that list only shrinks. The sighting schema is the worked example: `user_id` is set on the struct by `Sightings.record_visit/2` and never cast, `Sightings.submit/3` keeps only `note` and `claimed_responsibility` from the submitted params before adding the `member_id` it resolved itself, the operation link is set by `Sighting.match_changeset/3` with `change/2`, and `verified` is never cast. Nothing in the application writes `verified`, on sightings or on member courses and certifications (`lib/mc_emcomm/sightings/sighting.ex`, `lib/mc_emcomm/sightings.ex`).
 
 ### LiveView event params
 
@@ -124,16 +134,17 @@ Admin member/operation/position pages, the directory pagination, the operation p
 
 ## Authentication invariants
 
-`AGENTS.md` states these as rules not to weaken:
+These are the rules not to weaken (`SPEC.md` §24, §27 and §29):
 
 - Magic-link and password login are both first-class; **login is required at confirmation** as a pre-stuffing defense.
-- Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use. Login-challenge codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation (`UserLive.TwoFactor`, via `Accounts.enable_totp/3`). The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Operator reset is `McEmcomm.Release.disable_totp/1`.
-- Multiple emails: look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: …)`. When claiming an address another account holds, that account is merged (`McEmcomm.AccountMerge`). Do not weaken: the emailed link works only from the session of the requesting account; the add-email form answers identically whether or not the address is taken; and an account with 2FA enabled is never absorbed.
-- Authorization: members-only resources are hidden from anonymous visitors, and MCP tools re-check `McEmcomm.Accounts.Scope` on every call (see [Permissions and Tiers](permissions-and-tiers.md)).
+- Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use, and a TOTP code is spent once even by two simultaneous logins (the user's row is locked). Login-challenge codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation (`UserLive.TwoFactor`, via `Accounts.enable_totp/3`). The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Operator reset is `McEmcomm.Release.disable_totp/1`.
+- Multiple emails: look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: …)`, which the Credo check `McEmcomm.Credo.UserEmailLookup` (`MC0002`) refuses. When claiming an address another account holds, that account is merged (`McEmcomm.AccountMerge`). Do not weaken: the emailed link works only from the session of the requesting account; the add-email form answers identically whether or not the address is taken; and an account with 2FA enabled is never absorbed.
+- One address, one account: whoever stores an address takes a lock on it and checks the other table first (`Accounts.EmailClaim`).
+- Authorization: a member or admin page that is already open is checked again before every event (`MemberAuth`), members-only resources are hidden from anonymous visitors, and MCP tools re-check `McEmcomm.Accounts.Scope` on every call (see [Permissions and Tiers](permissions-and-tiers.md)).
 
 ## MCP and OAuth secrets
 
-The MCP server and OAuth 2.1 server are hand-rolled; do not add an MCP/OAuth framework, and new dependencies must be MIT, Apache-2.0 or BSD. Never log or return a token, authorization code, client secret or PKCE verifier; these are stored SHA-256-hashed only. The server speaks only MCP revision 2026-07-28 (stateless; no legacy fallback). See [MCP Connector](../integrations/mcp-connector.md).
+The MCP server and OAuth 2.1 server are hand-rolled; do not add an MCP/OAuth framework (`test/project/dependencies_test.exs` refuses the known ones). Never log or return a token, authorization code, client secret or PKCE verifier; these are stored SHA-256-hashed only. The raw session token (`users_tokens.token`) and a sighting's `session_token` are stored as they are and are `redact: true`, so `inspect` and crash reports do not print them; `schema_contract_test.exs` fails for a credential field that is not redacted. The server speaks only MCP revision 2026-07-28 (stateless; no legacy fallback). See [MCP Connector](../integrations/mcp-connector.md).
 
 ## Manual webhook signature verification
 
@@ -186,16 +197,19 @@ Never commit secrets. Production secrets are read from environment variables in 
 - The ignore list is kept in `.sobelow-conf` rather than `@sobelow_skip` attributes because unused module attributes are compiler warnings and CI compiles with `--warnings-as-errors`. Revisit the entries when the app gains a new `raw/1`, a route outside `:protect_from_forgery`, a secret in configuration, or another interpolated atom.
 - Both audits and Sobelow run in CI and in `mix prepush`, not in the `mix precommit` subset.
 
-## Do-not-weaken checklist (from `AGENTS.md`)
+## Do-not-weaken checklist
+
+Where a check exists it is named; the rest is `SPEC.md` policy.
 
 1. Never commit secrets; configuration comes from env vars via `config/runtime.exs`.
 2. Keep login required at magic-link confirmation (pre-stuffing defense).
-3. Keep webhook signature verification manual; do not add `svix`.
-4. Never put programmatically set fields (e.g. `user_id`) in `cast/3`.
+3. Keep webhook signature verification manual; do not add `svix` (`dependencies_test.exs`).
+4. Never put programmatically set fields (e.g. `user_id`) in `cast/3` (`MC0003`).
 5. Verify TOTP codes and mint 2FA sessions only in `UserSessionController.verify_two_factor/2`; keep recovery codes hashed and single-use; keep `:pending_two_factor` free of secrets.
-6. Look users up via `Accounts.get_user_by_email/1`; keep the email-claim link session-bound, the add-email response enumeration-safe, and never absorb a 2FA-enabled account.
-7. Do not add an MCP/OAuth framework or a legacy MCP fallback; never log or return tokens, codes, client secrets or PKCE verifiers (stored SHA-256-hashed only); tools re-check `Accounts.Scope` and do not duplicate authorization.
-8. Keep `/mcp`, `/oauth/{token,register,revoke}` and `.well-known` in `:mcp_api` (sessionless); only the consent screen uses `:browser`.
-9. Dependencies must be MIT, Apache-2.0 or BSD.
+6. Look users up via `Accounts.get_user_by_email/1` (`MC0002`); keep the email-claim link session-bound, the add-email response enumeration-safe, and never absorb a 2FA-enabled account.
+7. Do not add an MCP/OAuth framework or a legacy MCP fallback; never log or return tokens, codes, client secrets or PKCE verifiers (stored SHA-256-hashed only); tools re-check `Accounts.Scope` and do not query the database themselves (`MC0001`). Never add a setting that turns the connector off.
+8. Keep `/mcp`, `/oauth/{token,register,revoke}` and `.well-known` in `:mcp_api` (sessionless); only the consent screen uses `:browser` (`route_policy_test.exs`).
+9. Dependencies must be MIT, Apache-2.0, BSD, ISC or GPL-3.0 compatible GPL, and never AGPL (`dependencies_test.exs`). The project itself is GPL-3.0.
+10. Inline scripts in templates carry the CSP nonce or are colocated hooks (`McEmcomm.Credo.InlineScript`, `MC0007`).
 
-Beyond `AGENTS.md`, the code and tests also fix these invariants: no `'unsafe-inline'` in `script-src`, `no-store` on every browser response, and LiveDashboard behind admin authentication.
+The code and tests also fix these invariants: no `'unsafe-inline'` in `script-src`, `no-store` on every browser response, and LiveDashboard behind admin authentication.
