@@ -134,4 +134,21 @@ defmodule McEmcomm.OAuth.TokensTest do
       assert :ok = Tokens.revoke("nope", "c1")
     end
   end
+
+  describe "revoke_user/1" do
+    test "takes a refreshed pair with it and counts only live families", %{
+      issued: issued,
+      user: user
+    } do
+      {:ok, next} = Tokens.refresh(issued.refresh_token, "c1")
+
+      assert Tokens.revoke_user(user) == 1
+
+      assert Tokens.verify_access(next.access_token, OAuth.resource_url()) ==
+               {:error, :invalid_token}
+
+      assert Tokens.refresh(next.refresh_token, "c1") == {:error, :invalid_grant}
+      assert Tokens.revoke_user(user) == 0
+    end
+  end
 end

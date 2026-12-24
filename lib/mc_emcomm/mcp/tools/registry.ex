@@ -1,7 +1,7 @@
 defmodule McEmcomm.MCP.Tools.Registry do
   @moduledoc """
   The ordered catalog of MCP tools and the `tools/call` pipeline: look the
-  tool up, check the caller's live role, check the token's scope, validate
+  tool up, check the token's scope, check the caller's live role, validate
   the arguments against `inputSchema`, run the tool as the authenticated
   user, and validate `structuredContent` against `outputSchema`.
 

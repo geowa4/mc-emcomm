@@ -204,6 +204,27 @@ defmodule McEmcomm.OAuth.Tokens do
     :ok
   end
 
+  @doc """
+  Revokes every live token `user` holds, whichever client it was issued to.
+  Goes family by family, so a pair being issued meanwhile by a refresh is
+  revoked too. Returns the number of families, one per connected client.
+  """
+  @spec revoke_user(User.t()) :: non_neg_integer()
+  def revoke_user(%User{id: user_id}) do
+    now = DateTime.utc_now(:second)
+
+    families =
+      Repo.all(
+        from t in Token,
+          where: t.user_id == ^user_id and is_nil(t.revoked_at) and t.expires_at > ^now,
+          distinct: true,
+          select: t.family_id
+      )
+
+    Enum.each(families, &revoke_family/1)
+    length(families)
+  end
+
   @doc "Deletes tokens that expired more than a day ago."
   @spec purge_expired() :: non_neg_integer()
   def purge_expired do
