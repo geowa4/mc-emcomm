@@ -106,6 +106,10 @@ installed separately; pin it to the same version, for example
 - Run one test: `mix test test/mc_emcomm_web/controllers/webhook_controller_test.exs:42`
 - Re-run only failures: `mix test --failed`
 - Coverage report: `mix test --cover` (CI enforces the threshold set in `mix.exs`)
+- A race between two requests needs two real connections, which the sandbox does
+  not give a test: use `McEmcomm.RaceCase` (`test/support/race_case.ex`). Its
+  tests commit and then empty the tables, so they are never `async`, and two
+  suites must not share a database.
 - Stack: ExUnit, Ecto SQL Sandbox, Mox, StreamData, `Phoenix.LiveViewTest`,
   PhoenixTest. External HTTP dependencies are stubbed behind behaviours with
   Mox mocks (defined in `test/support/mocks.ex`). MCP requests are built with

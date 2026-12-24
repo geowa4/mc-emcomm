@@ -104,6 +104,9 @@ defmodule McEmcommWeb.NetLive.Console do
 
           {:error, %Ecto.Changeset{} = changeset} ->
             {:noreply, assign(socket, start_form: to_form(changeset))}
+
+          {:error, :not_approved} ->
+            {:noreply, put_flash(socket, :error, "Only approved members may start a net.")}
         end
 
       _ ->

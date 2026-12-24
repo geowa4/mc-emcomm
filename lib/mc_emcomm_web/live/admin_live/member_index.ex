@@ -169,7 +169,7 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
             Deactivate<span class="sr-only">{m.name}</span>
           </button>
           <button
-            :if={m.status == :inactive}
+            :if={m.status == :inactive and is_nil(m.user.deactivated_at)}
             type="button"
             class="link link-hover"
             phx-click="approve"
@@ -263,9 +263,7 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
   end
 
   def handle_event("approve", %{"id" => id}, socket) do
-    member = Members.get_member!(id)
-    to_status = if member.status == :inactive, do: :approved, else: :approved
-    transition(socket, member, to_status, nil)
+    transition(socket, Members.get_member!(id), :approved, nil)
   end
 
   def handle_event("reopen", %{"id" => id}, socket) do
@@ -338,7 +336,9 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
         {:noreply, load_members(socket)}
 
       {:error, :illegal_transition} ->
-        {:noreply, put_flash(socket, :error, "That status change isn't allowed.")}
+        # Most likely the list is out of date: somebody else got there first.
+        {:noreply,
+         socket |> put_flash(:error, "That status change isn't allowed.") |> load_members()}
 
       {:error, changeset} ->
         {:noreply, put_flash(socket, :error, "Error: #{inspect(changeset.errors)}")}

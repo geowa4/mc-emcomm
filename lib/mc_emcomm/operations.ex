@@ -453,8 +453,23 @@ defmodule McEmcomm.Operations do
     OperationAttendance.changeset(attendance, attrs)
   end
 
-  @doc "Records attendance if one doesn't already exist for this operation/member pair."
+  @doc """
+  Records attendance if one doesn't already exist for this operation/member
+  pair. Refuses with `{:error, :not_started}` before the operation's window
+  opens; it stays open afterwards, for whoever records theirs late.
+  """
+  @spec record_attendance(integer(), integer(), atom(), keyword()) ::
+          {:ok, OperationAttendance.t()} | {:error, Ecto.Changeset.t() | :not_started}
   def record_attendance(operation_id, member_id, source, opts \\ []) do
+    upcoming =
+      from o in Operation, where: o.id == ^operation_id and o.starts_at > ^DateTime.utc_now()
+
+    if Repo.exists?(upcoming),
+      do: {:error, :not_started},
+      else: insert_attendance(operation_id, member_id, source, opts)
+  end
+
+  defp insert_attendance(operation_id, member_id, source, opts) do
     attrs = %{
       operation_id: operation_id,
       member_id: member_id,
@@ -512,7 +527,11 @@ defmodule McEmcomm.Operations do
   """
   @spec rsvp(Operation.t(), pos_integer(), map()) ::
           {:ok, OperationRsvp.t()} | {:error, Ecto.Changeset.t() | :operation_ended}
-  def rsvp(%Operation{} = operation, member_id, attrs) do
+  def rsvp(%Operation{id: id}, member_id, attrs) do
+    # The row, not the struct: the window may have changed since the page
+    # holding the struct was opened.
+    operation = Repo.get!(Operation, id)
+
     if ended?(operation) do
       {:error, :operation_ended}
     else
@@ -526,6 +545,12 @@ defmodule McEmcomm.Operations do
         returning: true
       )
     end
+  end
+
+  @doc "Whether the operation's window has opened, and maybe closed since (defaults to now)."
+  @spec started?(Operation.t(), DateTime.t()) :: boolean()
+  def started?(%Operation{starts_at: starts_at}, at \\ DateTime.utc_now()) do
+    not DateTime.after?(starts_at, at)
   end
 
   @doc "Whether the operation's window has closed (defaults to now)."

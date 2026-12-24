@@ -19,6 +19,7 @@ defmodule McEmcomm.Accounts.Scope do
   alias McEmcomm.Accounts.User
   alias McEmcomm.Members
   alias McEmcomm.Members.Member
+  alias McEmcomm.Repo
 
   defstruct user: nil, member: nil, position_admin: false
 
@@ -43,6 +44,21 @@ defmodule McEmcomm.Accounts.Scope do
   end
 
   def for_user(nil), do: nil
+
+  @doc """
+  Reads the scope's user, member profile, and positions again. A LiveView
+  keeps the scope it mounted with for as long as the page stays open, while
+  the account may be deactivated or demoted meanwhile. Nil when the account
+  is gone or was merged into another.
+  """
+  @spec refresh(t()) :: t() | nil
+  def refresh(%__MODULE__{user: %User{id: id, authenticated_at: authenticated_at}}) do
+    case Repo.get(User, id) do
+      # `authenticated_at` is virtual: it belongs to the session, not the row.
+      %User{deactivated_at: nil} = user -> for_user(%{user | authenticated_at: authenticated_at})
+      _gone -> nil
+    end
+  end
 
   # Leaving approved status vacates a member's positions, so a non-approved
   # holder shouldn't exist; the approved gate here is defense in depth.

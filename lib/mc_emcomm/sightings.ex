@@ -49,10 +49,34 @@ defmodule McEmcomm.Sightings do
     |> Repo.update()
   end
 
-  def record_geolocation(%Sighting{} = sighting, attrs) do
-    sighting
-    |> Sighting.geolocation_changeset(attrs)
-    |> Repo.update()
+  @doc """
+  Stores the browser's one answer to the Geolocation prompt: a point, or that
+  it was denied. A later answer changes nothing.
+
+  The answer can take several seconds and the form does not wait for it, so a
+  location that arrives after the submission is matched to an operation here,
+  as of the time the form was submitted.
+  """
+  @spec record_geolocation(Sighting.t(), map()) ::
+          {:ok, Sighting.t()} | {:error, Ecto.Changeset.t()}
+  def record_geolocation(%Sighting{id: id}, attrs) do
+    update_locked(id, fn
+      %Sighting{point: nil, geo_denied: false, scrubbed_at: nil} = sighting ->
+        with {:ok, sighting} <-
+               sighting |> Sighting.geolocation_changeset(attrs) |> Repo.update(),
+             do: match_operation(sighting)
+
+      answered ->
+        {:ok, answered}
+    end)
+  end
+
+  # The location and the form arrive independently and each depends on
+  # whether the other is already there, so both read the row under a lock.
+  defp update_locked(id, fun) do
+    Repo.transact(fn ->
+      fun.(Repo.one!(from s in Sighting, where: s.id == ^id, lock: "FOR UPDATE"))
+    end)
   end
 
   ## Update point 2 — form submit
@@ -65,7 +89,8 @@ defmodule McEmcomm.Sightings do
   (`current_member`, nil when the account has none), geofence-matches an
   active operation location when the sighting captured a point, and — for an
   approved member matched to a location — records `operation_attendance`
-  with `source: :asset_checkin` carrying the `sighting_id`.
+  with `source: :asset_checkin` carrying the `sighting_id`. A sighting is
+  submitted once: submitting it again returns it as it is.
 
   The form names nobody: the submitter is the logged-in account, so no
   client-supplied value can credit another member with the sighting or the
@@ -73,11 +98,8 @@ defmodule McEmcomm.Sightings do
   """
   @spec submit(Sighting.t(), map(), keyword()) ::
           {:ok, Sighting.t()} | {:error, Ecto.Changeset.t()}
-  def submit(%Sighting{} = sighting, attrs, opts \\ []) do
-    matched_member = opts[:current_member]
-    now = DateTime.utc_now()
-
-    {operation_id, operation_location_id} = geofence_match(sighting, now)
+  def submit(%Sighting{id: id}, attrs, opts \\ []) do
+    member = opts[:current_member]
 
     submit_attrs =
       attrs
@@ -87,42 +109,51 @@ defmodule McEmcomm.Sightings do
       # everything else on the sighting is resolved here or is admin-only.
       |> Map.take(@submitter_fields)
       |> Map.merge(%{
-        "submitted_at" => now,
-        "member_id" => matched_member && matched_member.id,
-        "operation_id" => operation_id,
-        "operation_location_id" => operation_location_id
+        "submitted_at" => DateTime.utc_now(),
+        "member_id" => member && member.id
       })
 
-    sighting
-    |> Sighting.submit_changeset(submit_attrs)
-    |> Repo.update()
-    |> maybe_record_attendance(matched_member, operation_id)
+    update_locked(id, fn
+      %Sighting{submitted_at: nil} = sighting ->
+        with {:ok, sighting} <-
+               sighting |> Sighting.submit_changeset(submit_attrs) |> Repo.update(),
+             do: match_operation(sighting)
+
+      submitted ->
+        {:ok, submitted}
+    end)
   end
 
-  defp geofence_match(%Sighting{point: %Geo.Point{}} = sighting, at) do
+  # Links a sighting that is both submitted and located to the operation
+  # around it, and credits the submitter with attending.
+  defp match_operation(%Sighting{point: %Geo.Point{}, submitted_at: %DateTime{} = at} = sighting) do
     case Operations.match_location(sighting.point, at) do
-      {location, operation} -> {operation.id, location.id}
-      nil -> {nil, nil}
+      {location, operation} ->
+        sighting
+        |> Sighting.match_changeset(operation.id, location.id)
+        |> Repo.update()
+        |> record_attendance()
+
+      nil ->
+        {:ok, sighting}
     end
   end
 
-  defp geofence_match(_sighting, _at), do: {nil, nil}
+  defp match_operation(%Sighting{} = sighting), do: {:ok, sighting}
 
-  defp maybe_record_attendance(
-         {:ok, sighting},
-         %Members.Member{status: :approved} = member,
-         operation_id
-       )
-       when not is_nil(operation_id) do
-    Operations.record_attendance(operation_id, member.id, :asset_checkin,
-      sighting_id: sighting.id,
-      recorded_at: sighting.submitted_at
-    )
+  defp record_attendance({:ok, %Sighting{member_id: member_id} = sighting})
+       when not is_nil(member_id) do
+    if Members.get_member!(member_id).status == :approved do
+      Operations.record_attendance(sighting.operation_id, member_id, :asset_checkin,
+        sighting_id: sighting.id,
+        recorded_at: sighting.submitted_at
+      )
+    end
 
     {:ok, sighting}
   end
 
-  defp maybe_record_attendance(result, _member, _operation_id), do: result
+  defp record_attendance(result), do: result
 
   ## Reads
 

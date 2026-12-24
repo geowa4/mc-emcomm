@@ -10,6 +10,8 @@ defmodule McEmcomm.Accounts.UserEmail do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias McEmcomm.Accounts.EmailClaim
+
   @type t :: %__MODULE__{}
 
   schema "users_emails" do
@@ -24,9 +26,10 @@ defmodule McEmcomm.Accounts.UserEmail do
   struct by the caller, never cast.
 
   Only the shape is validated here. An address that belongs to somebody else
-  is deliberately not an error: claiming it starts an account merge, and the
-  form must answer the same way either way so it cannot be used to find out
-  which addresses have accounts.
+  is deliberately not an error here: claiming it starts an account merge, and
+  the form must answer the same way either way so it cannot be used to find
+  out which addresses have accounts. Only the insert itself refuses one that
+  another account holds by then (`McEmcomm.Accounts.EmailClaim`).
   """
   def changeset(user_email, attrs) do
     user_email
@@ -38,6 +41,7 @@ defmodule McEmcomm.Accounts.UserEmail do
     )
     |> validate_length(:email, max: 160)
     |> unique_constraint(:email)
+    |> EmailClaim.claim_email()
     |> foreign_key_constraint(:user_id)
   end
 end

@@ -3,6 +3,8 @@ defmodule McEmcomm.Accounts.User do
   import Ecto.Changeset
   import Ecto.Query, only: [from: 2]
 
+  alias McEmcomm.Accounts.EmailClaim
+
   @type t :: %__MODULE__{}
 
   schema "users" do
@@ -56,6 +58,7 @@ defmodule McEmcomm.Accounts.User do
       |> unique_constraint(:email)
       |> validate_not_additional_email()
       |> validate_email_changed()
+      |> EmailClaim.claim_email()
     else
       changeset
     end
@@ -181,6 +184,7 @@ defmodule McEmcomm.Accounts.User do
     user
     |> change(email: email)
     |> unique_constraint(:email)
+    |> EmailClaim.claim_email()
   end
 
   @doc """

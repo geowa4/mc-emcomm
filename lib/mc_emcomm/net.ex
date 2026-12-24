@@ -2,6 +2,12 @@ defmodule McEmcomm.Net do
   @moduledoc """
   The live net logger: sessions and check-ins, broadcast over Phoenix PubSub
   to a live map and roster.
+
+  Whether a net is on the air, who is on it, and which tactical call signs
+  are taken decide what may change next, so every such change is made while
+  holding a lock on the net's row (`on_air/2`) and works from that row rather
+  than from the caller's struct, which may predate it. Broadcasts go out after
+  the transaction, when the viewers they reach can read the change.
   """
 
   import Ecto.Query, warn: false
@@ -110,6 +116,7 @@ defmodule McEmcomm.Net do
   operation that is in progress. A session without a name is named after its start date. The
   operator calling the net is on frequency from the start, so they are logged
   as its first check-in and become the initial net control operator.
+  `{:error, :not_approved}` when the member no longer is.
   """
   def start_session(%Member{status: :approved} = member, attrs) do
     started_at = DateTime.utc_now()
@@ -119,12 +126,13 @@ defmodule McEmcomm.Net do
       |> Map.merge(%{"started_by_member_id" => member.id, "started_at" => started_at})
       |> put_default_name(started_at)
 
-    %NetSession{}
-    |> NetSession.changeset(attrs)
-    |> validate_operation_in_progress()
-    |> Ecto.Changeset.put_change(:net_control_member_id, member.id)
-    |> Repo.insert()
-    |> case do
+    changeset =
+      %NetSession{}
+      |> NetSession.changeset(attrs)
+      |> validate_operation_in_progress()
+      |> Ecto.Changeset.put_change(:net_control_member_id, member.id)
+
+    case as_approved(member, fn -> Repo.insert(changeset) end) do
       {:ok, session} = result ->
         check_in_net_control(session, member)
         broadcast_nets_changed(:session_started)
@@ -157,32 +165,14 @@ defmodule McEmcomm.Net do
   so no check-in outlives its net.
   """
   def end_session(%NetSession{} = session) do
-    with :ok <- ensure_on_air(session), do: do_end_session(session)
-  end
-
-  # Reads the row, not the struct: a caller may hold a session loaded before
-  # the net ended.
-  defp ensure_on_air(%NetSession{id: id}) do
-    if Repo.exists?(from n in NetSession, where: n.id == ^id and is_nil(n.ended_at)),
-      do: :ok,
-      else: {:error, :ended}
-  end
-
-  defp do_end_session(session) do
-    changeset = NetSession.end_changeset(session)
-
     result =
-      Repo.transaction(fn ->
-        case Repo.update(changeset) do
-          {:ok, ended} ->
-            NetCheckin
-            |> where([c], c.net_session_id == ^ended.id and is_nil(c.ended_at))
-            |> Repo.update_all(set: [ended_at: ended.ended_at])
+      on_air(session, fn _net ->
+        with {:ok, ended} <- session |> NetSession.end_changeset() |> Repo.update() do
+          NetCheckin
+          |> where([c], c.net_session_id == ^ended.id and is_nil(c.ended_at))
+          |> Repo.update_all(set: [ended_at: ended.ended_at])
 
-            ended
-
-          {:error, error_changeset} ->
-            Repo.rollback(error_changeset)
+          {:ok, ended}
         end
       end)
 
@@ -191,6 +181,33 @@ defmodule McEmcomm.Net do
       broadcast_nets_changed(:session_ended)
       {:ok, ended}
     end
+  end
+
+  # Runs `fun` with the net's current row, locked, or answers that the net
+  # has ended. Nothing else changes the net or its roster until `fun` is done.
+  defp on_air(%NetSession{id: id}, fun) do
+    Repo.transact(fn ->
+      case lock_net(id) do
+        %NetSession{ended_at: nil} = net -> fun.(net)
+        _ended_or_gone -> {:error, :ended}
+      end
+    end)
+  end
+
+  defp lock_net(id) do
+    Repo.one(from n in NetSession, where: n.id == ^id, lock: "FOR UPDATE")
+  end
+
+  # Runs `fun` unless the member has stopped being approved, and keeps them
+  # approved until it is done. Taken before the net's lock, in the order
+  # `Members.transition_status/4` takes the two.
+  defp as_approved(%Member{id: id}, fun) do
+    Repo.transact(fn ->
+      approved =
+        from m in Member, where: m.id == ^id and m.status == :approved, lock: "FOR SHARE"
+
+      if Repo.one(approved), do: fun.(), else: {:error, :not_approved}
+    end)
   end
 
   def rename_session(%NetSession{} = session, name) do
@@ -209,13 +226,8 @@ defmodule McEmcomm.Net do
 
   @doc "Changes the word stations beacon to check in; must be unique among active nets."
   def update_aprs_keyword(%NetSession{} = session, keyword) do
-    with :ok <- ensure_on_air(session), do: do_update_aprs_keyword(session, keyword)
-  end
-
-  defp do_update_aprs_keyword(session, keyword) do
     session
-    |> NetSession.aprs_keyword_changeset(keyword)
-    |> Repo.update()
+    |> on_air(fn net -> net |> NetSession.aprs_keyword_changeset(keyword) |> Repo.update() end)
     |> broadcast_session_updated()
     |> notify_nets_changed(:keyword)
   end
@@ -247,57 +259,49 @@ defmodule McEmcomm.Net do
   def check_in(%NetSession{} = session, attrs) do
     attrs = Map.new(attrs, fn {k, v} -> {to_string(k), v} end)
 
-    case ensure_on_air(session) do
-      :ok -> do_check_in(session, attrs)
-      error -> recorded_checkin(session, attrs["idempotency_key"]) || error
+    result =
+      Repo.transact(fn ->
+        net = lock_net(session.id)
+
+        case recorded_checkin(session, attrs["idempotency_key"]) do
+          nil -> add_checkin(net, attrs)
+          checkin -> {:ok, {:recorded, checkin}}
+        end
+      end)
+
+    with {:ok, {outcome, checkin}} <- result do
+      checkin = Repo.preload(checkin, :member)
+      if outcome == :added, do: broadcast(session.id, {:checkin_added, checkin})
+      {:ok, checkin}
     end
   end
 
-  defp do_check_in(session, attrs) do
-    call_sign = attrs["call_sign"] || attrs[:call_sign]
+  defp add_checkin(%NetSession{ended_at: nil} = net, attrs) do
+    call_sign = attrs["call_sign"]
     matched_member = match_member(call_sign)
 
     tactical =
       TacticalCallSign.normalize(attrs["tactical_call_sign"]) ||
-        inherited_tactical_call_sign(session, call_sign, matched_member)
+        inherited_tactical_call_sign(net, call_sign, matched_member)
 
     attrs =
       attrs
-      |> Map.put("net_session_id", session.id)
+      |> Map.put("net_session_id", net.id)
       |> Map.put("member_id", matched_member && matched_member.id)
       |> Map.put("tactical_call_sign", tactical)
       |> Map.put("recorded_at", DateTime.utc_now())
-      |> Map.merge(resolve_location(attrs["location_ref"], matched_member, session))
+      |> Map.merge(resolve_location(attrs["location_ref"], matched_member, net))
 
-    %NetCheckin{}
-    |> NetCheckin.changeset(attrs)
-    |> validate_tactical_call_sign_free()
-    |> Repo.insert()
-    |> case do
-      {:ok, checkin} ->
-        checkin = Repo.preload(checkin, :member)
-        broadcast(session.id, {:checkin_added, checkin})
-        {:ok, checkin}
+    changeset =
+      %NetCheckin{} |> NetCheckin.changeset(attrs) |> validate_tactical_call_sign_free()
 
-      {:error, changeset} = error ->
-        replayed_checkin(session, attrs["idempotency_key"], changeset) || error
-    end
+    with {:ok, checkin} <- Repo.insert(changeset), do: {:ok, {:added, checkin}}
   end
 
-  # The unique index tripped: this key was already recorded on this net, so
-  # answer with the existing row rather than an error.
-  defp replayed_checkin(session, key, changeset) when is_binary(key) and key != "" do
-    if Keyword.has_key?(changeset.errors, :idempotency_key),
-      do: recorded_checkin(session, key)
-  end
-
-  defp replayed_checkin(_session, _key, _changeset), do: nil
+  defp add_checkin(_ended_or_gone, _attrs), do: {:error, :ended}
 
   defp recorded_checkin(session, key) when is_binary(key) and key != "" do
-    case Repo.get_by(NetCheckin, net_session_id: session.id, idempotency_key: key) do
-      nil -> nil
-      checkin -> {:ok, Repo.preload(checkin, :member)}
-    end
+    Repo.get_by(NetCheckin, net_session_id: session.id, idempotency_key: key)
   end
 
   defp recorded_checkin(_session, _key), do: nil
@@ -310,24 +314,34 @@ defmodule McEmcomm.Net do
   station on the air goes by is refused.
   """
   def update_checkin(%NetSession{} = session, %NetCheckin{} = checkin, attrs) do
-    changeset = NetCheckin.update_changeset(checkin, attrs)
+    result =
+      Repo.transact(fn ->
+        # Corrections are allowed once the net has ended, so this only waits
+        # its turn, for the tactical call sign to be checked and then written.
+        net = lock_net(session.id)
 
-    changeset =
-      case Ecto.Changeset.fetch_change(changeset, :call_sign) do
-        {:ok, call_sign} ->
-          matched_member = match_member(call_sign)
-          Ecto.Changeset.put_change(changeset, :member_id, matched_member && matched_member.id)
+        checkin
+        |> NetCheckin.update_changeset(attrs)
+        |> rematch_member()
+        |> validate_tactical_call_sign_free()
+        |> apply_location_ref(attrs["location_ref"], net)
+        |> Repo.update()
+      end)
 
-        :error ->
-          changeset
-      end
-
-    changeset
-    |> validate_tactical_call_sign_free()
-    |> apply_location_ref(attrs["location_ref"], session)
-    |> Repo.update()
+    result
     |> broadcast_checkin_change()
     |> notify_nets_changed(:checkin)
+  end
+
+  defp rematch_member(changeset) do
+    case Ecto.Changeset.fetch_change(changeset, :call_sign) do
+      {:ok, call_sign} ->
+        matched_member = match_member(call_sign)
+        Ecto.Changeset.put_change(changeset, :member_id, matched_member && matched_member.id)
+
+      :error ->
+        changeset
+    end
   end
 
   @doc """
@@ -431,21 +445,45 @@ defmodule McEmcomm.Net do
 
   @doc """
   Logs the operator leaving the net; the check-in keeps its start and end
-  times. If the operator was net control, the role becomes vacant.
+  times. If the operator was net control, the role becomes vacant. A
+  check-in that is already closed, by the net ending or by somebody else, is
+  returned with the end it has.
   """
-  def check_out(%NetCheckin{ended_at: nil} = checkin, ended_at \\ DateTime.utc_now()) do
-    checkin
-    |> NetCheckin.end_changeset(ended_at)
-    |> Repo.update()
-    |> case do
-      {:ok, checkin} ->
-        maybe_vacate_net_control(checkin)
-        broadcast_checkin_change({:ok, checkin})
+  def check_out(%NetCheckin{} = checkin, ended_at \\ DateTime.utc_now()) do
+    result =
+      Repo.transact(fn ->
+        net = lock_net(checkin.net_session_id)
+
+        case Repo.get!(NetCheckin, checkin.id) do
+          %NetCheckin{ended_at: nil} = open -> leave(net, open, ended_at)
+          closed -> {:ok, {:closed, closed}}
+        end
+      end)
+
+    case result do
+      {:ok, {:closed, checkin}} ->
+        {:ok, Repo.preload(checkin, :member)}
+
+      {:ok, {:left, checkin, vacated}} ->
+        broadcast_updated(vacated)
+        {:ok, checkin} |> broadcast_checkin_change() |> notify_nets_changed(:checkin)
 
       error ->
         error
     end
-    |> notify_nets_changed(:checkin)
+  end
+
+  # Returns the nets whose control this vacated, to announce after the commit.
+  defp leave(net, checkin, ended_at) do
+    with {:ok, checkin} <- checkin |> NetCheckin.end_changeset(ended_at) |> Repo.update() do
+      if checkin.member_id && is_nil(net.ended_at) &&
+           net.net_control_member_id == checkin.member_id do
+        {:ok, _net} = net |> NetSession.net_control_changeset(nil) |> Repo.update()
+        {:ok, {:left, checkin, [net.id]}}
+      else
+        {:ok, {:left, checkin, []}}
+      end
+    end
   end
 
   ## Nearest stations (§32)
@@ -685,37 +723,51 @@ defmodule McEmcomm.Net do
 
   ## Net control
 
-  def assign_net_control(%NetSession{} = session, %Member{status: :approved} = member) do
-    set_net_control(session, member.id)
-  end
-
-  def assign_net_control(%NetSession{}, %Member{}), do: {:error, :not_approved}
-
-  def vacate_net_control(%NetSession{} = session), do: set_net_control(session, nil)
-
-  defp set_net_control(session, member_id_or_nil) do
-    with :ok <- ensure_on_air(session), do: do_set_net_control(session, member_id_or_nil)
-  end
-
-  defp do_set_net_control(session, member_id_or_nil) do
-    session
-    |> NetSession.net_control_changeset(member_id_or_nil)
-    |> Repo.update()
+  @doc """
+  Makes the member net control. Only an approved member may be, which is
+  `{:error, :not_approved}` otherwise, and only while the net is on the air.
+  """
+  def assign_net_control(%NetSession{} = session, %Member{} = member) do
+    member
+    |> as_approved(fn -> set_net_control(session, member.id) end)
     |> broadcast_session_updated()
   end
 
-  defp maybe_vacate_net_control(%NetCheckin{member_id: member_id} = checkin)
-       when not is_nil(member_id) do
-    session = Repo.get!(NetSession, checkin.net_session_id)
-
-    if is_nil(session.ended_at) and session.net_control_member_id == member_id do
-      {:ok, _session} = vacate_net_control(session)
-    end
-
-    :ok
+  def vacate_net_control(%NetSession{} = session) do
+    session |> set_net_control(nil) |> broadcast_session_updated()
   end
 
-  defp maybe_vacate_net_control(_checkin), do: :ok
+  defp set_net_control(session, member_id_or_nil) do
+    on_air(session, fn net ->
+      net |> NetSession.net_control_changeset(member_id_or_nil) |> Repo.update()
+    end)
+  end
+
+  @doc """
+  Vacates net control of every net on the air that the member controls, for
+  a member who stops being approved. Ended nets keep their last operator on
+  record. Runs in the caller's transaction and broadcasts nothing: pass the
+  returned net ids to `broadcast_updated/1` once that has committed.
+  """
+  @spec release_net_control(integer()) :: [integer()]
+  def release_net_control(member_id) do
+    {_count, net_ids} =
+      Repo.update_all(
+        from(n in NetSession,
+          where: n.net_control_member_id == ^member_id and is_nil(n.ended_at),
+          select: n.id
+        ),
+        set: [net_control_member_id: nil]
+      )
+
+    net_ids
+  end
+
+  @doc "Tells the viewers of each net that it changed."
+  @spec broadcast_updated([integer()]) :: :ok
+  def broadcast_updated(net_ids) do
+    Enum.each(net_ids, &broadcast(&1, {:session_updated, get_session!(&1)}))
+  end
 
   @doc """
   Assigns the session to an operation, or clears the assignment with `nil`.
@@ -725,15 +777,14 @@ defmodule McEmcomm.Net do
   them (§33).
   """
   def assign_operation(%NetSession{} = session, operation_id_or_nil) do
-    with :ok <- ensure_on_air(session), do: do_assign_operation(session, operation_id_or_nil)
-  end
-
-  defp do_assign_operation(session, operation_id_or_nil) do
     session
-    |> NetSession.operation_changeset(operation_id_or_nil)
-    |> validate_operation_in_progress()
-    |> Repo.update()
-    |> apply_planned_tactical_call_signs()
+    |> on_air(fn net ->
+      net
+      |> NetSession.operation_changeset(operation_id_or_nil)
+      |> validate_operation_in_progress()
+      |> Repo.update()
+      |> apply_planned_tactical_call_signs()
+    end)
     |> broadcast_session_updated()
     |> notify_nets_changed(:operation)
   end

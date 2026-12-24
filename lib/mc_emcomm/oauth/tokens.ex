@@ -106,17 +106,17 @@ defmodule McEmcomm.OAuth.Tokens do
   """
   @spec refresh(term(), String.t()) :: {:ok, issued()} | {:error, :invalid_grant}
   def refresh(raw, client_id) when is_binary(raw) and raw != "" do
-    now = DateTime.utc_now(:second)
-
     case Repo.get_by(Token, hashed_token: OAuth.hash(raw)) do
-      %Token{kind: :refresh, client_id: ^client_id, revoked_at: nil} = token ->
-        if DateTime.compare(token.expires_at, now) == :gt,
-          do: rotate(token),
-          else: {:error, :invalid_grant}
+      %Token{kind: :refresh, client_id: ^client_id} = token ->
+        # A refused grant is a value, not a rollback: refusing a reused token
+        # revokes its family, and that has to be committed.
+        {:ok, result} =
+          Repo.transaction(fn ->
+            lock_family(token.family_id)
+            Token |> Repo.get(token.id) |> refresh_locked()
+          end)
 
-      %Token{kind: :refresh, client_id: ^client_id} = reused ->
-        revoke_family(reused.family_id)
-        {:error, :invalid_grant}
+        result
 
       _ ->
         {:error, :invalid_grant}
@@ -124,6 +124,20 @@ defmodule McEmcomm.OAuth.Tokens do
   end
 
   def refresh(_raw, _client_id), do: {:error, :invalid_grant}
+
+  defp refresh_locked(%Token{revoked_at: nil} = token) do
+    if DateTime.after?(token.expires_at, DateTime.utc_now(:second)),
+      do: rotate(token),
+      else: {:error, :invalid_grant}
+  end
+
+  defp refresh_locked(%Token{} = reused) do
+    revoke_family(reused.family_id)
+    {:error, :invalid_grant}
+  end
+
+  # Deleted while this request waited for the family, as an account merge does.
+  defp refresh_locked(nil), do: {:error, :invalid_grant}
 
   defp rotate(%Token{} = token) do
     token = Repo.preload(token, :user)
@@ -133,22 +147,22 @@ defmodule McEmcomm.OAuth.Tokens do
       revoke_family(token.family_id)
       {:error, :invalid_grant}
     else
-      Repo.transaction(fn ->
-        {1, _} =
-          Token
-          |> where([t], t.id == ^token.id and is_nil(t.revoked_at))
-          |> Repo.update_all(set: [revoked_at: DateTime.utc_now(:second)])
-
-        {:ok, issued} =
-          issue(token.user, token.client_id, scopes, token.audience, token.family_id)
-
-        issued
-      end)
-      |> case do
-        {:ok, issued} -> {:ok, issued}
-        {:error, _} -> {:error, :invalid_grant}
-      end
+      revoke_one(token)
+      issue(token.user, token.client_id, scopes, token.audience, token.family_id)
     end
+  end
+
+  # Rotation adds tokens to a family and reuse revokes all of it, so each
+  # waits for the other. A statement made after the wait sees every token the
+  # other one added. Ordered, so that two callers cannot deadlock.
+  defp lock_family(family_id) do
+    Repo.all(
+      from t in Token,
+        where: t.family_id == ^family_id,
+        order_by: t.id,
+        select: t.id,
+        lock: "FOR UPDATE"
+    )
   end
 
   @doc """
@@ -178,9 +192,14 @@ defmodule McEmcomm.OAuth.Tokens do
   @doc "Revokes every token in a family (used on refresh-token reuse)."
   @spec revoke_family(Ecto.UUID.t()) :: :ok
   def revoke_family(family_id) do
-    Token
-    |> where([t], t.family_id == ^family_id and is_nil(t.revoked_at))
-    |> Repo.update_all(set: [revoked_at: DateTime.utc_now(:second)])
+    {:ok, _} =
+      Repo.transaction(fn ->
+        lock_family(family_id)
+
+        Token
+        |> where([t], t.family_id == ^family_id and is_nil(t.revoked_at))
+        |> Repo.update_all(set: [revoked_at: DateTime.utc_now(:second)])
+      end)
 
     :ok
   end

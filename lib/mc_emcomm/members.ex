@@ -22,6 +22,7 @@ defmodule McEmcomm.Members do
   alias McEmcomm.Members.MemberPosition
   alias McEmcomm.Members.MembershipAudit
   alias McEmcomm.Members.Position
+  alias McEmcomm.Net
   alias McEmcomm.Repo
 
   @legal_transitions %{
@@ -291,7 +292,7 @@ defmodule McEmcomm.Members do
     Member
     |> maybe_filter_status(opts[:status])
     |> order_by([m], asc: m.name)
-    |> preload(positions: ^positions_query())
+    |> preload([:user, positions: ^positions_query()])
     |> Repo.all()
   end
 
@@ -519,13 +520,7 @@ defmodule McEmcomm.Members do
   approved members can hold positions (`{:error, :not_approved}`).
   """
   def assign_position(%Member{} = member, %Position{} = position) do
-    current_ids =
-      member
-      |> Repo.preload(:positions)
-      |> Map.fetch!(:positions)
-      |> Enum.map(& &1.id)
-
-    update_member_positions(member, Enum.uniq([position.id | current_ids]))
+    replace_positions(member, &Enum.uniq([position.id | &1]))
   end
 
   @doc "Removes the position from whoever holds it, leaving it vacant."
@@ -607,17 +602,21 @@ defmodule McEmcomm.Members do
   positions).
   """
   def update_member_positions(%Member{} = member, position_ids) do
-    current_ids =
-      member
-      |> Repo.preload(:positions)
-      |> Map.fetch!(:positions)
-      |> Enum.map(& &1.id)
+    replace_positions(member, fn _current_ids -> position_ids end)
+  end
 
-    if member.status != :approved and position_ids -- current_ids != [] do
-      {:error, :not_approved}
-    else
-      do_update_member_positions(member, position_ids)
-    end
+  # Works from the member's row, locked: a deactivation arriving meanwhile
+  # waits, and then vacates what was assigned here.
+  defp replace_positions(%Member{id: id}, new_ids) do
+    Repo.transact(fn ->
+      member = id |> lock_member!() |> Repo.preload(:positions)
+      current_ids = Enum.map(member.positions, & &1.id)
+      position_ids = new_ids.(current_ids)
+
+      if member.status != :approved and position_ids -- current_ids != [],
+        do: {:error, :not_approved},
+        else: do_update_member_positions(member, position_ids)
+    end)
   end
 
   defp do_update_member_positions(member, position_ids) do
@@ -643,6 +642,12 @@ defmodule McEmcomm.Members do
     end
   end
 
+  # The member's row, locked against another status change. `NO KEY` lets rows
+  # that refer to the member, such as a check-in, still be written meanwhile.
+  defp lock_member!(id) do
+    Repo.one!(from m in Member, where: m.id == ^id, lock: "FOR NO KEY UPDATE")
+  end
+
   defp maybe_filter_status(query, nil), do: query
   defp maybe_filter_status(query, status), do: where(query, [m], m.status == ^status)
 
@@ -653,22 +658,41 @@ defmodule McEmcomm.Members do
   row. Returns `{:error, :illegal_transition}` for a transition not in
   `legal_transitions/0`, or `{:error, changeset}` if `reason` is missing for
   a transition into `rejected`/`inactive`.
+
+  The transition starts from the status the member has now, not from the one
+  in the struct: another admin may have decided since it was loaded. The
+  profile an account merge retired (§29) stays `inactive` for good, since
+  nobody can log in to its account.
   """
   @spec transition_status(Member.t(), String.t() | atom(), User.t(), String.t() | nil) ::
           {:ok, Member.t()} | {:error, :illegal_transition | Ecto.Changeset.t()}
-  def transition_status(%Member{} = member, to_status, %User{} = actor, reason \\ nil) do
-    from_status = to_string(member.status)
+  def transition_status(%Member{id: id} = loaded, to_status, %User{} = actor, reason \\ nil) do
     to_status = to_string(to_status)
 
-    if to_status in Map.get(@legal_transitions, from_status, []) do
-      do_transition(member, from_status, to_status, actor, reason)
-    else
-      {:error, :illegal_transition}
+    result =
+      Repo.transact(fn ->
+        member = lock_member!(id)
+        from_status = to_string(member.status)
+
+        if to_status in Map.get(@legal_transitions, from_status, []) and not merged?(member),
+          do: do_transition(member, from_status, to_status, actor, reason),
+          else: {:error, :illegal_transition}
+      end)
+
+    with {:ok, {member, released_net_ids}} <- result do
+      Net.broadcast_updated(released_net_ids)
+      if member.status == :approved, do: notify_membership_approved(member)
+      # The caller's struct, for the associations it may have loaded.
+      {:ok, %{loaded | status: member.status, updated_at: member.updated_at}}
     end
   end
 
+  defp merged?(%Member{user_id: user_id}) do
+    Repo.exists?(from u in User, where: u.id == ^user_id and not is_nil(u.deactivated_at))
+  end
+
   defp do_transition(member, from_status, to_status, actor, reason) do
-    audit_attrs = %{
+    audit = %{
       member_id: member.id,
       actor_user_id: actor.id,
       from_status: from_status,
@@ -676,26 +700,24 @@ defmodule McEmcomm.Members do
       reason: reason
     }
 
-    audit_changeset = MembershipAudit.changeset(%MembershipAudit{}, audit_attrs)
-    member_changeset = Member.status_changeset(member, String.to_existing_atom(to_status))
-
-    Ecto.Multi.new()
-    |> Ecto.Multi.update(:member, member_changeset)
-    |> Ecto.Multi.insert(:audit, audit_changeset)
-    |> vacate_positions_unless_approved(member, to_status)
-    |> revoke_admin_unless_approved(member, to_status)
-    |> Repo.transaction()
-    |> case do
-      {:ok, %{member: member}} ->
-        if to_status == "approved", do: notify_membership_approved(member)
-        {:ok, member}
-
-      {:error, :member, changeset, _} ->
-        {:error, changeset}
-
-      {:error, :audit, changeset, _} ->
-        {:error, changeset}
+    with {:ok, member} <-
+           member
+           |> Member.status_changeset(String.to_existing_atom(to_status))
+           |> Repo.update(),
+         {:ok, _audit} <- %MembershipAudit{} |> MembershipAudit.changeset(audit) |> Repo.insert() do
+      {:ok, {member, end_approval(member)}}
     end
+  end
+
+  # Only approved members hold positions, run a net, or are administrators,
+  # so all three end with the status. Returns the nets left without net
+  # control, to announce after the commit.
+  defp end_approval(%Member{status: :approved}), do: []
+
+  defp end_approval(%Member{} = member) do
+    Repo.delete_all(from mp in MemberPosition, where: mp.member_id == ^member.id)
+    Repo.update_all(from(u in User, where: u.id == ^member.user_id), set: [is_admin: false])
+    Net.release_net_control(member.id)
   end
 
   # Tells the member their membership is approved (first approval and
@@ -714,31 +736,6 @@ defmodule McEmcomm.Members do
       nil ->
         :ok
     end
-  end
-
-  # Only approved members may hold positions, so leaving approved vacates
-  # every position the member holds (and with it any position-derived
-  # admin access).
-  defp vacate_positions_unless_approved(multi, _member, "approved"), do: multi
-
-  defp vacate_positions_unless_approved(multi, member, _to_status) do
-    Ecto.Multi.delete_all(
-      multi,
-      :positions,
-      from(mp in MemberPosition, where: mp.member_id == ^member.id)
-    )
-  end
-
-  # Administrators are approved members, so leaving approved drops the flag.
-  defp revoke_admin_unless_approved(multi, _member, "approved"), do: multi
-
-  defp revoke_admin_unless_approved(multi, member, _to_status) do
-    Ecto.Multi.update_all(
-      multi,
-      :admin,
-      from(u in User, where: u.id == ^member.user_id),
-      set: [is_admin: false]
-    )
   end
 
   def list_audit_for_member(member_id) do

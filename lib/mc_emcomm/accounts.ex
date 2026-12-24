@@ -584,20 +584,28 @@ defmodule McEmcomm.Accounts do
   verification is remembered and rejected if presented again.
   """
   @spec verify_totp(User.t(), String.t()) :: :ok | {:error, :invalid_code}
-  def verify_totp(%User{totp_secret: secret} = user, code)
+  def verify_totp(%User{id: user_id, totp_secret: secret}, code)
       when is_binary(secret) and is_binary(code) do
-    if NimbleTOTP.valid?(secret, code, since: user.totp_last_used_at) do
-      user
-      |> User.totp_used_changeset(DateTime.utc_now())
-      |> Repo.update!()
+    result =
+      Repo.transact(fn ->
+        # The row, locked: the same code may be arriving on another request,
+        # which must see that this one spent it.
+        user = Repo.one!(from u in User, where: u.id == ^user_id, lock: "FOR NO KEY UPDATE")
+        spend_totp(user, code)
+      end)
 
-      :ok
-    else
-      {:error, :invalid_code}
-    end
+    with {:ok, _user} <- result, do: :ok
   end
 
   def verify_totp(_user, _code), do: {:error, :invalid_code}
+
+  defp spend_totp(%User{totp_secret: secret} = user, code) when is_binary(secret) do
+    if NimbleTOTP.valid?(secret, code, since: user.totp_last_used_at),
+      do: user |> User.totp_used_changeset(DateTime.utc_now()) |> Repo.update(),
+      else: {:error, :invalid_code}
+  end
+
+  defp spend_totp(_user, _code), do: {:error, :invalid_code}
 
   @doc """
   Consumes one of the user's unused recovery codes.

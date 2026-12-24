@@ -79,6 +79,9 @@ defmodule McEmcomm.MCP.Tools.Support do
   def format_error(:operation_ended),
     do: "RSVPs closed when the operation ended; mark attendance instead if you were there."
 
+  def format_error(:not_started),
+    do: "That operation hasn't started yet, so nobody can have attended it."
+
   def format_error(:not_on_net),
     do: "That call sign has no open check-in on this net; check the station in first."
 

@@ -7,6 +7,9 @@ defmodule McEmcommWeb.MemberAuth do
   layer on the membership/admin check. Enforcing this in `on_mount` (rather
   than only hiding UI) is what makes `/app/*` and `/admin/*` actually
   unreachable for the wrong tier, not merely unlinked.
+
+  A page can stay open long after it was mounted, so both hooks also check
+  the tier again, against the database, before every event it handles.
   """
 
   use McEmcommWeb, :verified_routes
@@ -43,13 +46,11 @@ defmodule McEmcommWeb.MemberAuth do
   def on_mount(:require_member, params, session, socket) do
     case McEmcommWeb.UserAuth.on_mount(:require_authenticated, params, session, socket) do
       {:cont, socket} ->
-        scope = socket.assigns.current_scope
-
-        if Scope.approved_member?(scope) or Scope.admin?(scope) do
-          {:cont, socket}
-        else
-          {:halt, deny(socket, "You must be an approved member to access this page.")}
-        end
+        require_tier(
+          socket,
+          &(Scope.approved_member?(&1) or Scope.admin?(&1)),
+          "You must be an approved member to access this page."
+        )
 
       halt ->
         halt
@@ -59,15 +60,33 @@ defmodule McEmcommWeb.MemberAuth do
   def on_mount(:require_admin, params, session, socket) do
     case McEmcommWeb.UserAuth.on_mount(:require_authenticated, params, session, socket) do
       {:cont, socket} ->
-        if Scope.admin?(socket.assigns.current_scope) do
-          {:cont, socket}
-        else
-          {:halt, deny(socket, "You must be an administrator to access this page.")}
-        end
+        require_tier(
+          socket,
+          &Scope.admin?/1,
+          "You must be an administrator to access this page."
+        )
 
       halt ->
         halt
     end
+  end
+
+  defp require_tier(socket, permitted?, message) do
+    if permitted?.(socket.assigns.current_scope),
+      do: {:cont, recheck_on_events(socket, permitted?, message)},
+      else: {:halt, deny(socket, message)}
+  end
+
+  defp recheck_on_events(socket, permitted?, message) do
+    Phoenix.LiveView.attach_hook(socket, :recheck_tier, :handle_event, fn _event,
+                                                                          _params,
+                                                                          socket ->
+      scope = Scope.refresh(socket.assigns.current_scope)
+
+      if permitted?.(scope),
+        do: {:cont, Phoenix.Component.assign(socket, :current_scope, scope)},
+        else: {:halt, deny(socket, message)}
+    end)
   end
 
   defp deny(socket, message) do

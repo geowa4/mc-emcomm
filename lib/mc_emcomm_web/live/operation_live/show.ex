@@ -117,7 +117,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         </:subtitle>
         <:actions>
           <.button
-            :if={@member && @member.status == :approved}
+            :if={@member && @member.status == :approved && Operations.started?(@operation)}
             phx-click="mark_attendance"
             class="btn btn-primary"
           >
@@ -337,9 +337,12 @@ defmodule McEmcommWeb.OperationLive.Show do
          |> put_flash(:info, "RSVP saved.")
          |> assign_rsvps()}
 
+      # The window moved since the page was opened, so the operation it shows
+      # is out of date too.
       {:error, :operation_ended} ->
         {:noreply,
          socket
+         |> assign_operation(Operations.get_operation!(socket.assigns.operation.id))
          |> put_flash(:error, "RSVPs closed when the operation ended.")
          |> assign_rsvps()}
 
@@ -364,6 +367,9 @@ defmodule McEmcommWeb.OperationLive.Show do
          socket
          |> put_flash(:info, "Attendance recorded.")
          |> assign_operation(Operations.get_operation!(socket.assigns.operation.id))}
+
+      {:error, :not_started} ->
+        {:noreply, put_flash(socket, :error, "That operation hasn't started yet.")}
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Could not record attendance.")}

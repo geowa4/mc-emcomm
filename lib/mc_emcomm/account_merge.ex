@@ -153,6 +153,15 @@ defmodule McEmcomm.AccountMerge do
       %User{id: other_id} when other_id != survivor.id ->
         ids = [survivor.id, other_id]
 
+        # The profiles first, in the order a status change locks the two
+        # tables, so that neither is approved or retired behind the other.
+        Repo.all(
+          from m in Member,
+            where: m.user_id in ^ids,
+            order_by: m.id,
+            lock: "FOR NO KEY UPDATE"
+        )
+
         users =
           Repo.all(
             from u in User,

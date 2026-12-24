@@ -89,9 +89,9 @@ defmodule McEmcomm.Sightings.Sighting do
   Update point 2 — form submission.
 
   `attrs` carries the submitter's own form params, so only fields the
-  submitter may set are cast here, so `verified` is not; `member_id`,
-  `operation_id` and `operation_location_id` are resolved server-side in
-  `McEmcomm.Sightings.submit/3` and put on the attrs there.
+  submitter may set are cast here, so `verified` is not; `member_id` is
+  resolved server-side in `McEmcomm.Sightings.submit/3` and put on the attrs
+  there.
   """
   def submit_changeset(sighting, attrs) do
     sighting
@@ -99,11 +99,15 @@ defmodule McEmcomm.Sightings.Sighting do
       :note,
       :claimed_responsibility,
       :member_id,
-      :submitted_at,
-      :operation_id,
-      :operation_location_id
+      :submitted_at
     ])
     |> foreign_key_constraint(:member_id)
+  end
+
+  @doc "Links the sighting to the operation location whose geofence it falls in (§10)."
+  def match_changeset(sighting, operation_id, operation_location_id) do
+    sighting
+    |> change(operation_id: operation_id, operation_location_id: operation_location_id)
     |> foreign_key_constraint(:operation_id)
     |> foreign_key_constraint(:operation_location_id)
   end
