@@ -19,7 +19,7 @@ defmodule McEmcomm.Accounts.UserToken do
   @type t :: %__MODULE__{}
 
   schema "users_tokens" do
-    field :token, :binary
+    field :token, :binary, redact: true
     field :context, :string
     field :sent_to, :string
     field :authenticated_at, :utc_datetime

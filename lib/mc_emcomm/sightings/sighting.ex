@@ -6,7 +6,7 @@ defmodule McEmcomm.Sightings.Sighting do
 
   schema "sightings" do
     # Identity and visit (update point 0, HTTP mount)
-    field :session_token, :string
+    field :session_token, :string, redact: true
     field :visited_at, :utc_datetime_usec
     field :remote_ip, EctoNetwork.INET
     field :user_agent, :string
