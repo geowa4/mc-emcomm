@@ -61,13 +61,12 @@ Contributor reference for humans and coding agents.
   `McEmcomm.StorageMock` in test (`config/test.exs`), so `ReqS3` is never
   called.
 - Create/migrate/seed the database: `mix ecto.setup`. The seeds
-  (`mix run priv/repo/seeds.exs`, idempotent — safe to re-run) create an
-  admin account, members across leadership positions (with QTH points), the
-  four quadrant rally-point default locations (NW/NE/SW/SE), the capabilities/
-  courses/certifications catalogs, two operations (single- and multi-location),
-  and a few sample assets. The seed output prints the admin login.
-- Drop and recreate the database: `mix ecto.reset`
-- Run the app: `mix phx.server` (or `iex -S mix phx.server`)
+  (`priv/repo/seeds.exs`) are idempotent and print the admin login. Drop and
+  recreate it with `mix ecto.reset`, which deletes the local data.
+- Run the app: `mix phx.server` (or `iex -S mix phx.server`).
+- Running a second server, logging in as a seeded user, driving a browser, and
+  re-seeding or resetting while a server runs: the `run-dev-app` skill
+  (`.claude/skills/run-dev-app/SKILL.md`).
 - Quality gate: `mix precommit` (steps defined by the alias in `mix.exs`).
   Dialyzer runs in CI and in `mix prepush`; run `mix dialyzer` on its own only
   when investigating a CI failure.
@@ -136,10 +135,10 @@ every agent session, so it is for decisions that no check can express.
 - A deploy migrates the database before it restarts the app, so the old
   release runs against the new schema until the restart. Every change is
   therefore expand-contract: ship an additive migration, roll out code, then
-  ship a contracting migration in a later deploy. `mix credo` refuses migrations
-  that would break the old release or lock a busy table;
-  `mix credo explain MC0004` lists the accepted forms.
-- Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
+  ship a contracting migration in a later deploy. `mix credo` refuses most
+  migrations that would break the old release or lock a busy table.
+- The procedure is the `write-migration` skill
+  (`.claude/skills/write-migration/SKILL.md`).
 - The Ecto `migration_lock` default (`:table_lock`) is kept; `:pg_advisory_lock`
   is an opt-in for teams that need it (`config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`).
 - Migrations run in prod via `McEmcomm.Release.migrate/0` (`bin/migrate`,
@@ -172,64 +171,13 @@ no sessions, no SSE — and is protected by the app's own OAuth 2.1
 authorization server. It is always on, in every environment; there is no
 switch to turn it off.
 
-### Local testing with the MCP Inspector
+### Local testing
 
-The [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector)
-needs Node 22.19.0 or newer and runs through `npx`. Its default *protocol
-era* is `legacy` (a plain `initialize`), which this server refuses with
-`-32022`, so give it a catalog entry pinned to the modern era. Save this as
-`mcp-catalog.json` anywhere outside the repo:
-
-    {
-      "mcpServers": {
-        "mc-emcomm": {
-          "type": "http",
-          "url": "http://localhost:4000/mcp",
-          "protocolEra": "modern"
-        }
-      }
-    }
-
-With `mix phx.server` running, open the web client:
-
-    npx @modelcontextprotocol/inspector --catalog mcp-catalog.json --server mc-emcomm
-
-The Inspector discovers `/.well-known/oauth-protected-resource`, registers
-itself (`POST /oauth/register`, a loopback redirect), and sends the browser to
-`/oauth/authorize`; log in as a seeded member (the seed output prints the
-admin login) and approve. It then holds an audience-bound token and can call
-`server/discover`, `tools/list`, and any tool. The useful smoke test is
-`start_net` → `add_checkin` → `list_net_checkins` → `end_net`.
-
-The CLI client shares the same catalog and OAuth state file. Run it once
-interactively (it prints the authorization URL to open in a browser), then
-`--stored-auth-only` reuses the token for scripting and CI:
-
-    npx @modelcontextprotocol/inspector --cli --catalog mcp-catalog.json --server mc-emcomm \
-      --method tools/list --format json
-    npx @modelcontextprotocol/inspector --cli --catalog mcp-catalog.json --server mc-emcomm \
-      --stored-auth-only --method tools/call --tool-name list_active_nets --format json
-    npx @modelcontextprotocol/inspector --cli --catalog mcp-catalog.json --server mc-emcomm \
-      --stored-auth-only --method tools/call --tool-name add_checkin \
-      --tool-args-json '{"net_id":1,"call_sign":"W2ABC","idempotency_key":"k1"}'
-
-`--method tools/list --strict` reports schema-portability problems; the
-tool schemas are kept free of the `type: [..., "null"]` array form it flags
-(nullable fields use `anyOf`, see `McEmcomm.MCP.Schemas.nullable/2`).
-
-Without the Inspector, mint a token from `iex -S mix` and use `curl`; every
-request needs `MCP-Protocol-Version: 2026-07-28`, `Mcp-Method`, `Mcp-Name`
-(on `tools/call`), and the `_meta` block:
-
-    user = McEmcomm.Accounts.get_user_by_email("admin@monroecountyemcomm.org")
-    scopes = McEmcomm.OAuth.Scopes.permitted_for(McEmcomm.Accounts.Scope.for_user(user))
-    {:ok, t} = McEmcomm.OAuth.Tokens.issue(user, "cli", scopes, McEmcomm.OAuth.resource_url())
-    t.access_token
-
-    curl -s http://localhost:4000/mcp \
-      -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-      -H "MCP-Protocol-Version: 2026-07-28" -H "Mcp-Method: server/discover" \
-      -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}'
+Use the `test-mcp-connector` skill
+(`.claude/skills/test-mcp-connector/SKILL.md`). It calls `/mcp` as a seeded
+member with a locally minted token, and covers the smoke test, the MCP
+Inspector, and reading errors. The `add-mcp-tool` skill covers adding or
+changing a tool.
 
 ### Registering the connector in Claude
 
@@ -287,10 +235,10 @@ which the authorization server accepts on any port.
 
 ## Deployment
 
-Standing up and operating a stage instance is documented in DEPLOY.md
-(the DigitalOcean stage deployment and the runbook for
-promoting the first administrator, resetting two-factor authentication, and
-rotating the database credential). What a contributor needs to know:
+DEPLOY.md is the reference for the stage instance on DigitalOcean. Its procedures
+are skills in `.claude/skills`: `provision-stage`, `deploy-stage`,
+`stage-database`, `stage-accounts`, and `rotate-stage-secrets`. What a
+contributor needs to know:
 
 - Deploys are manual (DEPLOY.md). Stage is one droplet: a deploy builds the
   new release, runs its migrations via `McEmcomm.Release.migrate/0` while the

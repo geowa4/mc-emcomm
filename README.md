@@ -60,10 +60,11 @@ retention period.
   application implements.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — local setup, testing, database
   changes, configuration, and everything else a contributor needs.
-- [`DEPLOY.md`](DEPLOY.md) — the operator reference: provisioning stage on
-  DigitalOcean, Cloudflare Tunnel and DNS, and the runbook.
+- [`DEPLOY.md`](DEPLOY.md) — the operator reference: the stage resources on
+  DigitalOcean and Cloudflare, and how they are configured.
 - [`.claude/skills/`](.claude/skills) — procedures coding agents carry out,
-  such as deploying stage (manual deploys only).
+  such as running the app, writing a migration, and deploying stage (manual
+  deploys only).
 - [`AGENTS.md`](AGENTS.md) — the decisions a coding agent must not undo; the
   conventions themselves are checks (CONTRIBUTING.md § Project checks).
 
