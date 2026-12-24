@@ -29,7 +29,7 @@ import Uploaders from "./uploaders"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 // No longPollFallbackMs: the endpoint disables the long-poll transport
-// (SPEC.md § Security, CVE-2026-32689). With a fallback configured, any
+// (SPEC.md §24, CVE-2026-32689). With a fallback configured, any
 // WebSocket that failed to open and answer a ping within the threshold made
 // phoenix.js switch the page to long polling permanently, which 404s here,
 // leaving LiveView stuck showing "Attempting to reconnect" until a reload.

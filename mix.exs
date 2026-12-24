@@ -14,8 +14,7 @@ defmodule McEmcomm.MixProject do
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader],
       releases: releases(),
-      dialyzer: dialyzer(),
-      usage_rules: usage_rules()
+      dialyzer: dialyzer()
     ]
   end
 
@@ -156,8 +155,6 @@ defmodule McEmcomm.MixProject do
       # sobelow is Phoenix-specific static analysis (see .sobelow-conf).
       {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.15", only: [:dev, :test], runtime: false},
-      {:igniter, "~> 0.8", only: [:dev, :test]},
-      {:usage_rules, "~> 1.2", only: [:dev, :test]},
       {:tidewave, "~> 0.9", only: :dev},
       {:phoenix_test, "~> 0.12.1", only: :test, runtime: false},
       {:mox, "~> 1.2", only: :test},
@@ -201,9 +198,10 @@ defmodule McEmcomm.MixProject do
       # run exhausts that with :emfile).
       prepush: [&prepush/1],
       # Everything `precommit` runs plus the CI-only steps
-      # (.github/workflows/ci.yml) — dependency audits, sobelow, the two drift
-      # guards, coverage, and dialyzer (in :dev, matching the CI job). Wired to
-      # `git push` via .githooks/pre-push. Keep in sync with the workflow.
+      # (.github/workflows/ci.yml) — dependency audits, sobelow, the bridge
+      # check, coverage, and dialyzer (in :dev, matching the CI job). Wired to
+      # `git push` via .githooks/pre-push. test/project/pipeline_test.exs
+      # keeps it in sync with the workflow.
       "prepush.ci": [
         "deps.get",
         "audit",
@@ -213,7 +211,6 @@ defmodule McEmcomm.MixProject do
         "credo --strict",
         "sobelow --config",
         &check_agents_md_bridges/1,
-        "usage_rules.sync --check",
         "test --cover",
         &dialyzer_dev/1
       ]
@@ -290,24 +287,6 @@ defmodule McEmcomm.MixProject do
       plt_core_path: "priv/plts/core.plt",
       plt_local_path: "priv/plts/project.plt",
       plt_add_apps: [:mix, :ex_unit]
-    ]
-  end
-
-  # usage_rules keeps the dependency usage rules in AGENTS.md's managed section
-  # in sync with the installed versions. Run `mix usage_rules.sync` after every
-  # dependency change and commit the result; CI fails on drift.
-  defp usage_rules do
-    [
-      file: "AGENTS.md",
-      usage_rules: [
-        # usage_rules' own rules plus its built-in Elixir and OTP sub-rules.
-        "usage_rules:all",
-        # Phoenix ships its Phoenix.new-derived guidance as sub-rules
-        # (elixir, html, ecto, liveview, phoenix); phoenix_* packages that
-        # publish rules are picked up by the regex.
-        "phoenix:all",
-        ~r/^phoenix_/
-      ]
     ]
   end
 end

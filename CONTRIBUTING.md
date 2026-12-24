@@ -1,7 +1,6 @@
 # CONTRIBUTING.md
 
-Contributor reference for humans and coding agents. The always-loaded agent rules
-live in AGENTS.md; this file holds the detail those rules point to.
+Contributor reference for humans and coding agents.
 
 ## Setup
 
@@ -73,16 +72,13 @@ live in AGENTS.md; this file holds the detail those rules point to.
   Dialyzer runs in CI and in `mix prepush`; run `mix dialyzer` on its own only
   when investigating a CI failure.
 - Full CI mirror: `mix prepush` runs everything CI runs — `precommit` plus the
-  dependency audits, sobelow, the drift guards, coverage, and dialyzer (steps
-  defined by the alias in `mix.exs`; keep it in sync with
-  `.github/workflows/ci.yml`).
+  dependency audits, sobelow, coverage, and dialyzer (steps defined by the alias
+  in `mix.exs`; a test keeps it in sync with `.github/workflows/ci.yml`).
 - Git hooks (pre-commit: format + credo; pre-push: `mix prepush`):
   `git config core.hooksPath .githooks`
 - Catch up with origin: `mix sync` fetches and rebases the current branch onto
   origin's default branch (in `dev/`, dev/test only). A conflicting rebase is
   left in progress for you to resolve and the task fails.
-- Agent instruction sync: `mix usage_rules.sync` after every dependency change;
-  `mix usage_rules.sync --check` reports drift without writing.
 - Tidewave MCP for coding agents (dev only): `claude mcp add --transport http tidewave http://127.0.0.1:4000/tidewave/mcp`
 
 ### OpenWiki
@@ -98,6 +94,24 @@ To change the version, run `npm install --save-exact openwiki@X.Y.Z` in
 `tools/openwiki` and commit both files. A coding agent's own OpenWiki plugin is
 installed separately; pin it to the same version, for example
 `pi install npm:openwiki@X.Y.Z`.
+
+## Project checks
+
+Conventions are enforced, not documented:
+
+- `credo/*.ex` holds the project's Credo checks (`MC0001`–`MC0007`), configured in
+  `.credo.exs`. `mix credo explain <id>` prints a check's reasoning and the
+  accepted alternative. A justified exception is a
+  `# credo:disable-for-next-line` with its reason.
+- `test/project/` keeps files that must agree in agreement: dependencies and their
+  licenses, toolchain pins, the local gate and CI, and the documents and the code.
+- `test/mc_emcomm/schema_contract_test.exs`, `test/mc_emcomm/mcp/tool_catalog_test.exs`,
+  `test/mc_emcomm_web/route_policy_test.exs`, and
+  `test/mc_emcomm_web/template_contract_test.exs` hold the rules about foreign
+  keys, MCP tools, routes, and templates.
+
+Prefer adding a check to adding a rule to AGENTS.md. Text there is loaded into
+every agent session, so it is for decisions that no check can express.
 
 ## Testing
 
@@ -119,12 +133,11 @@ installed separately; pin it to the same version, for example
 ## Database & migrations
 
 - A deploy migrates the database before it restarts the app, so the old
-  release runs against the new schema until the restart. Use expand-contract: ship an additive migration, roll out code, then ship a
-  contracting migration later. Never change schema and dependent code in one step.
-- Create indexes concurrently outside a transaction:
-  `@disable_ddl_transaction true` and `@disable_migration_lock true`.
-- Add CHECK constraints with `NOT VALID` first, then `VALIDATE CONSTRAINT` in a
-  later migration.
+  release runs against the new schema until the restart. Every change is
+  therefore expand-contract: ship an additive migration, roll out code, then
+  ship a contracting migration in a later deploy. `mix credo` refuses migrations
+  that would break the old release or lock a busy table;
+  `mix credo explain MC0004` lists the accepted forms.
 - Set `lock_timeout` / `statement_timeout` for potentially slow DDL.
 - The Ecto `migration_lock` default (`:table_lock`) is kept; `:pg_advisory_lock`
   is an opt-in for teams that need it (`config :mc_emcomm, McEmcomm.Repo, migration_lock: :pg_advisory_lock`).

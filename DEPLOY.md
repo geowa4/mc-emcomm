@@ -140,18 +140,10 @@ migrations then find them already present.
 
 ### Toolchain pins
 
-The versions are pinned in three places that must agree:
-
-- `mise.toml`: `erlang = "29.2"`, `elixir = "1.20.5-otp-29"`, for local
-  development.
-- `.github/workflows/ci.yml`: `otp-version` and `elixir-version` for
-  `erlef/setup-beam` (CI does not read `mise.toml`).
-- `deploy/do/bootstrap.sh` and `deploy/do/deploy.sh`: `ERLANG_VERSION` and
-  `ELIXIR_VERSION` (overridable by environment variable). Bootstrap installs
-  exactly those prebuilt versions and `deploy.sh` puts them first on `PATH`.
-
-When you bump the pin, change all three in the same commit, then re-run `bootstrap.sh` on the droplet (`ssh root@HOST bash -s <
-deploy/do/bootstrap.sh`).
+`mise.toml` is the source of the Erlang and Elixir versions. CI and the stage
+scripts repeat them, and `test/project/pipeline_test.exs` fails until all agree.
+After bumping them, re-run `bootstrap.sh` on the droplet
+(`ssh root@HOST bash -s < deploy/do/bootstrap.sh`).
 
 ### Delivering a release
 

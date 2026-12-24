@@ -63,8 +63,8 @@ retention period.
 - [`DEPLOY.md`](DEPLOY.md) — the operator reference: provisioning and
   deploying stage on DigitalOcean (manual deploys only), Cloudflare Tunnel
   and DNS, and the runbook.
-- [`AGENTS.md`](AGENTS.md) — conventions for coding agents and humans working
-  in this repository.
+- [`AGENTS.md`](AGENTS.md) — the decisions a coding agent must not undo; the
+  conventions themselves are checks (CONTRIBUTING.md § Project checks).
 
 ## License
 

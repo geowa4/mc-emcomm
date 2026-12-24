@@ -37,7 +37,7 @@ defmodule McEmcommWeb.AdminLive.InventoryIndexTest do
 
     assert html =~ "QR code &mdash; Repeater Trailer" or html =~ "Repeater Trailer"
     assert html =~ "/a/#{asset.public_id}/s"
-    assert html =~ "<svg"
+    assert has_element?(lv, "#qr-code svg")
   end
 
   test "editing an asset", %{conn: conn} do

@@ -2,9 +2,9 @@
 
 `mc_emcomm` is a single Phoenix LiveView application — OTP app `mc_emcomm` / module `McEmcomm` / env prefix `MC_EMCOMM_` — that is replacing the Hugo website for Monroe County EmComm (Monroe County, NY ARES/RACES, a 501(c)(3) nonprofit, branded on the site as "Monroe County ARES/RACES") at monroecountyemcomm.org. This document is authoritative and uses RFC 2119 keywords (MUST, SHOULD, MAY, etc.). No personal names appear anywhere; seed data uses fictional analogues.
 
-This revision describes the application **as built** (repository state at 2026-12-20). The staged build plan of the original specification is complete (§21); later changes are recorded in the Git history. Code comments, migrations, tests, and the CI workflow cite this document by section number (§3, §7.x, §8–§14, §16–§20, §28–§33), so every section keeps its number: §1–§22 are the original numbering, later material was added as §23–§33 and the appendices, and new material MUST be added after §33. Supporting sources are listed in Appendix B; the DOM ids, client events, and PubSub messages the test suite treats as a contract are listed in Appendix C.
+It records what the code cannot say for itself: intent, permissions, policy, and the reasons behind them. What the code does say is not repeated here. Columns and indexes are in `priv/repo/migrations` and the Ecto schemas, routes in `lib/mc_emcomm_web/router.ex`, MCP tools in `McEmcomm.MCP.Tools.Registry`, environment variables in CONTRIBUTING.md § Configuration, and each has a test that fails when it drifts from the rules below.
 
-Where this specification is silent, CONTRIBUTING.md (contributor reference), DEPLOY.md (operator reference), and AGENTS.md (conventions for humans and coding agents) govern; they are cited by section rather than duplicated.
+Code and tests cite this document by section number, so sections keep their numbers and new ones are added after §33. `test/project/docs_test.exs` checks that every citation, function, and element id named in the documents exists.
 
 ## 1. Overview
 
@@ -81,324 +81,118 @@ An administrator MAY instead invite a member by email (`Members.invite_member/2`
 
 ## 5. Template baseline and repository layout
 
-The project was bootstrapped from the `geowa4/base-phoenix` template (Appendix A). The template's rename task (`mix mc_emcomm.rename --otp mc_emcomm --module McEmcomm`) ran once and deleted itself; any remaining reference to it is historical and MUST be read as such. The LICENSE is MIT, copyright Monroe County EmComm.
+The application began as the `geowa4/base-phoenix` template. The old Hugo site lives at `monroecountyemcomm.org/` in the working tree as its own git repository, gitignored, kept only as a content reference. `openwiki/` and `docs/` are generated; never edit them by hand.
 
-Documentation is split by audience and MUST stay that way:
-- `README.md` — the pitch: what the project is, who it serves, and where the detail lives.
-- `SPEC.md` (this file) — the technical specification.
-- `CONTRIBUTING.md` — Setup, Testing, Database & migrations, Inbound webhooks, MCP connector, Observability & health, Deployment (what a contributor must respect), Configuration, Privacy & retention, Add-ons.
-- `DEPLOY.md` — the operator reference: provisioning and manually deploying the DigitalOcean stage, systemd units, Cloudflare Tunnel and DNS, Spaces, Resend, MCP connector, runbook (first administrator, resetting two-factor, rotating the database credential, backups, rebuilding the droplet).
-- `AGENTS.md` — conventions for humans and coding agents plus the managed `usage_rules` block; `CLAUDE.md` and `GEMINI.md` each contain the single line `@AGENTS.md`; CI and `mix prepush` verify both bridges.
-- `openwiki/` — a generated evidence index, optional context for agents; never hand-edited (§17, AGENTS.md § OpenWiki).
-
-Toolchain versions are pinned in `mise.toml` (Erlang 29.2, Elixir 1.20.5-otp-29); CI (`ci.yml`), and the stage scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) MUST pin the same versions (DEPLOY.md § Toolchain pins). The old Hugo site lives at `monroecountyemcomm.org/` in the working tree as its own git repository, gitignored, kept only as a content reference.
+`mise.toml` is the source of the toolchain versions; CI and the stage scripts pin the same ones (`test/project/pipeline_test.exs`).
 
 ## 6. Architecture & contexts
 
-Phoenix ~> 1.8.11; Phoenix LiveView ~> 1.2.9 (colocated hooks in use; colocated CSS is configured but unused); Elixir 1.20.5 / OTP 29.2; Bandit; Ecto SQL + Postgrex with `geo_postgis` types (`McEmcomm.PostgrexTypes`); PostgreSQL 18 with PostGIS and citext.
-
-Contexts (`lib/mc_emcomm/`):
-- **Accounts** — users, additional email addresses (`UserEmail`, §29), tokens, magic-link and password login, sudo mode, `is_admin`, TOTP and recovery codes, `Scope`.
-- **AccountMerge** — merges the account that holds a claimed email address into the claimant (§29).
-- **Members** — profile, QTH point, emergency contact, status state machine and audit, invitations, positions and holders, call-sign search, new-member notification recipients, the member directory (§30), nearest members (§32).
-- **Capabilities / Courses / Certifications** — admin catalogs plus per-member records; certifications carry a prerequisite course and a task-book flag.
-- **Assets** — inventory, Crockford `public_id`, image.
-- **Sightings** — the three-update-point lifecycle, the visiting account, session binding, member/admin projections, retention scrub.
-- **Operations** — operations, named geofenced locations, attachments, GPX routes and waypoint import (§31), RSVPs, attendance, planned tactical call signs (§33), copying, PostGIS geofence matching.
-- **Gpx** (`Gpx`, `Gpx.Handler`) — SAX reader for GPX tracks, routes, and waypoints (§31); the only caller of `saxy`.
-- **TacticalCallSign** — the normalization and validation of tactical call signs shared by Operations and Net (§33).
-- **Locations** — the admin catalog of default (rally-point) locations.
-- **Net** — sessions, check-ins with location snapshots, net control, leave/return, PubSub, APRS check-ins and filter inputs, tactical call signs, nearest stations (§32).
-- **Aprs** (`Client`, `Filter`, `Packet`) — one receive-only APRS-IS connection.
-- **Content** — resources documents; public pages render fixed copy.
-- **Storage** (`Storage`, `Storage.Client` behaviour, `Storage.S3`) — presigned access to the S3-compatible bucket (DigitalOcean Spaces).
-- **Inbound** — Resend webhook dedupe and a no-op extension point.
-- **OAuth** (`OAuth`, `Scopes`, `PKCE`, `Clients`, `AuthorizationCodes`, `Tokens`, `AuthorizationRequest`) — the minimal OAuth 2.1 authorization server behind the MCP connector (§28).
-- **MCP** (`Protocol`, `Schema`, `Schemas`, `Context`, `Cursor`, `Tool`, `Tools.Registry`, `Tools.*`, `RateLimiter`) — the MCP 2026-07-28 protocol layer and the tool catalog (§28).
-- **Health.Probe**, **RetentionScrubber**, **Release**, **PromEx** (with `PromEx.MCPPlugin`).
-
-Supervision tree (`McEmcomm.Application`, `:one_for_one`), in order: `PromEx`, `McEmcommWeb.Telemetry`, `Repo`, `DNSCluster`, `Phoenix.PubSub` (`McEmcomm.PubSub`), `Task.Supervisor` (`McEmcomm.TaskSupervisor`), `MCP.RateLimiter` (owns the connector's `:ets` counters), then three conditionally started singletons — `Health.Probe` (`:start_health_probe`), `RetentionScrubber` (`:start_retention_scrubber`), `Aprs.Client` (`:start_aprs_client`), all `false` in test with documented reasons — then `McEmcommWeb.Endpoint` and a second private Bandit listener serving `McEmcommWeb.MetricsEndpoint` on `:metrics_port`. OpenTelemetry handlers for Phoenix (with LiveView), Bandit, and Ecto are attached before the tree starts.
-
-Web layer (`lib/mc_emcomm_web/`): router with the pipelines in §8; `UserAuth` (phx.gen.auth plus the pending-two-factor layer), `MemberAuth` (member/admin on_mount hooks and the `require_admin_user` plug), `ActiveNet` (keeps `@active_net` current in every live_session); plugs `ContentSecurityPolicy`, `RecordSighting`, `CacheRawBody`, `TraceContext`, `VerifyResendSignature`, and for the connector `MCPCors`, `MCPRateLimit`, `MCPAuth`, `MCPBodyParser`; `MCP.Transport` (the Streamable HTTP plug at `/mcp`); controllers for the home page, health, SEO files, sessions, the webhook, and OAuth (`OAuthController`); `OAuthLive.Consent`; components `CoreComponents`, `Layouts`, `MapComponents`; helpers `ClientIP` (the visitor address, trusting proxy headers only from a loopback peer), `MapHelpers`, `ParamHelpers`; and the LiveViews of §9. Client code is `assets/js/app.js` plus hooks `LeafletMap`, `LeafletPicker`, `Modal`, `SightingClient`, `ThemeToggle`, the `S3` uploader, and three colocated hooks declared inline in templates: `.CopyIcs` (calendar), `.ResetOnSave` (net check-in form), `.SortableRows` (position drag reordering).
+Contexts are in `lib/mc_emcomm/`, one module per area with its rules in the `@moduledoc`; the web layer calls contexts and never the repo (`McEmcomm.Credo.Boundaries`). The supervision tree is `McEmcomm.Application`. The health probe, the retention scrubber, and the APRS client are off in test because each would work outside the SQL sandbox (`config/test.exs`).
 
 ## 7. Data model
 
-All tables carry `id` (bigserial), `inserted_at`, `updated_at` (`utc_datetime`) unless noted. Enums are stored as `:string` with `Ecto.Enum` (Elixir-side only). The first migration MUST enable `citext` and `postgis`. Point columns are `geography(Point,4326)`; `members.qth_point`, `operation_locations.point`, and `sightings.point` MUST have a GiST index (`net_checkins.location_point` and `default_locations.point` do not — they are never searched spatially). Fields set programmatically MUST NOT appear in `cast/3`: `users.is_admin`, the TOTP columns, `net_sessions.net_control_member_id`, `net_checkins.aprs_call_sign` and its location snapshot on update, `sightings.verified`, `oauth_clients.client_id` and `hashed_secret`, every column of `oauth_authorization_codes` and `oauth_tokens`, `sightings.user_id`, and every foreign key of `operation_rsvps`, `operation_tactical_call_signs`, `operation_routes`, and `users_emails`. Older changesets do cast ids a context resolves (`Sighting.visit_changeset`, whose `asset_id` `Plugs.RecordSighting` takes from the asset it looked up, `Sighting.submit_changeset`, `NetCheckin.changeset`, `NetSession.changeset`, `Member.registration_changeset`, `MembershipAudit`, the `member_*` join schemas, `Operation`, `OperationLocation`, `OperationAttachment`, `OperationAttendance`); there the context MUST overwrite or allow-list caller input before casting (`Sightings.submit/3` keeps only `note`, `claimed_responsibility`; `Net.check_in/2` overwrites `net_session_id`, `member_id`, `recorded_at`, and the location snapshot). New schemas MUST NOT cast such ids. Members MUST NOT be able to set `member_courses.verified` or `member_certifications.verified`: no changeset casts them, and nothing in the application writes them.
+The schema itself is `priv/repo/migrations` and the Ecto schemas; this section holds the rules they cannot express. Enums are strings in the database and checked only by `Ecto.Enum`. Point columns are `geography(Point,4326)`.
+
+Fields the code sets (foreign keys, privileges, credentials) MUST NOT appear in `cast/3`; `McEmcomm.Credo.CastProgrammaticField` enforces it. The schemas it grandfathers cast ids that a context resolves, and there the context MUST overwrite or allow-list caller input before casting. Members MUST NOT be able to set `member_courses.verified` or `member_certifications.verified`; nothing in the application writes them.
 
 ### 7.1 `users`, `users_tokens`, `users_recovery_codes`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `email` | citext | unique, not null; ≤ 160 chars; format `^[^@,;\s]+@[^@,;\s]+$` |
-| `hashed_password` | string | nullable (magic-link-only accounts); Argon2id |
-| `confirmed_at` | utc_datetime | nullable |
-| `is_admin` | boolean | not null, default `false`; no cast path |
-| `totp_secret` | binary | nullable; redacted; set only on confirmed enrollment |
-| `totp_confirmed_at` | utc_datetime | nullable; non-null means TOTP is on |
-| `totp_last_used_at` | utc_datetime | nullable; replay guard |
-| `deactivated_at` | utc_datetime | nullable; set when the account was merged into another (§29); no cast path |
-| `merged_into_id` | FK → users (nilify_all) | nullable; the surviving account; no cast path |
-
-`users_tokens`: `user_id` (FK, delete_all), `token` binary, `context` string (`session`, `login`, `change:<email>`, `add_email`), `sent_to`, `authenticated_at`, `inserted_at` only; unique `(context, token)`; index `user_id`. Session tokens are 32 random bytes stored raw (the cookie is signed), valid 14 days; magic-link tokens are SHA-256-hashed, valid 15 minutes, and require `sent_to` to be one of the user's current addresses, primary or additional (§7.29); email-change tokens are valid 7 days; add-email tokens are valid 24 hours. Session and magic-link lookups MUST exclude deactivated users.
-
-`users_recovery_codes`: `user_id` (FK, delete_all), `hashed_code` binary (SHA-256, redacted), `used_at` (non-null means spent), `inserted_at` only; unique `(user_id, hashed_code)`. Eight codes per batch, 80 bits each, formatted `xxxx-xxxx-xxxx-xxxx` in lowercase base32 without ambiguous characters.
+Session tokens are stored raw because the cookie that carries them is signed; every other token is stored as a SHA-256 digest. A magic link requires `sent_to` to still be one of the user's addresses. Session and magic-link lookups MUST exclude deactivated users. `totp_last_used_at` is the replay guard. Token lifetimes are in `McEmcomm.Accounts.UserToken`.
 
 ### 7.2 `members`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `user_id` | FK → users (delete_all) | not null, unique |
-| `call_sign` | citext | nullable; trimmed and upcased; ≤ 16 chars; unique partial (`members_call_sign_index`, where not null) |
-| `name` | string | not null |
-| `qth_address` | text | nullable |
-| `qth_point` | geography(Point,4326) | nullable; member-set by map click or typed coordinates |
-| `license_class` | enum `technician\|general\|amateur_extra\|advanced\|novice` | nullable |
-| `status` | enum `pending\|approved\|rejected\|inactive` | not null, default `pending` |
-| `emergency_contact_name` | string | nullable; ≤ 160 |
-| `emergency_contact_phone` | string | nullable; ≤ 32; MUST match `^\+?(?=.*[0-9])[0-9 ().-]+$` |
-| `emergency_contact_relation` | string | nullable; ≤ 80 |
-
-Indexes: unique `user_id`; unique partial `call_sign`; GiST `qth_point`; btree `status`; partial btree `(name, id)` where `status = 'approved'` (`members_directory_name_index`, the directory's name order, §30). There is **no `role` column**; leadership is relational (§7.19–§7.20). The emergency contact is optional as a whole, but once any of its three fields is present the name and phone MUST be required; blank and whitespace-only values MUST be stored as null.
+There is **no `role` column**; leadership is relational (§7.19–§7.20). The emergency contact is optional as a whole, but once any of its three fields is present the name and phone MUST be required; blank values MUST be stored as null. `members_directory_name_index` is the directory's name order (§30).
 
 ### 7.3 `membership_audit`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `member_id` | FK → members (delete_all) | not null |
-| `actor_user_id` | FK → users (**on_delete nothing**) | not null |
-| `from_status` / `to_status` | string | not null |
-| `reason` | text | required when `to_status` ∈ {`rejected`, `inactive`}; else nullable |
-| `inserted_at` | utc_datetime_usec | not null, default `now()` (no `updated_at`) |
-
-Index: `member_id`. `actor_user_id` is `nothing` so deleting a member never orphans audit rows they wrote about others.
-
-### 7.4 `capabilities` (admin catalog)
-
-`name` citext not null unique; `code` string nullable; `description` text nullable (shown under the name on the profile); `active` boolean not null default `true`.
-
-### 7.5 `member_capabilities`
-
-`member_id`, `capability_id` (both FK, delete_all, not null); `notes` text. Unique `(member_id, capability_id)`.
-
-### 7.6 `courses` (admin catalog)
-
-Same shape as `capabilities` (`code` e.g. `IS-100`, `AUXCOMM`).
-
-### 7.7 `member_courses`
-
-`member_id`, `course_id` (FK, delete_all); `completed_on` date; `evidence_key` / `evidence_filename` / `evidence_content_type` (Spaces object); `verified` boolean not null default `false`; no application code writes it. Unique `(member_id, course_id)`.
-
-### 7.8 `certifications` (admin catalog)
-
-`name` citext not null unique; `code` (e.g. `AUXC`, `COML`, `COMT`); `description`; `prerequisite_course_id` FK → courses (**nilify_all**, indexed); `requires_task_book` boolean not null default `true`; `active` boolean not null default `true`.
+`actor_user_id` refuses deletion of the user so audit rows are never orphaned. `reason` is required for `rejected` and `inactive`.
 
 ### 7.9 `member_certifications`
 
-`member_id`, `certification_id` (FK, delete_all); `issued_on`, `expires_on` dates; `task_book_key` / `_filename` / `_content_type` (completed Position Task Book); `certificate_key` / `_filename` / `_content_type` (credential); `verified` (boolean, default `false`; no application code writes it); `notes`. Unique `(member_id, certification_id)`.
+The task book is the completed Position Task Book; the certificate is the credential itself.
 
 ### 7.10 `assets`
 
-`public_id` char(6) not null unique — six Crockford base32 characters (`0-9A-HJKMNP-TV-Z`, no I/L/O/U), generated in up to ten attempts to avoid a collision and validated by `^[0-9A-HJKMNP-TV-Z]{6}$`; `name` not null; `description`; `image_key` / `image_filename` / `image_content_type`; `active` boolean not null default `true`.
+`public_id` is six Crockford base32 characters (no I, L, O, U) because people read it off a label.
 
 ### 7.11 `sightings`
 
-Lifecycle fields are grouped by the update point that writes them (§9.1).
+Columns are written by the update point they belong to (§9.1). `user_id` is the logged-in account that scanned the code and is never cast; it is null only on rows that predate the login requirement or whose account was deleted. The user agent and client hints are stored raw and MUST NOT be parsed: there are no derived browser, OS, or device columns.
 
-**Identity and visit (update point 0, HTTP mount)** — `asset_id` FK → assets (delete_all) not null; `user_id` FK → users (nilify_all), the logged-in account that scanned the code, set by `Sightings.record_visit/2` and never cast (null only on rows that predate the login requirement or whose account was deleted); `session_token` string not null (24 random bytes, url-safe base64, stored in the plug session); `visited_at` utc_datetime_usec not null; `remote_ip` inet (`EctoNetwork.INET`); `user_agent` text; `sec_ch_ua`; `sec_ch_ua_platform`; `sec_ch_ua_mobile`; `accept_language`; `referer` text. The user agent and client hints are stored raw and MUST NOT be parsed: there are no derived browser/OS/device columns and no user-agent parsing dependency.
-
-**Client environment (update point 1, socket connect)** — `connected_at`; `timezone`; `screen_w`; `screen_h` (integers); `device_pixel_ratio` float; `languages` `{array, string}`; `connection_type`; `touch` boolean.
-
-**Geolocation (update point 1, after permission)** — `located_at`; `point` geography; `accuracy`, `altitude`, `heading`, `speed` floats; `geo_denied` boolean not null default `false`.
-
-**Submission (update point 2, form submit)** — `submitted_at`; `member_id` FK → members (nilify_all); `claimed_responsibility` boolean not null default `false`; `note` text; `verified` boolean not null default `false` (never settable by a submitter; no application code writes it); `operation_id` FK → operations (nilify_all); `operation_location_id` FK → operation_locations (nilify_all).
-
-**Retention** — `scrubbed_at` utc_datetime_usec nullable.
-
-Indexes: `asset_id`; `user_id`; `member_id`; `operation_id`; `session_token`; `visited_at`; GiST `point`. Columns in the first three groups are admin-only in every query and view: `Sightings.list_for_asset_member_view/1` MUST select only the submission group (plus ids and timestamps) and only rows with a non-null `submitted_at`, adding the linked member's `call_sign` and account `email`, both null unless that member is approved at read time; `list_for_asset_admin_view/1` returns whole rows with the visiting `user` and linked `member` (with its account) preloaded. A submitter MUST NOT be able to set `verified`, `member_id`, `operation_id`, or `operation_location_id` (`submit/3` allow-lists `note`, `claimed_responsibility`).
-
-### 7.12 `operations`
-
-`title` not null; `description`; `starts_at`, `ends_at` utc_datetime not null with check `ends_at_after_starts_at`; `visibility` enum `public|members` not null default `members`; `created_by_id` FK → users (on_delete nothing) not null. Indexes: `starts_at`, `visibility`.
-
-### 7.13 `operation_locations`
-
-`operation_id` FK (delete_all) not null; `name` not null (defaults to `"Primary Site"` when the operation is created with exactly one unnamed location); `point` geography **not null**; `geofence_radius_m` integer not null default `500`, MUST be > 0 (changeset only, no check constraint); `notes`; `position` integer not null default `0` (preload order). Indexes: `operation_id`; GiST `point`; unique `(operation_id, name)`.
-
-### 7.14 `operation_attachments`
-
-`operation_id` FK (delete_all) not null; `key`, `filename`, `content_type` not null; `description` text **not null** with check `description_not_empty` (`length(btrim(description)) > 0`); `uploaded_by_id` FK → users (on_delete nothing) not null. Index `operation_id`.
+The visit, client-environment, and geolocation columns are admin-only in every query and view. `Sightings.list_for_asset_member_view/1` MUST select only the submission group (plus ids and timestamps) and only submitted rows, adding the linked member's `call_sign` and account `email`, both null unless that member is approved at read time. A submitter MUST NOT be able to set `verified`, `member_id`, `operation_id`, or `operation_location_id`; `Sightings.submit/3` allow-lists `note` and `claimed_responsibility`.
 
 ### 7.15 `operation_attendance`
 
-`operation_id` FK (delete_all); `member_id` FK → members (delete_all); `source` enum `manual|asset_checkin|admin` not null; `sighting_id` FK → sightings (nilify_all), set when `source = asset_checkin`; `recorded_at` utc_datetime_usec not null. Unique `(operation_id, member_id)`; `record_attendance/4` upserts with `on_conflict: :nothing`, so repeat scans and repeat clicks are no-ops, and refuses with `{:error, :not_started}` before the operation's `starts_at`. It stays open after `ends_at`.
+Repeat scans and repeat clicks are no-ops. Recording is refused before the operation starts and stays open after it ends.
 
 ### 7.16 `net_sessions`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `started_by_member_id` | FK → members (**on_delete nothing**) | not null; the database refuses to delete a member who started a net |
-| `net_control_member_id` | FK → members (nilify_all) | nullable; display-only role, never cast |
-| `operation_id` | FK → operations (nilify_all) | nullable |
-| `name` | string | required by the changeset; defaults to the start date `YYYY-MM-DD` |
-| `aprs_keyword` | citext | not null; single word, 2–32 chars, no spaces |
-| `started_at` | utc_datetime | not null |
-| `ended_at` | utc_datetime | nullable; null means on the air |
-| `notes` | text | nullable |
-
-Indexes: `started_at`; `operation_id`; unique partial `aprs_keyword` where `ended_at IS NULL` (`net_sessions_active_aprs_keyword_index`, message "is already used by an active net") so an APRS packet routes unambiguously; ended nets may reuse keywords.
+The database refuses to delete a member who started a net. `net_control_member_id` is a display-only role and is never cast. The keyword is unique among active nets only, so an APRS packet routes unambiguously and an ended net's keyword can be reused.
 
 ### 7.17 `net_checkins`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `net_session_id` | FK → net_sessions (delete_all) | not null |
-| `call_sign` | citext | not null; trimmed, upcased |
-| `tactical_call_sign` | citext | nullable; ≤ 32 chars, trimmed, inner whitespace collapsed, blank stored as null, kept as typed; the name the station goes by on this net (§33), a snapshot like the location |
-| `aprs_call_sign` | citext | nullable; full station id with SSID (`K4GWA-4`); non-null marks the station APRS-tracked |
-| `member_id` | FK → members (nilify_all) | nullable; matched by call sign |
-| `location_name` | string | nullable; snapshot label (`QTH`, `APRS`, or a catalog/operation location name) |
-| `location_point` | geography | nullable; snapshot copy, never a reference |
-| `notes` | text | nullable |
-| `recorded_at` | utc_datetime_usec | not null |
-| `ended_at` | utc_datetime_usec | nullable; each stint on the net is its own row |
-| `idempotency_key` | string | nullable; 1–128 chars; a client-chosen retry key for MCP check-ins (§28) |
-
-Indexes: `net_session_id`; `member_id`; partial `(net_session_id, call_sign)` where `ended_at IS NULL` (the open-check-in lookup made for every APRS packet); unique partial `(net_session_id, idempotency_key)` where `idempotency_key IS NOT NULL` (`net_checkins_idempotency_key_index`, message "was already used on this net"). `tactical_call_sign` is deliberately unindexed: it is only looked up within one net. `Net.check_in/2` answers a repeated key with the row the first call created and broadcasts nothing.
-
-### 7.18 `documents` (Resources)
-
-`title`, `key`, `filename`, `content_type` not null; `members_only` boolean not null default `true`; `active` boolean not null default `true`; `position` integer not null default `0`.
+Each stint on the net is its own row. The location and the tactical call sign are snapshots, never references. A non-null `aprs_call_sign` marks the station APRS-tracked. `idempotency_key` is a client-chosen retry key: a repeated key answers with the row the first call created and broadcasts nothing (§28).
 
 ### 7.19 `positions` (leadership catalog)
 
-`name` string not null unique; `sort_order` integer not null unique with check `sort_order_positive` (`> 0`); `grants_admin` boolean not null default `false`; `notify_on_new_member` boolean not null default `false`. The table ships **empty** in production — admins manage it at `/admin/positions`; dev seeds create the nine-seat catalog (§19).
+The table ships **empty** in production; administrators manage it at `/admin/positions`.
 
 ### 7.20 `member_positions`
 
-`member_id` FK → members (delete_all); `position_id` FK → positions (delete_all). **Unique index on `position_id` alone** — every position is single-holder as a database fact; assigning a held position is a takeover performed in the same transaction. Index `member_id`. A member MAY hold several positions.
+Every position has one holder as a database fact. Assigning a held position is a takeover in the same transaction. A member MAY hold several.
 
 ### 7.21 `default_locations`
 
-`name` citext not null unique; `point` geography not null; `position` integer not null default `0`. The admin catalog of named rally points offered as a net check-in location and used as APRS filter centers (§14).
+Named rally points, offered as net check-in locations and used as APRS filter centers (§14).
 
 ### 7.22 `webhook_events`
 
-`svix_id` string not null unique; `event_type` string; `inserted_at` only. Only the delivery id and event type are persisted, never email content.
+Only the delivery id and event type are persisted, never email content.
 
-### 7.23 Referential integrity summary
+### 7.23 Referential integrity
 
-`on_delete: :delete_all` — users_tokens, users_recovery_codes, users_emails, oauth_authorization_codes.user_id, oauth_tokens.user_id, members.user_id, member_positions (both), membership_audit.member_id, member_capabilities/member_courses/member_certifications (both sides), operation_locations, sightings.asset_id, operation_attachments.operation_id, operation_attendance (both), operation_rsvps (both), operation_routes.{operation_id, attachment_id}, operation_tactical_call_signs (both), net_checkins.net_session_id. `nilify_all` — users.merged_into_id, certifications.prerequisite_course_id, sightings.{user_id, member_id, operation_id, operation_location_id}, operation_attendance.sighting_id, net_sessions.{net_control_member_id, operation_id}, net_checkins.member_id. `nothing` — membership_audit.actor_user_id, operations.created_by_id, operation_attachments.uploaded_by_id, net_sessions.started_by_member_id.
+Rows that record who did something refuse deletion of that person; links into history are forgotten; everything else goes with its parent. `test/mc_emcomm/schema_contract_test.exs` lists which is which.
 
 ### 7.24 Migration history
 
-The app was not live when the whole pre-launch history was collapsed (2026-12-20) into one baseline, `20260831000000_create_initial_schema`, that creates the schema in its final shape with every index built in-transaction; it is the only migration. Databases created before the collapse are not upgraded in place: recreate them (development: `mix podman.down`, `mix podman.up`, `mix ecto.setup`; stage: DEPLOY.md § Runbook). From here on every change MUST follow the expand-contract rules in CONTRIBUTING.md § Database & migrations (deploys migrate before the restart, so the old release runs against the new schema; concurrent indexes outside a transaction; `NOT VALID` then `VALIDATE` for check constraints; migrations run in production only via `McEmcomm.Release.migrate/0`).
+`20260831000000_create_initial_schema` is a baseline collapsed before launch; databases older than it are recreated, not upgraded (stage: DEPLOY.md § Runbook). Every later change is expand-contract (CONTRIBUTING.md § Database & migrations), enforced by `McEmcomm.Credo.SafeMigration`.
 
 ### 7.25 `oauth_clients`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `client_id` | string | not null, unique; 32 random bytes, URL-safe base64; never cast |
-| `hashed_secret` | binary | nullable (public clients); SHA-256 of the secret; redacted; never cast |
-| `client_name` | string | nullable; ≤ 160 |
-| `redirect_uris` | {array, string} | not null; 1–10 entries; each MUST pass the registration allowlist (§28) |
-| `token_endpoint_auth_method` | string | not null; `none`, `client_secret_post`, or `client_secret_basic` (the default when registration omits it) |
-| `grant_types` | {array, string} | not null; ⊆ {`authorization_code`, `refresh_token`} |
-| `response_types` | {array, string} | not null; ⊆ {`code`} |
-| `application_type` | string | nullable; `web` or `native` |
-
-`inserted_at` and `updated_at`. Rows are created only by `POST /oauth/register` (RFC 7591). The optional static client (`MC_EMCOMM_MCP_STATIC_CLIENT_ID`/`_SECRET`) is built from configuration and has no row, which is why codes and tokens reference clients by `client_id` string rather than by foreign key.
+Rows are created only by `POST /oauth/register`. The optional static client comes from configuration and has no row, which is why codes and tokens reference a client by its `client_id` string and not by foreign key.
 
 ### 7.26 `oauth_authorization_codes`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `hashed_code` | binary | not null, unique; SHA-256 of the raw code; redacted |
-| `client_id` | string | not null |
-| `user_id` | FK → users (delete_all) | not null |
-| `redirect_uri` | string | not null; the exact URI the code may be redeemed with |
-| `code_challenge` | string | not null; PKCE S256 challenge |
-| `resource` | string | not null; the RFC 8707 resource (always `MC_EMCOMM_MCP_RESOURCE_URL`) |
-| `scopes` | {array, string} | not null; the scopes actually granted |
-| `expires_at` | utc_datetime | not null; issuance + `MC_EMCOMM_MCP_AUTH_CODE_TTL` (60 s) |
-| `used_at` | utc_datetime | nullable; non-null means spent |
-
-`inserted_at` only. Index `user_id`. Redemption runs `FOR UPDATE` so a code is spent exactly once.
+Redemption runs `FOR UPDATE` so a code is spent exactly once.
 
 ### 7.27 `oauth_tokens`
 
-| Column | Type | Constraints |
-|---|---|---|
-| `hashed_token` | binary | not null, unique; SHA-256 of the raw token; redacted |
-| `kind` | enum `access\|refresh` | not null |
-| `client_id` | string | not null |
-| `user_id` | FK → users (delete_all) | not null |
-| `scopes` | {array, string} | not null |
-| `audience` | string | not null; `/mcp` accepts a token only when this equals `MC_EMCOMM_MCP_RESOURCE_URL` byte for byte |
-| `family_id` | uuid | not null; shared by every token descended from one authorization |
-| `expires_at` | utc_datetime | not null; 900 s for access, 30 days for refresh (configurable) |
-| `revoked_at` | utc_datetime | nullable |
-
-`inserted_at` only. Indexes: `family_id`, `user_id`. Refreshing revokes the presented refresh token and issues a new pair in the same family; presenting a refresh token that is already revoked revokes the whole family (reuse detection). Raw tokens, codes, and secrets are returned to the client once and never stored or logged.
+`/mcp` accepts a token only when `audience` equals `MC_EMCOMM_MCP_RESOURCE_URL` byte for byte. `family_id` is shared by every token descended from one authorization: refreshing revokes the presented token and issues a new pair in the family, and presenting a revoked refresh token revokes the whole family. Raw tokens, codes, and secrets are returned once and never stored or logged.
 
 ### 7.28 `operation_rsvps`
 
-A member's intent to attend, distinct from §7.15 attendance (who actually showed up, RSVP or not). `operation_id` FK (delete_all) not null; `member_id` FK → members (delete_all) not null; `response` enum `yes|maybe|no` not null; `note` (validated ≤ 500 chars, trimmed, blank stored as null; the column is `varchar(255)`, narrower than the validation, §22); `responded_at` utc_datetime_usec not null (refreshed on every change). Unique `(operation_id, member_id)`; index `member_id`. `Operations.rsvp/3` upserts with `on_conflict: {:replace, ...}`, so a member has exactly one row per operation and re-replying changes it; it refuses with `{:error, :operation_ended}` once `ends_at` has passed. `operation_id`, `member_id`, and `responded_at` are never cast. `list_rsvps/1` orders going, maybe, no, then by member name; `rsvp_counts/1` reports all three counts.
+A member's intent to attend, distinct from attendance (§7.15), which is who showed up whether they answered or not. One row per member and operation; answering again changes it, and it is refused once the operation has ended.
 
 ### 7.29 `users_emails`
 
-Additional addresses a user has proven they own, beside the primary `users.email`. `user_id` FK (delete_all) not null, never cast; `email` citext not null, trimmed, ≤ 160 chars, same format rule as `users.email` (`^[^@,;\s]+@[^@,;\s]+$`). Unique `email`; index `user_id`. A row exists only once the address is confirmed: a pending address lives in its `add_email` token. An address MUST be unique across `users.email` and `users_emails.email` together; the two unique indexes cover each table and the changesets cover the other (`User.email_changeset/3` refuses an address found in `users_emails` with "has already been taken", which covers email change and invitations; registration looks the address up first and never reports it, §9.2).
+Additional addresses a user has proven they own. A row exists only once the address is confirmed; a pending address lives in its `add_email` token. An address MUST be unique across `users.email` and `users_emails.email` together. No index spans both tables, so every write goes through `McEmcomm.Accounts.EmailClaim`.
 
 ### 7.30 `operation_routes`
 
-A line drawn on an operation's map, read from a GPX attachment (§31). `operation_id` FK (delete_all) not null; `attachment_id` FK → operation_attachments (delete_all) not null, so a route goes when its file is deleted; `name` not null (≤ 255); `position` integer not null default `0` (preload order, then `id`); `path` `geography(MultiLineString,4326)` not null, simplified on import; `length_m` float not null default `0`, the length of the line as uploaded. Indexes: `operation_id`; `attachment_id`. No field is cast from user input.
+A line drawn on an operation's map, read from a GPX attachment (§31). `length_m` measures the line as uploaded; `path` is simplified. No field is cast from user input.
 
 ### 7.31 `operation_tactical_call_signs`
 
-The tactical call sign planned for a member on an operation (§33). `operation_id` FK (delete_all) not null; `member_id` FK → members (delete_all) not null; `tactical_call_sign` citext not null (≤ 32 chars, trimmed, inner whitespace collapsed, kept as typed). Unique `(operation_id, member_id)`: a member has one per operation. Unique `(operation_id, tactical_call_sign)` (`operation_tactical_call_signs_sign_index`, message "is already assigned on this operation"): a tactical call sign names one member per operation, compared without regard to case. Index `member_id`. `operation_id` and `member_id` are never cast. Account merge moves the rows as it moves RSVPs (§29): where both profiles have one for an operation, the survivor's stands.
+The tactical call sign planned for a member on an operation (§33): one per member, naming one member. In an account merge where both profiles have one, the survivor's stands (§29).
 
 ## 8. Routes & live_sessions
 
-Pipelines: `:browser` (accepts html, session, live flash, root layout, CSRF, secure browser headers, `ContentSecurityPolicy`, `cache-control: no-store`, `fetch_current_scope_for_user`); `:sighting` (`x-robots-tag: noindex, nofollow`, then `require_authenticated_user`, then `RecordSighting`); `:resend_webhook` (json + `VerifyResendSignature`); `:mcp_api` (`MCPCors`, per-IP `MCPRateLimit`; no session, no CSRF, no `:accepts`); `:mcp_auth` (`MCPAuth` bearer authentication, then per-token `MCPRateLimit`); `:dev_browser` (dev build only, no CSP, for the Swoosh mailbox); the generator's `:api` pipeline (accepts json) is still defined but no scope uses it. Every `live_session` ends with `McEmcommWeb.ActiveNet` so `@active_net` exists everywhere.
+`lib/mc_emcomm_web/router.ex` is the list; `test/mc_emcomm_web/route_policy_test.exs` holds who may reach each route. A route outside `/app` and `/admin` fails that test until someone lists it as open.
 
-| Path | Kind | Pipeline(s) | live_session / on_mount | Module | Tier |
-|---|---|---|---|---|---|
-| `/` | GET | browser | — (controller) | `PageController :home` | public |
-| `/about`, `/training`, `/resources`, `/calendar`, `/donations` | live | browser | `:public` — `mount_current_scope` | `PublicLive.*` | public |
-| `/operations`, `/operations/:id` | live | browser | `:public` | `OperationLive.PublicIndex`, `PublicShow` | public (public visibility only) |
-| `/a/:public_id/s` | live | browser, sighting | `:sighting` — `require_authenticated` | `SightingLive.Show` | any logged-in account, noindex |
-| `/app` | live | browser, require_authenticated_user | `:member` — `MemberAuth :require_member` | `AppLive.Dashboard` | member/admin |
-| `/app/profile` | live | idem | `:member` | `AppLive.Profile` | member/admin |
-| `/app/directory` | live | idem | `:member` | `AppLive.Directory` | member/admin |
-| `/app/operations`, `/app/operations/:id` | live | idem | `:member` | `OperationLive.Index`, `Show` | member/admin |
-| `/app/inventory`, `/app/inventory/:public_id` | live | idem | `:member` | `InventoryLive.Index`, `Show` | member/admin (admin sees more) |
-| `/app/net`, `/app/net/:id` | live | idem | `:member` | `NetLive.Console`, `Show` | member/admin |
-| `/admin` | live | browser, require_authenticated_user | `:admin` — `MemberAuth :require_admin` | `AdminLive.Dashboard` | admin |
-| `/admin/members` | live | idem | `:admin` | `AdminLive.MemberIndex` | admin |
-| `/admin/positions` | live | idem | `:admin` | `AdminLive.PositionIndex` | admin |
-| `/admin/operations`, `/admin/operations/new`, `/admin/operations/:id/edit`, `/admin/operations/:id/copy` | live | idem | `:admin` | `AdminLive.OperationIndex` (`:index`, `:new`, `:edit`, `:copy`) | admin |
-| `/admin/inventory` | live | idem | `:admin` | `AdminLive.InventoryIndex` | admin |
-| `/admin/capabilities`, `/admin/courses`, `/admin/certifications` | live | idem | `:admin` | `AdminLive.CapabilityIndex`, `CourseIndex`, `CertificationIndex` | admin |
-| `/admin/locations` | live | idem | `:admin` | `AdminLive.DefaultLocationIndex` | admin |
-| `/admin/documents` | live | idem | `:admin` | `AdminLive.DocumentIndex` | admin |
-| `/users/settings`, `/users/settings/confirm-email/:token`, `/users/settings/two-factor` | live | browser, require_authenticated_user | `:require_authenticated_user` — `require_authenticated` (+ module-level `require_sudo_mode`) | `UserLive.Settings`, `TwoFactor` | authenticated, sudo |
-| `/users/settings/emails/:token` | live | browser, require_authenticated_user | `:require_authenticated_user` — `require_authenticated` (no sudo: the link is bound to the account that asked for it) | `UserLive.EmailClaim` | authenticated |
-| `/users/update-password` | POST | browser, require_authenticated_user | — | `UserSessionController :update_password` | authenticated, sudo |
-| `/users/register`, `/users/log-in`, `/users/log-in/:token`, `/users/two-factor` | live | browser | `:current_user` — `mount_current_scope` | `UserLive.Registration`, `Login`, `Confirmation`, `TwoFactorChallenge` | anonymous / pending-2FA |
-| `/users/log-in`, `/users/two-factor` | POST | browser | — | `UserSessionController :create`, `:verify_two_factor` | anyone / pending-2FA |
-| `/users/log-out` | DELETE | browser | — | `UserSessionController :delete` | anyone |
-| `/robots.txt`, `/sitemap.xml` | GET | none | — | `SeoController` | public, `cache-control: public, max-age=3600` |
-| `/healthz/live`, `/healthz/ready`, `/healthz/version` | GET | none | — | `HealthController` | public, `no-store` |
-| `/webhooks/resend` | POST | resend_webhook | — | `WebhookController :resend` | signature-gated |
-| `/mcp` | POST | mcp_api, mcp_auth | — (plug) | `MCP.Transport` | bearer token (§28) |
-| `/mcp` | GET, DELETE | mcp_api | — | `MCP.Transport` | always 405 |
-| `/mcp`, `/oauth/register`, `/oauth/token`, `/oauth/revoke`, both `.well-known` documents | OPTIONS | mcp_api | — | CORS preflight (204) | public |
-| `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/mcp` | GET | mcp_api | — | `OAuthController :protected_resource_metadata` | public, `public, max-age=300` |
-| `/.well-known/oauth-authorization-server` | GET | mcp_api | — | `OAuthController :authorization_server_metadata` | public, `public, max-age=300` |
-| `/oauth/register` | POST | mcp_api | — | `OAuthController :register` | public (RFC 7591) |
-| `/oauth/token`, `/oauth/revoke` | POST | mcp_api | — | `OAuthController :token`, `:revoke` | client-authenticated, `no-store` |
-| `/oauth/authorize` | live | browser, require_authenticated_user | `:oauth_consent` — `require_authenticated` | `OAuthLive.Consent` | authenticated (any tier; only approved members and admins can approve) |
-| `/dev/dashboard` | live_dashboard | browser, require_authenticated_user, require_admin_user | its own | `Phoenix.LiveDashboard` (nonce-aware) | admin, every environment |
-| `/dev/mailbox` | forward | dev_browser | — | `Plug.Swoosh.MailboxPreview` | dev build only |
+- The sighting page, `/robots.txt`, and `/sitemap.xml` have crawler rules of their own (§26).
+- `/users/settings/emails/:token` asks for a login but not for sudo mode, because the link is bound to the account that asked for it (§29).
+- The machine endpoints (`/mcp`, `/oauth/register`, `/oauth/token`, `/oauth/revoke`, `.well-known`, `/webhooks/resend`) have no session and so no CSRF token. `/oauth/authorize` is the only OAuth route with a browser session.
+- `/dev/mailbox` exists in the dev build only and has no CSP, because the preview is third-party HTML with inline scripts.
 
 ## 9. LiveViews & UX flows
 
@@ -538,57 +332,27 @@ Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator pro
 
 **Manual deployment only.** No CI workflow deploys. A stage deploy is a manual step (push to the stage bare repository, then the post-receive hook deploys, as documented in DEPLOY.md).
 
-**Environment variables** (read in `config/runtime.exs`, or directly by `req_s3` and the OTLP exporter where noted):
-
-| Variable | Required | Default | Purpose |
-|---|---|---|---|
-| `DATABASE_URL` | prod | — | Repo (`ecto://mc_emcomm:PASSWORD@PRIVATE_HOST:25060/mc_emcomm_stage`, no `?sslmode=`) |
-| `DATABASE_CA_CERT_FILE` | prod (managed PostgreSQL) | unset | Cluster CA certificate; enables verified TLS to the database |
-| `DATABASE_SSL` | no | unset | `true`/`1` enables TLS verified against the OS trust store when no CA file is set |
-| `POOL_SIZE` | no | `10` | Repo connection pool size |
-| `ECTO_IPV6` | no | unset | `true`/`1` connects to the database over IPv6 |
-| `SECRET_KEY_BASE` | prod | — | Endpoint |
-| `PHX_HOST` | prod | `example.com` | Public origin for canonical/OG URLs, sitemap, emails |
-| `MC_EMCOMM_QR_BASE_URL` | no | `http://localhost:4000` | Origin encoded in QR codes; MUST match `PHX_HOST` |
-| `RESEND_API_KEY`, `MAIL_FROM`, `RESEND_WEBHOOK_SECRET` | prod | — | Outbound mail (Resend via Swoosh) and inbound signature |
-| `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3` | prod | — | DigitalOcean Spaces (§11); only `BUCKET_NAME` is enforced at boot, the key, secret, and region are read by `req_s3` itself, and `AWS_ENDPOINT_URL_S3` is also mirrored into the CSP |
-| `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` | no | `90` | Retention scrub (§20) |
-| `MC_EMCOMM_MAP_TILE_URL` | no | OSM tile endpoint | Leaflet tiles and CSP `img-src` |
-| `MC_EMCOMM_NOMINATIM_USER_AGENT` | no | dev placeholder | §13 |
-| `MC_EMCOMM_APRS_SERVER`, `_PORT`, `_CALLSIGN`, `_PASSCODE`, `_RADIUS_KM` | no | `rotate.aprs2.net`, `14580`, `WB2EOC`, `-1`, `25` | §14 |
-| `MC_EMCOMM_MCP_RESOURCE_URL` | no | `https://PHX_HOST/mcp` (prod), `http://localhost:4000/mcp` | Canonical MCP endpoint, RFC 8707 resource, and token audience; MUST equal the URL users enter in Claude |
-| `MC_EMCOMM_OAUTH_ISSUER` | no | `https://PHX_HOST` (prod), `http://localhost:4000` | Authorization server issuer; the OAuth endpoints and `.well-known` documents hang off it |
-| `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL`, `_REFRESH_TOKEN_TTL`, `_AUTH_CODE_TTL` | no | `900`, `2592000`, `60` | Token and code lifetimes in seconds |
-| `MC_EMCOMM_MCP_RATE_LIMIT` | no | `120` | Requests per minute per client IP on every `:mcp_api` route and, additionally, per token on `POST /mcp` |
-| `MC_EMCOMM_MCP_STATIC_CLIENT_ID`, `_SECRET` | no | unset | Optional pre-registered OAuth client for Claude's Advanced settings |
-| `METRICS_PORT` | no | `9091` | Private Prometheus listener |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` (+ `_HEADERS`, `_PROTOCOL`) | no | unset | Presence enables the OTLP trace exporter, which reads the other two itself |
-| `PORT`, `PHX_SERVER`, `DNS_CLUSTER_QUERY`, `GIT_SHA` | no | `4000`, unset, unset, `unknown` | Runtime plumbing |
+**Environment variables** are listed in CONTRIBUTING.md § Configuration. `MC_EMCOMM_QR_BASE_URL` MUST match the origin of `PHX_HOST`, and `MC_EMCOMM_MCP_RESOURCE_URL` MUST equal the URL users enter in Claude.
 
 Production also uses JSON logs (`LoggerJSON.Formatters.Basic`) with `request_id`, `trace_id`, `span_id`; `force_ssl` excluding `/healthz/live` and `/healthz/ready` (§24); `Secure` cookies.
 
 ## 17. CI
 
-`.github/workflows/ci.yml` runs on push to `trunk`/`main` and on every pull request with `contents: read`. Job `test` uses a `postgis/postgis:18-3.7` service (geofence tests MUST run against real PostGIS) and runs, in order: `mix deps.get`, `mix audit` (hex.audit + deps.audit; no advisories are acknowledged), `format --check-formatted`, `deps.unlock --check-unused`, `compile --warnings-as-errors`, `credo --strict`, `sobelow --config`, the `CLAUDE.md`/`GEMINI.md` bridge check, `usage_rules.sync --check`, and `mix test --cover` (90% threshold). Job `dialyzer` runs `mix dialyzer --format github` in `:dev` with PLTs cached under `priv/plts`. `mix prepush` mirrors the whole pipeline locally (raising the open-files limit first) and is wired to `.githooks/pre-push`; `mix precommit` is the five-step subset; `.githooks/pre-commit` runs only the format and credo steps. Local dev (`mix podman.up`) pins `postgis/postgis:18-3.7-alpine`, the same PostgreSQL and PostGIS versions as CI. PostgreSQL 18 is the newest major DigitalOcean managed PostgreSQL offers, so local, CI and stage stay on it until stage can move. The only other workflow, `.github/workflows/openwiki-update.yml`, regenerates the `openwiki/` evidence index daily and on dispatch, both skipped when nothing outside `openwiki/` and `docs/` changed since the commit recorded in `openwiki/.last-update.json` (it runs when no usable commit is recorded). It exports the index as a static site in `docs/`, commits changes to `openwiki/`, `docs/`, `AGENTS.md`, and `CLAUDE.md` straight to `trunk`, and asks GitHub Pages to rebuild; it is the only workflow with write permissions (`contents`, `pages`, `id-token`), and it is the only workflow that uses Node.js (§2's rule covers the application build). It installs Node from `mise.toml` and runs the `openwiki:*` mise tasks, whose CLI version is pinned in `tools/openwiki/`, so local and CI runs use the same one.
+`.github/workflows/ci.yml` is the gate and `mix prepush` runs the same steps locally (`test/project/pipeline_test.exs` keeps them equal). Geofence tests MUST run against real PostGIS. Local development, CI, and stage stay on the newest PostgreSQL major that DigitalOcean's managed service offers.
+
+`.github/workflows/openwiki-update.yml` regenerates `openwiki/` and `docs/` and is the only workflow with write permissions and the only one that uses Node.js (§2's rule covers the application build).
 
 ## 18. Testing
 
-The stack is ExUnit, the Ecto SQL Sandbox, `Phoenix.LiveViewTest`, LazyHTML, Mox (storage only), and Swoosh's test adapter. PhoenixTest (imported by `ConnCase`) and StreamData are dependencies that no test uses yet. Requirements:
-- Geofence/PostGIS tests MUST run against real PostGIS, not a mock. `ReqS3.presign_form/1` and `presign_url/1` MUST be stubbed through `McEmcomm.StorageMock`.
+- Geofence and distance tests MUST run against real PostGIS, not a mock. Object storage MUST be stubbed through `McEmcomm.StorageMock`.
 - Sighting-flow tests MUST cover the disconnected HTTP-mount insert with its `user_id`, the anonymous redirect that records nothing, the connect update, geolocation grant/deny, session binding to the asset and the account, a submitted call sign being ignored and crediting nobody, email and call sign blank for anyone but an approved member outside the admin log, and the submit update including the `operation_attendance` row with its `sighting_id`, and MUST prove the member projection never selects the admin-only columns.
-- Membership: table-driven tests for every legal and illegal transition with audit assertions, position vacating, and the foreign-key behaviour of a deleted member row. Positions: single-holder takeover, approved-only assignment, stale reorder, guarded delete, admin derivation through `Scope`.
-- Permissions: one authorization test per `live_session` gate, plus LiveDashboard.
-- Accounts: magic link, password, sudo mode, token reissue, TOTP enrollment/verification/replay, recovery-code single use, pending-two-factor expiry and lockout, user-enumeration parity.
-- Net: location snapshots, net control, leave/return, editing, ending, keyword rules, APRS parsing, filter strings, the client against a fake APRS-IS server, and the packet decision table.
-- MCP connector (§28): `server/discover` shape with `serverInfo`; every header, `_meta`, envelope, method, and Origin rule of the transport with its status and JSON-RPC code; deterministic `tools/list`; two requests sharing nothing; PKCE (wrong verifier, `plain`), inexact redirect URIs, single-use and 60-second codes, refresh rotation and reuse detection, audience mismatch, hashed storage, revocation, DCR, the static client; scope ∩ role at issuance and refresh; every tool's role and scope denial; the net flow and check-in idempotency; pagination; the member sighting projection.
-- Later features (§29–§33): additional addresses, the session-bound claim link, the identical add-email answer, and every merge rule including the two-factor block; directory search, order, paging, and its column-limited queries; GPX parsing of hostile and malformed files, import idempotence, and waypoint import; nearest-station ranking against real PostGIS, de-duplication, and the home-location fallback; tactical call sign uniqueness on the air, carry-over, the operation plan, and their MCP tools.
-- Accessibility assertions (§23) MUST be kept: skip link and main landmark, labelled nav, native disclosure menus, labelled theme toggle, new-tab notes, the on-air text alternative, input error wiring, modal labelling, hidden icons, switch semantics and labelled sections on the profile, named move buttons, `role="application"` maps with coordinate forms, real links in clickable rows, and the numeric-only challenge input toggling its pattern.
-- Tests MUST assert against key element IDs and semantic selectors, never raw HTML. A test MAY be `async: true` only when it shares no mutable global state (the APRS client, the readiness flag, the mailer adapter swap, the storage-URL env, the `:mcp` rate-limit override, the OS environment changes of the runtime-config test, and `mix sync` are synchronous). Fixtures reach `approved` through a real admin transition; APRS keywords are unique per test.
-- Coverage is enforced by CI at 90% with dev tooling, the release migrator, test scaffolding, the real S3 client, and the generated `McEmcomm.PostgrexTypes` excluded.
+- Every tier gate, legal and illegal membership transition, and MCP tool denial has a test; a new one of any of these needs one too.
+- The accessibility assertions (§23) MUST be kept.
+- Fixtures reach `approved` through a real admin transition. APRS keywords are unique per test.
 
 ## 19. Seeds
 
-Idempotent dev seeds (`priv/repo/seeds.exs`, run by `mix ecto.setup` and `mix dev.server`) create: an admin account with an approved member profile, one fictional emergency contact, and the Director-at-Large 3 seat; the nine-seat positions catalog (President, Vice-President, Secretary with `notify_on_new_member`, Treasurer, Emergency Coordinator, Assistant Emergency Coordinator, Director-at-Large 1–3; none grants admin); nine further fictional members mirroring the real roster's *shape* — every other position filled except Assistant Emergency Coordinator (left vacant so About renders "Vacant"), one member holding Vice-President and Emergency Coordinator at once, two members without positions (one out of county), and one `pending` member with no QTH — the other eight approved through a real transition with fictional QTH points around Monroe County; every seeded account is confirmed and shares one dev password; the capabilities catalog (2m/70cm HT field-programmable, APRS, HF voice, with descriptions upserted on re-run); the courses catalog (AUXCOMM, IS-100, IS-200, IS-700, IS-800); the certifications catalog (AUXC with `prerequisite_course_id → AUXCOMM` and `requires_task_book`, COML, COMT); one members-only single-location operation (auto-named "Primary Site") and one public three-location operation; four default locations named NW/NE/SW/SE; and three sample assets with generated `public_id`s. Seeds create no sightings, nets, documents, or member training records. Real people MUST enter production only through the admin UI; the positions table is empty there until an admin creates it.
+`priv/repo/seeds.exs` is idempotent and for development only. Everyone in it is fictional and MUST stay so: the people mirror the *shape* of the real roster (every kind of position, one vacancy, one member holding two), never its names or call signs. Real people enter production only through the admin UI.
 
 ## 20. Privacy, retention & deletion
 
@@ -602,9 +366,7 @@ Privacy-adjacent controls elsewhere: registration and login never reveal whether
 
 ## 21. Build history
 
-The staged plan of the original specification is complete: Foundation; Members & membership; Catalogs; Storage & maps; Assets & sightings; Operations & geofence; Net logger; Hardening (retention scrub, privacy/deletion, CI PostGIS parity, stage deployment). Changes since then are recorded in the Git history, not here; this document describes only the current system.
-
-Two themes run through that history and are now requirements rather than afterthoughts: **authorization is enforced in the query and the context, not only in the template** (every security fix moved a check down a layer), and **every pointer-driven interaction has a keyboard and screen-reader equivalent** (§23).
+Two themes run through the project's history and are requirements: **authorization is enforced in the query and the context, not only in the template**, and **every pointer-driven interaction has a keyboard and screen-reader equivalent** (§23).
 
 ## 22. Open questions / future work
 
@@ -688,21 +450,7 @@ Outbound mail goes through Swoosh's Resend adapter from `{"Monroe County ARES/RA
 
 The connector lets Claude clients (Claude.ai, Claude Desktop, Claude mobile, Claude Code) and the MCP Inspector drive the member portal through the Model Context Protocol, acting as a real signed-in member and limited to what that member may do on the website. It is hand-rolled on Plug and Phoenix — no MCP or OAuth framework dependency — and reuses the `phx.gen.auth` users, `Accounts.Scope`, and every context function and permission check the LiveViews use. It lives in the same codebase, deploy, and database and is always on in every environment; there is no switch to turn it off.
 
-**Protocol posture.** The server speaks MCP revision **2026-07-28 only** — the stateless revision. There is no `initialize` handshake, no `Mcp-Session-Id`, no `ping`, no SSE, and no legacy fallback. A request that omits `MCP-Protocol-Version` or names any other version receives HTTP 400 with JSON-RPC error `-32022` (`UnsupportedProtocolVersion`) whose `data` lists `supported` (and, redundantly, `supportedVersions`) as `["2026-07-28"]` and echoes `requested`. A missing header is deliberately answered as an unsupported version rather than a header mismatch so a pre-2026 client gets the one diagnostic it can act on. Consequently only clients that implement 2026-07-28 can use the connector; Claude's clients do, and this is an accepted constraint. Nothing about a request is remembered between requests: every request is fully described by its bearer token, its headers, and its body, which is what makes overlapping old and new releases and multiple nodes safe by construction (the rate limiter's counters are node-local by design and are an abuse brake, not a quota).
-
-**Endpoint map.** All on the main Bandit listener, none on the private metrics port (§8 has the pipelines):
-
-| Method + path | Purpose | Auth |
-|---|---|---|
-| `POST /mcp` | MCP JSON-RPC endpoint | Bearer required |
-| `GET /mcp`, `DELETE /mcp` | Always 405 (`Allow: POST, OPTIONS`) | — |
-| `OPTIONS /mcp` and the OAuth endpoints | CORS preflight, 204 | — |
-| `GET /.well-known/oauth-protected-resource` (also `/mcp`-suffixed) | RFC 9728 protected resource metadata | Public |
-| `GET /.well-known/oauth-authorization-server` | RFC 8414 authorization server metadata | Public |
-| `POST /oauth/register` | RFC 7591 dynamic client registration | Public |
-| `GET /oauth/authorize` | Consent screen (authorization code + PKCE) | Browser session |
-| `POST /oauth/token` | Token endpoint | Client auth |
-| `POST /oauth/revoke` | RFC 7009 revocation | Client auth |
+**Protocol posture.** The server speaks MCP revision **2026-07-28 only** — the stateless revision. There is no `initialize` handshake, no `Mcp-Session-Id`, no `ping`, no SSE, and no legacy fallback, and one MUST NOT be added. The connector is always on: there MUST NOT be a setting that turns it off. A request that omits `MCP-Protocol-Version` or names any other version receives HTTP 400 with JSON-RPC error `-32022` (`UnsupportedProtocolVersion`) whose `data` lists `supported` (and, redundantly, `supportedVersions`) as `["2026-07-28"]` and echoes `requested`. A missing header is deliberately answered as an unsupported version rather than a header mismatch so a pre-2026 client gets the one diagnostic it can act on. Consequently only clients that implement 2026-07-28 can use the connector; Claude's clients do, and this is an accepted constraint. Nothing about a request is remembered between requests: every request is fully described by its bearer token, its headers, and its body, which is what makes overlapping old and new releases and multiple nodes safe by construction (the rate limiter's counters are node-local by design and are an abuse brake, not a quota).
 
 **Transport rules (`McEmcommWeb.MCP.Transport`, `McEmcomm.MCP.Protocol`).** `POST /mcp` carries exactly one JSON-RPC 2.0 message; batches and JSON-RPC responses are `-32600`. A malformed body is `-32700` with a null id (the endpoint's `MCPBodyParser` decodes `/mcp` bodies itself so this is a JSON-RPC error, not the generic 400); a non-JSON content type is `-32600`. Notifications receive 202 with no body and are exempt from the header requirements. Every response is one JSON document with `Content-Type: application/json` and `cache-control: no-store`. `Mcp-Method` MUST be present on every request and equal `method`; `Mcp-Name` MUST be present on `tools/call` and equal `params.name` (the `=?base64?…?=` sentinel encoding is decoded first); a missing or disagreeing header is 400 `-32020` (`HeaderMismatch`). Both headers are mirrored on the response. `params._meta["io.modelcontextprotocol/protocolVersion"]` MUST be present (absent is 400 `-32602`) and equal the header (otherwise `-32020`); `clientInfo` is used for display and telemetry only, never as a security input; `clientCapabilities` is accepted but not required. `traceparent`, `tracestate`, and `baggage` in `_meta` are extracted into the OpenTelemetry context that parents the request span. Every result carries `resultType: "complete"` and `_meta["io.modelcontextprotocol/serverInfo"]` (`name` `mc_emcomm`, `title`, `version` = `GIT_SHA`). An `Origin` header, when present, MUST be the app's own origin, the issuer's or resource URL's origin, `https://claude.ai`, `https://claude.com`, or a loopback origin (`http` or `https`, any port); otherwise 403 (`-32600`, null id). The check applies to `POST /mcp`; on the OAuth endpoints a foreign Origin simply receives no CORS headers. An `Mcp-Session-Id` is ignored and never echoed.
 
@@ -726,37 +474,9 @@ A pending, rejected, or inactive member and a user without a profile can hold no
 
 **Telemetry.** `[:mc_emcomm, :mcp, :request, :stop]` per dispatched message (measurements `duration`, `count`; metadata `method`, `tool`, `user_id`, `outcome` ∈ `ok | accepted | error | tool_error | method_not_found | insufficient_scope`) — a request rejected before dispatch (401, 429, Origin, parse, or header checks) emits none; `[:mc_emcomm, :mcp, :tool, :start|:stop]` per executed tool (a crash is caught inside the span and reported as `:stop` with `outcome: :error`, so `:exception` is effectively never emitted, and an unknown tool or a step-up 403 emits no tool event); and `[:mc_emcomm, :mcp, :oauth]` per OAuth operation (`operation`, `outcome`), exposed to Prometheus by `McEmcomm.PromEx.MCPPlugin` and to LiveDashboard by `McEmcommWeb.Telemetry`. Each of the three methods runs in an OpenTelemetry span `mcp.<method>` with `mcp.method.name`, `mcp.protocol.version`, `mcp.tool.name`, `mcp.client.*`, and `enduser.id`. No event, span, or log line carries a token, code, or verifier.
 
-**Tool catalog (`McEmcomm.MCP.Tools.Registry`, 40 tools).** Names are `snake_case`, ≤ 30 characters; every tool has a `title`, `description`, `inputSchema`, `outputSchema`, and accurate `readOnlyHint`/`destructiveHint`/`idempotentHint`, plus `openWorldHint: false` and `annotations.title`; reads and writes are separate tools; list tools paginate with an opaque cursor (50 per page); ids returned by list tools are the ids other tools take; enums constrain statuses, visibilities, license classes, catalog kinds, RSVP responses, and attendance sources. JSON Schema validation is the hand-rolled subset in `McEmcomm.MCP.Schema` (`type`, `anyOf`, `enum`, `const`, `required`, `properties`, `additionalProperties: false`, `items`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`); nullable fields are expressed as `anyOf` single-type branches rather than `type: [..., "null"]`, which some MCP clients mis-read (the Inspector's `--strict` portability check passes clean); if full Draft 2020-12 validation is ever needed the single approved dependency is `jsv` (MIT), never `ex_json_schema`.
+**Tool catalog (`McEmcomm.MCP.Tools.Registry`).** Names are `snake_case`, ≤ 30 characters; every tool has a `title`, `description`, `inputSchema`, `outputSchema`, and accurate `readOnlyHint`/`destructiveHint`/`idempotentHint`, plus `openWorldHint: false` and `annotations.title`; reads and writes are separate tools; list tools paginate with an opaque cursor (50 per page); ids returned by list tools are the ids other tools take; enums constrain statuses, visibilities, license classes, catalog kinds, RSVP responses, and attendance sources. JSON Schema validation is the hand-rolled subset in `McEmcomm.MCP.Schema` (`type`, `anyOf`, `enum`, `const`, `required`, `properties`, `additionalProperties: false`, `items`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`); nullable fields are expressed as `anyOf` single-type branches rather than `type: [..., "null"]`, which some MCP clients mis-read (the Inspector's `--strict` portability check passes clean); if full Draft 2020-12 validation is ever needed the single approved dependency is `jsv` (MIT), never `ex_json_schema`.
 
-| Tool | Scope · role | Backing context call |
-|---|---|---|
-| `list_active_nets` (read) | member | `Net.list_active_sessions/0` |
-| `start_net` | member · approved profile | `Net.start_session/2` |
-| `add_checkin` (idempotent with `idempotency_key`) | member · approved profile | `Net.check_in/2`; `location` is `qth`, `none`, a catalog location name, or an operation location name, resolved to the existing `location_ref`; optional `tactical_call_sign` (§33) |
-| `set_net_tactical_call_sign` (idempotent) | member · approved profile | `Net.set_tactical_call_sign/3` (§33): `net_id`, the station's `call_sign`, and `tactical_call_sign` (null clears); refused for an ended net and for a call sign with no open check-in |
-| `end_net` (destructive, idempotent) | member · approved profile | `Net.end_session/1` |
-| `list_net_checkins` (read) | member | `Net.get_session/1` |
-| `nearest_stations` (read) | member | `Net.nearest_target/2`, `Net.nearest_stations/3` (§32): `net_id` plus exactly one of `location_id`, `default_location_id`, or `point`; optional `limit` 1–50, default 10 |
-| `list_ops`, `get_op`, `list_op_rsvps`, `list_op_attendance` (read) | operations | `Operations.list_operations/1`, `get_operation/1`, `list_rsvps/1`, `list_attendance/1` |
-| `list_op_routes` (read) | operations | `Operations.get_operation/1` (its `routes`, each with the attachment it was read from; the line itself is not returned) |
-| `get_op_attachment_url` (read) | operations | `Storage.presign_download_url/1` for an attachment of the named operation: the same 300 s link the website's Download button uses, returned with `expires_in_seconds` |
-| `rsvp_op` (idempotent) | operations · approved profile | `Operations.rsvp/3` (yes, maybe, no, optional note; refused once the operation has ended) |
-| `mark_op_attendance` (idempotent) | operations · approved profile | `Operations.record_attendance/3` (`:manual`) |
-| `set_op_tactical_call_sign` (idempotent) | operations · admin | `Operations.set_tactical_call_sign/3` (§33): `operation_id`, `member_id` (approved, unless removing), and `tactical_call_sign` (null removes); returns the operation's whole plan, which `get_op` also carries as `tactical_call_signs` |
-| `create_op`, `update_op` (idempotent), `add_op_location` | operations · admin | `Operations.create_operation_with_locations/2`, `update_operation/2`, `create_operation_location/1` |
-| `delete_op`, `remove_op_location` (destructive, idempotent) | operations · admin | `Operations.delete_operation/1`, `delete_operation_location/1` |
-| `list_pending_members`, `get_member` (read) | membership · admin | `Members.list_pending_members/0`, `get_member/1` + `list_audit_for_member/1` |
-| `invite_member` (approves a pending member with that address instead) | membership · admin | `Members.invite_member/2` |
-| `approve_member`, `transition_member` (the latter destructive) | membership · admin | `Members.transition_status/4` |
-| `search_members` (read; replaced `list_members`) | member; a `status` other than `approved` additionally needs admin and the `emcomm:membership` scope | `Members.list_directory/1` (§30): `query`, `sort` (`name`, `call_sign`), `status`, `cursor`; returns `members`, `total_count`, `next_cursor`, paged in SQL |
-| `get_my_profile` (read) | member · own profile | `Members.get_member/1`, plus the capability/course/certification lists |
-| `update_my_profile` (idempotent) | member · approved profile | `Members.update_profile/2` |
-| `list_assets`, `get_asset` (read) | member | `Assets.list_assets/1`, `get_asset/1`, `get_asset_by_public_id/1`, `Sightings.list_for_asset_member_view/1` |
-| `create_asset`, `update_asset` (idempotent) | membership · admin | `Assets.create_asset/1`, `update_asset/2` |
-| `list_catalog` (read; `kind` ∈ capability, course, certification) | member | `Capabilities.list_capabilities/1`, `Courses.list_courses/1`, `Certifications.list_certifications/1` |
-| `create_catalog_item`, `update_catalog_item` (idempotent) | membership · admin | the matching `create_*`/`update_*` |
-| `list_locations` (read), `create_location`, `update_location` (idempotent) | member / membership · admin | `Locations.*` |
-| `list_documents` (read) | member | `Content.list_documents/1` |
+`test/mc_emcomm/mcp/tool_catalog_test.exs` holds each tool's scope, role, and effect.
 
 The prompt-level `close_op` has no domain equivalent (operations are deleted, never closed), so `delete_op` mirrors the admin UI instead. `list_assets` and `list_catalog` return active items to members and accept `include_inactive` from admins only. `get_asset` returns the member projection of sightings even for admins (so `email` and `call_sign` are null there for anyone but an approved member); raw sighting telemetry is never returned through the connector. Member PII beyond what the same tier sees on the website is never returned: member-tier views omit street addresses and emergency contacts, and the only member email and coordinates they return are the primary `email` in `search_members` and on `get_asset` sightings, the directory's `home_location` in `search_members` (§30; the `qth_point` unrounded, where the web list rounds to four decimals) and check-in location snapshots; the administrator's `get_member` includes the address and emergency contact exactly as `/admin/members` does. `get_op` returns the operation with its `locations`, `attachments`, `rsvps`, `attendance`, and `tactical_call_signs` inline, unpaginated.
 
@@ -807,7 +527,7 @@ Operations that follow a set course (a charity ride, a race, a parade) carry tha
 
 **Import** (`Operations.import_gpx/1`). Fetches the object with `Storage.get_object/1`, parses it, and in one transaction **replaces** the routes of that attachment: one `operation_routes` row (§7.30) per `trk`/`rte`, positioned after the operation's other routes, named from the file or, when unnamed, after the file (`course` for a file's only route; among several, numbered by place in the file: `course 1`, `course 2`). `length_m` is `ST_Length` of the line as uploaded; the stored `path` is then simplified with `ST_Simplify` (tolerance 0.00005°, about 5 m), so a ride recorded once a second is a few hundred points on the map. Running it again for the same attachment yields the same routes. An unreadable object is `{:error, :unavailable}`; neither error touches existing routes. Routes are deleted with their attachment and copied with their operation (§9.12).
 
-**Waypoints are offered, never imported on their own**, because some exporters write every turn as a waypoint. `import_gpx/1` returns them with usable names (unnamed ones are `Waypoint <n>`; repeats within a file become `Name (2)`); `Operations.import_waypoints/3` adds the chosen ones as `operation_locations` (§7.13) after the existing ones, with one geofence radius for the batch and the waypoint's `desc` as notes. A waypoint whose name the operation already uses is skipped (`on_conflict: :nothing` on `(operation_id, name)`), so importing a file twice adds nothing.
+**Waypoints are offered, never imported on their own**, because some exporters write every turn as a waypoint. `import_gpx/1` returns them with usable names (unnamed ones are `Waypoint <n>`; repeats within a file become `Name (2)`); `Operations.import_waypoints/3` adds the chosen ones as `operation_locations` after the existing ones, with one geofence radius for the batch and the waypoint's `desc` as notes. A waypoint whose name the operation already uses is skipped (`on_conflict: :nothing` on `(operation_id, name)`), so importing a file twice adds nothing.
 
 **Admin page** (`/admin/operations/:id/edit`). `#attachment-gpx-note` explains the above and warns that members download the file exactly as uploaded, sensor data included. Saving a `.gpx` attachment imports it at once; a browser that reports no content type for `.gpx` has it recorded, and presigned, as `application/gpx+xml` (any other untyped file as `application/octet-stream`). The flash says how many routes were drawn and waypoints found; a file that cannot be read or fetched stays a plain attachment and the flash says why. Each GPX attachment has `#read-gpx-<id>` ("Read GPX again") to repeat the import and get the waypoint list back. Routes are listed in `#operation-routes` (`#operation-route-<id>`: name, length in miles, source file; `#operation-routes-empty` when there are none).
 
@@ -857,38 +577,8 @@ A tactical call sign names **one station on the air at a time**: giving a statio
 - Member operation page: the plan is listed in `#tactical-call-signs` / `#tactical-call-sign-<id>` (hidden when empty), and an RSVP from a planned member carries `#rsvp-tactical-<rsvp id>`.
 - MCP (§28): every check-in, including those `nearest_stations` returns, has `tactical_call_sign` (null when none), so an assistant asked "who is closest to checkpoint alpha" answers "SAG1". `add_checkin` accepts one, `set_net_tactical_call_sign` sets or clears one on the air, `get_op` returns the plan as `tactical_call_signs`, and `set_op_tactical_call_sign` (admin) edits it.
 
-## Appendix A — Template baseline
+## Appendix B — Facts confirmed outside the code
 
-The project was cloned from the `geowa4/base-phoenix` template, which provided: Elixir 1.20 / OTP 28; Bandit; Ecto + PostgreSQL 17; `phx.gen.auth` with magic-link and password authentication using Argon2id; Resend/Swoosh for outbound email plus a signature-verified inbound webhook (its `/inbox` demo LiveView has since been removed); health endpoints and a readiness probe; Prometheus metrics on a private port via PromEx; OpenTelemetry for Phoenix, LiveView, Bandit, and Ecto; JSON logs with trace correlation; the five-layer `mix precommit` gate; Dialyzer in CI; a blue-green deployment (since replaced by the manual DigitalOcean stage, §16) with a release migrator (still used, `bin/migrate`); `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` and `usage_rules` sync; Tidewave MCP in development; `mise.toml`; a self-deleting rename task; cloud dev VM tasks (since removed); and a default branch of `trunk`.
+Leadership confirmed on 2026-09-04: the primary repeater is W2ARM (formerly N2MPE) on 146.610 MHz, -0.6 MHz offset, PL 110.9 Hz; the 70 cm repeater is W2ARM on 444.450 MHz, +5 MHz offset, PL 110.9 Hz; the weekly net is Thursday 7:00 PM local; meetings are the fourth Thursday except July, August, and December.
 
-Template-managed dependency pins, the `precommit` alias steps, `config/runtime.exs` variable names, stage health-check and release settings (DEPLOY.md), and CI workflow definitions were reconciled with this specification during the Foundation stage and now govern wherever this specification is silent.
-
-## Appendix B — Verified versions & sources
-
-**Certifications.** CISA "Communications Unit Training Resources" and "Communications Unit" pages (COML/COMT/AUXCOMM curriculum, courses + Position Task Books); CISA AUXCOMM PTB PDF; NYS DHSES COMU program.
-**Platform.** Request-headers reference (`CF-Connecting-IP`, `X-Forwarded-For`, as read by the app); PostgreSQL 18 with PostGIS docs; ReqS3 hexdocs (`presign_form/1`, `presign_url/1`, `AWS_*` env vars, `allow_upload` external example); eqrcode hexdocs; nimble_totp; the `aprs` package (Mic-E and compressed decoding); Phoenix 1.8 / LiveView 1.2 (colocated hooks and CSS; `longpoll` option); Leaflet 1.9.4 (last stable 1.x, BSD-2-Clause); `postgis/postgis:18-3.7` and `18-3.7-alpine` Docker Hub tags; adobe/s3mock README (no signature validation, no POST policy conditions); GHSA-628h-q48j-jr6q / CVE-2026-32689 (LiveView long-poll).
-**MCP connector.** MCP specification revision 2026-07-28 (changelog; basic overview `_meta` and error-code policy; versioning; Streamable HTTP transport incl. request-metadata headers, `HeaderMismatch` `-32020`, `UnsupportedProtocolVersion` `-32022` with `data.supported`/`requested`, 405 for GET/DELETE; `server/discover`; tools with `ttlMs`/`cacheScope`; pagination; caching; authorization, authorization-server discovery, client registration incl. loopback redirect rules); the 2026-07-28 release post (SEP-2575 stateless core and `server/discover`, SEP-2567 session removal, SEP-2549 cacheable results, SEP-2243 request headers); Claude docs — building custom connectors, the authentication reference (hosted callback `https://claude.ai/api/mcp/auth_callback`, Claude Code loopback `http://localhost/callback` and `http://127.0.0.1/callback` with the port ignored, DCR/CIMD selection, PKCE S256 required, form-encoded token endpoint, refresh on 401 with rotation, `invalid_grant` on dead refresh tokens, `invalid_client` handling, 10 s OAuth endpoint budget) and the pre-submission checklist (separate read/write tools, `title` and hints on every tool, names ≤ 64 characters, actionable errors); MCP Inspector docs (Node ≥ 22.19.0, `--server-url … --transport http`, `--cli`). RFC 6749, 6750, 7009, 7591, 7636, 8252, 8414, 8707, 9207, 9728. All checked 2026-09-05.
-**Web platform.** MDN Geolocation API (secure context; coordinates fields); MDN User-Agent Client Hints (`Sec-CH-UA*` low-entropy hints; Safari/Firefox do not implement — keep the raw UA fallback); MDN `<dialog>`/`showModal()`, `<details>`, `popover`, `aria-pressed`, `role="switch"`, `prefers-reduced-motion`; WAI-ARIA Authoring Practices (dialog, disclosure, switch, live regions); OSMF Nominatim Usage Policy and Tile Usage Policy; APRS-IS server-side filter reference (`r/`, `b/` terms; login line format; line length limits of aprsc/javAPRSSrvr).
-**Organization.** MonroeCountyEmcomm groups.io (501(c)(3); repeater listings; fourth-Thursday meetings except Jul/Aug/Dec); RARA repeater listing rochesterham.org (146.610/146.010 PL 110.9 W2ARM Cobbs Hill, Monroe County RACES Primary); RepeaterBook ID 36-7183 (Thu 19:00 net); RadioReference Wiki Monroe County (NY) (146.610 N2MPE PL 110.9); monroecountyemcomm.org (former Hugo site, retained locally as content reference). Leadership confirmed on 2026-09-04: the primary repeater is W2ARM (formerly N2MPE) on 146.610 MHz, -0.6 MHz offset, PL 110.9 Hz; the 70 cm repeater is W2ARM on 444.450 MHz, +5 MHz offset, PL 110.9 Hz; the weekly net is Thursday 7:00 PM local; meetings are the fourth Thursday except July, August, and December.
-
-## Appendix C — Test contract: element ids, client events, PubSub
-
-The test suite, the JS hooks, and `aria-*` references rely on these ids (most are asserted by tests; a few are only referenced); renaming one is a contract change and MUST update every reference.
-
-**Components** (derived ids): `#<modal id>-title`, `#<input id>-error-<n>`, `#<password input id>-toggle`, `#<map picker id>-coordinates`, `#flash-<kind>` (`#flash-info`, `#flash-error`).
-
-**Layout**: `#skip-to-content`, `#main-content`, `#nav-home`, `#mobile-nav-home`, `#nav-admin`, `#mobile-nav-admin`, `#mobile-menu`, `#mobile-menu-button`, `#user-menu`, `#user-menu-button`, `#user-menu-portal`, `#user-menu-profile`, `#user-menu-settings`, `#user-menu-log-out`, `#mobile-menu-profile`, `#mobile-menu-settings`, `#mobile-menu-log-out`, `#theme-toggle`, `#mobile-theme-toggle`, `#site-footer`, `#header-emblem`, `#header-brand`, `#flash-group`, `#client-error`, `#server-error`.
-**Public**: `#leadership-list`, `#position-<id>`, `#weekly-net`, `#repeaters`, `#social-links`, `#drive-folder-link`, `#members-only-note`, `#copy-ics-btn`, `#copy-ics-status`, `#member-operations-link`, `#hero-logo`.
-**Auth**: `#registration_form`, `#login_form`, `#login_form_magic`, `#login_form_magic_email`, `#login_form_password`, `#local-mail-notice`, `#confirmation_form`, `#email_form`, `#password_form`, `#user_current_password`, `#user_password`, `#user_password-toggle`, `#user_current_password-toggle`, `#user_password_confirmation-toggle`, `#settings-two-factor-link`, `#settings-two-factor-status`, `#two-factor-status`, `#two-factor-begin`, `#two-factor-cancel`, `#two-factor-qr`, `#two-factor-secret`, `#two_factor_confirm_form`, `#two-factor-recovery-codes`, `#two-factor-recovery-codes-done`, `#recovery-code-<n>`, `#two-factor-recovery-count`, `#two-factor-regenerate`, `#two-factor-disable`, `#two_factor_form`, `#user_code`, `#two-factor-use-recovery`, `#two-factor-use-totp`, `#two-factor-enabled`, `#two-factor-enrolling`, `#two-factor-disabled`, `#two-factor-back`, `#settings-two-factor`, `#additional-emails`, `#primary-email`, `#user-emails`, `#user-emails-empty`, `#user_emails-<id>`, `#make-primary-<id>`, `#remove-email-<id>`, `#add_email_form`, `#merge-review`, `#merge-blocked`, `#merge-other-email`, `#merge-effects`, `#merge-adopts-profile`, `#merge-erases`, `#merge-gains-approved`, `#merge-gains-positions`, `#merge-gains-admin`, `#merge-form`, `#merge-group-<group>`, `#merge-item-<key>` (`:` in a key rendered as `-`), `#merge-no-items`, `#merge-submit`, `#merge-cancel`, `#merge-back`.
-**Member directory**: `#dashboard-directory`, `#directory-search-form`, `#directory-search`, `#directory-order`, `#directory-map`, `#directory-map-summary`, `#directory-count`, `#directory-empty`, `#directory-clear-search`, `#directory-members`, `#directory-member-<id>`, `#directory-pagination`, `#directory-previous-page`, `#directory-page`, `#directory-next-page`.
-**Profile**: `#profile-form`, `#emergency-contact`, `#qth-location`, `#qth-map`, `#qth-map-coordinates`, `#capabilities-section`, `#capability-<id>`, `#capability-name-<id>`, `#capability-description-<id>`, `#courses-section`, `#course-form-<id>`, `#course-completed-on-<id>`, `#certifications-section`, `#certification-form-<id>`, `#certification-issued-on-<id>`, `#capabilities-empty`, `#courses-empty`, `#certifications-empty`.
-**Admin**: `#pending-members-section`, `#pending-members`, `#pending-members-<id>`, `#pending-members-empty`, `#members`, `#members-<id>`, `#positions-form-<id>`, `#positions-popover-<id>`, `#emergency-contact-<id>`, `#reason-modal`, `#reason-form`, `#audit-modal`, `#invite-member`, `#invite-modal`, `#invite-form`, `#position-modal`, `#position-form`, `#position-row-<id>`, `#positions-rows`, `#positions-reorder-help`, `#move-up-<id>`, `#move-down-<id>`, `#change-holder-<id>`, `#holder-modal`, `#holder-search-form`, `#holder-results`, `#holder-results-region`, `#capability-form`, `#course-form`, `#certification-form`, `#asset-form`, `#document-form`, `#default-location-form`, `#default-location-map`, `#default-location-map-coordinates`, `#default-location-pending-point`, `#operation-form`, `#location-form`, `#location-map`, `#location-map-coordinates`, `#location-pending-point`, `#attachment-form`, `#attachment-description`, `#operations`, `#copy-operation`, `#copy-operation-<id>`, `#copy-source-note`, `#copy-locations`, `#copy-attachments`, `#qr-code`, `#capabilities`, `#courses`, `#certifications`, `#default-locations`, `#documents`.
-**Inventory, operations, and sightings**: `#assets`, `#sightings`, `#asset-map`, `#map-filter`, `#map-filter-mode`, `#map-filter-since`, `#operation-map`, `#operation-routes`, `#operation-route-<id>`, `#operation-routes-empty`, `#operation-locations-empty`, `#attachment-gpx-note`, `#read-gpx-<id>`, `#waypoint-import-form`, `#waypoint-import-list`, `#waypoint-<index>`, `#waypoint-<index>-checkbox`, `#waypoint-<index>-taken`, `#waypoints-select-all`, `#waypoints-select-none`, `#waypoint-radius`, `#waypoint-import-submit`, `#waypoint-import-dismiss`, `#rsvp-counts`, `#rsvp-count-yes`, `#rsvp-count-maybe`, `#rsvp-count-no`, `#rsvp-form`, `#rsvp-submit`, `#rsvp-status`, `#rsvp-closed`, `#rsvps`, `#rsvp-<id>`, `#rsvps-empty`, `#sighting-client`, `#sighting-form`, `#sighting-submitted`.
-**OAuth consent**: `#consent-granted`, `#consent-withheld`, `#consent-no-access`, `#consent-redirect-host`, `#consent-approve`, `#consent-deny`, `#consent-error`.
-**Nets**: `#start-net-form`, `#start-net-aprs-keyword`, `#start-net-operation`, `#checkin-form`, `#checkins`, `#checkin-row-<id>`, `#checkin-aprs-<id>`, `#checkout-checkin-<id>`, `#edit-checkin-<id>`, `#edit-checkin-form`, `#edit-checkin-modal`, `#edit-checkin-location`, `#checkin-location`, `#net-map`, `#net-control`, `#take-net-control`, `#vacate-net-control`, `#change-net-control`, `#ncs-modal`, `#ncs-search-form`, `#ncs-results`, `#ncs-results-region`, `#net-operation`, `#edit-net-operation`, `#net-operation-form`, `#net-operation-select`, `#net-name-form`, `#edit-net-name`, `#net-aprs-keyword`, `#edit-net-aprs-keyword`, `#net-aprs-keyword-form`, `#net-aprs-keyword-input`, `#edit-checkin-call-sign`, `#edit-checkin-notes`.
-**Tactical call signs** (§33): `#checkin-tactical`, `#edit-checkin-tactical`, `#checkin-tactical-<id>`, `#nearest-station-tactical-<id>`, `#nearest-member-tactical-<id>`, `#tactical-form`, `#tactical-member`, `#tactical-call-sign`, `#tactical-call-signs`, `#tactical-call-sign-<id>`, `#tactical-call-signs-empty`, `#remove-tactical-<id>`, `#rsvp-tactical-<id>`.
-**Nearest stations** (§32): `#nearest-to`, `#nearest-to-heading`, `#nearest-form`, `#nearest-target`, `#nearest-point`, `#nearest-map`, `#nearest-map-coordinates`, `#nearest-results`, `#nearest-heading`, `#nearest-stations`, `#nearest-station-<id>`, `#nearest-empty`, `#nearest-unlocated`, `#operation-locations`, `#operation-location-<id>`, `#nearest-location-<id>`, `#nearest-members`, `#nearest-member-<id>`, `#nearest-nets`.
-
-**Client → server events** (the ones that change or fetch something; the conventional `new` / `edit` / `cancel` / `validate` / `save` / `delete` of the CRUD forms and the open/close toggles of modals and inline editors are not listed): `client_env`, `geolocation`, `geolocation_denied`, `submit` (sighting); `point_selected`, `set_point` / `set_qth_point` (map pickers); `reorder`, `move`, `search_members`, `assign_holder`, `vacate_holder` (positions); `toggle_capability`, `validate_course`, `save_course`, `validate_certification`, `save_certification` (profile); `start_session`, `check_in`, `check_out`, `edit_checkin`, `update_checkin`, `take_net_control`, `vacate_net_control`, `search_ncs`, `assign_net_control`, `assign_operation`, `rename_session`, `update_aprs_keyword`, `end_session` (nets); `nearest_target`, `nearest_set_point`, `nearest` (nearest stations); `download` (resources), `download_attachment`, `rsvp`, `mark_attendance` (operations); `add_location`, `delete_location`, `save_attachment`, `delete_attachment` (admin operations); `read_gpx`, `select_waypoints`, `select_all_waypoints`, `select_no_waypoints`, `import_waypoints`, `dismiss_waypoints` (GPX, §31); `set_tactical`, `remove_tactical` (tactical plan, §33); `filter_map`, `show_qr` (inventory); `approve`, `reopen`, `do_transition`, `invite`, `update_positions` (admin members); `toggle_active` (documents); `approve`, `deny` (OAuth consent); `submit_magic`, `submit_password` (login); `update_email`, `update_password`, `validate_add_email`, `add_email`, `remove_email`, `make_primary` (account); `begin_enrollment`, `cancel_enrollment`, `confirm_enrollment`, `dismiss_recovery_codes`, `regenerate_recovery_codes`, `disable`, `use_recovery`, `use_totp` (two-factor); `merge` (merge review); `search` (member directory). The `Modal` hook pushes whatever event its `data-on-close` names. **Server → client events**: `checkin_saved`, `picker:set_point`. **Connect params**: `_csrf_token`, `tz_offset_minutes`.
-
-**PubSub**: see §14.
+The connector implements MCP revision 2026-07-28 and RFC 6749, 6750, 7009, 7591, 7636, 8252, 8414, 8707, 9207, and 9728, checked 2026-09-05. Long-polling is off because of CVE-2026-32689 (GHSA-628h-q48j-jr6q).

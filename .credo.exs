@@ -30,7 +30,9 @@
           "apps/*/lib/",
           "apps/*/src/",
           "apps/*/test/",
-          "apps/*/web/"
+          "apps/*/web/",
+          "credo/",
+          "priv/repo/migrations/"
         ],
         excluded: [~r"/_build/", ~r"/deps/", ~r"/node_modules/"]
       },
@@ -42,7 +44,7 @@
       # If you create your own checks, you must specify the source files for
       # them here, so they can be loaded by Credo before running the analysis.
       #
-      requires: [],
+      requires: ["./credo/*.ex"],
       #
       # If you want to enforce a style guide and need a more traditional linting
       # experience, you can change `strict` to `true` below:
@@ -67,6 +69,85 @@
       #
       checks: %{
         enabled: [
+          #
+          ## Project rules (credo/*.ex). `mix credo explain MC0004` and so on
+          ## gives the reasoning and the accepted alternative.
+          #
+          {McEmcomm.Credo.Boundaries,
+           [
+             rules: [
+               %{
+                 files: ~r"^(lib|dev|test)/",
+                 forbid: [HTTPoison, Tesla, Finch, Mint.HTTP, :httpc, :hackney],
+                 why: "Req is the HTTP client"
+               },
+               %{
+                 files: ~r"^lib/mc_emcomm/mcp/",
+                 forbid: [McEmcomm.Repo, Ecto.Query],
+                 why: "MCP tools call context functions, which hold the rules the web UI obeys"
+               },
+               %{
+                 files: ~r"^lib/mc_emcomm_web/",
+                 # The router names the repo for LiveDashboard.
+                 except: ~r"(router|live/user_live/registration)\.ex$",
+                 forbid: [McEmcomm.Repo, Ecto.Query],
+                 why: "authorization and queries live in the contexts"
+               },
+               %{
+                 files: ~r"^test/",
+                 forbid: [{Process, :sleep}],
+                 why:
+                   "synchronize with :sys.get_state/1, or monitor the process and assert_receive"
+               }
+             ]
+           ]},
+          {McEmcomm.Credo.UserEmailLookup, []},
+          {McEmcomm.Credo.CastProgrammaticField,
+           [
+             fields: [
+               :is_admin,
+               :verified,
+               :deactivated_at,
+               :hashed_password,
+               :hashed_secret,
+               :hashed_token,
+               :hashed_code,
+               :totp_secret,
+               :totp_confirmed_at,
+               :totp_last_used_at
+             ],
+             # The contexts overwrite these before casting. Only ever shrink it.
+             grandfathered: %{
+               "lib/mc_emcomm/capabilities/member_capability.ex" => [:member_id, :capability_id],
+               "lib/mc_emcomm/certifications/certification.ex" => [:prerequisite_course_id],
+               "lib/mc_emcomm/certifications/member_certification.ex" => [
+                 :member_id,
+                 :certification_id
+               ],
+               "lib/mc_emcomm/courses/member_course.ex" => [:member_id, :course_id],
+               "lib/mc_emcomm/members/member.ex" => [:user_id],
+               "lib/mc_emcomm/members/membership_audit.ex" => [:member_id, :actor_user_id],
+               "lib/mc_emcomm/net/net_checkin.ex" => [:net_session_id, :member_id],
+               "lib/mc_emcomm/net/net_session.ex" => [:started_by_member_id, :operation_id],
+               "lib/mc_emcomm/operations/operation.ex" => [:created_by_id],
+               "lib/mc_emcomm/operations/operation_attachment.ex" => [
+                 :operation_id,
+                 :uploaded_by_id
+               ],
+               "lib/mc_emcomm/operations/operation_attendance.ex" => [
+                 :operation_id,
+                 :member_id,
+                 :sighting_id
+               ],
+               "lib/mc_emcomm/operations/operation_location.ex" => [:operation_id],
+               "lib/mc_emcomm/sightings/sighting.ex" => [:asset_id, :member_id]
+             }
+           ]},
+          {McEmcomm.Credo.SafeMigration, [after: 20_260_831_000_000]},
+          {McEmcomm.Credo.MarkupAssertion, []},
+          {McEmcomm.Credo.AsyncGlobalState, []},
+          {McEmcomm.Credo.InlineScript, []},
+
           #
           ## Consistency Checks
           #

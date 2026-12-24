@@ -1,5 +1,5 @@
 defmodule McEmcommWeb.AdminLive.MemberIndex do
-  @moduledoc "Membership approvals, position editing, and the membership_audit trail (§9 Admin approval)."
+  @moduledoc "Membership approvals, position editing, and the membership_audit trail (§9.6)."
 
   use McEmcommWeb, :live_view
 
