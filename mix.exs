@@ -101,7 +101,7 @@ defmodule McEmcomm.MixProject do
       {:saxy, "~> 1.7"},
 
       # APRS-IS packet parsing (McEmcomm.Aprs.Packet is the only caller)
-      {:aprs, "~> 1.0"},
+      {:aprs, "~> 2.1"},
 
       # Assets, sightings, uploads
       {:eqrcode, "~> 0.2.1"},

@@ -37,6 +37,25 @@ defmodule McEmcomm.Aprs.PacketTest do
       assert_in_delta lng, -72.75, 0.001
     end
 
+    test "lower-case hemisphere letters are read as such, not as a compressed position" do
+      line = ~S|K4GWA>APRS,TCPIP*:!4309.40n/07736.53w>MCNET test|
+
+      assert {:ok, position} = Packet.position_report(line)
+      assert position.comment == "MCNET test"
+      assert %Geo.Point{coordinates: {lng, lat}} = position.point
+      assert_in_delta lat, 43.1567, 0.001
+      assert_in_delta lng, -77.6088, 0.001
+    end
+
+    test "a compressed position may end in the spaces that mean no course or speed" do
+      line = ~S|K4GWA>APRS,TCPIP*:=/5L!!<*e7>   | <> "\r\n"
+
+      assert {:ok, %{comment: "", point: point}} = Packet.position_report(line)
+      assert %Geo.Point{coordinates: {lng, lat}} = point
+      assert_in_delta lat, 49.5, 0.001
+      assert_in_delta lng, -72.75, 0.001
+    end
+
     test "a Mic-E position (the format mobile radios send) is decoded" do
       line = ~S|K4GWA-9>S32UVT,WIDE1-1,qAR,W2XYZ:`(_fn"Oj/]"4T}MCNET mobile|
 

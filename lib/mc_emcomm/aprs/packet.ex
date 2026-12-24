@@ -37,7 +37,8 @@ defmodule McEmcomm.Aprs.Packet do
   """
   @spec position_report(String.t()) :: {:ok, position} | :error
   def position_report(line) when is_binary(line) do
-    line = String.trim_trailing(line)
+    # Only the line ending: a compressed position may end in meaningful spaces.
+    line = String.replace(line, ~r/[\r\n]+\z/, "")
 
     with false <- String.starts_with?(line, "#"),
          {:ok, %{data_type: type, data_extended: %{} = data, base_callsign: base} = packet}
@@ -98,6 +99,6 @@ defmodule McEmcomm.Aprs.Packet do
   defp station(call_sign, nil), do: call_sign
   defp station(call_sign, ssid), do: "#{call_sign}-#{ssid}"
 
-  defp comment(comment) when is_binary(comment), do: comment
+  defp comment(comment) when is_binary(comment), do: String.trim_trailing(comment)
   defp comment(_comment), do: ""
 end

@@ -68,4 +68,5 @@ retention period.
 
 ## License
 
-[MIT](LICENSE).
+Copyright (c) 2026 Monroe County EmComm. Licensed under the
+[GNU General Public License, version 3](LICENSE).
