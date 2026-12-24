@@ -320,7 +320,7 @@ Content parity with the former site is required. Home (controller-rendered: hero
 
 ## 16. Deployment
 
-Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator procedures (provisioning, git delivery, deploy, systemd units, Cloudflare Tunnel and DNS) are in DEPLOY.md; the following are requirements.
+Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator procedures (provisioning, systemd units, Cloudflare Tunnel and DNS) are in DEPLOY.md, and deploying and rolling back are the `deploy-stage` skill (`.claude/skills/deploy-stage/SKILL.md`); the following are requirements.
 
 **Database.** DigitalOcean Managed PostgreSQL 18 with PostGIS (the same major version as CI and local development). The app connects as the `mc_emcomm` user (the database owner) to the cluster's private VPC host on port 25060; the droplet is the cluster's only trusted source. `DATABASE_URL` carries the credential and lives only in the stage environment file (`/etc/mc-emcomm/app.env`), never in the repository. The managed cluster accepts only TLS and Ecto ignores `?sslmode=`, so TLS is configured in `config/runtime.exs`: with `DATABASE_CA_CERT_FILE` set, the server certificate MUST be verified against that CA and the host name in `DATABASE_URL`; `DATABASE_SSL=true` (verification against the OS trust store) is only a fallback. The admin user (`doadmin`) is never given to the app. Credential rotation resets the `mc_emcomm` password and replaces `DATABASE_URL` (DEPLOY.md § Runbook, "Rotating the database credential").
 
@@ -330,7 +330,7 @@ Stage runs on a DigitalOcean droplet; env prefix `MC_EMCOMM_`. Full operator pro
 
 **Process supervision.** The app and the Cloudflare Tunnel (`cloudflared`) run as systemd units on the stage host; there is no local PostgreSQL unit. Readiness `GET /healthz/ready` and liveness `GET /healthz/live` are the health endpoints; the application MUST stay running continuously (the health probe, PromEx, the scrubber, and the APRS client are background processes). Metrics on `METRICS_PORT` (9091) are private and never published: the listener binds every interface, so the droplet's cloud firewall, which admits inbound SSH only, is what keeps it private.
 
-**Manual deployment only.** No CI workflow deploys. A stage deploy is a manual step (push to the stage bare repository, then the post-receive hook deploys, as documented in DEPLOY.md).
+**Manual deployment only.** No CI workflow deploys. A stage deploy is a manual step (push to the stage bare repository, then the post-receive hook deploys, as the `deploy-stage` skill describes).
 
 **Environment variables** are listed in CONTRIBUTING.md § Configuration. `MC_EMCOMM_QR_BASE_URL` MUST match the origin of `PHX_HOST`, and `MC_EMCOMM_MCP_RESOURCE_URL` MUST equal the URL users enter in Claude.
 

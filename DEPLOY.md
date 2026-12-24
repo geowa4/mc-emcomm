@@ -147,60 +147,16 @@ After bumping them, re-run `bootstrap.sh` on the droplet
 
 ### Delivering a release
 
-`git-push.sh` is the only delivery path:
+The procedure (checks, deploy, verification, retry, rollback) is the
+`deploy-stage` skill, `.claude/skills/deploy-stage/SKILL.md`.
+`deploy/do/git-push.sh HOST [REF]` is the only delivery path. It creates the bare
+repository, installs the post-receive hook that runs `deploy/do/deploy.sh` as
+root, and re-creates the local Git remote `do-stage`.
 
-```sh
-deploy/do/git-push.sh HOST [REF]
-```
-
-- `HOST` is the droplet's address
-  (`doctl compute droplet get mc-emcomm-stage --format PublicIPv4 --no-header`).
-  You need root SSH access; the bare repository lives in `/root` and
-  `deploy.sh` runs as root.
-- `REF` defaults to `HEAD`. It is pushed to the branch named by `DEPLOY_BRANCH`
-  (default `trunk`); set `DEPLOY_BRANCH` to deploy another branch. The hook is
-  installed for that one branch, so only a push to it deploys. Pushing any
-  other branch stores it without deploying.
-- Every run makes sure `/root/mc-emcomm.git` (bare) and `/opt/mc-emcomm`
-  exist, rewrites the post-receive hook, and re-creates the Git remote named
-  `do-stage` in your local clone.
-
-The hook checks the pushed commit out into `/opt/mc-emcomm` and runs
-`deploy/do/deploy.sh` as root with `GIT_SHA` set. `deploy.sh` is idempotent and
-does, in order:
-
-- Appends missing defaults to `/etc/mc-emcomm/app.env` without overwriting any
-  existing value: `MIX_ENV=prod`, `PHX_SERVER=true`,
-  `PHX_HOST=stage.monroecountyemcomm.org`, `PORT=4000`, a generated
-  `SECRET_KEY_BASE`, `MC_EMCOMM_QR_BASE_URL`, and placeholders for
-  `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `MAIL_FROM`. Placeholders must be
-  replaced by hand (see Resend).
-- Refuses to continue if `DATABASE_URL`, `BUCKET_NAME`, `AWS_ACCESS_KEY_ID`,
-  `AWS_SECRET_ACCESS_KEY` or `AWS_ENDPOINT_URL_S3` is missing (run
-  `provision.sh`).
-- Builds the release: `mix local.hex --force --if-missing`,
-  `mix local.rebar --force --if-missing`, `mix deps.get --only prod`,
-  `mix compile`, `mix assets.deploy`, `mix release --overwrite`.
-- Runs the migrator, `_build/prod/rel/mc_emcomm/bin/migrate`.
-- Records `GIT_SHA` in `app.env` for `/healthz/version`. A manual run of
-  `deploy.sh` without `GIT_SHA` keeps the recorded value.
-- Installs `app.service`, reloads systemd, enables and restarts it. If
-  `/etc/cloudflared/stage.env` exists it also installs, enables and restarts
-  `cloudflared-stage.service`.
-
-If the build or migration fails, `deploy.sh` exits non-zero: the running
-service is not restarted and `GIT_SHA` is not updated. A migration failure
-comes after `mix release --overwrite`, though, so the release on disk is
-already the new code; if the app restarts for any other reason (a crash or a
-reboot) before you fix it, it runs that new release against the unmigrated
-schema. Read the output of `git push`, fix the cause, and push again promptly.
-
-Confirm a deploy:
-
-```sh
-curl -s https://stage.monroecountyemcomm.org/healthz/version   # => {"version":"<sha>"}
-curl -s https://stage.monroecountyemcomm.org/healthz/ready     # => ready
-```
+`deploy.sh` appends missing defaults to `/etc/mc-emcomm/app.env` and never
+overwrites a value, except `GIT_SHA`. On a new droplet that leaves placeholders
+for `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `MAIL_FROM` unless
+`provision.sh` was given them; replace them by hand (see Resend).
 
 ### Systemd units
 
@@ -304,12 +260,7 @@ leaves. After editing the values run `systemctl restart app`.
 
 ### Operating the stage instance
 
-- Deploy: run `deploy/do/git-push.sh HOST` by hand. Nothing else deploys.
-- Roll back: force-push an earlier commit to the deploy branch with
-  `git push do-stage +<sha>:refs/heads/trunk` (use the `DEPLOY_BRANCH` you
-  deploy, if not `trunk`). The `+` is required because the rollback is not a
-  fast-forward. It is a manual, operator-chosen action; mind migrations,
-  which are not reversed.
+- Deploy or roll back: the `deploy-stage` skill. Nothing else deploys.
 - Secrets: edit `/etc/mc-emcomm/app.env` on the droplet, then
   `ssh root@HOST systemctl restart app`.
 - Console: `doctl compute ssh mc-emcomm-stage`.
@@ -488,9 +439,11 @@ mc_emcomm_stage OWNER TO mc_emcomm;` (`GRANT mc_emcomm TO doadmin` survives,
 since it belongs to the cluster). Use the `doadmin` connection string from
 `doctl databases connection <cluster-id> --private --show --format URI
 --no-header` with the path changed to `/mc_emcomm_stage`, fed to `psql` on stdin as `provision.sh` does,
-never as a command-line argument. Finally redeploy (`deploy/do/git-push.sh HOST`, or
-`/opt/mc-emcomm/deploy/do/deploy.sh` on the droplet), which migrates and
-starts the app, and create the first administrator again (above).
+never as a command-line argument. Finally run
+`/opt/mc-emcomm/deploy/do/deploy.sh` on the droplet, which migrates and starts
+the app (pushing the commit already there does nothing; a new commit deploys
+with the `deploy-stage` skill), and create the first administrator again
+(above).
 
 ### Rebuilding the droplet
 
@@ -538,13 +491,6 @@ stage host. Set `MC_EMCOMM_MCP_RESOURCE_URL` or `MC_EMCOMM_OAUTH_ISSUER` in
 # for Claude's "Advanced settings" path. Restart `app` after editing.
 #   MC_EMCOMM_MCP_STATIC_CLIENT_ID=<openssl rand -hex 16>
 #   MC_EMCOMM_MCP_STATIC_CLIENT_SECRET=<openssl rand -base64 32>
-
-# Verify after a deploy.
-curl -s https://stage.monroecountyemcomm.org/.well-known/oauth-protected-resource | jq .resource
-#  => "https://stage.monroecountyemcomm.org/mcp"  (must equal the /mcp URL exactly)
-curl -s https://stage.monroecountyemcomm.org/.well-known/oauth-authorization-server | jq .issuer
-curl -si https://stage.monroecountyemcomm.org/mcp -X POST -H 'Content-Type: application/json' -d '{}' | head -3
-#  => HTTP/2 401 with WWW-Authenticate: Bearer resource_metadata="…"
 ```
 
 Optional tuning: `MC_EMCOMM_MCP_ACCESS_TOKEN_TTL` (900 s),

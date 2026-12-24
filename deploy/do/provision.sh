@@ -25,7 +25,7 @@
 #   APP_HOST         public host, the bucket CORS origin; default stage.monroecountyemcomm.org
 #   TUNNEL_TOKEN     Cloudflare Tunnel token -> /etc/cloudflared/stage.env
 #   RESEND_API_KEY, RESEND_WEBHOOK_SECRET, MAIL_FROM (bare address, no display name)   -> app.env
-# After it finishes, run deploy/do/git-push.sh HOST (see DEPLOY.md).
+# After it finishes, run deploy/do/git-push.sh HOST (the deploy-stage skill).
 set -euo pipefail
 
 NAME="${1:-${DROPLET_NAME:-mc-emcomm-stage}}"

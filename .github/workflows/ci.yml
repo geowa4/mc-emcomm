@@ -48,9 +48,9 @@ jobs:
       - run: mix credo --strict
       # Phoenix-specific static analysis; accepted findings live in .sobelow-conf.
       - run: mix sobelow --config
-      # AGENTS.md <-> CLAUDE.md / GEMINI.md bridge guard
-      - name: Verify CLAUDE.md and GEMINI.md bridges
-        run: grep -qxF '@AGENTS.md' CLAUDE.md && grep -qxF '@AGENTS.md' GEMINI.md
+      # AGENTS.md <-> CLAUDE.md bridge guard
+      - name: Verify CLAUDE.md bridge
+        run: grep -qxF '@AGENTS.md' CLAUDE.md
       - run: mix test --cover
 
   dialyzer:

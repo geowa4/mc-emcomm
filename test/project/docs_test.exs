@@ -3,7 +3,8 @@ defmodule McEmcomm.Project.DocsTest do
   # list are the ones the code reads.
   use ExUnit.Case, async: true
 
-  @docs ~w(AGENTS.md CONTRIBUTING.md DEPLOY.md README.md SPEC.md)
+  @skills Path.wildcard(".claude/skills/*/SKILL.md", match_dot: true)
+  @docs ~w(AGENTS.md CONTRIBUTING.md DEPLOY.md README.md SPEC.md) ++ @skills
   @sources ~w(lib test config credo dev priv/repo assets/js .github deploy)
            |> Enum.flat_map(&Path.wildcard("#{&1}/**/*.{ex,exs,heex,js,yml,sh}", match_dot: true))
            |> Kernel.++(~w(mix.exs .sobelow-conf))
@@ -45,6 +46,20 @@ defmodule McEmcomm.Project.DocsTest do
           do: {path, doc, section}
 
     assert dangling == []
+  end
+
+  test "every skill is named after its directory and linked from .agents/skills" do
+    for path <- @skills do
+      dir = Path.dirname(path)
+      name = Path.basename(dir)
+
+      assert File.read!(path) =~ ~r/\A---\nname: #{name}\ndescription: \S/, path
+
+      assert File.read_link(".agents/skills/#{name}") == {:ok, "../../#{dir}"},
+             "run: ln -s ../../#{dir} .agents/skills/#{name}"
+    end
+
+    assert length(File.ls!(".agents/skills")) == length(@skills)
   end
 
   test "every function of this application the documents name exists" do

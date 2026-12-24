@@ -104,7 +104,8 @@ Conventions are enforced, not documented:
   accepted alternative. A justified exception is a
   `# credo:disable-for-next-line` with its reason.
 - `test/project/` keeps files that must agree in agreement: dependencies and their
-  licenses, toolchain pins, the local gate and CI, and the documents and the code.
+  licenses, toolchain pins, the local gate and CI, the documents and the code, and
+  the skills in `.claude/skills` and their links in `.agents/skills`.
 - `test/mc_emcomm/schema_contract_test.exs`, `test/mc_emcomm/mcp/tool_catalog_test.exs`,
   `test/mc_emcomm_web/route_policy_test.exs`, and
   `test/mc_emcomm_web/template_contract_test.exs` hold the rules about foreign
@@ -313,7 +314,8 @@ rotating the database credential). What a contributor needs to know:
   application-specific variables are tabulated under "Configuration" below.
 - The application must keep running continuously: nothing may stop the
   background GenServers (health probe, PromEx, schedulers).
-- No CI workflow deploys. Stage deploys are manual only (DEPLOY.md).
+- No CI workflow deploys. Stage deploys are manual only, with the
+  `deploy-stage` skill (`.claude/skills/deploy-stage/SKILL.md`).
 - Operator commands live in `McEmcomm.Release` and run from the release with
   `/opt/mc-emcomm/_build/prod/rel/mc_emcomm/bin/mc_emcomm eval '...'` on the
   droplet; add new ones there. `eval` starts no Repo, so each function must

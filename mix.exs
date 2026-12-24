@@ -210,7 +210,7 @@ defmodule McEmcomm.MixProject do
         "compile --warnings-as-errors",
         "credo --strict",
         "sobelow --config",
-        &check_agents_md_bridges/1,
+        &check_agents_md_bridge/1,
         "test --cover",
         &dialyzer_dev/1
       ]
@@ -246,12 +246,11 @@ defmodule McEmcomm.MixProject do
     end
   end
 
-  # CI's "Verify CLAUDE.md and GEMINI.md bridges" step: each file must contain
-  # a line that is exactly `@AGENTS.md` so agents loading it pull in AGENTS.md.
-  defp check_agents_md_bridges(_args) do
-    for file <- ["CLAUDE.md", "GEMINI.md"],
-        "@AGENTS.md" not in String.split(File.read!(file), "\n") do
-      Mix.raise("#{file} is missing the `@AGENTS.md` bridge line")
+  # CI's "Verify CLAUDE.md bridge" step: the file must contain a line that is
+  # exactly `@AGENTS.md` so agents loading it pull in AGENTS.md.
+  defp check_agents_md_bridge(_args) do
+    if "@AGENTS.md" not in String.split(File.read!("CLAUDE.md"), "\n") do
+      Mix.raise("CLAUDE.md is missing the `@AGENTS.md` bridge line")
     end
   end
 

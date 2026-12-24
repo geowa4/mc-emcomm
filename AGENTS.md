@@ -19,6 +19,8 @@ and leave reversing it to the maintainer.
 - SPEC.md: intent, permissions, and policy, cited in code as §N.
 - CONTRIBUTING.md: setup, testing, migrations, configuration.
 - DEPLOY.md: operating stage. Deploys are manual.
+- .claude/skills: procedures, such as deploying stage. Each is linked from
+  .agents/skills for agents that look there.
 
 <!-- OPENWIKI:START -->
 
