@@ -7,6 +7,29 @@ defmodule McEmcomm.NetTest do
   alias McEmcomm.Net
   alias McEmcomm.Operations
 
+  describe "the roster" do
+    test "lists check-ins in the order they were made, wherever their rows are stored" do
+      starter = McEmcommFixtures.member_fixture(%{call_sign: "W2NCO"})
+      session = McEmcommFixtures.net_session_fixture(starter)
+      other = McEmcommFixtures.net_session_fixture(starter)
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2ABC"})
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2XYZ"})
+
+      # Changing the indexed net_session_id and back stores the first row after
+      # the others, so a query without an order returns it last.
+      Net.NetCheckin
+      |> Repo.get_by!(net_session_id: session.id, call_sign: "W2NCO")
+      |> Ecto.Changeset.change(net_session_id: other.id)
+      |> Repo.update!()
+      |> Ecto.Changeset.change(net_session_id: session.id)
+      |> Repo.update!()
+
+      in_order = ["W2NCO", "W2ABC", "W2XYZ"]
+      assert Enum.map(Net.get_session!(session.id).checkins, & &1.call_sign) == in_order
+      assert Enum.map(Net.get_session(session.id).checkins, & &1.call_sign) == in_order
+    end
+  end
+
   describe "check-in location snapshots" do
     test "a matched member's QTH is snapshotted by default" do
       member = McEmcommFixtures.member_fixture(%{call_sign: "W2QTH"})

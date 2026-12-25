@@ -15,7 +15,7 @@ defmodule McEmcomm.Net.NetSession do
     belongs_to :net_control_member, McEmcomm.Members.Member
     belongs_to :operation, McEmcomm.Operations.Operation
 
-    has_many :checkins, McEmcomm.Net.NetCheckin
+    has_many :checkins, McEmcomm.Net.NetCheckin, preload_order: [asc: :id]
 
     timestamps(type: :utc_datetime)
   end
