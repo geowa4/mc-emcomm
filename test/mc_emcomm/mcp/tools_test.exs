@@ -671,7 +671,7 @@ defmodule McEmcomm.MCP.ToolsTest do
   describe "member directory" do
     test "any approved member searches approved members by name or call sign", ctx do
       other = McEmcommFixtures.member_fixture(%{name: "Blake Brown", call_sign: "W2BBB"})
-      position = McEmcommFixtures.position_fixture(%{name: "Directory Steward"})
+      position = McEmcommFixtures.position_fixture()
       {:ok, _member} = Members.assign_position(other, position)
 
       {:ok, _member} =
@@ -694,7 +694,7 @@ defmodule McEmcomm.MCP.ToolsTest do
                "call_sign" => "W2BBB",
                "email" => other.user.email,
                "license_class" => "general",
-               "positions" => ["Directory Steward"],
+               "positions" => [position.name],
                "home_location" => %{"lat" => 43.2, "lng" => -77.7},
                "status" => "approved"
              }

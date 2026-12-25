@@ -37,7 +37,7 @@ defmodule McEmcomm.Members.DirectoryTest do
           emergency_contact_phone: "585-555-0100"
         })
 
-      position = McEmcommFixtures.position_fixture(%{name: "Directory Steward"})
+      position = McEmcommFixtures.position_fixture()
       {:ok, _member} = Members.assign_position(member, position)
 
       assert %{entries: [entry]} = Members.list_directory()
@@ -45,7 +45,7 @@ defmodule McEmcomm.Members.DirectoryTest do
       assert entry.call_sign == "K2AAA"
       assert entry.license_class == :general
       assert entry.qth_point == @point
-      assert Enum.map(entry.positions, & &1.name) == ["Directory Steward"]
+      assert Enum.map(entry.positions, & &1.name) == [position.name]
       assert entry.user.email == member.user.email
 
       assert entry.qth_address == nil

@@ -80,12 +80,12 @@ defmodule McEmcommWeb.AppLive.DirectoryTest do
     end
 
     test "shows the positions a member holds", %{conn: conn, viewer: viewer} do
-      position = McEmcommFixtures.position_fixture(%{name: "Directory Steward"})
+      position = McEmcommFixtures.position_fixture()
       {:ok, _member} = Members.assign_position(viewer, position)
 
       {:ok, lv, _html} = live(conn, ~p"/app/directory")
 
-      assert has_element?(lv, "#directory-member-#{viewer.id}", "Directory Steward")
+      assert has_element?(lv, "#directory-member-#{viewer.id}", position.name)
     end
 
     test "never shows an address or an emergency contact", %{conn: conn} do

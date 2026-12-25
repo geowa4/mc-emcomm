@@ -135,13 +135,17 @@ defmodule McEmcomm.McEmcommFixtures do
     document
   end
 
+  # Names and sort orders are unique in the database, and a sandbox holds each
+  # one until its test ends, so async tests that share values can deadlock. A
+  # module that sets either one, or reorders positions (which writes 1..n), must
+  # be in `group: :positions`. The default sort order starts above those values.
   def position_fixture(attrs \\ %{}) do
     {:ok, position} =
       Members.create_position(
         Map.merge(
           %{
             name: "Test Position #{System.unique_integer()}",
-            sort_order: System.unique_integer([:positive, :monotonic])
+            sort_order: 1_000 + System.unique_integer([:positive, :monotonic])
           },
           attrs
         )

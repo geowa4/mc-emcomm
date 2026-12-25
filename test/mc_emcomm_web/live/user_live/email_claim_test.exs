@@ -75,7 +75,7 @@ defmodule McEmcommWeb.UserLive.EmailClaimTest do
     test "explains the merge and offers the other profile's details", %{conn: conn} do
       mine = pending_member_fixture(%{name: "Pat Example"})
       theirs = member_fixture(%{name: "Patricia Example", call_sign: "W2PAT"})
-      position = position_fixture(%{name: "Quartermaster"})
+      position = position_fixture()
       {:ok, _} = Members.assign_position(theirs, position)
       {:ok, other} = Accounts.promote_to_admin(theirs.user)
       course = course_fixture(%{name: "IS-100"})
@@ -90,7 +90,7 @@ defmodule McEmcommWeb.UserLive.EmailClaimTest do
       refute has_element?(lv, "#merge-blocked")
       assert has_element?(lv, "#merge-other-email", other.email)
       assert has_element?(lv, "#merge-gains-approved")
-      assert has_element?(lv, "#merge-gains-positions", "Quartermaster")
+      assert has_element?(lv, "#merge-gains-positions", position.name)
       assert has_element?(lv, "#merge-gains-admin")
       refute has_element?(lv, "#merge-adopts-profile")
 

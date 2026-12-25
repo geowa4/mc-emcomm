@@ -1,5 +1,5 @@
 defmodule McEmcommWeb.AdminLive.MemberIndexTest do
-  use McEmcommWeb.ConnCase, async: true
+  use McEmcommWeb.ConnCase, async: true, group: :positions
 
   import Phoenix.LiveViewTest
 

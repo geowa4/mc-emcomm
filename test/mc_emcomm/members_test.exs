@@ -1,5 +1,5 @@
 defmodule McEmcomm.MembersTest do
-  use McEmcomm.DataCase, async: true
+  use McEmcomm.DataCase, async: true, group: :positions
 
   alias McEmcomm.AccountsFixtures
   alias McEmcomm.McEmcommFixtures

@@ -124,6 +124,11 @@ every agent session, so it is for decisions that no check can express.
   not give a test: use `McEmcomm.RaceCase` (`test/support/race_case.ex`). Its
   tests commit and then empty the tables, so they are never `async`, and two
   suites must not share a database.
+- Async tests that insert the same unique values in different orders can
+  deadlock, because each sandbox holds its rows until the test ends. Use the
+  fixtures' generated values. Where the literal value matters, put the modules
+  that share it in one ExUnit group, as the position tests do with
+  `use McEmcomm.DataCase, async: true, group: :positions`.
 - Stack: ExUnit, Ecto SQL Sandbox, Mox, StreamData, `Phoenix.LiveViewTest`,
   PhoenixTest. External HTTP dependencies are stubbed behind behaviours with
   Mox mocks (defined in `test/support/mocks.ex`). MCP requests are built with
