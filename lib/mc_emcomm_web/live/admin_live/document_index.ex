@@ -13,6 +13,7 @@ defmodule McEmcommWeb.AdminLive.DocumentIndex do
        page_title: "Documents",
        documents: Content.list_documents(members_only_allowed: true),
        form: to_form(Content.change_document(%Document{})),
+       title: "",
        members_only: true
      )
      |> allow_upload(:file, accept: :any, max_entries: 1, external: &presign_entry/2)}
@@ -25,7 +26,7 @@ defmodule McEmcommWeb.AdminLive.DocumentIndex do
       <.header>Documents</.header>
 
       <form id="document-form" phx-change="validate" phx-submit="save" class="max-w-md mb-6">
-        <.input name="title" label="Title" value="" required />
+        <.input name="title" label="Title" value={@title} required />
         <div class="fieldset mb-2">
           <.upload_field upload={@uploads.file} label="File" />
         </div>
@@ -74,9 +75,12 @@ defmodule McEmcommWeb.AdminLive.DocumentIndex do
 
   @impl true
   # Choosing a file renders the form again, so the box has to show what was
-  # submitted: a document meant for the public must not turn members-only.
-  def handle_event("validate", params, socket),
-    do: {:noreply, assign(socket, members_only: params["members_only"] == "true")}
+  # submitted: a document meant for the public must not turn members-only. The
+  # title is tracked so that emptying it after an upload reaches the browser.
+  def handle_event("validate", params, socket) do
+    {:noreply,
+     assign(socket, title: params["title"], members_only: params["members_only"] == "true")}
+  end
 
   def handle_event("save", params, socket) do
     uploaded =
@@ -100,6 +104,7 @@ defmodule McEmcommWeb.AdminLive.DocumentIndex do
              assign(socket,
                documents: Content.list_documents(members_only_allowed: true),
                form: to_form(Content.change_document(%Document{})),
+               title: "",
                members_only: true
              )}
 

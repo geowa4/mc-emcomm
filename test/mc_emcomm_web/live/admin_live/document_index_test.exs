@@ -74,4 +74,30 @@ defmodule McEmcommWeb.AdminLive.DocumentIndexTest do
     # The next document starts from the default again.
     assert has_element?(lv, members_only <> "[checked]")
   end
+
+  test "the title is kept until the document is uploaded, then emptied", %{conn: conn} do
+    {:ok, lv, _html} = live(conn, ~p"/admin/documents")
+    title = "#document-form input[name='title']"
+
+    expect(StorageMock, :presign_upload, fn key, _content_type ->
+      %{url: "https://bucket.example.com/upload", fields: %{"key" => key}}
+    end)
+
+    # The browser is only told to empty a field that the server rendered filled.
+    lv |> element("#document-form") |> render_change(%{"title" => "Flyer"})
+    assert has_element?(lv, title <> "[value='Flyer']")
+
+    lv |> element("#document-form") |> render_submit(%{"title" => "Flyer"})
+    assert has_element?(lv, title <> "[value='Flyer']")
+
+    lv
+    |> file_input("#document-form", :file, [
+      %{name: "flyer.pdf", content: "flyer", type: "application/pdf"}
+    ])
+    |> render_upload("flyer.pdf")
+
+    lv |> element("#document-form") |> render_submit(%{"title" => "Flyer"})
+    assert [%{title: "Flyer"}] = Content.list_documents(members_only_allowed: true)
+    refute has_element?(lv, title <> "[value='Flyer']")
+  end
 end
