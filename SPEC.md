@@ -396,7 +396,7 @@ Accessibility is a first-class requirement, not a polish step. The rules below a
 
 **Pointer-only interactions MUST have a non-pointer equivalent.**
 - Every map picker pairs the Leaflet canvas (`role="application"`, accessible name, `aria-describedby` instructions) with a latitude/longitude form that does the same job and is validated server-side; read-only maps are `role="region"` with a name, and the page lists the same places in text.
-- Position reordering offers Move up / Move down buttons beside drag-and-drop; the end-of-list buttons are `disabled`, not silently inert.
+- Position reordering offers Move up / Move down buttons beside drag-and-drop; the end-of-list buttons are `disabled`, not silently inert. After a move the focus MUST stay on the button that was pressed, or go to the row's other arrow when that button is now disabled.
 - Copy-to-clipboard buttons announce success in a `role="status"` region.
 
 **Live regions and focus.**

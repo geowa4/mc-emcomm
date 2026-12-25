@@ -247,6 +247,23 @@ defmodule McEmcommWeb.AdminLive.PositionIndex do
               if (ids.join() !== this.startOrder) this.pushEvent("reorder", {ids: ids})
             })
           },
+          // Moving a row down takes its element out of the page and puts it
+          // back, and a button at the end of the list is disabled. Both lose
+          // the keyboard focus, so give it back: to the same button, or to the
+          // row's other arrow once that one is disabled.
+          beforeUpdate() {
+            const active = document.activeElement
+            this.focused = this.el.contains(active) ? active : null
+          },
+          updated() {
+            const button = this.focused
+            this.focused = null
+            if (!button || !button.isConnected) return
+            const target = button.disabled
+              ? button.closest("tr").querySelector("button[phx-click='move']:not(:disabled)")
+              : button
+            if (target && target !== document.activeElement) target.focus()
+          },
         }
       </script>
     </Layouts.app>
