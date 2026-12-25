@@ -46,6 +46,19 @@ const liveSocket = new LiveSocket("/live", Socket, {
       if (from.tagName === "DIALOG" && from.open && !to.hasAttribute("open")) {
         to.setAttribute("open", "")
       }
+      // The server never renders the file a file input holds, so a patch empties
+      // the input ("No file chosen") although the upload is still pending. Keep
+      // the file for as long as the server has an entry for it. In the other
+      // direction, a failed upload empties the input while LiveView's pending copy
+      // of it (`to`) still holds the file. A script may not write a file name into
+      // an input, and trying aborts the patch, so empty the copy too.
+      if (from.type === "file") {
+        if (from.files.length > 0 && to.dataset.phxActiveRefs) {
+          to.files = from.files
+        } else if (to.files.length > 0) {
+          to.value = ""
+        }
+      }
     },
   },
 })
