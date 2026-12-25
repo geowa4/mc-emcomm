@@ -147,9 +147,7 @@ defmodule McEmcommWeb.UserLive.Settings do
 
       <section id="settings-two-factor" class="space-y-2">
         <p>
-          Two-factor authentication is <span id="settings-two-factor-status" class="font-semibold">
-            {if @totp_enabled?, do: "on", else: "off"}
-          </span>.
+          Two-factor authentication is <span id="settings-two-factor-status" class="font-semibold">{if @totp_enabled?, do: "on", else: "off"}</span>.
         </p>
         <.link
           id="settings-two-factor-link"

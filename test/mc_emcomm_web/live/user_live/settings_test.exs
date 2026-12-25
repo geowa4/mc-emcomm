@@ -24,6 +24,8 @@ defmodule McEmcommWeb.UserLive.SettingsTest do
 
       assert has_element?(lv, "#settings-two-factor-link")
       assert has_element?(lv, "#settings-two-factor-status", "off")
+      # No space before the period.
+      assert has_element?(lv, "#settings-two-factor p", ~r/authentication is\s+off\./)
 
       %{user: user} = user_with_totp_fixture()
       {:ok, lv, _html} = conn |> log_in_user(user) |> live(~p"/users/settings")
