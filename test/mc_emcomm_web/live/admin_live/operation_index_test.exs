@@ -186,6 +186,35 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
     assert html =~ "plan.txt"
   end
 
+  test "the description is kept until the attachment is uploaded, then emptied", %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture()
+    {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+    filled = "#attachment-description[value='Event plan']"
+
+    expect(StorageMock, :presign_upload, fn key, "text/plain" ->
+      %{url: "https://bucket.example.com/upload", fields: %{"key" => key}}
+    end)
+
+    # The browser is only told to empty a field that the server rendered filled.
+    lv |> element("#attachment-form") |> render_change(%{description: "Event plan"})
+    assert has_element?(lv, filled)
+
+    lv |> element("#attachment-form") |> render_submit(%{description: "Event plan"})
+    assert has_element?(lv, "#flash-group", "Choose a file first.")
+    assert has_element?(lv, filled)
+
+    lv
+    |> file_input("#attachment-form", :attachment, [
+      %{name: "plan.txt", content: "the plan", type: "text/plain"}
+    ])
+    |> render_upload("plan.txt")
+
+    lv |> element("#attachment-form") |> render_submit(%{description: "Event plan"})
+
+    assert [%{description: "Event plan"}] = Operations.get_operation!(operation.id).attachments
+    refute has_element?(lv, filled)
+  end
+
   describe "GPX attachments (§31)" do
     defp upload_gpx(lv, filename, type \\ "application/gpx+xml") do
       file =
@@ -463,6 +492,28 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
   end
 
   describe "tactical call signs (§33)" do
+    test "the form keeps what was typed until it is saved, then is emptied", %{conn: conn} do
+      operation = McEmcommFixtures.operation_fixture()
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W2TAC"})
+      {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+      form =
+        form(lv, "#tactical-form", %{
+          "member_id" => member.id,
+          "operation_tactical_call_sign" => %{"tactical_call_sign" => "SAG1"}
+        })
+
+      # The browser is only told to empty a field that the server rendered filled.
+      render_change(form)
+      assert has_element?(lv, "#tactical-call-sign[value='SAG1']")
+      assert has_element?(lv, "#tactical-member option[value='#{member.id}'][selected]")
+
+      render_submit(form)
+      assert has_element?(lv, "#tactical-call-signs", "SAG1")
+      refute has_element?(lv, "#tactical-call-sign[value='SAG1']")
+      refute has_element?(lv, "#tactical-member option[value='#{member.id}'][selected]")
+    end
+
     test "assigning, replacing, and removing a member's tactical call sign", %{conn: conn} do
       operation = McEmcommFixtures.operation_fixture()
       member = McEmcommFixtures.member_fixture(%{call_sign: "W2TAC", name: "Pat Tactical"})

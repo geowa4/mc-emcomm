@@ -65,6 +65,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       copy_source: nil,
       form: to_form(Operations.change_operation(operation)),
       location_form: to_form(Operations.change_operation_location(%OperationLocation{})),
+      attachment_description: "",
       members: Members.list_members(status: :approved),
       tactical_form: tactical_form(),
       tactical_member_id: nil,
@@ -252,7 +253,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
             </p>
             <.input
               name="description"
-              value=""
+              value={@attachment_description}
               label="Description (required)"
               id="attachment-description"
             />
@@ -418,6 +419,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           <.form
             for={@tactical_form}
             id="tactical-form"
+            phx-change="validate_tactical"
             phx-submit="set_tactical"
             class="flex flex-wrap gap-2 items-end mt-2"
           >
@@ -524,8 +526,9 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
     end
   end
 
-  # Keeps what was typed, so that emptying the form after a save is a change
-  # LiveView sends to the browser. Errors wait for the submit.
+  # This and the other two forms below the operation's own keep what was typed,
+  # so that emptying them after a save is a change LiveView sends to the
+  # browser. Errors wait for the submit.
   def handle_event("validate_location", %{"operation_location" => params}, socket) do
     changeset = Operations.change_operation_location(%OperationLocation{}, params)
     {:noreply, assign(socket, location_form: to_form(changeset))}
@@ -563,6 +566,17 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       {:error, changeset} ->
         {:noreply, assign(socket, location_form: to_form(changeset))}
     end
+  end
+
+  def handle_event("validate_tactical", params, socket) do
+    attrs = Map.get(params, "operation_tactical_call_sign", %{})
+    changeset = Operations.change_tactical_call_sign(%OperationTacticalCallSign{}, attrs)
+
+    {:noreply,
+     assign(socket,
+       tactical_form: to_form(changeset),
+       tactical_member_id: ParamHelpers.id(params["member_id"])
+     )}
   end
 
   def handle_event("set_tactical", %{"member_id" => member_id} = params, socket) do
@@ -692,10 +706,13 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
     end
   end
 
-  def handle_event("validate_attachment", _params, socket), do: {:noreply, socket}
+  def handle_event("validate_attachment", params, socket) do
+    {:noreply, assign(socket, attachment_description: params["description"] || "")}
+  end
 
   def handle_event("save_attachment", %{"description" => description}, socket) do
     operation = socket.assigns.operation
+    socket = assign(socket, attachment_description: description)
 
     uploaded =
       consume_uploaded_entries(socket, :attachment, fn %{key: key}, entry ->
@@ -715,7 +732,8 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
 
         case Operations.create_operation_attachment(attrs) do
           {:ok, attachment} ->
-            {:noreply, attachment_saved(socket, attachment)}
+            {:noreply,
+             socket |> assign(attachment_description: "") |> attachment_saved(attachment)}
 
           {:error, changeset} ->
             {:noreply,
