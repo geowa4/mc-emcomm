@@ -17,7 +17,7 @@ defmodule McEmcomm.Operations.Operation do
     belongs_to :created_by, McEmcomm.Accounts.User
 
     has_many :locations, McEmcomm.Operations.OperationLocation, preload_order: [asc: :position]
-    has_many :attachments, McEmcomm.Operations.OperationAttachment
+    has_many :attachments, McEmcomm.Operations.OperationAttachment, preload_order: [asc: :id]
 
     has_many :routes, McEmcomm.Operations.OperationRoute,
       preload_order: [asc: :position, asc: :id]

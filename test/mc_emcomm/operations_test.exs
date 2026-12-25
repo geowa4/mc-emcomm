@@ -106,6 +106,26 @@ defmodule McEmcomm.OperationsTest do
     end
   end
 
+  describe "get_operation!/1" do
+    test "lists attachments in the order they were added, wherever their rows are stored" do
+      operation = McEmcommFixtures.operation_fixture()
+      other = McEmcommFixtures.operation_fixture()
+      first = McEmcommFixtures.operation_attachment_fixture(operation)
+      second = McEmcommFixtures.operation_attachment_fixture(operation)
+
+      # Changing the indexed operation_id and back stores the first row after the
+      # second, so a query without an order returns it last.
+      first
+      |> Ecto.Changeset.change(operation_id: other.id)
+      |> Repo.update!()
+      |> Ecto.Changeset.change(operation_id: operation.id)
+      |> Repo.update!()
+
+      attachments = Operations.get_operation!(operation.id).attachments
+      assert Enum.map(attachments, & &1.id) == [first.id, second.id]
+    end
+  end
+
   describe "copy_operation/3" do
     test "copies locations and attachments to a new operation with its own window" do
       now = DateTime.utc_now()
