@@ -214,7 +214,6 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
               field={@location_form[:geofence_radius_m]}
               type="number"
               label="Radius (m)"
-              value="500"
             />
             <.button class="btn btn-secondary mb-3" disabled={is_nil(@pending_point)}>
               Add location

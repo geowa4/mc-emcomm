@@ -100,6 +100,22 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
     assert Enum.count(Operations.get_operation!(operation.id).locations) == 1
   end
 
+  test "a location name the operation already has is refused on the name field", %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture(%{"title" => "Multi Site"}, %{"name" => "HQ"})
+    {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+    render_hook(lv, "point_selected", %{"lat" => 43.2, "lng" => -77.5})
+
+    lv
+    |> form("#location-form", operation_location: %{name: "HQ", geofence_radius_m: 250})
+    |> render_submit()
+
+    assert has_element?(lv, "#location-form", "is already used on this operation")
+    assert has_element?(lv, "#operation_location_name[value='HQ']")
+    assert has_element?(lv, "#operation_location_geofence_radius_m[value='250']")
+    assert [%{name: "HQ"}] = Operations.get_operation!(operation.id).locations
+  end
+
   test "a single location added with a blank name defaults to Primary Site", %{conn: conn} do
     creator = McEmcomm.AccountsFixtures.user_fixture()
 

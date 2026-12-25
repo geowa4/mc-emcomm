@@ -22,6 +22,9 @@ defmodule McEmcomm.Operations.OperationLocation do
     |> validate_required([:operation_id, :name, :point])
     |> validate_number(:geofence_radius_m, greater_than: 0)
     |> foreign_key_constraint(:operation_id)
-    |> unique_constraint([:operation_id, :name])
+    |> unique_constraint([:operation_id, :name],
+      error_key: :name,
+      message: "is already used on this operation"
+    )
   end
 end
