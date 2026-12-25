@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2465f0d600bafbc741912b443b8a2e572978445b03ed3a8003e1ac8e39977b16",
+  "pageVersion": "sha256:8461a5990854e9db9aa39deaad74a9fd323ba260322b570147cac2b08fedad5e",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -172,11 +172,19 @@
     },
     {
       "id": "claim_a127c13fac4c44d59184922f11557951",
-      "statement": "The admin Documents page uploads one file via presigned upload under the `documents` key prefix, creates the record with a members-only checkbox (checked by default), lists all documents including inactive and members-only ones, and can toggle active or delete records.",
+      "statement": "The admin Documents page uploads one file via presigned upload under the `documents` key prefix, creates the record with a members-only checkbox (checked by default, preserved across form re-renders such as choosing a file, and reset after a successful save), lists all documents including inactive and members-only ones, and can toggle active or delete records.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/document_index.ex",
-          "version": "repo-file-v1:sha256:f54c070abe3cad61f4c04d327a45509057bf57ec95bb08401a80af9b67ffa6f0"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/document_index.ex#L7-L20",
+          "version": "repo-lines-v1:sha256:7bc679c8bd25448c5a2306acb92f34e16334b4abf063007a279ccdec2cffe32e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyZjdkZTg2ZjUyMGUxNGNiNjM3ODYzMDVmZTVmY2Q4ZGNhMTg2NjYyNmFjNDU0Y2MyZGNmNzliZjZlMzM2NjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkZTlkMzUwYTI0MzlhYzhlZDhiN2ZlMjUwZTg3NjY1MmI5ZGJkNjU4MWI5ODJjODZmYWQ3OTkzZGY5NTA4NDEifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/document_index.ex#L76-L128",
+          "version": "repo-lines-v1:sha256:2e35d589a1879a4b2519fe8faa5ab1edd8847ab254e3bb0ddd61c2d350910372:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMTdkNmVkYTE0MzNmMTFiYzU3YTJlOGZkZWVmMmQ5ODBlNzUwZmMzOTc5MjI1MDg3NjdkMmE4NzFkMWI5MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZmE1YjkxODU2MDU5ZTZlYjY5MGNlYjlmYjJiY2Q4NTZkNDk0ZWQ1ZGRhYTEyYzY0NmVkZGUxNGEzNWZlN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBmYWFiYzA3NTZmODk4MTczMzc5ZGUwZWRkNGE4ZjU5ZjM0YzY4YjczMWI2OGI5NDkxZTUxYzdkZmZmMTQ4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/live/admin_live/document_index_test.exs#L19-L90",
+          "version": "repo-lines-v1:sha256:2faac3667b7fd27b1be9b594d69237565f3babd032309ed4cc53e1da3b7dbcc1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZTllNTE4MmY0ZTg3ZjI0OWFjYTQ5MTdlZDQ3NTM3NDRmYTkzMmZkZjU0M2JhNWRjZTU1Y2RiMjUyMzVmNDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkM2IwY2VlYWYxZjU2NmJhNjQwMDI2Mjg5YzQyNWQxMDM5MWNiM2ExNWMyZjk4ZDhlZjA2YzRhZGZmN2Y2Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4Yjc4ZTMzNTdkZjZhYmVmMjQ5NzUxMmZhNWVlOGEwNGU0ZTEzNGRjY2Y2YzFlM2NjYmU2NTdhZTQ1Nzg1MGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkODExYTU4ZTYxNTM3NzZlZmIyZTNiY2VjZjdhZTlkYWJjNjE2ZDllNmI2NzQxNTQ0ODE4NjAxYWZlMzJiMzAifQ"
         }
       ]
     },
@@ -214,19 +222,19 @@
     },
     {
       "id": "claim_c70d26e2effc48ecaf476d22f513aa64",
-      "statement": "The About page's weekly net and repeater details (W2ARM 146.610 MHz primary and 444.450 MHz 70 cm, PL 110.9 Hz, N2MPE-to-W2ARM callsign change, Thursday 7:00 PM net, fourth-Thursday meetings except July, August, December) were confirmed by leadership on 2026-09-04 and per the spec must change only on instruction from leadership.",
+      "statement": "The About page's weekly net and repeater details (W2ARM 146.610 MHz primary and 444.450 MHz 70 cm, PL 110.9 Hz, N2MPE-to-W2ARM callsign change, Thursday 7:00 PM net, fourth-Thursday meetings except July, August, December) were confirmed by leadership on 2026-09-04 and per the spec must change only on instruction from leadership; about_test.exs asserts Thursday, W2ARM, 146.610 and 444.450 appear.",
       "evidence": [
         {
           "resource": "repo://SPEC.md#L319-L319",
           "version": "repo-lines-v1:sha256:e7f488716935094907f1971cb745d0c4cb842b6f46a714a1f054ac450a28c6f7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmNDg4NzE2OTM1MDk0OTA3ZjE5NzFjYjc0NWQwYzRjYjg0MmI2ZjQ2YTcxNGExZjA1NGFjNDUwYTI4YzZmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTdmNDg4NzE2OTM1MDk0OTA3ZjE5NzFjYjc0NWQwYzRjYjg0MmI2ZjQ2YTcxNGExZjA1NGFjNDUwYTI4YzZmNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGU5MTQyMzkyZDYwMWJjZDMxNGI0MDIyZGQ0YTM2MTJhODdjZjUxNWE4NTcyYTY0MWVlYTA0ZDYwNTVlOWZhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ0NThkYWM5MzNkNDNjYmFhOTcwMDQ2OGI5ZGQzYWYwNzkyODRiMjBiM2Y5Y2ZmYjJmNjhhN2I0ZjdlYTJkMyJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L58-L86",
-          "version": "repo-lines-v1:sha256:ef105a772ce18a1df4182f7b2474558543d44d104c04c58b9a0ed0ca0d345fcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiMjk0NTA5ZjJmNDUxYmJjOGI3ZDFkMTliNjIzZWM5OGRiN2EyNTQ4MWQzODI1MmZmYTIxNTdiY2Y1OTkzM2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMDcxZDQ0OWI5MTE1Y2ZhYjY3YWEwMjk5M2Y4MmRhYmNmMWFkZmE4NTIxZjE4YzNlYWY1ZjdmOTIxOGFhMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMDBiM2NkZTA0MzM0YzEwMWE5ODM1MDcwZTBlZmJlNWIzMGE2OWJhZGYzMTQ5MDVkZDczZTJhMzE1YzAwNGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MjYzODI0Zjg1ZTQ5ZTkyNTAwMTM5MDRjNzkxOWYyNzhiMzQ3M2NkNmI5MDQ4ZDg2OTg5N2Y4OTIzNjg2MzcifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/public_live/about.ex#L56-L86",
+          "version": "repo-lines-v1:sha256:cbc21ae76bf9b0c34bab23a47317592c918fb9e32c682cac2042a5a568f64f30:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzMDcxZDQ0OWI5MTE1Y2ZhYjY3YWEwMjk5M2Y4MmRhYmNmMWFkZmE4NTIxZjE4YzNlYWY1ZjdmOTIxOGFhMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJjNWM1OGJlOTRjOTcyZTYxMTA1NTIxYjRkYmViNzY2ODllYjFkNGJlZTc2MGMzOTE0NzJkYTYyNjAxNzhiYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MjYzODI0Zjg1ZTQ5ZTkyNTAwMTM5MDRjNzkxOWYyNzhiMzQ3M2NkNmI5MDQ4ZDg2OTg5N2Y4OTIzNjg2MzcifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/live/public_live/about_test.exs",
-          "version": "repo-file-v1:sha256:31c28b5f187ff258898ede9def38dfeb33c178ceeb3f47c6315d0a5ac662d492"
+          "resource": "repo://test/mc_emcomm_web/live/public_live/about_test.exs#L37-L43",
+          "version": "repo-lines-v1:sha256:6e968658a13cbc98cd48607e1b1475ed4273d8d33e497ce2f2ec7641a874451d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWNiNTQyNjI5OWJkYmRhMzU2ODYxMDVhM2FkMmE2YzA5YmE0YmZiNGUzNzI5M2U1ODkwMmNhOGI3N2JmMmE3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTQwYjg5ODNhMGFhNWNkZjljMDk4OTA1YTcyOWRjYjQ2NmRkYmNkNmMyMDk2MWI0OTNkYTczNjg1NGY0Nzc5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjMzNDA0OGZhYzVkMzdmNWJjMGM2MTE5ZDI3ZmIwYjhmZjg4Yjk5MDFmNmFlNDk5MDg5NjQ2OTA2ZTQwNDk5OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWI1ZTM2ZWI4MGVlYzg0MDIwNjc4Y2JjM2Y5NmQ1YzI2YmRjZDA1ZGMzZjQ0NTBiMGM1NzMyYzc2MjRkYTE4OCJ9"
         }
       ]
     },
@@ -330,7 +338,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T15:35:07.851Z"
   }
 }

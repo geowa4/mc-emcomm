@@ -4,8 +4,8 @@ title: File Storage and Uploads
 description: How the app stores files in a private S3-compatible bucket (DigitalOcean Spaces on stage), including the bucket CORS rule that browser uploads need, presigned external LiveView uploads, the object key layout, reading, copying and deleting objects, GPX processing when an operation attachment is saved, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-039ddad63cc27e3884da8d6f
     resource: repo://.claude/skills/provision-stage/scripts/set-bucket-cors.sh
@@ -67,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # File Storage and Uploads
@@ -154,14 +154,14 @@ Interpolating an id from an event into an atom is a hazard, since atoms are not 
 
 ## Admin operation attachments
 
-`AdminLive.OperationIndex` registers a single `:attachment` upload (`accept: :any`, `max_entries: 1`, external). The form takes a file and a required description, and the attachment list is rendered below it. Two details are specific to this screen:
+`AdminLive.OperationIndex` registers a single `:attachment` upload (`accept: :any`, `max_entries: 1`, external; [mount](../../lib/mc_emcomm_web/live/admin_live/operation_index.ex#L19)). The form takes a file and a required description, and the attachment list is rendered below it. Two details are specific to this screen:
 
-- **Content-type fallback.** Browsers report no type for extensions they do not know, `.gpx` among them, but both the presigned POST policy and the attachment record need one. `content_type/2` maps an empty or missing type to `application/gpx+xml` for `.gpx` names (via `Gpx.gpx_filename?/1`) and to `application/octet-stream` otherwise. The same value is used when presigning and when saving the record, so the object's stored content type matches the row.
+- **Content-type fallback.** Browsers report no type for extensions they do not know, `.gpx` among them, but both the presigned POST policy and the attachment record need one. [`content_type/2`](../../lib/mc_emcomm_web/live/admin_live/operation_index.ex#L908-L914) maps an empty or missing type to `application/gpx+xml` for `.gpx` names (via `Gpx.gpx_filename?/1`) and to `application/octet-stream` otherwise. The same value is used in [`presign_entry/2`](../../lib/mc_emcomm_web/live/admin_live/operation_index.ex#L915-L920) and in the attrs built by `save_attachment`, so the object's stored content type matches the row.
 - **Privacy note.** The form states that members download the file exactly as uploaded, so a recorded ride keeps its timestamps and sensor data; the admin should upload a planned route or a cleaned export if that should stay private. Only a *copy of the geometry* is simplified; the stored object is never rewritten.
 
 ### GPX processing on attachment save
 
-`save_attachment` consumes the uploaded entry, builds the attachment attrs (including `uploaded_by_id` from the current scope), and calls `Operations.create_operation_attachment/1`. On success, `attachment_saved/2` branches on `Operations.gpx_attachment?/1`, which goes **by file name only** (`.gpx` extension, any case):
+[`save_attachment`](../../lib/mc_emcomm_web/live/admin_live/operation_index.ex#L715-L746) consumes the uploaded entry, builds the attachment attrs (including `uploaded_by_id` from the current scope), and calls `Operations.create_operation_attachment/1`. On success, [`attachment_saved/2`](../../lib/mc_emcomm_web/live/admin_live/operation_index.ex#L795-L799) branches on `Operations.gpx_attachment?/1`, which goes **by file name only** (`.gpx` extension, any case):
 
 - Non-GPX files are just listed: the operation is reloaded.
 - GPX files are read immediately through `read_gpx/2`, which calls `Operations.import_gpx/1`.
@@ -183,7 +183,7 @@ flowchart TD
     H --> L
 ```
 
-`Operations.import_gpx/1` does the work:
+[`Operations.import_gpx/1`](../../lib/mc_emcomm/operations.ex#L299-L309) does the work:
 
 1. `Storage.get_object/1` fetches the object bytes (see below). Any failure maps to `{:error, :unavailable}`.
 2. `Gpx.parse/1` returns `{:error, :invalid_gpx}` for anything that is not well-formed XML with a `gpx` root.

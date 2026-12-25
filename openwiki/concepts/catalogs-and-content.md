@@ -4,8 +4,8 @@ title: Catalogs, Documents and Public Pages
 description: How admin-managed catalogs (capabilities, courses, certifications, positions, default locations), member-recorded records with verified flags, Resources documents, fixed public page copy, and robots/sitemap SEO behavior fit together in McEmcomm.
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -59,11 +59,13 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-95d72e87c03f686e31dfe910
     resource: repo://test/mc_emcomm_web/controllers/seo_controller_test.exs
+  - id: openwiki-source-fd5d37a12ba03703477dfab1
+    resource: repo://test/mc_emcomm_web/live/admin_live/document_index_test.exs
   - id: openwiki-source-2c50f4bff262bb220910afb3
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "pi", at: "2026-12-23T00:08:38.420Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -145,13 +147,13 @@ sequenceDiagram
   end
 ```
 
-**Admin side.** `AdminLive.DocumentIndex` takes one file per upload, with the key under `documents`. It creates the record using the client filename and content type. The "Members only" checkbox is checked by default. The admin list uses `members_only_allowed: true` and shows inactive documents too. Admins can toggle `active` or delete a record. Neither action visibly touches the stored object.
+**Admin side.** `AdminLive.DocumentIndex` takes one file per upload, with the key under `documents`. It creates the record using the client filename and content type. The "Members only" checkbox is checked by default. A `validate` handler runs on every form change, including picking a file, and stores the submitted title and checkbox state. This keeps a re-render from turning a deliberately public document members-only, and from leaving a stale title in the browser. After a successful save the form resets to an empty title and the members-only default. Saving without a chosen file only flashes "Choose a file first." The admin list uses `members_only_allowed: true` and shows inactive documents too. Admins can toggle `active` or delete a record. Neither action visibly touches the stored object.
 
 **Public side.** `PublicLive.Resources` computes `can_download?` once in `mount/3` as approved member or admin, and lists documents with `active_only: true` and `members_only_allowed: can_download?`. Visitors without that right do not receive members-only documents in the list at all, because titles and filenames are treated as operational detail. They see `#members-only-note` pointing to login instead; the note disappears for approved members and admins. Members-only documents carry a "Members only" badge for those who can see them.
 
 The `download` event **re-checks the gate server-side** after loading the document with `Content.get_document!/1`. The checks run in order: a deactivated document gets the error flash "That file is no longer available."; a members-only document when `can_download?` is false gets "Log in as an approved member to download this file."; otherwise the LiveView redirects externally to a presigned URL from `Storage.presign_download_url/1`. A forged event for an unlisted members-only or deactivated document therefore gets an error flash rather than a link. The page also carries a fixed link to the shared Google Drive folder (`#drive-folder-link`), which holds most operational material outside the app.
 
-Tests in `test/mc_emcomm_web/live/public_live/resources_test.exs` cover the Drive link, hidden titles for anonymous visitors, the member view without the note, the refused anonymous forged download, an approved member's presigned redirect (with a mocked `StorageMock.presign_download_url/1`) and the deactivated-document refusal. `document_index_test.exs` covers the admin side.
+Tests in `test/mc_emcomm_web/live/public_live/resources_test.exs` cover the Drive link, hidden titles for anonymous visitors, the member view without the note, the refused anonymous forged download, an approved member's presigned redirect (with a mocked `StorageMock.presign_download_url/1`) and the deactivated-document refusal. `document_index_test.exs` covers the admin side with a mocked `StorageMock.presign_upload/2`: upload, deactivate and delete; the members-only box staying unchecked after a file is chosen and returning to checked for the next document; and the title being kept until a document is uploaded, then emptied.
 
 ## Fixed public page copy
 
@@ -159,7 +161,7 @@ Home, About, Training, Calendar and Donations are not CMS-backed. As `McEmcomm.C
 
 `PublicLive.About` is the dynamic exception. It renders `#leadership-list` from `Members.list_positions/0` (name and call sign per approved holder, or "Vacant"). It also hard-codes the meeting cadence (fourth Thursday except July, August and December), the Thursday 7:00 PM local weekly net, contact addresses and social links.
 
-> **Leadership-confirmed details.** The repeater and net facts in `#weekly-net` and `#repeaters` are leadership-confirmed. They are the primary 2 m repeater W2ARM at 146.610 MHz (-0.6 MHz offset, PL 110.9 Hz, Cobbs Hill, FM and P-25), the 70 cm W2ARM at 444.450 MHz (+5 MHz offset, PL 110.9 Hz), the callsign change from N2MPE to W2ARM, and the meeting and net schedule. Per the Public pages section of `SPEC.md` (leadership confirmed them on 2026-09-04) they must change **only on instruction from leadership**. Do not "fix" them from third-party listings, which may still show N2MPE. `about_test.exs` asserts that W2ARM appears in `#repeaters`.
+> **Leadership-confirmed details.** The repeater and net facts in `#weekly-net` and `#repeaters` are leadership-confirmed. They are the primary 2 m repeater W2ARM at 146.610 MHz (-0.6 MHz offset, PL 110.9 Hz, Cobbs Hill, FM and P-25), the 70 cm W2ARM at 444.450 MHz (+5 MHz offset, PL 110.9 Hz), the callsign change from N2MPE to W2ARM, and the meeting and net schedule. Per the Public pages section of `SPEC.md` (leadership confirmed them on 2026-09-04) they must change **only on instruction from leadership**. Do not "fix" them from third-party listings, which may still show N2MPE. `about_test.exs` asserts that `#weekly-net` mentions Thursday and that `#repeaters` shows W2ARM, 146.610 and 444.450. It also covers the leadership list (every position vacant when unheld, holders' name and call sign otherwise) and the Facebook, X and groups.io links in `#social-links`.
 
 The public pages are routed in the `:public` live session at `/about`, `/training`, `/resources`, `/calendar`, `/donations` and `/operations`. `/` is a controller (`PageController`).
 

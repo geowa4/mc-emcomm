@@ -4,13 +4,15 @@ title: Membership, Accounts, Two-Factor and Account Merge
 description: How McEmcomm models users versus members, the audited membership state machine, leadership positions, registration and invitation, magic-link/password/TOTP login, sudo mode, multiple emails with account merge, the member directory, and why members are deactivated rather than deleted.
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
   - id: openwiki-source-c17e2f61ed4db0e55e6e1c89
     resource: repo://lib/mc_emcomm_web/live/app_live/directory.ex
+  - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
+    resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-b4635cd465bacd2a35224d8d
     resource: repo://lib/mc_emcomm_web/live/user_live/email_claim.ex
   - id: openwiki-source-01224e938b97f40f4529497b
@@ -57,7 +59,7 @@ sources:
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -128,7 +130,7 @@ Both login methods post to `UserSessionController.create/2` and converge on `com
 - **Magic link**: `Accounts.deliver_login_instructions/3` stores a hashed `login` token (SHA-256 of 32 random bytes; the raw token is only in the email) valid 15 minutes. `UserLive.Login` always answers with the same neutral flash and only sends mail if `Accounts.get_user_by_email/1` finds a user; delivery errors are only logged. The link opens `UserLive.Confirmation`, which posts the token back to the controller. `login_user_by_magic_link/1` covers three cases: confirmed user (token deleted, logged in); unconfirmed user without password (confirmed, **all** tokens deleted including sessions); unconfirmed user *with* a password raises, to prevent session fixation. The token must be sent to the user's current primary or an additional address (`sent_to` check), and deactivated users never match.
 - **Email + password**: `get_user_by_email_and_password/2` (Argon2, with `no_user_verify` timing equalisation). Failure gives the same "Invalid email or password" flash for unknown and wrong-password alike. Passwords are 12-72 characters.
 - **Lookup**: `Accounts.get_user_by_email/1` is the single way to resolve an email to a user. It matches the primary address or any `users_emails` row and excludes deactivated accounts; login, password login, add-email flow, merge locking, and release tooling all use it, so an additional address behaves exactly like the primary one for authentication.
-- **Sessions**: `UserAuth.log_in_user/3` renews the session (fixation protection), inserts a `session` token (valid 14 days, reissued after 7), and optionally writes a signed, `Secure`-in-HTTPS remember-me cookie. Changing the password deletes every token for the user and disconnects their LiveViews.
+- **Sessions**: `UserAuth.log_in_user/3` renews the session (fixation protection), inserts a `session` token (valid 14 days, reissued after 7), and optionally writes a signed, `Secure`-in-HTTPS remember-me cookie. Changing the password deletes every token for the user and disconnects their LiveViews. On the settings page a magic-link-only account sees "Set Password" with no current-password field; once a password exists the form asks for the current one and only verifies it on submit (per-keystroke validation checks shape only, to avoid Argon2 work).
 
 **Sudo mode.** `Accounts.sudo_mode?/2` is true when `authenticated_at` (carried on the session token) is within a window; default 20 minutes. The `:require_sudo_mode` hook on `UserLive.Settings` and `UserLive.TwoFactor` uses 10 minutes to mount the page, and each sensitive event handler (email change, add/remove/make-primary email, password, TOTP enroll/disable/regenerate) re-asserts `true = Accounts.sudo_mode?(user)` with the 20-minute default. Re-authentication goes through the normal login page, which is read-only for the current email while logged in. `UserLive.EmailClaim` is deliberately not behind sudo mode, because the link only works from the account that requested it and asking for the link was already sudo-gated; it lands on settings only if the user is still within 10 minutes, else on `/`.
 
@@ -178,8 +180,11 @@ Adding an address:
 
 1. `change_user_additional_email/2` rejects only an address the user already has (case-insensitive). An address belonging to someone else is **not** a validation error.
 2. `deliver_additional_email_instructions/3` inserts the token and mails the target address. If `get_user_by_email/1` finds an owner it sends the merge-warning variant; otherwise the plain confirmation. The caller cannot tell which, and `UserLive.Settings` shows the identical flash ("A confirmation link has been sent to ...") either way, so the form cannot be used to discover which addresses have accounts (**add-email response parity**). `UserEmail.changeset/2` keeps this property by validating only the address shape and deliberately not reporting ownership by another account; only the insert itself refuses an address held by another account (`Accounts.EmailClaim`).
+   If delivery fails, `UserLive.Settings` logs the failure by user id and shows a generic error ("The confirmation email could not be sent. Please try again later."), which also reveals nothing about ownership.
 3. The link lands on `UserLive.EmailClaim`. `fetch_email_claim/2` requires the token to belong to the **logged-in** user. `confirm_additional_email/2` adds an unowned address and spends the token; for an address held by another account it returns `{:merge, other_user}` and leaves the token for the merge.
 4. `make_email_primary/2` swaps addresses (old primary becomes additional); `remove_user_email/2` cannot remove the primary.
+
+Changing the primary address through the settings form is a separate, token-based flow: `deliver_user_update_email_instructions/3` mails a link to the new address, opening it makes `UserLive.Settings` call `Accounts.update_user_email/2` on mount and redirect to `/users/settings`, and a delivery failure leaves the email unchanged with an error flash.
 
 ### Merge mechanics (`McEmcomm.AccountMerge`)
 
@@ -204,6 +209,7 @@ The row is kept so audit rows keep resolving. Deactivated users are filtered out
 - Search (trimmed, capped at 100 characters, escaped `ILIKE`) matches name, call sign, or **primary** email. Additional emails are not searched, because a match would reveal one.
 - Sort by name or call sign, either direction; call signs sort nulls last; `id` breaks ties so ordering is stable and can use the partial `members_directory_name_index`. Unknown sort or direction falls back to defaults. 25 per page; a page past the end returns the last page.
 - `list_directory_locations/1` returns every approved matching member with a `qth_point`, unpaged, for the map.
+- `nearest_members/2` reuses the same approved-only query to rank members by `ST_Distance` (geography, meters) from a point, ties broken by name then id, default limit 10. Each result carries only `id`, `name`, `call_sign` and `qth_point`, and the answer includes `unlocated_count`, the approved members with no home location who could not be ranked. The operation page (`OperationLive.Show`) uses it when no net is on the air.
 
 ## Leaving: deactivation, not deletion
 

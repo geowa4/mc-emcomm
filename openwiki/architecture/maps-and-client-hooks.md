@@ -4,8 +4,8 @@ title: Maps and Client-Side Hooks
 description: How Leaflet maps (static_map markers and GPX route lines, map_picker), MapHelpers payload and coordinate validation, JS and colocated LiveView hooks, the OSM tile and CSP policy, and keyboard/screen-reader coordinate-form equivalents fit together.
 tags: [maps, leaflet, liveview-hooks, accessibility, osm, csp, geolocation]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-01eba2bb730584b725b997f1
     resource: repo://assets/css/app.css
@@ -21,6 +21,8 @@ sources:
     resource: repo://assets/js/hooks/leaflet.js
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js
+  - id: openwiki-source-6b7f56f17c0971741426319c
+    resource: repo://assets/js/uploaders.js
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
   - id: openwiki-source-073a7eefa800428e6a03ce46
@@ -55,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "pi", at: "2026-12-22T23:45:55.866Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Maps and Client-Side Hooks
@@ -83,14 +85,21 @@ Leaflet is vendored in `assets/vendor/leaflet` (JS, CSS, marker images) and bund
 `assets/js/app.js` builds the socket with `hooks: {...colocatedHooks, ...Hooks}`.
 
 - `Hooks` comes from `assets/js/hooks/index.js` and holds the named, globally registered hooks: `LeafletPicker`, `LeafletMap`, `Modal`, `SightingClient`, `ThemeToggle`. Templates reference them with `phx-hook="Name"`.
-- `colocatedHooks` come from `phoenix-colocated/mc_emcomm`. These are hooks written inline in a LiveView template as `<script :type={Phoenix.LiveView.ColocatedHook} name=".Name">` and referenced as `phx-hook=".Name"`. The repo has three: `.ResetOnSave` (net check-in form), `.SortableRows` (admin positions table) and `.CopyIcs` (calendar page).
+- `colocatedHooks` come from `phoenix-colocated/mc_emcomm`. These are hooks written inline in a LiveView template as `<script :type={Phoenix.LiveView.ColocatedHook} name=".Name">` and referenced as `phx-hook=".Name"`. The repo has three: `.ResetOnSave` (net check-in form, `NetLive.Show`), `.SortableRows` (admin positions table, `AdminLive.PositionIndex`) and `.CopyIcs` (calendar page, `PublicLive.Calendar`).
 - The spread order means a global hook would win on a name collision, but colocated names carry a leading dot, so they do not collide.
+
+The non-map global hooks are small:
+
+- `Modal` opens a `<dialog>` with `showModal()` on mount, so the browser traps focus and closes it on Escape. Any close or cancel pushes the LiveView event named in `data-on-close` (guarded so the server hears it once), and on destroy focus returns to the element that opened it.
+- `ThemeToggle` mirrors the current theme choice (kept in `localStorage` and on `<html>`) onto the toggle buttons as `aria-pressed`, listening for `phx:set-theme` and `storage`.
 
 Other `app.js` behavior that affects client code:
 
 - The LiveSocket sends `_csrf_token` and `tz_offset_minutes` as connect params. It deliberately sets no `longPollFallbackMs`, because the endpoint disables long polling. A fallback would make a failed WebSocket switch permanently to a transport that 404s.
-- A `dom.onBeforeElUpdated` callback re-adds the `open` attribute to a `<dialog>` that the `Modal` hook opened with `showModal()`. The server never renders that attribute, so without this the next patch would strip it and close the dialog.
+- It also passes `uploaders` from `assets/js/uploaders.js`. The `S3` uploader implements LiveView's `external:` upload contract: it POSTs each entry straight to the presigned URL and fields in `entry.meta` with `XMLHttpRequest`, reports progress to the entry (below 100% while in flight, 100 on a 2xx response), and calls `entry.error()` otherwise. Server-side, the upload pages (documents, inventory, operations, profile) set `uploader: "S3"` in the entry meta. See [Storage and Uploads](storage-and-uploads.md).
+- A `dom.onBeforeElUpdated` callback keeps two pieces of browser-only state across patches. First, it re-adds the `open` attribute to a `<dialog>` that the `Modal` hook opened with `showModal()`. The server never renders that attribute, so without this the next patch would strip it and close the dialog. Second, for `<input type="file">` it keeps the selected files while the server still has an upload entry for them (`data-phx-active-refs`), and empties LiveView's pending copy when a failed upload has cleared the input, because a script may not write a file name into an input and trying aborts the patch.
 - Header `<details class="dropdown">` menus get global Escape, outside-click and focus-out closing behavior.
+- A `topbar` progress bar shows on `phx:page-loading-start` and hides on `phx:page-loading-stop`. `window.liveSocket` is exposed for console debugging.
 
 ## `static_map`: read-only marker map
 

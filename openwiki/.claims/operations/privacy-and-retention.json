@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a61e9bd58e8f5a2f7d7e287b4c213838b3012f6b9162aa3a54f1ac4817f7ac57",
+  "pageVersion": "sha256:a4f5bfdc4f47ef647e509cd856c33ac996809b662d2be8430de6813fdcda8acf",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -113,12 +113,20 @@
       "statement": "Members.list_directory/1 restricts exposure by column selection: members are structs of only id, user_id, name, call_sign, license_class, qth_point and status, the preloaded user carries only id and email, approved is the default status, and search matches name, call sign and primary email only (never additional addresses), with trimmed, length-capped input and escaped LIKE wildcards; list_directory_locations/1 returns only id, name, call_sign and qth_point for approved members with a QTH point.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L313-L490",
-          "version": "repo-lines-v1:sha256:79124e83a91372dec97ae0a21a88196d0923c47638958453ff9d563eaae6bead:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkODlmMTk3MTllODI5MjQxZTFiOGMyYjU5NWFhN2UzZjI0NjI2OWQ5ZjcyYzhmZjQ4OGRkYjdiMDEwM2MzOTQwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5ZTBhNThiNThmYzI0YWJiMjMwMzA2MGVmNzdjMGIxNjA4NjcwZDliMzc2ZTBkNWJhYTBlZDYxZGE4NThiNWM1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI4ZDg1YTY0ZjIxNjdhOGMyMmQ0MGJkZDUzMTA1NTdkM2E0MDkzZWI4YWVlYjNlZTkyMjVhNWJjYjI1M2EyODU2In0"
+          "resource": "repo://lib/mc_emcomm/members.ex#L353-L430",
+          "version": "repo-lines-v1:sha256:6c2150dfdd5d35ea54b7eee3ecada7e9e0c4b36dcd559b3db884c037bc217d4a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMjkyZDJhZmYwNzI4Y2Y0YTFiOGEyZTkwYjZhZmU1YzlhMTM5NTUxMWQ2ODI2MGY4OWNhNGM4ZjIyZDE1NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MDM0NTBkYmUzOWUxOGJiMjUyYWUzYzg1YmFkN2IyZmU3YzIwZjRhZDBlNTAxOTkwNWQ4MzJjZjZhMmZlNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NWRmMDdmMjA0Mjc1NmM4MGIyNWI2MTc3YWM1YzhkNzcwYTE4MmRkZTRhZTAwODczODI3MzlmYzZkODdkNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmNTkwNzM2NzcyYzc5MTg1MzNmZDI1NDY2MmEwODU1NDI4ZjQ0NjliMDliZDk0NTExZGVhMzNiMWM3ZTUwMTgifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/members/directory_test.exs#L17-L107",
-          "version": "repo-lines-v1:sha256:f66585e306119192af985a10a5484abdee15f8a581d4d79cec1c3dd719b584f9:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNmRkMmVlNjYxM2YwNzNjODg0MWI5ZjEwM2Q5NWYyOGU4MDVmYTBiM2VjMTZkMGY3MzVlYmEwNWNhOGMxZDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0M2E1NTUzOTkxYzdhNTgwZjczOTA5ZWRhMDRjNjk5NGVlMzZiOTczNzg0MDExYTc4YTk2NWYyYzNhYzg3YzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZhZWYxOWFmMTUwMzQ5OWYxZDM5ZWEwZDAxMmEwZDNmZGQwM2E0ZGY0NzFiZGNjMGZjMTM5YjU3ZTgxMjUwM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwOGM4YjRjZmM3Y2U3N2FlMTBkNDc4ZTZlZjliYTczMGYwOGI5Mjc2MjJkYjI4NTc4MzdiY2IzMDE3ZjFhYTQifQ"
+          "resource": "repo://lib/mc_emcomm/members.ex#L476-L508",
+          "version": "repo-lines-v1:sha256:8dddc9a22c4a7848243d31fdb06634753188c2c2f6217463ee054c5a720675d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYzU2MWY4NmYwYTg5NDNmN2VjMGU1YjBiNTcwYjAwYmMyNGIxN2RiM2ZjMzQzNjhiZjg3ODZmYTE3YTMxZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwYjE5ZjM2NDAzNjI0MDllMzhhZmY5NTQ4ZWE3MDJjYjM4ZDMyZjNmNDg3ZGM0YWVlOTE0NTA1YjhlZjhiNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZWVjY2MwYzAzOGRmZDYwZTg3MmNmOWE5OTAwYzRmNjBhYTJmM2RlMzgxOWRjZTYxNmRiNjNmNjVhOGQ5OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyZDQ1ZWE0YWY4MTZmOGFjMDU4ZWMyNjU2MDUwNjgzNDFlM2E4NTY1MzU0NjYyZjkyYzQxNTdlNGY1OTcyMmEifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/members/directory_test.exs#L161-L180",
+          "version": "repo-lines-v1:sha256:2d0f00836673daa4dbc26eae5d8f141e4e2bece55665a9658a4998069323c1e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NWQzMjEwMjJjOWRlMDI5MzQ4NmI4M2RlMmNlNjVhNjNjMjI0MTdkNDJkNjAwMjVhZDQ2Mzk3ZThlNTc0MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/members/directory_test.exs#L30-L108",
+          "version": "repo-lines-v1:sha256:740aeb6618bba7c4908750299ec4f8980f46b1b397d2b3f0d031bcefc8b4e354:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MmJmMjQ2ZTkwMzU5OGQxMzM5MzNhMGQwODcwZjM0NmZkZDY0ZjdlMWI0N2Y2OWZjMmMxN2M3NTdmNDhjMmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxYjMwOTc3YTY0YmUzZDEyYWY3OWMyZDhkZWExYTgzYmZiNjFhZDEyYTRkZjU3ZDUwN2RjZTc5NWFjNjMxYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU4ZGRiYjA5NTBjMjAxZGJhNmZhMmNmZmNhNWNiOGVlOGJkNDk0NDk2MjUzMzlhMWY0ZGUxNjU4NTcxMTI1MTEifQ"
         }
       ]
     },
@@ -127,7 +135,7 @@
       "statement": "Credential and token fields are marked redact: true in their Ecto schemas (password, hashed_password, totp_secret, recovery-code hashes, the raw session token, the sighting session token, OAuth code/secret/token hashes), which schema_contract_test.exs checks; logs are JSON via LoggerJSON with only request_id, trace_id and span_id metadata, and delivery-failure logs identify users by id rather than email; inbound webhook events persist only the svix id and event type.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L156-L158",
+          "resource": "repo://CONTRIBUTING.md#L161-L163",
           "version": "repo-lines-v1:sha256:360177c737fe8c4d29e4deebf0f0d38653e249ae1585a1148302e243f3dbf50f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjYzNTFiZjQ1NzExYjcyN2U2M2JhODkyZTE5MDE2YTMxNDgxMDJmZDgzMjQ3ZjUyMzc1MWE4MTNhYWJiNjA4MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDgxOWQyMmUyZTczYzc0M2IxZGRlYWMzMzE1ZDVlOWQ2OTEwMjU0ZjU2NDc1ODZlY2Y5ZmI2NjgyZTZlYmQ4YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTNkMGQ3ZTYyM2M1Y2U3MzdlOWYyOTIxOTQwM2NiM2U1Y2Q3NmQxMGY4MTliYzFhNzE1MDk0ZWJjNWYxMjM4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmI4NjAzMmQ2MTI1NGZhOGViZWRkZjNiNGRhOGU4NjllY2UwZDVjMmMwZDBhOWEyYmFhOTM1MTY3NjM4ZDQ4ZiJ9"
         },
         {
@@ -169,7 +177,7 @@
       "statement": "Member PII never renders on public routes (only approved leadership holders' name and call sign), approved members see one another through the directory subset, a sighting shows its submitter's email and call sign to members only while that submitter is approved, and emergency contacts and sighting IP/UA/geolocation data are restricted, with sighting telemetry excluded from member-facing queries at the query layer.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L304-L308",
+          "resource": "repo://CONTRIBUTING.md#L309-L313",
           "version": "repo-lines-v1:sha256:97268a2be0d43404b92510051b2d5cd68650ea69acbb1112f362bfe561b50aa8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3M2FhZDI5MzhmZGI1MDhjZWQzZTQ3YjFjZDQ3NDA5MzhkODM5NDY3MGM1MmU0MDFjMTk0YTE2NmQ2MDdlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlhZDUxZDQyNzgzY2NkNzNjNjRlMmQ5MTBjNzQzOTljZjQyNTA2YWYzNTE3NmZlNjAxMWI1MzIzNDczMWNmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGViY2E2NDEyOWZlMDhkMTMyOTc1YzI4ZTFhMTI4NjU5OTZkZjc0MjFhNDYyNjIwZjFlNGU0NTNlZTM1ODVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NDQ2ZjY5NDRiMWQ2NzJjNWUwYjBlYThkM2NhMDgyYjdjN2IwYmE0MjgzZjExNzQ5ZmU4NjdkNzVhNjk5MCJ9"
         },
         {
@@ -262,7 +270,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-24T18:08:48.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T15:35:07.851Z"
   }
 }

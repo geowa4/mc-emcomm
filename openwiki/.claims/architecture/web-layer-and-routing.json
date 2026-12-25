@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:674eb44c6a022fd23b3723d0a748d1ba7e4cdbef83ef8a43370935f50209102e",
+  "pageVersion": "sha256:967897414d097fff64573d3f7b54a211c6e4212b134ef35c054237bc7a8a304f",
   "claims": [
     {
       "id": "claim_49a68e766e504e7facdaf6bd52d2c220",
@@ -244,19 +244,15 @@
     },
     {
       "id": "claim_2196d6eac5064c048cd849a532e12bd0",
-      "statement": "app.js creates one LiveSocket merging colocated hooks with the named hooks from hooks/index.js (LeafletPicker, LeafletMap, Modal, SightingClient, ThemeToggle), registers Uploaders, and preserves the open attribute on dialog elements across DOM patches so the Modal hook's dialogs stay open.",
+      "statement": "app.js creates one LiveSocket merging colocated hooks with the named hooks from hooks/index.js (LeafletPicker, LeafletMap, Modal, SightingClient, ThemeToggle), registers Uploaders, and uses a dom.onBeforeElUpdated callback that preserves the open attribute on open dialog elements across DOM patches (so the Modal hook's dialogs stay open) and keeps a file input's chosen file across patches while the server has an active upload entry.",
       "evidence": [
         {
-          "resource": "repo://assets/js/app.js#L20-L50",
-          "version": "repo-lines-v1:sha256:8d046529d0407b0716d602325701ae2c0d528e0693b6551b69ad6ebc98578a7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YzI2YzU2Y2ZkZGNkYWJlMDM2MzE0NGFmYzg3NjI0ODI1ZGQ4ZDBkYzMwMDhmODZkNzlmY2QwMzM4NWMyNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjNmM5MjU2M2U5Y2RmNWNhNGI3Y2FkMThjYmI5N2I1MzNmOWY4MDZjOTBhMDY1NDI3NTg2ODQ3MzgyMDFiOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NDQ1OTRlNzI0YWRlMzZlZGFmMjY5NWVmM2UxZmExNDk2YmYxZTIzNzU2YzVkMjcxY2UzMWEyMmZhZmQ3NDQifQ"
+          "resource": "repo://assets/js/app.js#L20-L56",
+          "version": "repo-lines-v1:sha256:af1ba47f026d20cdcbf50a77cc09c6562b841b18c77b2b637cbeadb2cf5c6407:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3YzI2YzU2Y2ZkZGNkYWJlMDM2MzE0NGFmYzg3NjI0ODI1ZGQ4ZDBkYzMwMDhmODZkNzlmY2QwMzM4NWMyNmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmODNkNDBhMTA1MmIxMmY4MzBkMzgzNjI4OTRiOWI3NTQ0MmYzZmU2OTkzYjRhZGE5OTg1NTBjNzlmYTM4NGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjNmM5MjU2M2U5Y2RmNWNhNGI3Y2FkMThjYmI5N2I1MzNmOWY4MDZjOTBhMDY1NDI3NTg2ODQ3MzgyMDFiOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMzlmMWY2Mzc0ZGYzZjQyMzNmNjEyZGE1MDA5Mjc4ZDU2MTFmZDA1MWEyYjM5ZWU2ZDA3MDU5NzUyNmE3MTEifQ"
         },
         {
-          "resource": "repo://assets/js/hooks/index.js",
-          "version": "repo-file-v1:sha256:c043cc283720dfcf7ae8ca305d6f4d39143249fd88666764bc3b79a0f1125846"
-        },
-        {
-          "resource": "repo://assets/js/hooks/modal.js",
-          "version": "repo-file-v1:sha256:4d13f3078a5f0244f80820b775edd14f023739184898ca5911fd46394c5255ae"
+          "resource": "repo://assets/js/hooks/index.js#L1-L7",
+          "version": "repo-lines-v1:sha256:c043cc283720dfcf7ae8ca305d6f4d39143249fd88666764bc3b79a0f1125846:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE0YjM1ZmM3MjY0YjUzYzliNmE0ZjNkMjZlNjA1ZDEwMzhjMjUxYjAxMGQ3MTA1ZGVhOGM2OGY5ZWE1NjVlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ1ZGM2NTE1YjQzN2MwNjM1NDk3NTBmNDY3OWVjODg5YmIzN2Y1NzJjZjZkMGEzNTlhOGRiMzM4NGUyODA0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
     },
@@ -349,10 +345,28 @@
           "version": "repo-lines-v1:sha256:e9fe27ca9491954f05445b10b9725b3012e7b9d47003b5e8778249591a78e4e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MzRlYzBkNGZiOWRkMGVhOTM2MjlkMWZlMjU4OTA2ZDk2NmZlYTVhODFmN2ZlMTdiZDA3YzhlYjQ2YjQwZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2EzZmEwMGI4NGE3MjQ2MDVhMmRjNjQ5YmU3NjVjZGIyNDg1OTBlZDM2NjBhODJmNWJlOTUyNGU0NDQ1ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwMjBkZTdlODg4ZmJiODMxMDJkMzdjNDU0ZDA4ZDI1Yjg3ZWNmMWFiMzFjNTI1MWZiMTIzOTMzOGU1NGUxZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhNjMwOGQ0YjAxNzY3ZTBmZTA2ZThiYTEzZGMzZjEwZTM3ZGQ4Y2RjMTUxN2Y0NzkzOWJkNmE1NzQ0YjAzMzYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_6206788798b042a7a6f94c0c423356ac",
+      "statement": "UserLive.Settings and UserLive.TwoFactor declare on_mount UserAuth :require_sudo_mode themselves, on top of the :require_authenticated_user live_session hooks; it halts with a flash and redirect to /users/log-in unless Accounts.sudo_mode?(user, -10) holds.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/user_live/settings.ex#L1-L8",
+          "version": "repo-lines-v1:sha256:2454d9367dc94dc133d62b76b429e1a6a6d5863ad996e7b00de44bde179a24b4:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdiYmY0ZTE5YWIzOTk0YTkxZTZhNTgzNDUzMWIwNWViZDk0OGI5ZjQzOGMyYzlhNjA4NDViYjdhNGVmYmQ2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg2MWVkZDI1MmIxZDQ4OGVhYjVkNTIxMjNmOTBkOGU2ZGM5NTA5YzgxZmE5ZjhhMzcxYWI4NWFkYWQyM2Q1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDZjYWVkN2M1NTNhNGM4NjA0MDI4ZjRiMmRmOTc3ODM1NDI4NzQzNTViOTQ2YjI0NjhmNzRjN2M2ZGRlMTk5OCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L261-L272",
+          "version": "repo-lines-v1:sha256:a1ba29cec29dcc9eaadef163a18df6e58c4a1fcff235d37240903a1b04e78924:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwNjZiY2ZiNjcwMWQ4MWE0YzU2NzVkMTdjMzUxYjViZTNjN2M5MmQ4OGFhMmE1OTBmM2M0MjU4Zjc3ZmFhYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxOTM5MzczMzFlYTVjMzE2YjU4MTgxNjA1YjYzNDJmNWJjMWJiYWNlNWYxOTAwYzBlOTY0MTllNzg1ZDY1MjYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/user_auth.ex#L354-L367",
+          "version": "repo-lines-v1:sha256:325e93e045bcfb56cb9f466026919ad1059ee65ce7ee6ea18b584fc724ed08c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4M2I0YjJmMDVkNjY3ZDU3ZDI3NDU5YzEyYjAyOTYzYjlhNTAxMWE0ZDk4ZDA2ZTUxNzEzYzcwZWQ3ZDRhODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiMjVhNzUwMDAzYWI2NGJiN2Q2N2IyODU5MjZlNjQzYjEyYjA2ZjU0MDYwNjdkNDZiZjhlMGM5MzIyNGE1YTAifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T15:35:07.851Z"
   }
 }

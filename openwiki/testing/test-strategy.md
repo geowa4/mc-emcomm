@@ -4,8 +4,8 @@ title: Test Strategy and Support
 description: How the mc_emcomm test suite is organized and run, including the Ecto SQL sandbox, Mox storage mock, Swoosh test adapter, disabled config-gated processes, LiveView and PhoenixTest conventions, and the precommit and prepush quality gates.
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -37,12 +37,18 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-fd5d37a12ba03703477dfab1
     resource: repo://test/mc_emcomm_web/live/admin_live/document_index_test.exs
+  - id: openwiki-source-7e507d56f4ac2b946576fe75
+    resource: repo://test/mc_emcomm_web/live/admin_live/member_index_test.exs
   - id: openwiki-source-2d669061c2cf3341e39e3752
     resource: repo://test/mc_emcomm_web/live/admin_live/operation_index_test.exs
+  - id: openwiki-source-cf2c533c100e4a79f941c511
+    resource: repo://test/mc_emcomm_web/live/admin_live/position_index_test.exs
   - id: openwiki-source-506c69849b3d615820f7379c
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
+  - id: openwiki-source-2c50f4bff262bb220910afb3
+    resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-d87f782a2c3c0261e77cd6ac
     resource: repo://test/mc_emcomm_web/live/user_live/mail_failure_test.exs
   - id: openwiki-source-503a0140fe7203654cacb316
@@ -61,6 +67,8 @@ sources:
     resource: repo://test/mc_emcomm/health/probe_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
+  - id: openwiki-source-b6f2f11f5252116c64c35b85
+    resource: repo://test/mc_emcomm/members_test.exs
   - id: openwiki-source-9f05fb0514367a4b7893f24a
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-649af6541797c2b829b8149e
@@ -87,7 +95,7 @@ sources:
     resource: repo://test/support/race_case.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 
@@ -147,7 +155,8 @@ Fixtures call the real context functions, never raw inserts, so they exercise pr
 - `McEmcomm.McEmcommFixtures` (`test/support/fixtures/mc_emcomm_fixtures.ex`): domain fixtures for members, operations, assets, documents, positions, capabilities, courses, certifications, default locations, nets and APRS positions. `member_fixture/1` reaches `:approved` by creating an admin user and calling `Members.transition_status/3`, rather than writing the status directly. `pending_member_fixture/1` stops before approval. `admin_scope_fixture/0` and `member_scope_fixture/1` return `Scope` structs. `operation_fixture/2` creates an operation that is active now, with one 500 m geofence at Rochester, NY (`geo_point/2` builds `%Geo.Point{srid: 4326}`; note `{lng, lat}` order).
 - `operation_attachment_fixture/2` records an attachment row on an operation (default `course.gpx`, `application/gpx+xml`, a unique `operation-attachments/<n>.gpx` key) **without storing any object**, because storage is mocked. Tests that need the file's contents stub `get_object` themselves (see [GPX fixtures](#gpx-fixtures)).
 - `net_session_fixture/2` gives each net a unique `aprs_keyword` (`unique_aprs_keyword/0`). The comment explains why: the partial unique index on active nets would otherwise make one async sandbox block on another's uncommitted row.
-- Names and keys use `System.unique_integer/0`, so concurrent tests don't collide.
+- Names and keys use `System.unique_integer/0`, so concurrent tests don't collide. `document_fixture/1` follows this for its title and storage key.
+- Position names and sort orders are unique in the database, and a sandbox holds a value until its test ends, so async tests sharing one can deadlock. `position_fixture/1` starts its default `sort_order` at 1,000 and above. A module that sets either value, or reorders positions (which writes 1..n), declares `group: :positions` on its case template (`members_test.exs`, `member_index_test.exs`, `position_index_test.exs` and `about_test.exs` do).
 - `McEmcomm.OAuthFixtures`, `McEmcommWeb.MCPHelpers` and `McEmcomm.ResendHelpers` cover the OAuth, MCP request-building and webhook-signing needs. See [MCP Testing](mcp-testing.md) for the first two.
 
 ## Mox for storage, and only storage
@@ -155,6 +164,14 @@ Fixtures call the real context functions, never raw inserts, so they exercise pr
 `test/support/mocks.ex` defines `McEmcomm.StorageMock` with `Mox.defmock(..., for: McEmcomm.Storage.Client)`. The behaviour has five callbacks: `presign_upload/2`, `presign_download_url/1`, `get_object/1` (returns `{:ok, binary}` or `{:error, term}`), `delete_object/1` and `copy_object/2`. `McEmcomm.Storage` is a thin facade that resolves its client on every call with `Application.get_env(:mc_emcomm, :storage_client, McEmcomm.Storage.S3)`, so the test config swaps in the mock and call sites need no changes. The mock is defined in `test/support`, not `test_helper.exs`, so it exists at compile time for `compile --warnings-as-errors`.
 
 Tests that touch storage use `import Mox`, `setup :verify_on_exit!`, and `expect/3` or `stub/3`. They sit in the document, operation-attachment, account-merge, resources, operations (GPX import and copy), operation LiveView and MCP tools tests. A missing expected call fails the test, and an unexpected call raises.
+
+`test/mc_emcomm_web/live/admin_live/document_index_test.exs` is the reference for a storage-touching admin LiveView test. It is `async: true`, logs in an admin from `McEmcommFixtures.admin_scope_fixture/0`, and expects only `StorageMock.presign_upload/2`, returning a presign map with a `url` and `fields`. It then drives the upload with `file_input/4` and `render_upload/2` on `#document-form`, with no object ever stored. Its three tests cover:
+
+- The full upload, deactivate and delete lifecycle against `McEmcomm.Content`.
+- The "Members only" checkbox, which starts checked, stays unchecked once the admin has unchecked it and picked a file, and returns to checked for the next document.
+- The title field, which keeps its value until a document has actually been uploaded and is only then emptied.
+
+The last two assert on input selectors such as `input[name='members_only'][checked]` and `input[name='title'][value='Flyer']` with `has_element?/2`, in line with the [assertion style](#assertion-style-element-ids-and-semantic-selectors) below. See [Catalogs and Content](../concepts/catalogs-and-content.md) for the behaviour under test.
 
 The `get_object` callback is what lets GPX import be tested without a bucket. Because `Operations.import_gpx/1` is the only production reader, tests express each outcome through the stubbed return: GPX XML for success, `{:error, {:http_status, 404}}` for an unreadable object (`{:error, :unavailable}`), and non-GPX content such as `"<html>not gpx</html>"` for `{:error, :invalid_gpx}`. `McEmcomm.Storage.S3` (the real ReqS3 client) is never exercised and is excluded from coverage. Mox is not used anywhere else. Other external boundaries are replaced differently, as described next.
 

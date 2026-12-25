@@ -4,8 +4,8 @@ title: GPX routes on operations
 description: How a .gpx operation attachment is parsed on save into simplified operation_routes lines and waypoint suggestions, copied with operations, shown to members only on the operation map, and exposed through the list_op_routes MCP tool.
 tags: [gpx, operations, routes, maps, postgis, mcp]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-21T01:05:17.717Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-3087b38fd88ba535db49bcc0
     resource: repo://assets/js/hooks/leaflet_map.js
@@ -27,6 +27,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/present.ex
   - id: openwiki-source-44a1ee6ac714bb94da35c5b8
     resource: repo://lib/mc_emcomm/operations.ex
+  - id: openwiki-source-bb6dd2d307c235cf89d665bc
+    resource: repo://lib/mc_emcomm/operations/operation_location.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
@@ -37,7 +39,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-9f05fb0514367a4b7893f24a
     resource: repo://test/mc_emcomm/operations_test.exs
-generated: { by: "claude-code", at: "2026-12-21T00:31:14.807Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # GPX routes on operations
@@ -106,7 +108,7 @@ On success `replace_routes/2` runs one transaction that:
 
 ## Waypoint suggestions
 
-Waypoints are **returned, not saved**. `name_waypoints/1` gives each a usable name: unnamed ones become `Waypoint N`, and repeated names become `Rest Stop`, `Rest Stop (2)` because location names are unique per operation. After a successful read, the admin page shows a picker (all selected, default geofence radius 500 m, names already used by a location shown disabled). `Operations.import_waypoints/3` then appends the chosen ones as locations after the existing ones, uses the waypoint description as notes, and skips names already in use via `on_conflict: :nothing`, so importing the same file twice adds nothing. Submitted checkbox values are treated as list positions and anything else is ignored. See [Geofencing and sightings](./geofencing-and-sightings.md) for what locations are used for.
+Waypoints are **returned, not saved**. `name_waypoints/1` gives each a usable name: unnamed ones become `Waypoint N`, and repeated names become `Rest Stop`, `Rest Stop (2)` because location names are unique per operation. After a successful read, the admin page shows a picker (all selected, default geofence radius 500 m, names already used by a location shown disabled). `Operations.import_waypoints/3` then appends the chosen ones as locations after the existing ones, uses the waypoint description as notes, and skips names already in use via `on_conflict: :nothing`, so importing the same file twice adds nothing; the result reports how many were added and how many skipped. Waypoint names are cut to 240 characters before de-duplication. Each location is built through `OperationLocation.changeset/2`, which requires `operation_id`, `name`, and `point`, defaults the geofence radius to 500 m, requires a radius greater than zero, and enforces name uniqueness per operation (error "is already used on this operation"). A changeset error other than that name conflict (for example a zero radius) rolls back the whole import transaction instead of adding some waypoints. Submitted checkbox values are treated as list positions and anything else is ignored. See [Geofencing and sightings](./geofencing-and-sightings.md) for what locations are used for.
 
 Failures are surfaced as flashes: the file stays attached but a message says it could not be read as GPX, or could not be fetched from storage (retry with "Read GPX again").
 

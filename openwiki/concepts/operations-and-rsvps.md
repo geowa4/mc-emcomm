@@ -4,8 +4,8 @@ title: Operations and RSVPs
 description: How operations (events with a time window, visibility, geofenced locations, attachments, GPX routes and planned tactical call signs) are modelled, copied, shown to the public, members and admins, and how RSVPs (intent) differ from attendance (who showed up). Also covers the nearest-stations view, account-merge behavior and the default-location catalog.
 tags: [operations, rsvp, attendance, geofence, visibility, routes, tactical-call-signs, nearest-stations, default-locations, liveview]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex
@@ -39,6 +39,8 @@ sources:
     resource: repo://lib/mc_emcomm/net.ex
   - id: openwiki-source-44a1ee6ac714bb94da35c5b8
     resource: repo://lib/mc_emcomm/operations.ex
+  - id: openwiki-source-5ea79ad392af5dd09ebf5051
+    resource: repo://lib/mc_emcomm/operations/operation_attachment.ex
   - id: openwiki-source-c4c96a120f7bb35bbe3041a3
     resource: repo://lib/mc_emcomm/operations/operation_attendance.ex
   - id: openwiki-source-bb6dd2d307c235cf89d665bc
@@ -55,7 +57,9 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-b6c80bbe44e5870b3755cb2d
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+  - id: openwiki-source-d2f098ea0773d0e503617803
+    resource: repo://test/mc_emcomm/audit_fixes_test.exs
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Operations and RSVPs
@@ -82,7 +86,7 @@ erDiagram
 
 Caption: the operation aggregate and its member-linked children. RSVP, attendance and planned tactical call sign each hold at most one row per operation and member.
 
-- **Operation** (`operations`): title, optional description, a UTC window, `visibility` (`public` or `members`, default `members`) and `created_by`. The changeset requires title, window and creator, and rejects `ends_at` that is not strictly after `starts_at`. `Operations.get_operation!/1` preloads locations, attachments, routes, attendance, RSVPs and tactical call signs with their members.
+- **Operation** (`operations`): title, optional description, a UTC window, `visibility` (`public` or `members`, default `members`) and `created_by`. The changeset requires title, window and creator, and rejects `ends_at` that is not strictly after `starts_at` ("must be after the start time"). The creator is fixed at creation: `Operations.update_operation/2` drops any `created_by_id` change. `Operations.get_operation!/1` preloads locations (by `position`), attachments (by id), routes, attendance, RSVPs and tactical call signs with their members.
 - **OperationLocation**: a named `Geo.PostGIS.Geometry` point with `geofence_radius_m` (default 500, must be greater than 0), notes and a `position`. Names are unique within an operation and locations preload in `position` order.
 - **OperationAttachment**: an object-storage `key`, filename, content type and a required non-empty description, plus the uploading user. The bytes live in object storage (see [Storage and Uploads](../architecture/storage-and-uploads.md)), not in the database.
 - **OperationRoute**: a simplified line read from a GPX attachment; see [GPX routes](gpx-routes.md).
@@ -156,10 +160,10 @@ The page subscribes to each active net's topic and re-ranks on `:checkin_added` 
 `AdminLive.OperationIndex` is a single LiveView with four live actions routed under `/admin/operations`: `:index`, `:new`, `:edit` and `:copy`. The `:admin` live session enforces `MemberAuth.on_mount(:require_admin)`, so the routes are unreachable for other tiers rather than just unlinked.
 
 - **New**: the form creates only the operation, stamping `created_by_id` from the current user, then navigates to the edit page. Locations, attachments and tactical call signs are added there.
-- **Edit**: updates the operation. Admins add locations by clicking a map picker or typing coordinates (`point_selected` / `set_point`) and then submitting a name and radius (default 500 m). A blank name becomes `"Primary Site"` only when the operation has no locations yet. Otherwise the blank name fails validation. `Operations.create_operation_with_locations/2` applies the same single-unnamed-location default in one `Ecto.Multi` transaction.
+- **Edit**: updates the operation. Admins add locations by clicking a map picker or typing coordinates (`point_selected` / `set_point`) and then submitting a name and radius (default 500 m). A blank name becomes `"Primary Site"` only when the operation has no locations yet. Otherwise the blank name fails the required-name validation, as does a missing point or a radius below 1. `Operations.create_operation_with_locations/2` applies the same default, only when exactly one unnamed location is given, in one `Ecto.Multi` transaction.
 - **Attachments**: uploads use a LiveView external upload. `presign_entry/2` builds a key under `operation-attachments` and presigns an S3 POST, so the browser uploads directly to storage. `save_attachment` then consumes the entry and inserts a row with a required description. A missing file produces "Choose a file first." A saved `.gpx` file is read immediately into routes and offers its waypoints as candidate locations (all selectable, default radius 500 m; names already used are disabled); "Read GPX again" repeats it. Details are in [GPX routes](gpx-routes.md).
 - **Delete**: operation, location and attachment deletions are event handlers. Location and attachment ids are looked up within the already-loaded operation, so an id from another operation is ignored. Deleting a GPX attachment removes the routes drawn from it.
-- **Copy**: `/admin/operations/:id/copy` prefills title, description and visibility from the source and lists the locations and attachments that will be carried over. `Operations.copy_operation/3` runs in one `Ecto.Multi` transaction. It inserts the new operation (the window is never copied, so the admin must enter fresh times), clones every location, and for each attachment calls `Storage.copy_object/2` to a freshly built key before inserting the row, recording the copying admin as uploader. It then copies the routes as stored (the GPX file is not read again), attached to the copied attachments. The two operations therefore never share a storage object, and deleting one operation's attachment cannot break the other. RSVPs, attendance and planned tactical call signs are not copied. A failed insert rolls the database transaction back, but objects already copied in storage are not part of that transaction.
+- **Copy**: `/admin/operations/:id/copy` prefills title, description and visibility from the source and lists the locations and attachments that will be carried over. `Operations.copy_operation/3` runs in one `Ecto.Multi` transaction. It inserts the new operation (the window is never copied, so the admin must enter fresh times; without a valid window the call returns the operation changeset error and nothing is created), clones every location, and for each attachment calls `Storage.copy_object/2` to a freshly built key before inserting the row, recording the copying admin as uploader. It then copies the routes as stored (the GPX file is not read again), attached to the copied attachments. The two operations therefore never share a storage object, and deleting one operation's attachment cannot break the other. RSVPs, attendance and planned tactical call signs are not copied. A failed insert rolls the database transaction back, but objects already copied in storage are not part of that transaction.
 
 ## Three views and existence leaks
 

@@ -4,15 +4,13 @@ title: Web Layer, Router Pipelines and live_sessions
 description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
   - id: openwiki-source-150f5a19af236ea23610250b
     resource: repo://assets/js/hooks/index.js
-  - id: openwiki-source-1639f641ac63151d4b06e392
-    resource: repo://assets/js/hooks/modal.js
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
@@ -29,6 +27,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-53790c3b52da7483031fb550
     resource: repo://lib/mc_emcomm_web/live/sighting_live/show.ex
+  - id: openwiki-source-7c1502762784f74478b88d46
+    resource: repo://lib/mc_emcomm_web/live/user_live/settings.ex
   - id: openwiki-source-291e64a593dcc1d316bf823a
     resource: repo://lib/mc_emcomm_web/member_auth.ex
   - id: openwiki-source-abcd2dbcc077255d582ffb87
@@ -55,7 +55,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -134,7 +134,7 @@ The connector is always on: `:mcp_api` has no enable switch. `MCPCors` and an IP
 | `/app/*` (dashboard, profile, directory, operations, inventory, net console) | `:browser`, `:require_authenticated_user` | `:member` | `MemberAuth :require_member`, `ActiveNet` | Approved members and admins |
 | `/admin/*` | `:browser`, `:require_authenticated_user` | `:admin` | `MemberAuth :require_admin`, `ActiveNet` | Admins only |
 | `/oauth/authorize` | `:browser`, `:require_authenticated_user` | `:oauth_consent` | `UserAuth :require_authenticated`, `ActiveNet` | Logged-in users consenting to an MCP client |
-| `/users/settings*` | `:browser`, `:require_authenticated_user` | `:require_authenticated_user` | `UserAuth :require_authenticated`, `ActiveNet` | Any logged-in user |
+| `/users/settings*` | `:browser`, `:require_authenticated_user` | `:require_authenticated_user` | `UserAuth :require_authenticated`, `ActiveNet` (plus `UserAuth :require_sudo_mode` declared in `UserLive.Settings` and `UserLive.TwoFactor`) | Any logged-in user; account and two-factor settings need recent authentication |
 | `/users/register`, `/users/log-in*`, `/users/two-factor` | `:browser` | `:current_user` | `UserAuth :mount_current_scope`, `ActiveNet` | Visitors and users |
 | `POST /users/log-in`, `/users/two-factor`, `DELETE /users/log-out` | `:browser` | none (controller) | none | Visitors and users |
 | `POST /users/update-password` | `:browser`, `:require_authenticated_user` | none (controller) | none | Logged-in users |
@@ -153,7 +153,7 @@ Notes:
 - **A page left open.** Both `MemberAuth` hooks also attach a `:recheck_tier` hook on `:handle_event`. Before every event it reads the user, profile and positions again (`Scope.refresh/1`) and applies the same tier test, so someone deactivated or demoted while a page is open is flashed the error and redirected instead of having the event handled.
 - **Route policy test.** `test/mc_emcomm_web/route_policy_test.exs` fails for a route outside `/app` and `/admin` until it is listed there as open, and checks each tier's pipeline, `live_session` and hooks. See [Project Checks](../testing/project-checks.md).
 - **LiveDashboard** exposes process state, ETS and the application environment (API key, webhook secret, DB URL), so it needs `require_admin_user` in every environment; registration is open to the public, and LiveView in another live_session always costs a full HTTP request, making this pipeline the only way in.
-- **Remember-me and sessions** (in `UserAuth`): a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, `live_socket_id` broadcasts to disconnect sockets on logout, and a parked `:pending_two_factor` session entry (10-minute window, 5 attempts) between a successful primary factor and the TOTP challenge. `on_mount :require_sudo_mode` also exists for re-authentication.
+- **Remember-me and sessions** (in `UserAuth`): a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, `live_socket_id` broadcasts to disconnect sockets on logout, and a parked `:pending_two_factor` session entry (10-minute window, 5 attempts) between a successful primary factor and the TOTP challenge. `on_mount :require_sudo_mode` is the re-authentication gate: `UserLive.Settings` and `UserLive.TwoFactor` declare it themselves with `on_mount {McEmcommWeb.UserAuth, :require_sudo_mode}`, in addition to the live_session's hooks. It halts with the flash "You must re-authenticate to access this page." and a redirect to `/users/log-in` unless `Accounts.sudo_mode?(user, -10)` holds. The settings event handlers re-assert `Accounts.sudo_mode?(user)` before sensitive changes.
 
 ## The ActiveNet hook
 
@@ -183,7 +183,12 @@ The one current user of `attach_before/3` is the member operation page (`Operati
 | `SightingClient` | Update point 1: on connect pushes `client_env`, then `geolocation` or `geolocation_denied` |
 | `ThemeToggle` | Keeps `aria-pressed` in step with the client-only theme state |
 
-`app.js` also registers `Uploaders` for external uploads (which is why `connect-src` admits the storage origin), a `dom.onBeforeElUpdated` callback that preserves the `open` attribute on `<dialog>` elements (otherwise the first patch would close the modal), a topbar progress bar on live navigation, and keyboard/click handling to close header `<details>` dropdowns.
+`app.js` also registers `Uploaders` (from `assets/js/uploaders.js`) for external uploads, which is why `connect-src` admits the storage origin. Its `dom.onBeforeElUpdated` callback does two jobs:
+
+- It preserves the `open` attribute on an open `<dialog>`. The `Modal` hook opens dialogs with `showModal()`, which sets an `open` attribute the server never renders, so without this the first patch (for example typing into a `phx-change` form) would close the dialog and the hook would report it as cancelled.
+- It keeps a file input's chosen file across patches. The server never renders the held file, so a patch would otherwise empty the input while the upload is still pending. The file is kept while the server has an active upload entry (`data-phx-active-refs`). In the opposite case, where a failed upload emptied the input but LiveView's pending copy still holds the file, the copy is cleared too, because a script may not write a file name into an input and trying aborts the patch.
+
+It also shows a topbar progress bar on live navigation, handles keyboard/click events to close header `<details class="dropdown">` menus, exposes `window.liveSocket` for debugging, and in development wires live-reload editor jumping.
 
 ## Extension points and cautions
 

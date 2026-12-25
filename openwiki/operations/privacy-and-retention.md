@@ -4,8 +4,8 @@ title: Privacy and Retention
 description: How member PII and sighting telemetry (recorded against the authenticated user_id, with raw unparsed user agent) are partitioned between public, member and admin audiences, how the hourly RetentionScrubber nulls raw sighting telemetry after 90 days, why member records are deactivated rather than deleted, how the member directory restricts columns, and which logging redaction rules apply.
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -53,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm/schema_contract_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Privacy and Retention
@@ -147,14 +147,16 @@ Such a delete would not purge the member's files from the bucket. `test/mc_emcom
 The approved-member directory (SPEC §30; web and MCP `search_members`) is built so that nothing beyond the directory fields can reach the page, by selecting columns in the query instead of trimming later (`McEmcomm.Members.list_directory/1`):
 
 - Rows are `struct(m, @directory_fields)` with fields `id, user_id, name, call_sign, license_class, qth_point, status`. Street address (`qth_address`), emergency contact fields and the like arrive as `nil`.
-- The preloaded `user` is `struct(u, [:id, :email])`, so `hashed_password`, `totp_secret`, `is_admin` are `nil`.
+- The preloaded `user` is `struct(u, [:id, :email])`, so `hashed_password` and `totp_secret` arrive as `nil` and `is_admin` is left at its schema default of `false` rather than the stored value.
 - Positions are preloaded in sort order.
 - Only the `:approved` status is listed by default. Other statuses (`:pending`, `:rejected`, `:inactive`) are available through `:status` for admin tools, and the docs say the caller must have checked admin rights; the function does not authorize.
 - Search matches the name, call sign and **primary** email only, case-insensitively, trimmed and truncated to 100 characters, with `%`, `_` and `\` escaped so wildcards are literal. Additional email addresses (§29) are not searched, because a match would reveal one.
 - `list_directory_locations/1` serves the directory map for approved members who have a QTH point and returns just `id, name, call_sign, qth_point`.
 - Paging clamps out-of-range pages to the last page (default 25 per page); unknown sort or direction values fall back to name ascending.
 
-`test/mc_emcomm/members/directory_test.exs` pins these behaviors: approved-only default, `qth_address` and emergency contact fields nil, no password hash/TOTP secret/admin flag on the user, a hidden alias email not being searchable, and wildcard literalness.
+[`test/mc_emcomm/members/directory_test.exs`](../../test/mc_emcomm/members/directory_test.exs#L17-L108) pins these behaviors: approved-only default, `qth_address` and emergency contact fields nil, no password hash or TOTP secret (and a default `is_admin`) on the user, a hidden alias email not being searchable (including through `list_directory_locations/1`), and wildcard literalness. The same file also covers sorting, paging and the located-members list (approved members with a QTH point only).
+
+The LiveView test [`test/mc_emcomm_web/live/app_live/directory_test.exs`](../../test/mc_emcomm_web/live/app_live/directory_test.exs#L91-L106) checks the rendered side: the directory redirects anonymous visitors, users without a member profile and pending members, lists approved members only, and never renders a member's address or emergency contact (name or phone) on the page.
 
 ## Logging and redaction rules
 

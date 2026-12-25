@@ -4,8 +4,8 @@ title: Testing the MCP and OAuth Layer
 description: How the MCP connector and its OAuth server are tested - the layered suites, the MCPHelpers and OAuthFixtures helpers, transport and header rules, PKCE, refresh rotation and reuse cases, per-tool role and scope denial sweeps, and the rate limiter and telemetry tests.
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -19,6 +19,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/rate_limiter.ex
   - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
     resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
+  - id: openwiki-source-f893e9bcfa12803b351c4f87
+    resource: repo://lib/mc_emcomm/mcp/tools/search_members.ex
   - id: openwiki-source-aa92ae410e8bc103d61ca785
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-9eaa85b91d7cf177cac967eb
@@ -51,7 +53,7 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -166,13 +168,13 @@ The denial tests encode these rules:
   - Every tool with `required_role() == :admin` denies an approved member who holds every scope.
   - Every tool's `required_scope()` is in `Scopes.all()`, its role is `:member` or `:admin`, names are at most 30 characters and unique.
 - **Per-feature role checks:** members read and admins write operations, assets, catalogs, and locations; `search_members` hides non-approved statuses unless the caller is an admin *and* the token carries the membership scope (a narrow admin token gets "administrators" for `status: "pending"`); an admin without a member profile can read nets but cannot `start_net` (an "approved member profile" error) or `get_my_profile`.
-- **Argument and output validation.** Invalid arguments become tool errors naming the field (for example `aprs_keyword must be at least 2 characters`, `starts_at must be an ISO 8601`, an unrecognised property). Success paths are checked against the tool's output schema implicitly, because the Registry converts a schema violation into an `isError` result, so `call!/3` would fail.
+- **Argument and output validation.** Invalid arguments become tool errors naming the field (for example `starts_at must be an ISO 8601`, `ends_at must be after the start time`, or a `"bogus"` property rejected as "not a recognized property"). Success paths are checked against the tool's output schema implicitly, because the Registry converts a schema violation into an `isError` result, so `call!/3` would fail.
 - **Behavioural cases.** The suite is organised into `describe` blocks for operation routes and attachment downloads, the net logger, tactical call signs, pagination, operations, the member directory, membership, profile, equipment and catalogs, and scope enforcement. Highlights:
   - *Net logger:* the `start_net` → `add_checkin` → `list_net_checkins` → `end_net` flow (ending twice is idempotent, checking in after the end is refused), location name resolution against catalog and operation locations (an unknown name lists the valid ones), `idempotency_key` on `add_checkin` (a repeated key returns the same row; `Net.check_in/2` is also tested without an MCP context), and `nearest_stations`, which ranks checked-in stations by distance from a default location, operation location or raw point, counts unlocated stations, and refuses an ambiguous (zero or two targets), foreign, unknown or ended-net target.
   - *Tactical call signs:* naming at check-in, uniqueness among stations on the air, renaming and clearing with `set_net_tactical_call_sign`, and admin-only planning with `set_op_tactical_call_sign` (members read the plan through `get_op`; a planned name is applied when the member checks in to the operation's net; duplicates and non-approved members are refused).
   - *Operation routes and attachments:* `list_op_routes` and `get_op_attachment_url` use GPX routes imported from `gpx_fixture/1` and a Mox `StorageMock` (`verify_on_exit!`) for the stored object and the presigned URL (300 s). An attachment belonging to another operation is not signed, and an account with no approved membership is denied.
   - *Operations and members:* admin-only operation CRUD with date-window validation, RSVP (refused once the operation has ended) and caller-only attendance, member invitation and status transitions with audit entries, the removed `list_members` tool answering `{:error, :unknown_tool}` (replaced by `search_members`), and privacy projections (sighting results never include `remote_ip` or `user_agent`, the exact key set is asserted, and `email` and `call_sign` turn null for members and admins alike once the submitter is no longer approved).
-- **Pagination.** List tools return pages of 50 with opaque `next_cursor` values (55 assets gives 50 then 5); a garbage cursor or a cursor encoded for the wrong offset is an error mentioning "cursor", while an offset past the end returns an empty page. `cursor_test.exs` covers the codec itself.
+- **Pagination.** List tools return pages of 50 with opaque `next_cursor` values (55 assets gives 50 then 5); a garbage cursor such as `"junk"` is an error mentioning "cursor". `search_members` pages by directory page number, so its cursor must be an offset that is a multiple of 50: a cursor encoded for offset 7 is rejected like garbage, while a well-formed cursor past the end (offset 100) returns an empty page with a `nil` `next_cursor`. `cursor_test.exs` covers the codec itself.
 
 When adding a tool, the sweeps pick it up automatically; add a focused describe block only for its behaviour, its argument errors and its role boundary.
 

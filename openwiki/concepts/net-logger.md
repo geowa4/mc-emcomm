@@ -4,8 +4,8 @@ title: Net Logger and APRS Check-ins
 description: How net sessions, check-ins with location snapshots and tactical call signs, net control, leave/return stints and "nearest to" ranking work in McEmcomm.Net, the PubSub contract (net_session:<id> and nets), the ActiveNet hook, and how the receive-only APRS-IS client, filter builder and packet parser turn position reports into check-ins.
 tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+  - by: openwiki/0.11.0
+    at: 2026-12-25T15:35:07.851Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -33,9 +33,11 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_session.ex
   - id: openwiki-source-e686eefac9f35141f04194ef
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
+  - id: openwiki-source-c445b1cac273290deae40632
+    resource: repo://test/mc_emcomm/net_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
 ---
 
 # Net Logger and APRS Check-ins
@@ -46,7 +48,7 @@ Related pages: [Operations and RSVPs](operations-and-rsvps.md) (nets attach to a
 
 ## Data model
 
-- **`NetSession`** (`net_sessions`): `name`, `aprs_keyword`, `started_at`, `ended_at`, `notes`. It belongs to `started_by_member`, an optional `net_control_member` and an optional `operation`. A session is "active" while `ended_at` is `nil`.
+- **`NetSession`** (`net_sessions`): `name`, `aprs_keyword`, `started_at`, `ended_at`, `notes`. It belongs to `started_by_member`, an optional `net_control_member` and an optional `operation`. A session is "active" while `ended_at` is `nil`. Its `checkins` association is preloaded with `preload_order: [asc: :id]`, so `get_session!/1` and `get_session/1` return the roster in the order check-ins were made regardless of where the rows are physically stored.
 - **`NetCheckin`** (`net_checkins`): `call_sign`, an optional `tactical_call_sign`, `member_id` (auto-matched), a location snapshot (`location_name`, `location_point` as PostGIS geometry), `notes`, `recorded_at`, `ended_at`, an `idempotency_key` (1 to 128 characters), and `aprs_call_sign`. `NetCheckin.display_name/1` returns the tactical call sign when present, otherwise the call sign.
 - `aprs_call_sign` holds the full station id with SSID (for example `K4GWA-4`). It is set only by APRS reports and is never cast from user input.
 - The keyword is trimmed, 2 to 32 characters, with no whitespace. A partial unique index (`net_sessions_active_aprs_keyword_index`) keeps it unique among active nets.
@@ -203,7 +205,7 @@ Other entry points call the same context: the MCP tools `start_net`, `end_net`, 
 
 ## Tests
 
-`test/mc_emcomm/net_test.exs` covers location snapshots, net control, operation assignment, nearest-station ranking and tactical call sign rules (uniqueness regardless of case, release on leave, inheritance, planned names). `test/mc_emcomm/net_aprs_test.exs` covers APRS semantics, filter inputs and keyword rules. `test/mc_emcomm/aprs/packet_test.exs` pins what is read from real packet forms. `state_race_test.exs` runs two requests at once: a check-in against the end of a net, two ends, and two stations taking one tactical call sign. `test/mc_emcomm/aprs/client_test.exs` runs the client against a fake server. LiveView tests are under `test/mc_emcomm_web/live/net_live`.
+`test/mc_emcomm/net_test.exs` covers roster ordering (check-ins listed in the order made, even after a row is rewritten), location snapshots, net control, operation assignment, nearest-station ranking and tactical call sign rules (uniqueness regardless of case, release on leave, inheritance, planned names). `test/mc_emcomm/net_aprs_test.exs` covers APRS semantics, filter inputs and keyword rules. `test/mc_emcomm/aprs/packet_test.exs` pins what is read from real packet forms. `state_race_test.exs` runs two requests at once: a check-in against the end of a net, two ends, and two stations taking one tactical call sign. `test/mc_emcomm/aprs/client_test.exs` runs the client against a fake server. LiveView tests are under `test/mc_emcomm_web/live/net_live`.
 
 ## Safe-change notes
 

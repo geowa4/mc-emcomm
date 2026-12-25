@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:38e564b8a16b190eacf08419dcad1ce005305e9c7436605c85792d11bcfa8595",
+  "pageVersion": "sha256:a4137f9e3710c604d581ed8289a07f076d7b126a1b63a7d047abc73147b3a52e",
   "claims": [
     {
       "id": "claim_27091fb85349476e900e0a9fcdaf230e",
@@ -22,15 +22,19 @@
     },
     {
       "id": "claim_6b2fcd4b82e947c3ba771f5b08e14e4f",
-      "statement": "app.js builds the LiveSocket with hooks merged from phoenix-colocated hooks and the global Hooks registry (LeafletPicker, LeafletMap, Modal, SightingClient, ThemeToggle), sends csrf and tz_offset_minutes params, intentionally omits longPollFallbackMs because long polling is disabled, and preserves the open attribute on dialogs opened by the Modal hook during DOM patches.",
+      "statement": "app.js builds the LiveSocket with hooks merged from phoenix-colocated hooks and the global Hooks registry (LeafletPicker, LeafletMap, Modal, SightingClient, ThemeToggle), sends _csrf_token and tz_offset_minutes params, intentionally omits longPollFallbackMs because long polling is disabled, registers the S3 uploader for external uploads, and uses dom.onBeforeElUpdated to preserve the open attribute on dialogs opened by the Modal hook and the selected files of file inputs while the server still has an upload entry.",
       "evidence": [
         {
-          "resource": "repo://assets/js/app.js#L19-L50",
-          "version": "repo-lines-v1:sha256:97ef7cd2d6c44c4ecbc0878abbd84508d0b881b9a0f929d059e2dd592859c375:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNWNkMmZiNGYzZGY4ODQ1MTUyNTViMzk1MjNmMmY4YjU0NzJiZWVhOWY1NjZmZmNhMjA0ZGI4MDI1NjEwNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NjQ4MTg5NjU4ZTNkMjFhZWQxZTY1ZGQ3NGRmMjA4MDg5ZmVmOWJlOTNmNzdkOGZlMjVlYjUxNDNhODZiZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NDQ1OTRlNzI0YWRlMzZlZGFmMjY5NWVmM2UxZmExNDk2YmYxZTIzNzU2YzVkMjcxY2UzMWEyMmZhZmQ3NDQifQ"
+          "resource": "repo://assets/js/app.js#L25-L66",
+          "version": "repo-lines-v1:sha256:edb1145a669202191badd21ff0b3819ca7f8d4f182baeee0f96572ca53f37fe8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5MDhkMTc5ZjEwMGRiN2QxNGIwMWM1YTdiMDU5Njg1NmY0ODNlY2M3NTFlMWVjMDVhM2RjZjViNzllMDIwMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlZDVkMDI1YzIwY2Q3MDgxZDBkZDY2OGQ3NThhMjJjZDVjM2Q0Mzk2ZWI5ZjA0OTczMTVkZWIyYmRhY2MzNDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwNTQ2ZmNhY2IxZTk3MTNkMzgwMDMzY2MwM2M3ZTRjM2M2YmFhZWU0MzcyNWQ0YTdlZDMwYWM5NTE2NTE4ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3Mzc0MDk5ZDliMWIwYzY2NWExZmM5NjY0ZjBiZTdmNTdmY2FkN2M1NzZhNjhmNmFlZTI0OGFlYTQxNDRiYzIifQ"
         },
         {
           "resource": "repo://assets/js/hooks/index.js#L1-L7",
           "version": "repo-lines-v1:sha256:c043cc283720dfcf7ae8ca305d6f4d39143249fd88666764bc3b79a0f1125846:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjE0YjM1ZmM3MjY0YjUzYzliNmE0ZjNkMjZlNjA1ZDEwMzhjMjUxYjAxMGQ3MTA1ZGVhOGM2OGY5ZWE1NjVlMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ1ZGM2NTE1YjQzN2MwNjM1NDk3NTBmNDY3OWVjODg5YmIzN2Y1NzJjZjZkMGEzNTlhOGRiMzM4NGUyODA0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        },
+        {
+          "resource": "repo://assets/js/uploaders.js#L1-L37",
+          "version": "repo-lines-v1:sha256:879e49af6269acc55ce2f187282fc6bea2d85ffe27895994f795ff66002abf98:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViZjY1NzQ1N2JkZDJkNTdjNzFkZDMyZDdiZWRkNTVkNGZkNTFlOGY2OWE2OTJkNDMzNGZkZTU3MDZmZTM1NmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhMmMxYTFhOWI1Yzc0YzAwMGQ2YjViODcyZjIxYjUxMDYyYmE1Y2NkNjRiYmU4ZGE1ZTEyODhkYTMwZGE1OTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -105,7 +109,7 @@
           "version": "repo-lines-v1:sha256:77ef2234cd7108dd254234fad551fce62034443471c393bf9d77f9af87757ca2:eyJzZWxlY3RlZExpbmVDb3VudCI6NTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZDIxMGYwMTY3YmY3YWI3ZmVmZTQwMGE0OTJmZGM2Y2NmOWI1NGQzNjgyMGU2YzlkMmQyMzAzNWQzMjlhMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkYzBkMDVlOGQxZmVhMjYwNzc1MjNlMTRhZGVlYmExMTk0YWJkZjIxOGY0OGMwODM2MDdjZThhZjVjNGM3OTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L503-L519",
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L505-L521",
           "version": "repo-lines-v1:sha256:4c5af1c7f9421a011553e22bd96edfd0a95250748b93fd20c5981de1a2c29d2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMWZhZjEzM2FkOTE1NjJjMjhkNmYxMTZlZDc1MTczZTk5OTJhNWVlOGVmY2YyMzI4MjViZjFmYTIwMzQzMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYWYyN2EyYzgwYmNkYTAyMzM2NjE3MDE1MjM4M2MxZWZiODc3MDQ4OTExMTYwZGE4MTIxM2Q3OWZjZTVkOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YWVkN2U2YzIwNjEzMWMyYzRiZWQ2NjhlYjVmYTllZmZkMTFhMDQ0MjI0ZjE3OTQ2OWRmMWJkZTBlYTQ3NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkNTA2OTU0ZDQ0OGQyODBkNTM1NzMyNTQ0NWJhNWEyZjc0OTA4YjE0MjQ2ZTUyMTI2NjI5YjJmYzI0NjM4ZWQifQ"
         },
         {
@@ -127,7 +131,7 @@
           "version": "repo-lines-v1:sha256:40f71f67cc0538cca2e5f480f9e8174ec9b0331e644ef1de4b928826aa9ecade:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMWZhZjEzM2FkOTE1NjJjMjhkNmYxMTZlZDc1MTczZTk5OTJhNWVlOGVmY2YyMzI4MjViZjFmYTIwMzQzMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNTA3ZTc4NjNlYmY1OWQyNjk4NjYwMDhhMDY5YTY2OWIzZjY5OGQ1MWVmMzIyZjhmZWFlZDI1M2E2ZGE4ZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMzNkZDk3MjY0YmExYzFhYWRkYjQ4MjljNjFhYjA1MDVmNWZhMDkyNjkwMWJmMDU2NGIyZTNmYmY3ZDFjYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMDExODQ4ZDczM2FlNjY3ZDE2YWMwYTU4YzNjNmNkNGEzNzhlZGI2Y2E2ZDgwMjdlMGMyNzY5OGY2YTY3OGIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L503-L519",
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L505-L521",
           "version": "repo-lines-v1:sha256:4c5af1c7f9421a011553e22bd96edfd0a95250748b93fd20c5981de1a2c29d2f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMWZhZjEzM2FkOTE1NjJjMjhkNmYxMTZlZDc1MTczZTk5OTJhNWVlOGVmY2YyMzI4MjViZjFmYTIwMzQzMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhYWYyN2EyYzgwYmNkYTAyMzM2NjE3MDE1MjM4M2MxZWZiODc3MDQ4OTExMTYwZGE4MTIxM2Q3OWZjZTVkOWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3YWVkN2U2YzIwNjEzMWMyYzRiZWQ2NjhlYjVmYTllZmZkMTFhMDQ0MjI0ZjE3OTQ2OWRmMWJkZTBlYTQ3NzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZkNTA2OTU0ZDQ0OGQyODBkNTM1NzMyNTQ0NWJhNWEyZjc0OTA4YjE0MjQ2ZTUyMTI2NjI5YjJmYzI0NjM4ZWQifQ"
         },
         {
@@ -286,7 +290,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-25T15:35:07.851Z"
   }
 }
