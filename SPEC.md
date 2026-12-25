@@ -256,7 +256,7 @@ Create, edit, delete named rally points with `#default-location-form` (name, sor
 
 ### 9.10 Documents (`/admin/documents`)
 
-Upload a document (`#document-form`: title, file via presigned POST, `members_only` defaulting to true), toggle Activate/Deactivate, delete (removes the row; object deletion is the operator's concern). Saving without a file flashes "Choose a file first."; `documents.position` orders the list but has no UI.
+Upload a document (`#document-form`: title, file via presigned POST, `members_only` defaulting to true and otherwise left as the administrator set it, also when a file is chosen), toggle Activate/Deactivate, delete (removes the row; object deletion is the operator's concern). Saving without a file flashes "Choose a file first."; `documents.position` orders the list but has no UI.
 
 ### 9.11 Inventory
 

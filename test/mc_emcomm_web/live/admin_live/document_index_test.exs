@@ -46,4 +46,32 @@ defmodule McEmcommWeb.AdminLive.DocumentIndexTest do
     lv |> element("button", "Delete") |> render_click()
     assert Content.list_documents(members_only_allowed: true) == []
   end
+
+  test "choosing a file keeps Members only unchecked", %{conn: conn} do
+    {:ok, lv, _html} = live(conn, ~p"/admin/documents")
+    members_only = "#document-form input[name='members_only']"
+    assert has_element?(lv, members_only <> "[checked]")
+
+    expect(StorageMock, :presign_upload, fn key, _content_type ->
+      %{url: "https://bucket.example.com/upload", fields: %{"key" => key}}
+    end)
+
+    # An unchecked box is left out of what the browser submits.
+    lv |> element("#document-form") |> render_change(%{"title" => "Flyer", "members_only" => nil})
+    refute has_element?(lv, members_only <> "[checked]")
+
+    lv
+    |> file_input("#document-form", :file, [
+      %{name: "flyer.pdf", content: "flyer", type: "application/pdf"}
+    ])
+    |> render_upload("flyer.pdf")
+
+    refute has_element?(lv, members_only <> "[checked]")
+
+    lv |> element("#document-form") |> render_submit(%{"title" => "Flyer"})
+    assert [%{title: "Flyer", members_only: false}] = Content.list_documents()
+
+    # The next document starts from the default again.
+    assert has_element?(lv, members_only <> "[checked]")
+  end
 end
