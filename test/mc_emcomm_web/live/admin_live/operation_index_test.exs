@@ -100,6 +100,29 @@ defmodule McEmcommWeb.AdminLive.OperationIndexTest do
     assert Enum.count(Operations.get_operation!(operation.id).locations) == 1
   end
 
+  test "the location form is emptied after a location is added", %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture()
+    {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")
+
+    render_hook(lv, "point_selected", %{"lat" => 43.2, "lng" => -77.5})
+
+    form =
+      form(lv, "#location-form",
+        operation_location: %{name: "Start/Finish", geofence_radius_m: 250}
+      )
+
+    # The server has to know what was typed, or emptying it changes nothing and
+    # the browser keeps the old name.
+    render_change(form)
+    assert has_element?(lv, "#operation_location_name[value='Start/Finish']")
+    assert has_element?(lv, "#operation_location_geofence_radius_m[value='250']")
+
+    render_submit(form)
+    assert has_element?(lv, "strong", "Start/Finish")
+    refute has_element?(lv, "#operation_location_name[value='Start/Finish']")
+    assert has_element?(lv, "#operation_location_geofence_radius_m[value='500']")
+  end
+
   test "a location name the operation already has is refused on the name field", %{conn: conn} do
     operation = McEmcommFixtures.operation_fixture(%{"title" => "Multi Site"}, %{"name" => "HQ"})
     {:ok, lv, _html} = live(conn, ~p"/admin/operations/#{operation.id}/edit")

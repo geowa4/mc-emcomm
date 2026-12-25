@@ -206,6 +206,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           <.form
             for={@location_form}
             id="location-form"
+            phx-change="validate_location"
             phx-submit="add_location"
             class="mt-2 flex gap-2 items-end flex-wrap"
           >
@@ -521,6 +522,13 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
       :error ->
         {:noreply, put_flash(socket, :error, MapHelpers.invalid_coordinates_message())}
     end
+  end
+
+  # Keeps what was typed, so that emptying the form after a save is a change
+  # LiveView sends to the browser. Errors wait for the submit.
+  def handle_event("validate_location", %{"operation_location" => params}, socket) do
+    changeset = Operations.change_operation_location(%OperationLocation{}, params)
+    {:noreply, assign(socket, location_form: to_form(changeset))}
   end
 
   def handle_event("add_location", %{"operation_location" => params}, socket) do
