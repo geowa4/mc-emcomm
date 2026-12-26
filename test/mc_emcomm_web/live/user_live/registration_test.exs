@@ -135,4 +135,41 @@ defmodule McEmcommWeb.UserLive.RegistrationTest do
       assert login_html =~ "Log in"
     end
   end
+
+  describe "call sign hint" do
+    defp type_call_sign(conn, call_sign) do
+      {:ok, lv, _html} = live(conn, ~p"/users/register")
+      lv |> form("#registration_form", user: %{call_sign: call_sign}) |> render_change()
+      render_async(lv)
+      lv
+    end
+
+    test "says a call sign is in license records, without naming anyone", %{conn: conn} do
+      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, "W9RAA" ->
+        {:ok, McEmcomm.CallsignFixtures.callook_person()}
+      end)
+
+      lv = type_call_sign(conn, "w9raa")
+
+      assert has_element?(lv, "#registration-callsign-hint", "W9RAA is in license records.")
+      refute render(lv) =~ "McSample"
+    end
+
+    test "suggests checking for a typo", %{conn: conn} do
+      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, _ ->
+        {:ok, %{"status" => "INVALID"}}
+      end)
+
+      lv = type_call_sign(conn, "W9RAB")
+
+      assert has_element?(lv, "#registration-callsign-hint", "Check for a typo")
+    end
+
+    test "stays quiet when the records could not be checked", %{conn: conn} do
+      lv = type_call_sign(conn, "W9RAC")
+
+      refute has_element?(lv, "#registration-callsign-hint")
+      assert has_element?(lv, "#registration_form")
+    end
+  end
 end

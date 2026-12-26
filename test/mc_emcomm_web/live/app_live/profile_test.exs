@@ -338,4 +338,80 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
     assert mc.issued_on == ~D[2026-02-01]
     refute html =~ "Certification error"
   end
+
+  describe "call sign lookup" do
+    setup %{conn: conn} do
+      member = McEmcommFixtures.member_fixture()
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/profile")
+
+      %{lv: lv, member: member}
+    end
+
+    defp look_up(lv, call_sign) do
+      lv |> form("#profile-form", member: %{call_sign: call_sign}) |> render_change()
+      lv |> element("#callsign-lookup-button") |> render_click()
+      render_async(lv)
+    end
+
+    test "offers the record to review, and saves nothing by itself", %{lv: lv, member: member} do
+      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, "W9PAA" ->
+        {:ok, McEmcomm.CallsignFixtures.callook_person()}
+      end)
+
+      look_up(lv, "w9paa")
+      assert has_element?(lv, "#callsign-result", "Jordan Q McSample")
+      assert has_element?(lv, "#callsign-point", "43.16")
+
+      lv |> element("#callsign-fill") |> render_click()
+
+      assert has_element?(lv, "#profile-form input[value='Jordan Q McSample']")
+      assert has_element?(lv, "#profile-form option[value='amateur_extra'][selected]")
+      assert %{name: name, qth_point: nil} = McEmcomm.Members.get_member!(member.id)
+      assert name == member.name
+
+      # Confirming the point saves it and keeps what was filled in.
+      lv |> element("#callsign-use-point") |> render_click()
+
+      saved = McEmcomm.Members.get_member!(member.id)
+      assert saved.qth_point.coordinates == {-77.61, 43.16}
+      assert saved.name == member.name
+      assert has_element?(lv, "#profile-form input[value='Jordan Q McSample']")
+
+      lv |> form("#profile-form") |> render_submit()
+
+      assert %{name: "Jordan Q McSample", qth_address: "1 EXAMPLE ST, ROCHESTER, NY 14604"} =
+               McEmcomm.Members.get_member!(member.id)
+    end
+
+    test "has nothing to fill in for a club", %{lv: lv} do
+      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, _ ->
+        {:ok, McEmcomm.CallsignFixtures.callook_club()}
+      end)
+
+      look_up(lv, "W9PAB")
+
+      assert has_element?(lv, "#callsign-club")
+      refute has_element?(lv, "#callsign-fill")
+      refute has_element?(lv, "#callsign-use-point")
+    end
+
+    test "says when it could not check, or there is nothing to check", %{lv: lv} do
+      look_up(lv, "W9PAC")
+      assert has_element?(lv, "#callsign-message", "Couldn't check W9PAC")
+
+      # The message goes once the field names another station.
+      lv |> form("#profile-form", member: %{call_sign: "SAG1"}) |> render_change()
+      refute has_element?(lv, "#callsign-message")
+
+      lv |> element("#callsign-lookup-button") |> render_click()
+      assert has_element?(lv, "#callsign-message", "Enter a call sign")
+    end
+
+    test "events with nothing looked up do nothing", %{lv: lv, member: member} do
+      render_click(lv, "fill_from_license", %{})
+      render_click(lv, "use_license_point", %{"lat" => "1", "lng" => "2"})
+
+      assert McEmcomm.Members.get_member!(member.id).qth_point == nil
+    end
+  end
 end

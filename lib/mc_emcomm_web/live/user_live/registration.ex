@@ -5,11 +5,18 @@ defmodule McEmcommWeb.UserLive.Registration do
 
   alias McEmcomm.Accounts
   alias McEmcomm.Accounts.User
+  alias McEmcomm.Callsigns
+  alias McEmcomm.Callsigns.License
+  alias McEmcomm.MCP.RateLimiter
   alias McEmcomm.Members
   alias McEmcomm.Members.Member
   alias McEmcomm.Repo
 
   @types %{email: :string, name: :string, call_sign: :string}
+
+  # For all visitors together: anyone can reach this page, and a lookup calls
+  # a third party (§34).
+  @lookups_per_minute 30
 
   @impl true
   def render(assigns) do
@@ -45,7 +52,17 @@ defmodule McEmcommWeb.UserLive.Registration do
             type="text"
             label="Call sign (optional)"
             autocomplete="off"
+            phx-debounce="blur"
           />
+          <div aria-live="polite">
+            <p
+              :if={hint = call_sign_hint(@lookup)}
+              id="registration-callsign-hint"
+              class="text-sm text-base-content/60 mb-2"
+            >
+              {hint}
+            </p>
+          </div>
           <p class="text-sm text-base-content/60">
             Your account starts as <strong>pending</strong> until an EmComm admin approves it.
           </p>
@@ -71,7 +88,8 @@ defmodule McEmcommWeb.UserLive.Registration do
         page_title: "Register",
         meta_description:
           "Apply for membership in Monroe County ARES/RACES. Open to all licensed Amateur " <>
-            "Radio operators committed to public service."
+            "Radio operators committed to public service.",
+        lookup: nil
       )
 
     {:ok, assign_form(socket, registration_changeset(%{})), temporary_assigns: [form: nil]}
@@ -93,8 +111,54 @@ defmodule McEmcommWeb.UserLive.Registration do
 
   def handle_event("validate", %{"user" => user_params}, socket) do
     changeset = user_params |> registration_changeset() |> Map.put(:action, :validate)
-    {:noreply, assign_form(socket, changeset)}
+    {:noreply, socket |> assign_form(changeset) |> check_call_sign(user_params["call_sign"])}
   end
+
+  @impl true
+  def handle_async(:call_sign, result, socket) do
+    case {result, socket.assigns.lookup} do
+      {{:ok, {call_sign, answer}}, {call_sign, :loading}} ->
+        {:noreply, assign(socket, lookup: {call_sign, answer})}
+
+      _superseded_or_failed ->
+        {:noreply, socket}
+    end
+  end
+
+  # A hint that the call sign may be mistyped (§34). It says only what license
+  # records say, never anything about who has an account here.
+  defp check_call_sign(socket, input) do
+    call_sign = Callsigns.normalize(input)
+
+    cond do
+      is_nil(call_sign) ->
+        assign(socket, lookup: nil)
+
+      match?({^call_sign, _answer}, socket.assigns.lookup) ->
+        socket
+
+      RateLimiter.check(:anonymous_callsign_lookup, @lookups_per_minute) == :ok ->
+        socket
+        |> assign(lookup: {call_sign, :loading})
+        |> start_async(:call_sign, fn -> {call_sign, Callsigns.identify(call_sign)} end)
+
+      true ->
+        assign(socket, lookup: nil)
+    end
+  end
+
+  # Nothing while loading, and nothing when the records could not be checked.
+  defp call_sign_hint({call_sign, {:ok, license}}) do
+    if License.expired?(license),
+      do:
+        "License records show #{call_sign} expired on #{license.expires_on}. You can still register.",
+      else: "#{call_sign} is in license records."
+  end
+
+  defp call_sign_hint({call_sign, :not_found}),
+    do: "#{call_sign} isn't in license records. Check for a typo; you can still register."
+
+  defp call_sign_hint(_lookup), do: nil
 
   defp registration_changeset(params) do
     {Map.new(@types, fn {field, _type} -> {field, nil} end), @types}

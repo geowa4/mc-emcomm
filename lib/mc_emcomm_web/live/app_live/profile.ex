@@ -2,14 +2,20 @@ defmodule McEmcommWeb.AppLive.Profile do
   use McEmcommWeb, :live_view
 
   alias McEmcomm.Accounts.Scope
+  alias McEmcomm.Callsigns
+  alias McEmcomm.Callsigns.License
   alias McEmcomm.Capabilities
   alias McEmcomm.Certifications
   alias McEmcomm.Courses
+  alias McEmcomm.MCP.RateLimiter
   alias McEmcomm.Members
   alias McEmcomm.Members.Member
   alias McEmcomm.Storage
   alias McEmcommWeb.MapHelpers
   alias McEmcommWeb.ParamHelpers
+
+  # Each lookup calls a third party (§34).
+  @lookups_per_minute 10
 
   @impl true
   def mount(_params, _session, socket) do
@@ -77,6 +83,8 @@ defmodule McEmcommWeb.AppLive.Profile do
       # would be wiped the moment the member picks a file.
       course_drafts: %{},
       certification_drafts: %{},
+      # The call sign lookup on screen (§34): `nil`, or `{call_sign, answer}`.
+      lookup: nil,
       tile_url: MapHelpers.tile_url()
     )
   end
@@ -90,6 +98,23 @@ defmodule McEmcommWeb.AppLive.Profile do
       <.form for={@form} id="profile-form" phx-change="validate" phx-submit="save" class="max-w-lg">
         <.input field={@form[:name]} label="Full name" required />
         <.input field={@form[:call_sign]} label="Call sign" />
+        <div id="callsign-lookup" class="mb-3">
+          <button
+            id="callsign-lookup-button"
+            type="button"
+            phx-click="lookup_call_sign"
+            class="btn btn-secondary btn-sm"
+            aria-describedby="callsign-lookup-help"
+          >
+            Look up license
+          </button>
+          <p id="callsign-lookup-help" class="text-sm text-base-content/60 mt-1">
+            Sends the call sign to callook.info or HamDB. Nothing changes until you choose to.
+          </p>
+          <div aria-live="polite">
+            <.lookup_result :if={@lookup} lookup={@lookup} />
+          </div>
+        </div>
         <.input
           field={@form[:license_class]}
           type="select"
@@ -311,6 +336,83 @@ defmodule McEmcommWeb.AppLive.Profile do
     """
   end
 
+  attr :lookup, :any, required: true
+
+  defp lookup_result(%{lookup: {call_sign, {:ok, license}}} = assigns) do
+    assigns = assign(assigns, call_sign: call_sign, license: license)
+
+    ~H"""
+    <div id="callsign-result" class="mt-2 rounded-box border border-base-300 p-3 text-sm">
+      <p class="font-semibold">
+        <span class="font-mono">{@call_sign}</span> · {@license.name || "No name listed"}
+      </p>
+      <p :if={@license.license_class}>
+        License class: {Phoenix.Naming.humanize(@license.license_class)}
+      </p>
+      <p :if={@license.address}>Mailing address: {@license.address}</p>
+      <p :if={@license.expires_on}>Expires: {@license.expires_on}</p>
+      <p :if={License.expired?(@license)} id="callsign-expired" class="text-warning font-semibold">
+        This license has expired. Operating isn't allowed until it is renewed.
+      </p>
+      <p :if={@license.source == :hamdb} class="text-base-content/60">
+        From HamDB, which can be behind the FCC.
+      </p>
+      <p :if={@license.kind == :club} id="callsign-club" class="mt-2">
+        This isn't a person's license, so there is nothing to fill in.
+      </p>
+      <div :if={@license.kind == :person} class="mt-2 flex flex-col items-start gap-2">
+        <button
+          id="callsign-fill"
+          type="button"
+          phx-click="fill_from_license"
+          class="btn btn-secondary btn-sm"
+        >
+          Fill in the form
+        </button>
+        <p class="text-base-content/60">
+          Fills in the name, license class, and address for you to review and save.
+        </p>
+        <%= if @license.point do %>
+          <p id="callsign-point">
+            Approximate location of the mailing address: {MapHelpers.lat(@license.point)}, {MapHelpers.lng(
+              @license.point
+            )}. Saving it shows it to approved members.
+          </p>
+          <button
+            id="callsign-use-point"
+            type="button"
+            phx-click="use_license_point"
+            class="btn btn-secondary btn-sm"
+          >
+            Save as my QTH location
+          </button>
+        <% end %>
+      </div>
+    </div>
+    """
+  end
+
+  defp lookup_result(%{lookup: {call_sign, answer}} = assigns) do
+    assigns = assign(assigns, message: lookup_message(answer, call_sign))
+
+    ~H"""
+    <p id="callsign-message" class="mt-2 text-sm">{@message}</p>
+    """
+  end
+
+  defp lookup_message(:loading, call_sign), do: "Looking up #{call_sign}…"
+
+  defp lookup_message(:not_found, call_sign),
+    do: "#{call_sign} isn't in license records. Check for a typo."
+
+  defp lookup_message(:unavailable, call_sign),
+    do: "Couldn't check #{call_sign} right now. Try again later."
+
+  defp lookup_message(:invalid, _call_sign), do: "Enter a call sign to look up."
+
+  defp lookup_message({:rate_limited, seconds}, _call_sign),
+    do: "Too many lookups. Try again in #{seconds} seconds."
+
   attr :id, :string, required: true
   attr :records, :list, required: true
   attr :noun, :string, required: true
@@ -381,7 +483,69 @@ defmodule McEmcommWeb.AppLive.Profile do
       |> Map.put(:action, :validate)
       |> to_form()
 
-    {:noreply, assign(socket, form: form)}
+    # A result for a call sign no longer in the field is taken down.
+    lookup =
+      case socket.assigns.lookup do
+        {call_sign, _answer} = lookup ->
+          if Callsigns.normalize(params["call_sign"]) == call_sign, do: lookup
+
+        nil ->
+          nil
+      end
+
+    {:noreply, assign(socket, form: form, lookup: lookup)}
+  end
+
+  def handle_event("lookup_call_sign", _params, socket) do
+    typed = Phoenix.HTML.Form.input_value(socket.assigns.form, :call_sign)
+
+    case Callsigns.normalize(typed) do
+      nil -> {:noreply, assign(socket, lookup: {nil, :invalid})}
+      call_sign -> {:noreply, start_lookup(socket, call_sign)}
+    end
+  end
+
+  def handle_event("fill_from_license", _params, socket) do
+    case socket.assigns.lookup do
+      {_call_sign, {:ok, %License{kind: :person} = license}} ->
+        found =
+          for {key, value} <- [
+                {"name", license.name},
+                {"license_class", license.license_class},
+                {"qth_address", license.address}
+              ],
+              value,
+              into: %{},
+              do: {key, to_string(value)}
+
+        params = Map.merge(socket.assigns.form.params, found)
+
+        form =
+          socket.assigns.member
+          |> Members.change_profile(params)
+          |> Map.put(:action, :validate)
+          |> to_form()
+
+        {:noreply,
+         socket
+         |> assign(form: form)
+         |> put_flash(:info, "Filled in from the license. Review it, then save your profile.")}
+
+      _no_person_on_screen ->
+        {:noreply, socket}
+    end
+  end
+
+  # The point comes from the lookup held here, never from the event.
+  def handle_event("use_license_point", _params, socket) do
+    case socket.assigns.lookup do
+      {_call_sign, {:ok, %License{point: %Geo.Point{} = point}}} ->
+        {:noreply, socket} = save_qth_point(socket, point)
+        {:noreply, put_flash(socket, :info, "QTH location saved.")}
+
+      _no_point_on_screen ->
+        {:noreply, socket}
+    end
   end
 
   def handle_event("point_selected", params, socket) do
@@ -454,6 +618,34 @@ defmodule McEmcommWeb.AppLive.Profile do
     case ParamHelpers.known_id(socket.assigns.certifications, cert_id) do
       nil -> {:noreply, socket}
       cert_id -> save_certification(socket, cert_id, params)
+    end
+  end
+
+  @impl true
+  def handle_async(:callsign_lookup, result, socket) do
+    case {result, socket.assigns.lookup} do
+      {{:ok, {call_sign, answer}}, {call_sign, :loading}} ->
+        {:noreply, assign(socket, lookup: {call_sign, answer})}
+
+      {{:exit, _reason}, {call_sign, :loading}} ->
+        {:noreply, assign(socket, lookup: {call_sign, :unavailable})}
+
+      _superseded ->
+        {:noreply, socket}
+    end
+  end
+
+  defp start_lookup(socket, call_sign) do
+    user_id = socket.assigns.current_scope.user.id
+
+    case RateLimiter.check({:callsign_lookup, user_id}, @lookups_per_minute) do
+      :ok ->
+        socket
+        |> assign(lookup: {call_sign, :loading})
+        |> start_async(:callsign_lookup, fn -> {call_sign, Callsigns.lookup(call_sign)} end)
+
+      {:error, retry_after} ->
+        assign(socket, lookup: {call_sign, {:rate_limited, retry_after}})
     end
   end
 
@@ -605,9 +797,12 @@ defmodule McEmcommWeb.AppLive.Profile do
   defp save_qth_point(socket, point) do
     case Members.update_profile(socket.assigns.member, %{"qth_point" => point}) do
       {:ok, member} ->
+        # What is typed or filled in but not yet saved stays in the form.
+        form = to_form(Members.change_profile(member, socket.assigns.form.params))
+
         {:noreply,
          socket
-         |> assign(member: member, form: to_form(Members.change_profile(member)))
+         |> assign(member: member, form: form)
          |> MapHelpers.push_point("qth-map", point)}
 
       {:error, changeset} ->

@@ -18,7 +18,9 @@ defmodule McEmcomm.Application do
         {Phoenix.PubSub, name: McEmcomm.PubSub},
         {Task.Supervisor, name: McEmcomm.TaskSupervisor},
         # Owns the ETS table behind the MCP connector's request limiter.
-        McEmcomm.MCP.RateLimiter
+        McEmcomm.MCP.RateLimiter,
+        # Call signs already looked up (§34).
+        McEmcomm.Callsigns.Cache
       ] ++
         probe_child() ++
         retention_scrubber_child() ++

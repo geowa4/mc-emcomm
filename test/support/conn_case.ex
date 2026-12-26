@@ -41,6 +41,11 @@ defmodule McEmcommWeb.ConnCase do
 
   setup tags do
     McEmcomm.DataCase.setup_sandbox(tags)
+
+    # A page showing a guest check-in looks the call sign up (§34); by default
+    # neither service answers. Tests of the lookup set their own expectations.
+    Mox.stub(McEmcomm.CallsignMock, :fetch, fn _service, _call_sign -> {:error, :unreachable} end)
+
     {:ok, conn: build_conn()}
   end
 

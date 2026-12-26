@@ -59,9 +59,13 @@ defmodule McEmcomm.MixProject do
         McEmcomm.ResendHelpers,
         McEmcommWeb.FailingBodyAdapter,
         McEmcomm.McEmcommFixtures,
+        McEmcomm.CallsignFixtures,
         McEmcomm.OAuthFixtures,
         McEmcommWeb.MCPHelpers,
         McEmcomm.StorageMock,
+        McEmcomm.CallsignMock,
+        # Real network calls; tests stub McEmcomm.Callsigns.Client instead (§34).
+        McEmcomm.Callsigns.HTTP,
         # Real ReqS3/network calls — tests stub McEmcomm.Storage.Client via
         # McEmcomm.StorageMock instead (§18); this module is never exercised.
         McEmcomm.Storage.S3,

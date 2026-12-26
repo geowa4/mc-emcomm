@@ -688,4 +688,67 @@ defmodule McEmcommWeb.NetLive.ShowTest do
       refute has_element?(lv, "#checkin-tactical-#{checkin.id}")
     end
   end
+
+  describe "who a guest's call sign is licensed to" do
+    setup %{conn: conn} do
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W2NCO"})
+      session = McEmcommFixtures.net_session_fixture(member)
+
+      %{conn: log_in_user(conn, member.user), session: session}
+    end
+
+    test "is shown after the check-in is saved, with no address", %{conn: conn, session: session} do
+      Mox.stub(McEmcomm.CallsignMock, :fetch, fn :callook, "W9NAA" ->
+        {:ok, McEmcomm.CallsignFixtures.callook_person()}
+      end)
+
+      {:ok, lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+
+      lv |> form("#checkin-form", net_checkin: %{call_sign: "w9naa/p"}) |> render_submit()
+      html = render_async(lv)
+
+      [checkin] = checkins_for(session.id, "W9NAA/P")
+      assert has_element?(lv, "#checkin-license-#{checkin.id}", "Jordan Q McSample")
+      refute html =~ "EXAMPLE ST"
+    end
+
+    test "says so when expired, unknown, or unchecked", %{conn: conn, session: session} do
+      Mox.stub(McEmcomm.CallsignMock, :fetch, fn
+        :callook, "W9NAB" ->
+          expired = %{"otherInfo" => %{"expiryDate" => "01/02/2020"}}
+          {:ok, McEmcomm.CallsignFixtures.callook_person(expired)}
+
+        :callook, "W9NAC" ->
+          {:ok, %{"status" => "INVALID"}}
+
+        _service, _call_sign ->
+          {:error, :unreachable}
+      end)
+
+      [expired, unknown, unchecked] =
+        for call_sign <- ~w(W9NAB W9NAC W9NAD) do
+          {:ok, checkin} = McEmcomm.Net.check_in(session, %{"call_sign" => call_sign})
+          checkin
+        end
+
+      {:ok, lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+      render_async(lv)
+
+      assert has_element?(lv, "#checkin-license-#{expired.id}", "License expired 2020-01-02")
+      assert has_element?(lv, "#checkin-license-#{unknown.id}", "Not in license records")
+      assert has_element?(lv, "#checkin-license-#{unchecked.id}", "License not checked")
+    end
+
+    test "is not looked up for a member", %{conn: conn, session: session} do
+      Mox.stub(McEmcomm.CallsignMock, :fetch, fn _, call_sign ->
+        flunk("looked up #{call_sign}")
+      end)
+
+      {:ok, checkin} = McEmcomm.Net.check_in(session, %{"call_sign" => "W2NCO"})
+      {:ok, lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+      render_async(lv)
+
+      refute has_element?(lv, "#checkin-license-#{checkin.id}")
+    end
+  end
 end

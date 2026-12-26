@@ -1,6 +1,8 @@
 defmodule McEmcommWeb.NetLive.Show do
   use McEmcommWeb, :live_view
 
+  alias McEmcomm.Callsigns
+  alias McEmcomm.Callsigns.License
   alias McEmcomm.Locations
   alias McEmcomm.Members
   alias McEmcomm.Members.Member
@@ -17,30 +19,37 @@ defmodule McEmcommWeb.NetLive.Show do
 
     if connected?(socket), do: Net.subscribe(session.id)
 
-    {:ok,
-     socket
-     |> assign(
-       page_title: session.name || "Net ##{session.id}",
-       session: session,
-       editing_name?: false,
-       name_form: to_form(%{"name" => session.name}, as: :net_session),
-       editing_aprs_keyword?: false,
-       aprs_keyword_form: to_form(Net.change_session(session)),
-       checkin_form: to_form(Net.change_checkin(%NetCheckin{})),
-       editing_checkin: nil,
-       edit_checkin_form: nil,
-       default_locations: Locations.list_default_locations(),
-       operations: assignable_operations(session),
-       editing_operation?: false,
-       ncs_modal?: false,
-       ncs_query: "",
-       ncs_results: nil,
-       nearest_ref: "",
-       nearest_point: nil,
-       nearest: nil,
-       tile_url: MapHelpers.tile_url()
-     )
-     |> assign_markers()}
+    socket =
+      socket
+      |> assign(
+        page_title: session.name || "Net ##{session.id}",
+        session: session,
+        editing_name?: false,
+        name_form: to_form(%{"name" => session.name}, as: :net_session),
+        editing_aprs_keyword?: false,
+        aprs_keyword_form: to_form(Net.change_session(session)),
+        checkin_form: to_form(Net.change_checkin(%NetCheckin{})),
+        editing_checkin: nil,
+        edit_checkin_form: nil,
+        default_locations: Locations.list_default_locations(),
+        operations: assignable_operations(session),
+        editing_operation?: false,
+        ncs_modal?: false,
+        ncs_query: "",
+        ncs_results: nil,
+        nearest_ref: "",
+        nearest_point: nil,
+        nearest: nil,
+        # What license records say about guests' call signs (§34).
+        licenses: %{},
+        tile_url: MapHelpers.tile_url()
+      )
+      |> assign_markers()
+
+    socket =
+      if connected?(socket), do: identify_guests(socket, session.checkins), else: socket
+
+    {:ok, socket}
   end
 
   @impl true
@@ -343,6 +352,7 @@ defmodule McEmcommWeb.NetLive.Show do
           <span class={["font-mono", c.tactical_call_sign && "text-base-content/60"]}>
             {c.call_sign}
           </span>
+          <.guest_license checkin={c} licenses={@licenses} />
           <span
             :if={c.aprs_call_sign}
             id={"checkin-aprs-#{c.id}"}
@@ -431,6 +441,66 @@ defmodule McEmcommWeb.NetLive.Show do
       />
     </Layouts.app>
     """
+  end
+
+  attr :checkin, NetCheckin, required: true
+  attr :licenses, :map, required: true
+
+  # Who a guest's call sign is licensed to (§34). A member is already named in
+  # the Member column.
+  defp guest_license(assigns) do
+    answer =
+      if is_nil(assigns.checkin.member_id),
+        do: assigns.licenses[Callsigns.normalize(assigns.checkin.call_sign)]
+
+    assigns = assign(assigns, answer: answer)
+
+    ~H"""
+    <span
+      :if={@answer && @answer != :loading}
+      id={"checkin-license-#{@checkin.id}"}
+      class="block text-sm text-base-content/60"
+    >
+      <%= case @answer do %>
+        <% {:ok, license} -> %>
+          {license.name || "Licensed"}
+          <span :if={License.expired?(license)} class="badge badge-warning badge-xs">
+            License expired {license.expires_on}
+          </span>
+        <% :not_found -> %>
+          Not in license records
+        <% :unavailable -> %>
+          License not checked
+      <% end %>
+    </span>
+    """
+  end
+
+  # Looks up the guests among `checkins` without holding the page up. A call
+  # sign that could not be checked is tried again when its check-in changes.
+  defp identify_guests(socket, checkins) do
+    checkins
+    |> Enum.filter(&is_nil(&1.member_id))
+    |> Enum.map(&Callsigns.normalize(&1.call_sign))
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+    |> Enum.filter(&(socket.assigns.licenses[&1] in [nil, :unavailable]))
+    |> Enum.reduce(socket, fn call_sign, socket ->
+      socket
+      |> assign(licenses: Map.put(socket.assigns.licenses, call_sign, :loading))
+      |> start_async({:license, call_sign}, fn -> Callsigns.identify(call_sign) end)
+    end)
+  end
+
+  @impl true
+  def handle_async({:license, call_sign}, result, socket) do
+    answer =
+      case result do
+        {:ok, answer} -> answer
+        {:exit, _reason} -> :unavailable
+      end
+
+    {:noreply, assign(socket, licenses: Map.put(socket.assigns.licenses, call_sign, answer))}
   end
 
   @impl true
@@ -638,7 +708,8 @@ defmodule McEmcommWeb.NetLive.Show do
     {:noreply,
      socket
      |> assign(session: %{session | checkins: session.checkins ++ [checkin]})
-     |> assign_markers()}
+     |> assign_markers()
+     |> identify_guests([checkin])}
   end
 
   def handle_info({:checkin_updated, checkin}, socket) do
@@ -647,7 +718,11 @@ defmodule McEmcommWeb.NetLive.Show do
     checkins =
       Enum.map(session.checkins, fn c -> if c.id == checkin.id, do: checkin, else: c end)
 
-    {:noreply, socket |> assign(session: %{session | checkins: checkins}) |> assign_markers()}
+    {:noreply,
+     socket
+     |> assign(session: %{session | checkins: checkins})
+     |> assign_markers()
+     |> identify_guests([checkin])}
   end
 
   def handle_info({:session_ended, _session}, socket) do
