@@ -286,18 +286,18 @@ defmodule McEmcommWeb.MCP.TransportTest do
       second = conn |> list_tools(token) |> result()
 
       assert first["tools"] == second["tools"]
-      assert Enum.map(first["tools"], & &1["name"]) == Enum.map(Registry.all(), & &1.name())
+      names = Enum.map(all_tools(conn, token), & &1["name"])
+      assert names == Enum.map(Registry.all(), & &1.name())
       assert first["ttlMs"] == 300_000
       assert first["cacheScope"] == "public"
       assert first["resultType"] == "complete"
-      refute Map.has_key?(first, "nextCursor")
     end
 
     test "every tool has a title, annotations, schemas, and a name within Claude's limits", %{
       conn: conn,
       token: token
     } do
-      for tool <- conn |> list_tools(token) |> result() |> Map.fetch!("tools") do
+      for tool <- all_tools(conn, token) do
         assert tool["name"] =~ ~r/^[a-z][a-z0-9_]*$/
         assert String.length(tool["name"]) <= 30
         assert is_binary(tool["title"]) and tool["title"] != ""
@@ -381,5 +381,15 @@ defmodule McEmcommWeb.MCP.TransportTest do
 
   test "the protocol version constant is the one this server advertises" do
     assert Protocol.protocol_version() == "2026-07-28"
+  end
+
+  # Every page of tools/list, following nextCursor as a client does.
+  defp all_tools(conn, token, params \\ %{}) do
+    page = conn |> list_tools(token, params) |> result()
+
+    case page["nextCursor"] do
+      nil -> page["tools"]
+      cursor -> page["tools"] ++ all_tools(conn, token, %{"cursor" => cursor})
+    end
   end
 end

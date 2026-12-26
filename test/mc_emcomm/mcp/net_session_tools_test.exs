@@ -83,4 +83,33 @@ defmodule McEmcomm.MCP.NetSessionToolsTest do
   test "past nets need an approved member" do
     assert_refused("list_past_nets", %{})
   end
+
+  test "renames a net, also after it has ended", %{ctx: ctx, member: member} do
+    net = McEmcommFixtures.net_session_fixture(member)
+
+    assert %{"name" => "Storm Net", "on_air" => true} =
+             call!(ctx, "rename_net", %{"net_id" => net.id, "name" => "Storm Net"})
+
+    end!(net)
+
+    assert %{"name" => "After Action", "on_air" => false} =
+             call!(ctx, "rename_net", %{"net_id" => net.id, "name" => "After Action"})
+
+    assert Net.get_session(net.id).name == "After Action"
+  end
+
+  test "renaming refuses a blank name, an unknown net, and accounts without a profile", %{
+    ctx: ctx,
+    member: member
+  } do
+    net = McEmcommFixtures.net_session_fixture(member)
+    args = %{"net_id" => net.id, "name" => "Other"}
+
+    assert error!(ctx, "rename_net", %{args | "name" => "   "}) =~ "blank"
+    assert error!(ctx, "rename_net", %{args | "net_id" => 999_999_999}) =~ "not found"
+    admin = context(McEmcommFixtures.admin_scope_fixture())
+    assert error!(admin, "rename_net", args) =~ "approved member profile"
+    assert_refused("rename_net", args)
+    assert Net.get_session(net.id).name == net.name
+  end
 end
