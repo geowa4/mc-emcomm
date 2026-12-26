@@ -39,6 +39,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.ListOps,
     Tools.GetOp,
     Tools.CreateOp,
+    Tools.CopyOp,
     Tools.UpdateOp,
     Tools.DeleteOp,
     Tools.AddOpLocation,
