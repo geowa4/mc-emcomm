@@ -526,6 +526,76 @@ defmodule McEmcomm.NetTest do
       assert is_nil(cleared.tactical_call_sign)
     end
 
+    test "a call sign correction cannot put one name on two stations", %{session: session} do
+      {:ok, first} =
+        Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+
+      {:ok, second} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+      assert second.tactical_call_sign == "SAG1"
+      Net.subscribe(session.id)
+
+      assert {:error, changeset} = Net.update_checkin(session, second, %{"call_sign" => "W2TWO"})
+
+      assert %{tactical_call_sign: ["is already in use on this net by W2ONE"]} =
+               errors_on(changeset)
+
+      assert changeset.action == :update
+      refute_receive {:checkin_updated, _}
+      assert %{call_sign: "W2ONE"} = Repo.get!(Net.NetCheckin, second.id)
+
+      # Changing the name in the same correction, or clearing it, is fine.
+      assert {:ok, %{call_sign: "W2TWO", tactical_call_sign: "SAG2"}} =
+               Net.update_checkin(session, second, %{
+                 "call_sign" => "W2TWO",
+                 "tactical_call_sign" => "SAG2"
+               })
+
+      assert {:ok, %{call_sign: "W2SIX", tactical_call_sign: nil}} =
+               Net.update_checkin(session, first, %{
+                 "call_sign" => "W2SIX",
+                 "tactical_call_sign" => ""
+               })
+    end
+
+    test "the only holder of a name may have its call sign corrected", %{session: session} do
+      {:ok, only} =
+        Net.check_in(session, %{"call_sign" => "W2ONR", "tactical_call_sign" => "SAG1"})
+
+      assert {:ok, %{call_sign: "W2ONE", tactical_call_sign: "SAG1"} = fixed} =
+               Net.update_checkin(session, only, %{"call_sign" => "w2one"})
+
+      # Recasing the name while correcting the call sign does not collide with itself.
+      assert {:ok, %{call_sign: "W2UNO", tactical_call_sign: "Sag1"}} =
+               Net.update_checkin(session, fixed, %{
+                 "call_sign" => "W2UNO",
+                 "tactical_call_sign" => "Sag1"
+               })
+    end
+
+    test "a correction is judged on the stored row, not the caller's copy", %{session: session} do
+      {:ok, unnamed} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+      {:ok, _} = Net.set_tactical_call_sign(session, "W2ONE", "SAG1")
+      {:ok, other} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+
+      # `unnamed` predates any naming; `other` carries the name over.
+      {:ok, _} = Net.update_checkin(session, unnamed, %{"tactical_call_sign" => "SAG1"})
+
+      assert {:error, _} = Net.update_checkin(session, unnamed, %{"call_sign" => "W2TWO"})
+      assert {:error, _} = Net.update_checkin(session, other, %{"call_sign" => "W2TWO"})
+    end
+
+    test "a check-in that has left the net may be corrected freely", %{session: session} do
+      {:ok, left} =
+        Net.check_in(session, %{"call_sign" => "W2ONE", "tactical_call_sign" => "SAG1"})
+
+      {:ok, left} = Net.check_out(left)
+      {:ok, _} = Net.check_in(session, %{"call_sign" => "W2ONE"})
+
+      assert {:ok, %{call_sign: "W2TWO", tactical_call_sign: "SAG1"}} =
+               Net.update_checkin(session, left, %{"call_sign" => "W2TWO"})
+    end
+
     test "set_tactical_call_sign/3 names the station on the air by call sign", %{session: session} do
       {:ok, _} = Net.check_in(session, %{"call_sign" => "W2ONE"})
 

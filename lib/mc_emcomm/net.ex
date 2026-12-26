@@ -311,7 +311,8 @@ defmodule McEmcomm.Net do
   location snapshot (`"qth"`, `"none"`, `"default:ID"`, `"op:ID"`); a blank or
   absent ref keeps the existing snapshot. A present `"tactical_call_sign"`
   renames the station (§33), or clears the name when blank; one that another
-  station on the air goes by is refused.
+  station on the air goes by is refused, as is a call sign correction that
+  would leave two stations on the air with the same one.
   """
   def update_checkin(%NetSession{} = session, %NetCheckin{} = checkin, attrs) do
     result =
@@ -319,11 +320,12 @@ defmodule McEmcomm.Net do
         # Corrections are allowed once the net has ended, so this only waits
         # its turn, for the tactical call sign to be checked and then written.
         net = lock_net(session.id)
+        current = Repo.get!(NetCheckin, checkin.id)
 
         checkin
         |> NetCheckin.update_changeset(attrs)
         |> rematch_member()
-        |> validate_tactical_call_sign_free()
+        |> validate_correction_keeps_name_unique(current)
         |> apply_location_ref(attrs["location_ref"], net)
         |> Repo.update()
       end)
@@ -381,10 +383,39 @@ defmodule McEmcomm.Net do
     end)
   end
 
-  defp tactical_call_sign_holder(session_id, tactical, call_sign)
+  # A correction can break the rule by renaming the station, or by saying that
+  # a named check-in on the air belongs to another station. It is judged on the
+  # row as it will be, and against the other check-ins only: the one being
+  # corrected may still be stored under the call sign that was wrong.
+  defp validate_correction_keeps_name_unique(%{changes: changes} = changeset, current) do
+    renamed? = Map.has_key?(changes, :tactical_call_sign)
+    moved_on_air? = Map.has_key?(changes, :call_sign) and is_nil(current.ended_at)
+    %{tactical_call_sign: tactical, call_sign: call_sign} = Map.merge(current, changes)
+
+    holder =
+      if renamed? or moved_on_air? do
+        tactical_call_sign_holder(current.net_session_id, tactical, call_sign, current.id)
+      end
+
+    if holder do
+      Ecto.Changeset.add_error(
+        changeset,
+        :tactical_call_sign,
+        "is already in use on this net by %{holder}",
+        holder: holder
+      )
+    else
+      changeset
+    end
+  end
+
+  defp tactical_call_sign_holder(session_id, tactical, call_sign, except_id \\ 0)
+
+  defp tactical_call_sign_holder(session_id, tactical, call_sign, except_id)
        when is_binary(tactical) and is_binary(call_sign) do
     NetCheckin
     |> where([c], c.net_session_id == ^session_id and is_nil(c.ended_at))
+    |> where([c], c.id != ^except_id)
     |> where([c], c.tactical_call_sign == ^tactical and c.call_sign != ^call_sign)
     |> order_by([c], desc: c.recorded_at, desc: c.id)
     |> limit(1)
@@ -392,7 +423,7 @@ defmodule McEmcomm.Net do
     |> Repo.one()
   end
 
-  defp tactical_call_sign_holder(_session_id, _tactical, _call_sign), do: nil
+  defp tactical_call_sign_holder(_session_id, _tactical, _call_sign, _except_id), do: nil
 
   # What a station is called when nobody says: the name from its last stint
   # on this net, else the one planned for the member on the net's operation.
