@@ -435,6 +435,23 @@ defmodule McEmcomm.OperationsTest do
       assert Operations.get_rsvp(operation.id, going.id).response == :yes
     end
 
+    test "saves notes up to the limit, past the 255 the column once held" do
+      operation = McEmcommFixtures.operation_fixture()
+      member = McEmcommFixtures.member_fixture()
+
+      # The last is 500 characters as the changeset counts them, 1000 code points.
+      for note <- [
+            String.duplicate("x", 256),
+            String.duplicate("x", 500),
+            String.duplicate("e\u0301", 500)
+          ] do
+        assert {:ok, _rsvp} =
+                 Operations.rsvp(operation, member.id, %{"response" => "yes", "note" => note})
+
+        assert Operations.get_rsvp(operation.id, member.id).note == note
+      end
+    end
+
     test "rejects an unknown response and an over-long note" do
       operation = McEmcommFixtures.operation_fixture()
       member = McEmcommFixtures.member_fixture()
