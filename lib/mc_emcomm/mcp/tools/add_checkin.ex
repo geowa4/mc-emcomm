@@ -2,8 +2,8 @@ defmodule McEmcomm.MCP.Tools.AddCheckin do
   @moduledoc false
   use McEmcomm.MCP.Tool
 
-  alias McEmcomm.Locations
   alias McEmcomm.MCP.Tool
+  alias McEmcomm.MCP.Tools.CheckinLocation
   alias McEmcomm.MCP.Tools.Present
   alias McEmcomm.Net
   alias McEmcomm.OAuth.Scopes
@@ -85,28 +85,6 @@ defmodule McEmcomm.MCP.Tools.AddCheckin do
       {:error,
        "Net #{session.id} ended at #{Present.datetime(session.ended_at)}; start a new net first."}
 
-  defp location_ref(nil, _session), do: {:ok, "qth"}
-  defp location_ref("", _session), do: {:ok, "qth"}
-  defp location_ref(name, _session) when name in ["qth", "none"], do: {:ok, name}
-
-  defp location_ref(name, session) do
-    wanted = String.downcase(String.trim(name))
-    catalog = Locations.list_default_locations()
-    operation_locations = if session.operation, do: session.operation.locations, else: []
-
-    cond do
-      match = Enum.find(catalog, &(String.downcase(&1.name) == wanted)) ->
-        {:ok, "default:#{match.id}"}
-
-      match = Enum.find(operation_locations, &(String.downcase(&1.name) == wanted)) ->
-        {:ok, "op:#{match.id}"}
-
-      true ->
-        names = Enum.map(catalog, & &1.name) ++ Enum.map(operation_locations, & &1.name)
-
-        {:error,
-         ~s(Unknown location #{inspect(name)}. Use "qth", "none", or one of: ) <>
-           Enum.map_join(names, ", ", &inspect/1) <> "."}
-    end
-  end
+  defp location_ref(name, _session) when name in [nil, ""], do: {:ok, "qth"}
+  defp location_ref(name, session), do: CheckinLocation.ref(name, session)
 end
