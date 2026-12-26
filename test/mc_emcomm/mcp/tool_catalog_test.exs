@@ -13,7 +13,7 @@ defmodule McEmcomm.MCP.ToolCatalogTest do
       {~w(list_active_nets list_net_checkins nearest_stations get_my_profile search_members
           list_assets get_asset list_catalog list_locations list_documents list_past_nets),
        ~w(start_net add_checkin set_net_tactical_call_sign update_my_profile edit_checkin
-          rename_net set_net_aprs_keyword),
+          rename_net set_net_aprs_keyword set_net_operation),
        ~w(end_net check_out_station assign_net_control vacate_net_control)},
     {"emcomm:operations", :member} =>
       {~w(list_ops get_op list_op_rsvps list_op_attendance list_op_routes get_op_attachment_url),

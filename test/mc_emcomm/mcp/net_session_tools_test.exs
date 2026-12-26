@@ -11,6 +11,7 @@ defmodule McEmcomm.MCP.NetSessionToolsTest do
   alias McEmcomm.MCP.Tools.Registry
   alias McEmcomm.Net
   alias McEmcomm.OAuth.Scopes
+  alias McEmcomm.Operations
 
   setup do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2NET"})
@@ -143,5 +144,60 @@ defmodule McEmcomm.MCP.NetSessionToolsTest do
     end!(net)
     assert error!(ctx, "set_net_aprs_keyword", other) == "That net has ended."
     assert Net.get_session(net.id).aprs_keyword == "MINE"
+  end
+
+  test "assigns, changes, and clears the operation, naming planned stations", %{
+    ctx: ctx,
+    member: member
+  } do
+    net = McEmcommFixtures.net_session_fixture(member)
+    first = McEmcommFixtures.operation_fixture()
+    second = McEmcommFixtures.operation_fixture()
+    {:ok, _} = Operations.set_tactical_call_sign(first, member.id, "SAG1")
+
+    assigned = call!(ctx, "set_net_operation", %{"net_id" => net.id, "operation_id" => first.id})
+    assert assigned["operation_id"] == first.id
+
+    assert [%{"tactical_call_sign" => "SAG1"}] =
+             call!(ctx, "list_net_checkins", %{"net_id" => net.id})["checkins"]
+
+    changed = call!(ctx, "set_net_operation", %{"net_id" => net.id, "operation_id" => second.id})
+    assert changed["operation_id"] == second.id
+
+    cleared = call!(ctx, "set_net_operation", %{"net_id" => net.id, "operation_id" => nil})
+    assert cleared["operation_id"] == nil
+
+    assert [%{"tactical_call_sign" => "SAG1"}] =
+             call!(ctx, "list_net_checkins", %{"net_id" => net.id})["checkins"]
+  end
+
+  test "only an operation in progress, only while the net is on the air", %{
+    ctx: ctx,
+    member: member
+  } do
+    net = McEmcommFixtures.net_session_fixture(member)
+    now = DateTime.utc_now()
+
+    over =
+      McEmcommFixtures.operation_fixture(%{
+        "starts_at" => DateTime.add(now, -7200),
+        "ends_at" => DateTime.add(now, -3600)
+      })
+
+    args = %{"net_id" => net.id, "operation_id" => over.id}
+    assert error!(ctx, "set_net_operation", args) =~ "must be in progress"
+
+    assert error!(ctx, "set_net_operation", %{args | "operation_id" => 999_999_999}) =~
+             "must be in progress"
+
+    current = %{args | "operation_id" => McEmcommFixtures.operation_fixture().id}
+    admin = context(McEmcommFixtures.admin_scope_fixture())
+    assert error!(admin, "set_net_operation", current) =~ "approved member profile"
+    assert_refused("set_net_operation", current)
+    assert error!(ctx, "set_net_operation", Map.delete(args, "operation_id")) =~ "operation_id"
+
+    end!(net)
+    assert error!(ctx, "set_net_operation", current) == "That net has ended."
+    assert Net.get_session(net.id).operation_id == nil
   end
 end
