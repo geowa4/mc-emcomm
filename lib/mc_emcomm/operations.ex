@@ -113,7 +113,11 @@ defmodule McEmcomm.Operations do
   end
 
   def update_operation_location(%OperationLocation{} = location, attrs) do
-    location |> OperationLocation.changeset(attrs) |> Repo.update()
+    location
+    |> OperationLocation.changeset(attrs)
+    # A location never moves to another operation, whatever the caller sends.
+    |> Ecto.Changeset.delete_change(:operation_id)
+    |> Repo.update()
   end
 
   def delete_operation_location(%OperationLocation{} = location), do: Repo.delete(location)

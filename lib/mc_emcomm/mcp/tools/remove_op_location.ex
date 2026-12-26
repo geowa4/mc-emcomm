@@ -40,16 +40,9 @@ defmodule McEmcomm.MCP.Tools.RemoveOpLocation do
   @impl true
   def run(args, _context) do
     with {:ok, op} <- fetch(args["operation_id"], &Operations.get_operation/1, "Operation"),
-         {:ok, location} <- find_location(op, args["location_id"]),
+         {:ok, location} <- fetch_location(op, args["location_id"]),
          {:ok, deleted} <- Operations.delete_operation_location(location) do
       {:ok, Present.operation_location(deleted)}
-    end
-  end
-
-  defp find_location(op, id) do
-    case Enum.find(op.locations, &(&1.id == id)) do
-      nil -> {:error, "Operation #{op.id} has no location #{id}."}
-      location -> {:ok, location}
     end
   end
 end

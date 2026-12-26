@@ -43,6 +43,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.UpdateOp,
     Tools.DeleteOp,
     Tools.AddOpLocation,
+    Tools.UpdateOpLocation,
     Tools.RemoveOpLocation,
     Tools.ListOpWaypoints,
     Tools.ImportOpWaypoints,

@@ -13,6 +13,7 @@ defmodule McEmcomm.MCP.Tools.Support do
   alias McEmcomm.Net.NetSession
   alias McEmcomm.Operations.Operation
   alias McEmcomm.Operations.OperationAttachment
+  alias McEmcomm.Operations.OperationLocation
 
   @doc """
   The caller's approved member profile, or an actionable error. Net logging,
@@ -58,6 +59,16 @@ defmodule McEmcomm.MCP.Tools.Support do
     case Enum.find(attachments, &(&1.id == id)) do
       nil -> {:error, "Operation #{operation_id} has no attachment #{id}."}
       attachment -> {:ok, attachment}
+    end
+  end
+
+  @doc "Finds a location among those of an operation loaded with `Operations.get_operation/1`."
+  @spec fetch_location(Operation.t(), integer()) ::
+          {:ok, OperationLocation.t()} | {:error, String.t()}
+  def fetch_location(%Operation{id: operation_id, locations: locations}, id) do
+    case Enum.find(locations, &(&1.id == id)) do
+      nil -> {:error, "Operation #{operation_id} has no location #{id}."}
+      location -> {:ok, location}
     end
   end
 
