@@ -132,6 +132,9 @@ defmodule McEmcomm.MixProject do
       # Email + HTTP
       {:swoosh, "~> 1.20"},
       {:req, "~> 0.5"},
+      # Client ID metadata documents (McEmcomm.OAuth.ClientMetadata.HTTP is the
+      # only caller), where Req's pool per host would not do.
+      {:mint, "~> 1.8"},
 
       # Observability
       {:telemetry_metrics, "~> 1.0"},

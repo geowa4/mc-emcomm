@@ -189,8 +189,9 @@ changing a tool.
 Claude.ai, Claude Desktop, and Claude mobile share one connector list:
 **Settings → Connectors → Add custom connector**, enter the production
 endpoint (`https://<host>/mcp`, exactly `MC_EMCOMM_MCP_RESOURCE_URL`), and
-**Connect**. Claude reads the two `.well-known` documents, registers a client
-dynamically, and opens the site's login and consent screen; the scopes
+**Connect**. Claude reads the two `.well-known` documents, identifies itself by
+its client ID metadata document URL (other clients may register dynamically
+instead), and opens the site's login and consent screen; the scopes
 granted are the ones the account's tier permits (approved members get
 `emcomm:member` and `emcomm:operations`; administrators also get
 `emcomm:membership`). **Advanced settings** in the same dialog accept a

@@ -10,6 +10,8 @@ defmodule McEmcomm.OAuth.AuthorizationRequest do
   response.
   """
 
+  require Logger
+
   alias McEmcomm.OAuth
   alias McEmcomm.OAuth.Client
   alias McEmcomm.OAuth.Clients
@@ -27,7 +29,7 @@ defmodule McEmcomm.OAuth.AuthorizationRequest do
 
   defstruct [:client, :redirect_uri, :code_challenge, :resource, :scopes, :state]
 
-  @type fatal :: :invalid_client | :invalid_redirect_uri
+  @type fatal :: :invalid_client | :invalid_client_metadata | :invalid_redirect_uri
   @type redirect_error :: {:redirect, String.t(), String.t(), String.t(), String.t() | nil}
 
   @doc """
@@ -52,9 +54,16 @@ defmodule McEmcomm.OAuth.AuthorizationRequest do
   end
 
   defp fetch_client(client_id) do
-    case Clients.fetch(client_id) do
-      {:ok, client} -> {:ok, client}
-      :error -> {:error, :invalid_client}
+    case Clients.resolve(client_id) do
+      {:ok, client} ->
+        {:ok, client}
+
+      :error ->
+        {:error, :invalid_client}
+
+      {:error, reason} ->
+        Logger.warning("client metadata document refused: #{inspect(reason)}")
+        {:error, :invalid_client_metadata}
     end
   end
 

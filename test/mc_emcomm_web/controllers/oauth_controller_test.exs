@@ -45,6 +45,7 @@ defmodule McEmcommWeb.OAuthControllerTest do
       assert "none" in body["token_endpoint_auth_methods_supported"]
       assert "client_secret_post" in body["token_endpoint_auth_methods_supported"]
       assert body["authorization_response_iss_parameter_supported"] == true
+      assert body["client_id_metadata_document_supported"] == true
     end
 
     test "browser origins that are allowed get CORS headers; others get none", %{conn: conn} do

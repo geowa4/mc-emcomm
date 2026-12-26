@@ -9,7 +9,8 @@ defmodule McEmcomm.OAuth do
   `McEmcomm.OAuth.Clients`, `AuthorizationCodes`, `Tokens`, `Scopes`, `PKCE` —
   is a hand-rolled implementation of the subset of OAuth 2.1 that MCP clients
   use: authorization code with PKCE (S256 only), resource indicators
-  (RFC 8707), dynamic client registration (RFC 7591), token revocation
+  (RFC 8707), dynamic client registration (RFC 7591), client ID metadata
+  documents, token revocation
   (RFC 7009), and the RFC 8414 / RFC 9728 metadata documents.
   """
 
@@ -76,7 +77,8 @@ defmodule McEmcomm.OAuth do
       "code_challenge_methods_supported" => ["S256"],
       "token_endpoint_auth_methods_supported" => token_endpoint_auth_methods(),
       "revocation_endpoint_auth_methods_supported" => token_endpoint_auth_methods(),
-      "authorization_response_iss_parameter_supported" => true
+      "authorization_response_iss_parameter_supported" => true,
+      "client_id_metadata_document_supported" => true
     }
   end
 

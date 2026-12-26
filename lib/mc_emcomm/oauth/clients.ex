@@ -1,14 +1,16 @@
 defmodule McEmcomm.OAuth.Clients do
   @moduledoc """
   OAuth client registration and authentication: RFC 7591 dynamic clients in
-  `oauth_clients`, plus the optional static client from
+  `oauth_clients`, the optional static client from
   `MC_EMCOMM_MCP_STATIC_CLIENT_ID` / `_SECRET` for Claude's "Advanced
-  settings" path. Raw secrets are returned exactly once, at registration, and
+  settings" path, and clients named by a metadata document URL
+  (`McEmcomm.OAuth.ClientMetadata`). Raw secrets are returned exactly once, at registration, and
   only their SHA-256 digest is stored.
   """
 
   alias McEmcomm.OAuth
   alias McEmcomm.OAuth.Client
+  alias McEmcomm.OAuth.ClientMetadata
   alias McEmcomm.Repo
 
   @static_client_name "Pre-configured client"
@@ -53,16 +55,38 @@ defmodule McEmcomm.OAuth.Clients do
     |> Map.update("redirect_uris", [], &List.wrap/1)
   end
 
-  @doc "Looks a client up by `client_id`: the static client first, then the table."
+  @doc """
+  Looks a client up by `client_id` without leaving the server: the static
+  client first, then a metadata document URL (taken as a public client, its
+  document unread), then the table.
+  """
   @spec fetch(term()) :: {:ok, Client.t()} | :error
   def fetch(client_id) when is_binary(client_id) and client_id != "" do
     case static_client() do
       %Client{client_id: ^client_id} = client -> {:ok, client}
-      _other -> fetch_registered(client_id)
+      _other -> fetch_unconfigured(client_id)
     end
   end
 
   def fetch(_client_id), do: :error
+
+  defp fetch_unconfigured(client_id) do
+    if ClientMetadata.url?(client_id),
+      do: {:ok, ClientMetadata.public_client(client_id)},
+      else: fetch_registered(client_id)
+  end
+
+  @doc """
+  Like `fetch/1`, but reads a metadata document client's document, which is
+  where its name and redirect URIs come from. This makes an outbound request.
+  """
+  @spec resolve(term()) :: {:ok, Client.t()} | :error | {:error, ClientMetadata.error()}
+  def resolve(client_id) do
+    case fetch(client_id) do
+      {:ok, %Client{source: :metadata_document}} -> ClientMetadata.fetch(client_id)
+      other -> other
+    end
+  end
 
   defp fetch_registered(client_id) do
     case Repo.get_by(Client, client_id: client_id) do
@@ -99,7 +123,7 @@ defmodule McEmcomm.OAuth.Clients do
   client, anything the registration allowlist accepts.
   """
   @spec redirect_uri_allowed?(Client.t(), term()) :: boolean()
-  def redirect_uri_allowed?(%Client{id: nil}, uri), do: OAuth.allowed_redirect_uri?(uri)
+  def redirect_uri_allowed?(%Client{source: :static}, uri), do: OAuth.allowed_redirect_uri?(uri)
 
   def redirect_uri_allowed?(%Client{redirect_uris: registered}, uri) when is_binary(uri) do
     Enum.any?(registered, &OAuth.redirect_uri_matches?(&1, uri))
@@ -115,6 +139,7 @@ defmodule McEmcomm.OAuth.Clients do
         secret = OAuth.config(:static_client_secret)
 
         %Client{
+          source: :static,
           client_id: id,
           client_name: @static_client_name,
           hashed_secret: if(is_binary(secret) and secret != "", do: OAuth.hash(secret)),

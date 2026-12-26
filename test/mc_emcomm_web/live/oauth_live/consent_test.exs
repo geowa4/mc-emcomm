@@ -1,6 +1,7 @@
 defmodule McEmcommWeb.OAuthLive.ConsentTest do
   use McEmcommWeb.ConnCase, async: true
 
+  import Mox
   import Phoenix.LiveViewTest
 
   alias McEmcomm.McEmcommFixtures
@@ -12,6 +13,75 @@ defmodule McEmcommWeb.OAuthLive.ConsentTest do
     client = OAuthFixtures.public_client_fixture(%{"client_name" => "Claude"})
     pkce = OAuthFixtures.pkce_fixture()
     %{client: client, pkce: pkce}
+  end
+
+  describe "a client ID metadata document" do
+    @url "https://client.example/oauth/metadata.json"
+
+    setup :verify_on_exit!
+
+    setup %{conn: conn} do
+      member = McEmcommFixtures.member_fixture()
+      %{conn: log_in_user(conn, member.user)}
+    end
+
+    defp document do
+      Jason.encode!(%{
+        "client_id" => @url,
+        "client_name" => "Example App",
+        "redirect_uris" => [OAuthFixtures.claude_callback()]
+      })
+    end
+
+    test "is shown with its host, and its code redeems without another read", ctx do
+      expect(McEmcomm.ClientMetadataMock, :fetch, 2, fn @url -> {:ok, document()} end)
+
+      {:ok, view, html} = live(ctx.conn, authorize_path(%{client_id: @url}, ctx.pkce))
+      assert html =~ "Example App"
+      assert has_element?(view, "#consent-client-host", "client.example")
+
+      {:error, {:redirect, %{to: url}}} = view |> element("#consent-approve") |> render_click()
+      %{"code" => code} = url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
+
+      body =
+        build_conn()
+        |> post(~p"/oauth/token", %{
+          "grant_type" => "authorization_code",
+          "client_id" => @url,
+          "code" => code,
+          "redirect_uri" => OAuthFixtures.claude_callback(),
+          "code_verifier" => ctx.pkce.verifier
+        })
+        |> json_response(200)
+
+      assert %{"refresh_token" => refresh} = body
+
+      assert build_conn()
+             |> post(~p"/oauth/token", %{
+               "grant_type" => "refresh_token",
+               "client_id" => @url,
+               "refresh_token" => refresh
+             })
+             |> json_response(200)
+    end
+
+    test "that cannot be read is a dead end", ctx do
+      stub(McEmcomm.ClientMetadataMock, :fetch, fn _ -> {:error, :forbidden_address} end)
+
+      {:ok, view, _html} = live(ctx.conn, authorize_path(%{client_id: @url}, ctx.pkce))
+      assert has_element?(view, "#consent-error", "could not be read")
+      refute has_element?(view, "#consent-approve")
+    end
+
+    test "is read a limited number of times a minute per account", ctx do
+      stub(McEmcomm.ClientMetadataMock, :fetch, fn _ -> {:ok, document()} end)
+      path = authorize_path(%{client_id: @url}, ctx.pkce)
+
+      # Twice the limit, so that a turn of the minute cannot reset it unseen.
+      pages = for _ <- 1..41, do: ctx.conn |> get(path) |> html_response(200)
+
+      assert Enum.any?(pages, &(&1 =~ "too many requests"))
+    end
   end
 
   defp authorize_path(client, pkce, overrides \\ %{}) do

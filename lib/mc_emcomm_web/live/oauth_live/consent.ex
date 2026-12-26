@@ -15,16 +15,22 @@ defmodule McEmcommWeb.OAuthLive.Consent do
   """
   use McEmcommWeb, :live_view
 
+  alias McEmcomm.MCP.RateLimiter
   alias McEmcomm.OAuth
   alias McEmcomm.OAuth.AuthorizationCodes
   alias McEmcomm.OAuth.AuthorizationRequest
+  alias McEmcomm.OAuth.ClientMetadata
   alias McEmcomm.OAuth.Scopes
+
+  # Metadata documents one account may have the server read per minute. A page
+  # view reads it twice: the static render, then the socket.
+  @document_reads_per_minute 20
 
   @impl true
   def mount(params, _session, socket) do
     socket = assign(socket, page_title: "Authorize access", noindex: true)
 
-    case AuthorizationRequest.validate(params) do
+    case validate(params, socket.assigns.current_scope.user) do
       {:ok, request} ->
         scope = socket.assigns.current_scope
         granted = Scopes.effective(request.scopes, scope)
@@ -51,6 +57,16 @@ defmodule McEmcommWeb.OAuthLive.Consent do
     end
   end
 
+  defp validate(params, user) do
+    with true <- ClientMetadata.url?(params["client_id"]),
+         {:error, _retry_after} <-
+           RateLimiter.check({:client_metadata, user.id}, @document_reads_per_minute) do
+      {:error, :rate_limited}
+    else
+      _ -> AuthorizationRequest.validate(params)
+    end
+  end
+
   @impl true
   def render(%{error: error} = assigns) when not is_nil(error) do
     ~H"""
@@ -58,12 +74,7 @@ defmodule McEmcommWeb.OAuthLive.Consent do
       <div class="mx-auto max-w-lg space-y-4">
         <.header>Authorization request refused</.header>
         <p id="consent-error" role="alert">
-          <%= if @error == :invalid_client do %>
-            The application asking for access is not registered with this site.
-          <% else %>
-            The application asked to be sent to an address it did not register.
-          <% end %>
-          Nothing has been shared. Close this window and start over from the
+          {refusal(@error)} Nothing has been shared. Close this window and start over from the
           application.
         </p>
       </div>
@@ -84,6 +95,13 @@ defmodule McEmcommWeb.OAuthLive.Consent do
             account can do on the website.
           </:subtitle>
         </.header>
+
+        <p :if={publisher(@request)} class="text-sm text-base-content/80">
+          This application is identified by a document published at <span
+            id="consent-client-host"
+            class="font-mono"
+          >{publisher(@request)}</span>.
+        </p>
 
         <section :if={@granted != []} id="consent-granted" aria-labelledby="consent-granted-title">
           <h2 id="consent-granted-title" class="font-semibold">It will be able to</h2>
@@ -179,6 +197,24 @@ defmodule McEmcommWeb.OAuthLive.Consent do
         )
     )
   end
+
+  defp refusal(:invalid_client),
+    do: "The application asking for access is not registered with this site."
+
+  defp refusal(:invalid_client_metadata),
+    do: "The application's description of itself could not be read or was not acceptable."
+
+  defp refusal(:invalid_redirect_uri),
+    do: "The application asked to be sent to an address it did not register."
+
+  defp refusal(:rate_limited),
+    do: "There have been too many requests. Wait a minute and try again."
+
+  # A document names its application whatever it likes; its host it cannot.
+  defp publisher(%AuthorizationRequest{client: %{source: :metadata_document, client_id: url}}),
+    do: URI.parse(url).host
+
+  defp publisher(_request), do: nil
 
   defp client_name(%AuthorizationRequest{client: %{client_name: name}})
        when is_binary(name) and name != "",

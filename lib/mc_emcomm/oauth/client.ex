@@ -1,8 +1,9 @@
 defmodule McEmcomm.OAuth.Client do
   @moduledoc """
-  An OAuth client registered through `POST /oauth/register` (RFC 7591), or
-  the optional static client built from configuration (which has no row and
-  no `id`). The secret is stored SHA-256-hashed and redacted from inspection.
+  An OAuth client registered through `POST /oauth/register` (RFC 7591), the
+  optional static client built from configuration, or one described by a
+  client ID metadata document. Only the first has a row; `source` tells them
+  apart. The secret is stored SHA-256-hashed and redacted from inspection.
   """
   use Ecto.Schema
   import Ecto.Changeset
@@ -24,6 +25,11 @@ defmodule McEmcomm.OAuth.Client do
     field :grant_types, {:array, :string}, default: @grant_types
     field :response_types, {:array, :string}, default: @response_types
     field :application_type, :string
+
+    field :source, Ecto.Enum,
+      values: [:registered, :static, :metadata_document],
+      default: :registered,
+      virtual: true
 
     timestamps(type: :utc_datetime)
   end

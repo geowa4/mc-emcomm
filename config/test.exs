@@ -35,6 +35,9 @@ config :mc_emcomm, resend_webhook_secret: "whsec_" <> Base.encode64("test-webhoo
 config :mc_emcomm, s3_bucket: "mc-emcomm-test"
 config :mc_emcomm, :storage_client, McEmcomm.StorageMock
 
+# Client ID metadata documents (§28) are never fetched from the network in test.
+config :mc_emcomm, :client_metadata_fetcher, McEmcomm.ClientMetadataMock
+
 # Let the OS pick a free port for the private metrics listener.
 config :mc_emcomm, :metrics_port, 0
 
