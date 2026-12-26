@@ -24,6 +24,8 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.StartNet,
     Tools.AddCheckin,
     Tools.SetNetTacticalCallSign,
+    Tools.AssignNetControl,
+    Tools.VacateNetControl,
     Tools.EndNet,
     Tools.ListNetCheckins,
     Tools.NearestStations,
