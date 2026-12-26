@@ -96,7 +96,14 @@ case "${1:-}" in
   logout) logout ;;
   inspect) shift; inspect "$@" ;;
   discover) request server/discover '{}' | jq .result ;;
-  tools) request tools/list '{}' | jq -r '.result.tools[].name' ;;
+  tools)
+    params='{}'
+    while [ -n "$params" ]; do
+      response=$(request tools/list "$params")
+      jq -r '.result.tools[].name' <<<"$response"
+      params=$(jq -c '.result.nextCursor // empty | {cursor: .}' <<<"$response")
+    done
+    ;;
   call)
     tool=${2:?usage: mcp.sh call TOOL [JSON]}
     arguments=${3:-'{}'}
