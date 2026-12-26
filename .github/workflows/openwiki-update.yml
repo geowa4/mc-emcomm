@@ -112,7 +112,7 @@ jobs:
           # proxy strips it and sends the federated bearer token instead.
           ANTHROPIC_API_KEY: wif-proxy-placeholder
           ANTHROPIC_BASE_URL: http://127.0.0.1:8787
-          OPENWIKI_MODEL_ID: "claude-sonnet-5-5"
+          OPENWIKI_MODEL_ID: "claude-opus-5-6"
 
       - name: Remove transient OpenWiki run state
         if: ${{ !cancelled() }}
