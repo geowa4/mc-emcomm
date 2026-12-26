@@ -2,6 +2,7 @@ defmodule McEmcommWeb.OperationLive.PublicShow do
   use McEmcommWeb, :live_view
 
   alias McEmcomm.Operations
+  alias McEmcommWeb.ParamHelpers
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -37,11 +38,15 @@ defmodule McEmcommWeb.OperationLive.PublicShow do
       Calendar.strftime(operation.starts_at, "%B %d, %Y") <> "."
   end
 
-  defp fetch_public_operation(id) do
-    operation = Operations.get_operation!(id)
-    if operation.visibility == :public, do: {:ok, operation}, else: :error
-  rescue
-    Ecto.NoResultsError -> :error
+  # Every miss takes the same path, so a redirect never says whether a
+  # members-only operation exists (§9.12).
+  defp fetch_public_operation(param) do
+    with id when is_integer(id) <- ParamHelpers.id(param),
+         %{visibility: :public} = operation <- Operations.get_operation(id) do
+      {:ok, operation}
+    else
+      _not_public -> :error
+    end
   end
 
   @impl true

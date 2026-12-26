@@ -46,4 +46,19 @@ defmodule McEmcommWeb.OperationLive.PublicShowTest do
   test "redirects away from a nonexistent operation", %{conn: conn} do
     assert {:error, {:live_redirect, %{to: "/operations"}}} = live(conn, ~p"/operations/999999")
   end
+
+  test "answers every id that isn't a public operation alike (§9.12)", %{conn: conn} do
+    hidden = McEmcommFixtures.operation_fixture(%{"visibility" => "members"})
+    expected = live(conn, ~p"/operations/#{hidden.id}")
+
+    assert {:error, {:live_redirect, %{to: "/operations", flash: flash}}} = expected
+    assert flash["error"] == "That operation isn't public."
+
+    for id <- ["999999", "abc", "1abc", "1.5", "99999999999999999999"] do
+      assert {:error, {:live_redirect, %{to: "/operations", flash: other}}} =
+               live(conn, ~p"/operations/#{id}")
+
+      assert other == flash, "a different answer for #{inspect(id)}"
+    end
+  end
 end
