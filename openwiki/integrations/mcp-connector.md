@@ -5,7 +5,7 @@ description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp w
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T18:20:12.610Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,6 +37,10 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tool.ex
   - id: openwiki-source-b29fe746b14b8341f38f3b62
     resource: repo://lib/mc_emcomm/mcp/tools/add_checkin.ex
+  - id: openwiki-source-9e05d0d8cb5f0f24a0170003
+    resource: repo://lib/mc_emcomm/mcp/tools/checkin_location.ex
+  - id: openwiki-source-f0b6e3b9d356cd0a55af7f7d
+    resource: repo://lib/mc_emcomm/mcp/tools/edit_checkin.ex
   - id: openwiki-source-cfe7f6d06dfc9af5a0f266e5
     resource: repo://lib/mc_emcomm/mcp/tools/end_net.ex
   - id: openwiki-source-d633b8aae5bda6a6bd226f73
@@ -59,8 +63,12 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/set_op_tactical_call_sign.ex
   - id: openwiki-source-fa3677594b4fbee792f17d0b
     resource: repo://lib/mc_emcomm/mcp/tools/support.ex
+  - id: openwiki-source-c7705608fa0209e439d44eab
+    resource: repo://lib/mc_emcomm/mcp/tools/update_op_location.ex
   - id: openwiki-source-68120bc981fe8db39036d319
     resource: repo://lib/mc_emcomm/members.ex
+  - id: openwiki-source-f876933f57c8d63be4dc43b4
+    resource: repo://lib/mc_emcomm/net.ex
   - id: openwiki-source-c054b92f71c0cd9ce3583dfb
     resource: repo://lib/mc_emcomm/oauth.ex
   - id: openwiki-source-f51569143a29794cae9000c6
@@ -69,13 +77,17 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
+  - id: openwiki-source-771f97fd17492c9073b2c29c
+    resource: repo://test/mc_emcomm/mcp/net_checkin_tools_test.exs
+  - id: openwiki-source-4ecf696118df9248e2948b50
+    resource: repo://test/mc_emcomm/mcp/net_session_tools_test.exs
   - id: openwiki-source-7ec511b76b3b710ccb295e49
     resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
   - id: openwiki-source-8e79a2d91b82b589cc7e7fe1
     resource: repo://test/mc_emcomm/mcp/tool_catalog_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # MCP Connector and Tool Catalog
@@ -177,21 +189,46 @@ Caption: end-to-end handling of a `tools/call`; protocol failures short-circuit 
 
 `McEmcomm.MCP.Tools.Registry` holds the ordered `@tools` list and implements `tools/list` and `tools/call`.
 
-- **Order is part of the contract.** `tools/list` returns tools in `@tools` order, paginated 50 per page with opaque base64 offset cursors (`McEmcomm.MCP.Cursor`; a bad cursor is `-32602`). The result carries `ttlMs: 300000` and `cacheScope: "public"`. Order is kept stable because clients and LLM prompt caches key on it.
+- **Order is part of the contract.** `tools/list` returns tools in `@tools` order, paginated 50 per page with opaque base64 offset cursors (`McEmcomm.MCP.Cursor`; a bad cursor is `-32602`). There are more than 50 tools, so the list has two pages and a client must follow `nextCursor` to see them all. The result carries `ttlMs: 300000` and `cacheScope: "public"`. Order is kept stable because clients and LLM prompt caches key on it.
 - **`call/3` steps**, in order:
   1. `fetch_tool` - unknown name returns `{:error, :unknown_tool}` (protocol error `-32602`).
   2. `check_scope` - see below; may return `{:error, {:insufficient_scope, scope}}`, which the transport turns into HTTP 403.
   3. Inside a `:telemetry.span([:mc_emcomm, :mcp, :tool], ...)`: `check_role` (live role; `:admin` needs `Scope.admin?`, `:member` needs an approved member or admin), then `check_arguments` against `input_schema` (message `Invalid arguments: ...`), then `module.run/2`.
   4. A `{:ok, map}` is validated against `output_schema`; success yields `content` (JSON text), `structuredContent`, `isError: false`. A schema violation, or an exception raised in `run/2`, is logged and turned into a generic `isError: true` result that tells the user to contact an administrator; exceptions never leak.
   5. `{:error, reason}` goes through `Tools.Support.format_error/1` (strings pass through, changesets become `Validation failed: field message.`, known atoms such as `:illegal_transition` get friendly text).
-- **Catalog.** Forty-five tools, in `@tools` order, grouped by area with a comment per group in `Registry`:
-  - *Net logger* (`emcomm:member`, 7): `list_active_nets`, `start_net`, `add_checkin`, `set_net_tactical_call_sign`, `end_net`, `list_net_checkins`, `nearest_stations`.
-  - *Operations* (`emcomm:operations`, 14): list/get/create/update/delete, `add_op_location`/`remove_op_location`, RSVPs, attendance, plus `list_op_routes`, `get_op_attachment_url` and `set_op_tactical_call_sign`.
+- **Catalog.** Fifty-seven tools, in `@tools` order, grouped by area with a comment per group in `Registry`:
+  - *Net logger* (`emcomm:member`, 15): `list_active_nets`, `list_past_nets`, `start_net`, `add_checkin`, `set_net_tactical_call_sign`, `edit_checkin`, `check_out_station`, `assign_net_control`, `vacate_net_control`, `end_net`, `rename_net`, `set_net_aprs_keyword`, `set_net_operation`, `list_net_checkins`, `nearest_stations`.
+  - *Operations* (`emcomm:operations`, 18): list/get/create/copy/update/delete, `add_op_location`/`update_op_location`/`remove_op_location`, `list_op_waypoints`/`import_op_waypoints`, RSVPs, attendance, plus `list_op_routes`, `get_op_attachment_url` and `set_op_tactical_call_sign`.
   - *Membership* (`emcomm:membership`, 10): pending list, invite, approve, transition, get, plus the leadership position tools `list_positions`, `create_position`, `update_position`, `assign_position` and `vacate_position`.
   - *Profile and directory* (`emcomm:member`, 3): `get_my_profile`, `update_my_profile`, `search_members`.
   - *Equipment, catalogs, locations, documents* (11): reads need `emcomm:member`, writes `emcomm:membership`.
 
-  Reads and writes are always separate tools. See [New tools](#route-station-and-tactical-call-sign-tools) below for the newest additions.
+  Reads and writes are always separate tools.
+
+### Net logger tools
+
+Every net tool works on a net by its id and calls one `Net` function, under the rules of the net page (see [Net Logger](../concepts/net-logger.md)). The writes need an approved member profile, so an administrator without one is refused.
+
+| Tool | Effect | Behaviour |
+| --- | --- | --- |
+| `list_past_nets` | read | Ended nets, newest first, paged. The ids go to `list_net_checkins`. |
+| `edit_checkin` | write | Corrects call sign (the member is matched again), tactical call sign, notes and location, on the air or after the net has ended. Only the fields sent change; null clears notes or the tactical call sign. |
+| `check_out_station` | destructive | Ends one open check-in by id and vacates net control when the station is the operator's. One that has already ended is returned unchanged. |
+| `assign_net_control`, `vacate_net_control` | destructive | Assigning without `member_id` takes the role for the caller. Only an approved member can hold it, and an ended net refuses both. |
+| `rename_net` | write | Also after the net has ended. |
+| `set_net_aprs_keyword`, `set_net_operation` | write | Only while the net is on the air. The keyword is one word, unique among nets on the air; the operation must be in progress, and null clears it. |
+
+`add_checkin` and `edit_checkin` take `location` as a name. `Tools.CheckinLocation.ref/2` turns `"qth"`, `"none"`, or the name of a catalog location or of one of the net's operation locations into the reference `Net` resolves; an unknown name is refused with the list of valid ones.
+
+### Operation editing tools
+
+These need the administrator role as well as `emcomm:operations`.
+
+- `copy_op` copies an operation with its locations, attachments and routes through `Operations.copy_operation/3`. `starts_at` and `ends_at` are required; title, description and visibility are the source's unless given.
+- `update_op_location` changes a location in place, so its id stays. Only the fields sent change, and a name the operation already uses is refused. Sightings and check-ins already recorded are not re-matched or moved.
+- `list_op_waypoints` and `import_op_waypoints` offer a GPX attachment's waypoints and add the ones named; see [GPX routes](../concepts/gpx-routes.md#mcp-waypoints).
+
+Attachments can be neither uploaded nor deleted through the connector. `SPEC.md` §28 lists, under "Pending", what else the website has that the connector does not.
 
 ### Leadership position tools
 
@@ -216,7 +253,7 @@ Each tool module `use McEmcomm.MCP.Tool` and implements the `McEmcomm.MCP.Tool` 
 - `annotations/0` uses `Tool.read_only/0` or `Tool.write/1` (`destructive:`, `idempotent:`); `Tool.definition/1` adds the `title` annotation for `tools/list`.
 - Schemas are built with the helpers in `McEmcomm.MCP.Schemas` (`object/2`, `id/1`, `string/2`, `nullable/2`, `page/2`, `no_arguments/0`, shared record shapes such as `net/0`, `checkin/0`, `operation/0`, `operation_route/0`, `tactical_assignment/0`, `nearest_station/0`, `member/0`). `nullable/2` is expressed as `anyOf` of single-type branches rather than `type: [..., "null"]`, because several MCP clients read `type` as one string. Composite shapes (`operation`, `nearest_station`, `directory_page`, `member`) extend a base object by merging properties and appending to `required`.
 - `McEmcomm.MCP.Tools.Present` is the other half of each output schema: it projects context structs into the exact string-keyed maps those schemas describe (`net/1`, `checkin/1`, `nearest_station/1`, `operation/1`, `operation_route/2`, `tactical_assignment/1`, `directory_member/1`, ...). It is also where PII is bounded: member-tier views omit addresses, coordinates and emergency contacts, sightings use the member projection only (even for admins, so `email` and `call_sign` are null unless the submitter is an approved member), and the full `member/2` view is for admin tools. Output schemas use `additionalProperties: false`, so adding a field to a presenter without adding it to `Schemas` makes the call fail as a server-bug tool error.
-- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance, tactical call sign and profile tools), `fetch/3` (uniform "<noun> <id> was not found." or "<noun> id must be an integer."), `page/4` (cursor pagination as `{key => items, "next_cursor"}`; a bad cursor is a tool error asking the caller to restart, unlike `tools/list` where it is `-32602`), `parse_datetime/2`, `parse_date/2`, `to_point/1`, `take_attrs/2`, and `format_error/1` (strings pass through, changesets become one `Validation failed:` sentence, and known atoms such as `:illegal_transition`, `:ended` (a net that has ended), `:not_approved`, `:operation_ended`, `:not_started` (attendance before the operation begins) and `:not_on_net` get friendly text; other atoms and terms fall back to a generic "The request failed" message).
+- `Tools.Support` gives `approved_member/1` (an admin with no approved member profile gets an actionable error for net logging, attendance, tactical call sign and profile tools), `fetch/3` (uniform "<noun> <id> was not found." or "<noun> id must be an integer."), `fetch_checkin/2`, `fetch_attachment/2` and `fetch_location/2` (find a child among those of a loaded net or operation, so an id that belongs to another one is refused), `page/4` (cursor pagination as `{key => items, "next_cursor"}`; a bad cursor is a tool error asking the caller to restart, unlike `tools/list` where it is `-32602`), `parse_datetime/2`, `parse_date/2`, `to_point/1`, `take_attrs/2`, and `format_error/1` (strings pass through, changesets become one `Validation failed:` sentence, and known atoms such as `:illegal_transition`, `:ended` (a net that has ended), `:not_approved`, `:operation_ended`, `:not_started` (attendance before the operation begins) and `:not_on_net` get friendly text; other atoms and terms fall back to a generic "The request failed" message).
 - Idempotence is designed in where retries are likely: `end_net` on an ended net is a no-op, and `add_checkin` honours an `idempotency_key`.
 
 ### Route, station, and tactical call sign tools
@@ -268,9 +305,9 @@ See [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md) for the full recipe
 
 1. Create a module under `lib/mc_emcomm/mcp/tools/` that `use McEmcomm.MCP.Tool`, with schemas from `Schemas` and a `run/2` that calls an existing context function. Add a new context function first if one is missing; do not put business rules in the tool. `mix credo` refuses `McEmcomm.Repo` and `Ecto.Query` there (`MC0001`).
 2. Choose `required_scope/0` from `Scopes` and `required_role/0` (`:admin` for admin-only writes). Return `{:error, string | changeset | atom}` for refusals and add a `format_error/1` clause for a new atom.
-3. Add the module to `@tools` in `Registry`, at the end of the comment group for its area. Never reorder existing entries: the relative order of the tools clients have already cached must stay the same.
+3. Add the module to `@tools` in `Registry`, inside the comment group for its area. Never reorder existing entries: the relative order of the tools clients have already cached must stay the same.
 4. Keep `output_schema/0` honest: a result that fails it is converted to an error for the user.
-5. Extend `test/mc_emcomm/mcp/tools_test.exs`, and add the tool to the table in `test/mc_emcomm/mcp/tool_catalog_test.exs`, which fails for a tool whose scope, role and effect are not written down.
+5. Test it through `Registry.call/3`, in `test/mc_emcomm/mcp/tools_test.exs` or a file for its feature beside it, and add the tool to the table in `test/mc_emcomm/mcp/tool_catalog_test.exs`, which fails for a tool whose scope, role and effect are not written down.
 
 Changing an existing tool's schema changes what clients cached from `tools/list`; prefer additive, optional arguments.
 
@@ -285,6 +322,8 @@ Changing an existing tool's schema changes what clients cached from `tools/list`
 - **§33 tactical call signs**: naming at check-in, duplicate refusal, rename/clear via `set_net_tactical_call_sign`, ranked output under the tactical name, "no open check-in" and "has ended" errors, and the admin-only operation plan that members read through `get_op` and that is applied when they check in to the operation's net.
 - Role splits: members read and admins write; admins without a member profile can read nets but not start them; pending members cannot search the directory.
 - **Scope enforcement:** a token with only `emcomm:member` calling `list_ops` returns `{:error, {:insufficient_scope, "emcomm:operations"}}`; every tool denies a pending member even holding all scopes; every `:admin` tool denies an approved member; every tool's scope is one the server issues, names are at most 30 characters and unique.
+
+Newer features have their own files beside it, written the same way: `net_checkin_tools_test.exs` (net control, check-out, editing), `net_session_tools_test.exs` (past nets, rename, keyword, operation), `copy_op_tool_test.exs`, `update_op_location_tool_test.exs`, `waypoint_tools_test.exs` and `position_tools_test.exs`.
 
 ## Failure and invariant summary
 

@@ -5,7 +5,7 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the re
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -45,7 +45,7 @@ sources:
     resource: repo://tools/openwiki/package-lock.json
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # CI and Deployment Guards
@@ -185,7 +185,7 @@ To change the version, run `npm install --save-exact openwiki@X.Y.Z` in `tools/o
 1. Checks out `trunk` with full history, so `openwiki code --update` can diff `HEAD` against the last documented commit; a shallow clone would hide it.
 2. Installs only Node through `jdx/mise-action` (mise 2026.12.13, `install_args: node`), then runs `mise run openwiki:install` to install the pinned CLI.
 3. Starts `.github/scripts/anthropic-wif-proxy.mjs` in the background on `127.0.0.1:8787`. OpenWiki accepts only a static API key, so it gets a placeholder, and the proxy replaces that with a short-lived federated bearer token on each request. The step polls for the ready file for up to 30 seconds. The proxy exchanges a token before it writes that file, so a misconfigured federation rule, or a proxy that exits early, fails this step.
-4. Runs `mise run openwiki:update` as the `openwiki` step with `continue-on-error`, using `OPENWIKI_PROVIDER=anthropic`, the placeholder `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL=http://127.0.0.1:8787` and `OPENWIKI_MODEL_ID=claude-sonnet-5-5`.
+4. Runs `mise run openwiki:update` as the `openwiki` step with `continue-on-error`, using `OPENWIKI_PROVIDER=anthropic`, the placeholder `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL=http://127.0.0.1:8787` and `OPENWIKI_MODEL_ID=claude-opus-5-6`.
 5. Removes the transient `openwiki/.run.json` whenever the job was not cancelled.
 6. If generation succeeded, runs `mise run openwiki:export`.
 7. If generation succeeded, stages only `openwiki`, `docs` and `AGENTS.md` (plus `CLAUDE.md` when it exists, never workflow files). If nothing is staged it logs "No OpenWiki changes" and stops. Otherwise it commits `docs: update OpenWiki` as `github-actions[bot]` and runs `git push origin HEAD:trunk` without force, so a `trunk` that advanced during generation makes the run fail instead of being overwritten.

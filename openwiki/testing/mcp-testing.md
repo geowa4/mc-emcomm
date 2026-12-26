@@ -5,7 +5,7 @@ description: How the MCP connector and its OAuth server are tested - the layered
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T18:20:12.610Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -55,7 +55,7 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -70,8 +70,11 @@ Each layer is tested at the lowest level that can see its behaviour, and only th
 | --- | --- | --- | --- |
 | JSON-RPC and header rules | `test/mc_emcomm/mcp/protocol_test.exs` | `ExUnit.Case`, pure functions | `Protocol.decode/1`, `validate_headers/3`, `result/1`, `trace_carrier/1`, `http_status/1` |
 | Schema subset and cursors | `test/mc_emcomm/mcp/schema_test.exs`, `cursor_test.exs` | pure | The in-repo JSON Schema validator and opaque offset cursors |
-| Tools and Registry | `test/mc_emcomm/mcp/tools_test.exs` | `DataCase` | Every tool through `Registry.call/3` with real users |
+| Tools and Registry | `test/mc_emcomm/mcp/tools_test.exs` | `DataCase` | Tools through `Registry.call/3` with real users, and the sweeps over the whole Registry |
 | Leadership position tools | `test/mc_emcomm/mcp/position_tools_test.exs` | `DataCase`, `group: :positions` | Create, edit, assign and vacate, and the refusals that keep `grants_admin` in the browser |
+| Tool catalog | `test/mc_emcomm/mcp/tool_catalog_test.exs` | pure | The scope, role and read, write or destructive effect of every tool |
+| Running a net | `test/mc_emcomm/mcp/net_checkin_tools_test.exs`, `net_session_tools_test.exs` | `DataCase` | Net control, check-out and editing check-ins; past nets, renaming, the APRS keyword and the net's operation |
+| Editing an operation | `test/mc_emcomm/mcp/copy_op_tool_test.exs`, `update_op_location_tool_test.exs`, `waypoint_tools_test.exs` | `DataCase` | Copying, changing a location in place, listing and importing GPX waypoints |
 | Transport over HTTP | `test/mc_emcomm_web/mcp/transport_test.exs` | `ConnCase` | Auth challenges, header validation, envelope, CORS, statelessness, `tools/list`, scope step-up |
 | Token lifecycle | `test/mc_emcomm/oauth/tokens_test.exs`, `authorization_codes_test.exs`, `pkce_test.exs` | `DataCase` or pure | Hashing, audience, rotation, reuse detection, revocation, code redemption |
 | OAuth HTTP endpoints | `test/mc_emcomm_web/controllers/oauth_controller_test.exs` | `ConnCase` | Discovery metadata, registration, token and revoke endpoints |
@@ -114,7 +117,7 @@ The transport suite is async and gives every test a member with a valid access t
 - **Header validation.** Missing or legacy `MCP-Protocol-Version` is 400 with `-32022` and a data block listing `supported`/`supportedVersions` and the `requested` version. A `_meta` version that disagrees with the header is `-32020`; one that is absent is `-32602`. Missing or mismatched `Mcp-Method`, and missing or mismatched `Mcp-Name` on `tools/call`, are `-32020`. Both headers are mirrored on the response.
 - **Envelope.** A notification is 202 with an empty body and needs no metadata headers. Unknown methods (including `initialize`) are 404 `-32601`. Malformed JSON is 400 `-32700` with a `null` id. Batches, JSON-RPC responses and non-JSON content types are 400 `-32600`. An unknown tool name is a protocol error `-32602`, not a tool error.
 - **HTTP methods and origins.** `GET` and `DELETE` are 405 with `Allow: POST, OPTIONS`. An unknown `Origin` is 403 with no CORS header, whereas `http://localhost:6274` and `https://claude.ai` are served with an echoed `Access-Control-Allow-Origin` (and `OPTIONS` preflight is 204).
-- **`tools/list`.** Deterministic order matching `Registry.all/0`, `ttlMs` 300,000, no `nextCursor`, and a bogus cursor is `-32602`. A sweep asserts that every tool has a title, description, object `inputSchema` and `outputSchema`, boolean `readOnlyHint`/`destructiveHint`/`idempotentHint` annotations, `annotations.title == title`, and a name matching `^[a-z][a-z0-9_]*$` of at most 30 characters (Claude's limits).
+- **`tools/list`.** Deterministic order matching `Registry.all/0` across all pages, `ttlMs` 300,000, and a bogus cursor is `-32602`. The list has more than one page, so the local helper `all_tools/3` follows `nextCursor` to the end; a test that reads only the first page misses the last tools. A sweep over every page asserts that every tool has a title, description, object `inputSchema` and `outputSchema`, boolean `readOnlyHint`/`destructiveHint`/`idempotentHint` annotations, `annotations.title == title`, and a name matching `^[a-z][a-z0-9_]*$` of at most 30 characters (Claude's limits).
 - **Statelessness.** Independent connections with nothing shared all succeed, and an `Mcp-Session-Id` request header is ignored and never echoed. A `traceparent` in `_meta` is accepted.
 
 `protocol_test.exs` covers the same rules at the function level, which is the cheapest place to add a new error-code case. It also covers the Base64 sentinel form of `Mcp-Name` (`=?base64?...?=`), which is decoded before comparison and is `-32020` if invalid, that `trace_carrier/1` keeps only W3C string keys (`traceparent`, `tracestate`, `baggage`), and that `http_status/1` maps `-32601` to 404, `-32603` to 500 and everything else to 400.
@@ -179,7 +182,7 @@ The denial tests encode these rules:
   - *Operations and members:* admin-only operation CRUD with date-window validation, RSVP (refused once the operation has ended) and caller-only attendance, member invitation and status transitions with audit entries, the removed `list_members` tool answering `{:error, :unknown_tool}` (replaced by `search_members`), and privacy projections (sighting results never include `remote_ip` or `user_agent`, the exact key set is asserted, and `email` and `call_sign` turn null for members and admins alike once the submitter is no longer approved).
 - **Pagination.** List tools return pages of 50 with opaque `next_cursor` values (55 assets gives 50 then 5); a garbage cursor such as `"junk"` is an error mentioning "cursor". `search_members` pages by directory page number, so its cursor must be an offset that is a multiple of 50: a cursor encoded for offset 7 is rejected like garbage, while a well-formed cursor past the end (offset 100) returns an empty page with a `nil` `next_cursor`. `cursor_test.exs` covers the codec itself.
 
-When adding a tool, the sweeps pick it up automatically; add a focused describe block only for its behaviour, its argument errors and its role boundary.
+When adding a tool, the sweeps pick it up automatically; add a focused describe block, or a test file for its feature, only for its behaviour, its argument errors and its role boundary, and a row in `tool_catalog_test.exs`.
 
 ## Rate limiter
 
@@ -194,7 +197,7 @@ When adding a tool, the sweeps pick it up automatically; add a focused describe 
 
 ## Trying the connector by hand
 
-ExUnit holds the behaviour that must stay true. To see a real answer from a running development server, use the `test-mcp-connector` skill (`.claude/skills/test-mcp-connector/SKILL.md`). Its `scripts/mcp.sh` mints a token for a seeded account through the server, keeps it in a private file without printing it, and offers `login`, `tools`, `call`, `inspect` and `logout`. The skill also has a net smoke test, a table of what each HTTP and JSON-RPC error means, and the browser sign-in with the MCP Inspector. End every net it starts and log out afterwards.
+ExUnit holds the behaviour that must stay true. To see a real answer from a running development server, use the `test-mcp-connector` skill (`.claude/skills/test-mcp-connector/SKILL.md`). Its `scripts/mcp.sh` mints a token for a seeded account through the server, keeps it in a private file without printing it, and offers `login`, `tools` (which follows `nextCursor` over every page), `call`, `inspect` and `logout`. The skill also has a net smoke test, a table of what each HTTP and JSON-RPC error means, and the browser sign-in with the MCP Inspector. End every net it starts and log out afterwards.
 
 ## Writing new tests: practical rules
 

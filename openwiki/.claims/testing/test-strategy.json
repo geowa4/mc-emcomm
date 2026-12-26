@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:118fd361bee0e851b0defddcb1789234a9cda2692b7a40cf614a2397232212d5",
+  "pageVersion": "sha256:72c69b5c61e6abb480be434d6d4980ef1aa334ae2ac05851dbf6fd73b413b75d",
   "claims": [
     {
       "id": "claim_5de1c7626f0548e4b37a0c161dca7fcc",
@@ -299,16 +299,16 @@
       "statement": "GPX import is tested without a bucket by creating an operation and operation_attachment_fixture (a row only; no object is stored) and stubbing StorageMock.get_object: GPX XML gives success, {:error, {:http_status, 404}} gives {:error, :unavailable}, and non-GPX content gives {:error, :invalid_gpx}, with existing routes left untouched on both errors. This pattern is shared by operations, admin operation LiveView, member/public operation page and MCP tools tests.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/storage/client.ex#L1-L15",
-          "version": "repo-lines-v1:sha256:d31c3c03fc7eeaeb17e384a71ef82ea1410984ec5d313cf5755d169214a5f9fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMmRiNDNjYmY4YzJlZmI3ZjM4ZWMwNjZlNDYxNzdhODIzNjY0MzIwMTFkODE0NTA2NjkyZTUxMDk1NmQzOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
           "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L50-L65",
           "version": "repo-lines-v1:sha256:ba88b3c626780f90747860405ab66b320e5991e1b88c6fb523de225b5efe8b80:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhMWFiNjdlMDQ0NzJjYjhjMTMxYThmZThjYjkzYTQ2OGQzNGYzNjg0ODFkYjYzYjc5ZDliMDZhODE4NDNiMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjNGM3NWNmNTYyODMzYmZlMTlmN2QwZWI0YzUxNjk1OTI4NTRiMDk0YjhlMmEwNWMzOGJhNjVmZGUzNDEwYzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0NzM1OTIzNmU1ZjAyMzczYjQ1MWVjOTcwYjVhNmVjMzFlM2M1Yzk5YzBlNTBjMjY2ZmQ2ODQ3ODY1NDJlMjYifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/operations_test.exs#L228-L344",
-          "version": "repo-lines-v1:sha256:be0616846f465fa6cca1b17b6cc14ef60c7ca262410bd7593608025b2b7c3a01:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZWE5N2EyZGRmMWFmYWY2MmMzOTg0ZDM4MTJjNjhlNmQ1ZDRlZjhkODc5M2M4NTZlOTBkMjBhYjIwM2YxZWIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNGQzODk3YTBmOWQ2OWM5ZGI4MWJjOTc3NDE1ZTQwYjcyMmE1ZDQ0ZGRlNWJkOGY3MjY0NTFiYWVkMjQ4YTQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZWIwOTNlYWQxMWRhZmU2MzNiMzQzNmYyNDI0Mzc3NGE1M2Y1M2UzZjE1YmUzOTUwZWI4N2M4NzEzMzZmOWIzIn0"
+          "resource": "repo://test/mc_emcomm/mcp/waypoint_tools_test.exs#L48-L52",
+          "version": "repo-lines-v1:sha256:6f8a7f8b95e98fd2ca5ccfe4c21f589be0ebf6ee52facef06871542709cbfd20:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDJiZTlmYzhlMzAyOTY4MmQ0MDY4NDMxZTk5YTQ0NTdmMTEwZTU0ZDYzNjNkNGQ3N2ZhN2M0YjRkNjQ2OWI4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmFiNjI2OWU1MGYwYzg3NjEzOWQ5NTU4OTcxNDIwZmM5MzFhMDkzNjdhMzlhMzViMWViYzI2ZTM4M2Y1ZjdlMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjIwNzY4NzJlOWI0N2UwY2ZjOWQ3YTg1NTM2N2M0N2MwNTJlNzEyZjgwZTI0YjM3OTNjNjhiODU2OWFhZDEyZiJ9"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/operations_test.exs#L228-L390",
+          "version": "repo-lines-v1:sha256:5f8f7d958e59abd06b5f879d9a14233804e1845cfcc27f2dcf2ca1af16c994f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwZWE5N2EyZGRmMWFmYWY2MmMzOTg0ZDM4MTJjNjhlNmQ1ZDRlZjhkODc5M2M4NTZlOTBkMjBhYjIwM2YxZWIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIyY2U3Y2RmMDJhYTU3ZGNjY2Q0OWMxODhmNjIzYjA1NzlhYWE2YjlmM2VlMjE5NzE1YTg5MWMzY2MzOGFlODMzIn0"
         },
         {
           "resource": "repo://test/mc_emcomm_web/live/admin_live/operation_index_test.exs#L238-L388",
@@ -404,7 +404,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-25T15:35:07.851Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

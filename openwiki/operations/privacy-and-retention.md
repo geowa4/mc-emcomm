@@ -4,8 +4,8 @@ title: Privacy and Retention
 description: How member PII and sighting telemetry (recorded against the authenticated user_id, with raw unparsed user agent) are partitioned between public, member and admin audiences, how the hourly RetentionScrubber nulls raw sighting telemetry after 90 days, why member records are deactivated rather than deleted, how the member directory restricts columns, and which logging redaction rules apply.
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -53,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm/schema_contract_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Privacy and Retention
@@ -102,14 +102,17 @@ flowchart TD
     D --> E["Sightings.scrub_before(cutoff)"]
     E --> F["rows with visited_at before cutoff and scrubbed_at null"]
     F --> G["Sighting.scrub_changeset: null raw columns, set scrubbed_at"]
+    B --> I["AuthorizationCodes.purge_expired and Tokens.purge_expired"]
     B --> H["reschedule after interval"]
 ```
 
-Caption: one hourly scrub cycle of `McEmcomm.RetentionScrubber`.
+Caption: one hourly cycle of `McEmcomm.RetentionScrubber`. Its three tasks run in turn, each on its own.
 
 **Mechanism.** `McEmcomm.RetentionScrubber` is a supervised GenServer that arms `Process.send_after(self(), :scrub, interval)` in `init/1` and re-arms it after every run. The default interval is one hour (`@interval_ms`), overridable through the `:interval_ms` start option. It is deliberately not Oban or any job framework (SPEC non-goal); periodic work in this app is a GenServer on a timer.
 
-**Policy.** Each run reads `:sighting_raw_retention_days` via `Application.fetch_env!`, fed by `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` in `config/runtime.exs` (default `90`), computes a UTC cutoff, logs `Scrubbing sighting telemetry visited before <ISO8601 cutoff>`, and calls `Sightings.scrub_before/1`.
+Each run executes three tasks in order: the sighting scrub, `OAuth.AuthorizationCodes.purge_expired/0` and `OAuth.Tokens.purge_expired/0`. The purges delete connector codes and tokens that expired more than a day ago. A task that raises, exits or throws is caught and logged as `Retention task <name> failed`, and neither the other tasks nor the next run are affected. The `:tasks` start option replaces the list in tests.
+
+**Policy.** The sighting task reads `:sighting_raw_retention_days` via `Application.fetch_env!`, fed by `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS` in `config/runtime.exs` (default `90`), computes a UTC cutoff, logs `Scrubbing sighting telemetry visited before <ISO8601 cutoff>`, and calls `Sightings.scrub_before/1`.
 
 **What gets scrubbed.** `scrub_before/1` loads sightings with `visited_at < cutoff` and `scrubbed_at` null, and applies `Sighting.scrub_changeset/1` to each row individually. The changeset nulls `remote_ip`, `user_agent`, `sec_ch_ua`, `sec_ch_ua_platform`, `sec_ch_ua_mobile`, `accept_language`, `referer`, `point`, `accuracy`, `altitude`, `heading`, `speed`, and stamps `scrubbed_at`. It intentionally keeps:
 
@@ -124,9 +127,9 @@ Because the filter requires `scrubbed_at` to be null, the scrub is idempotent: s
 - `McEmcomm.Application` starts the scrubber only when `:start_retention_scrubber` is not false. Test config disables it so a timer-driven scrub from an unowned process cannot race the SQL sandbox; tests call `Sightings.scrub_before/1` directly or start their own instance and `Ecto.Adapters.SQL.Sandbox.allow/3` it.
 - Lowering the retention-days value applies retroactively on the next hourly tick; raising it cannot restore already-scrubbed data.
 - The timer lives inside the app process, so the release must run continuously; on stage systemd keeps `app.service` up.
-- Other housekeeping (expired OAuth authorization codes and tokens) is **not** done by the scrubber; see the OAuth page's note that purge functions exist but are unscheduled.
+- Expired OAuth authorization codes and tokens are deleted by the same timer; see [OAuth Authorization Server](../integrations/oauth-authorization-server.md#operations-notes).
 
-**Tests.** `test/mc_emcomm/sightings_test.exs` ("scrub_before/1 — retention") checks that an old sighting loses `remote_ip`, `user_agent` and `point`, gets `scrubbed_at`, keeps its `note`, and that a recent sighting is untouched. `test/mc_emcomm/retention_scrubber_test.exs` is only a liveness test: it starts the server under the test supervisor with a 24-hour interval, sends `:scrub`, and asks the process for its state, which it can only answer after handling the message.
+**Tests.** `test/mc_emcomm/sightings_test.exs` ("scrub_before/1 — retention") checks that an old sighting loses `remote_ip`, `user_agent` and `point`, gets `scrubbed_at`, keeps its `note`, and that a recent sighting is untouched. `test/mc_emcomm/retention_scrubber_test.exs` starts its own scrubber and checks that a run deletes expired codes and tokens and keeps the rest, that a task which raises, exits or throws stops neither the others nor the next run, and that the default list holds all three tasks.
 
 ## Members are deactivated, never deleted
 

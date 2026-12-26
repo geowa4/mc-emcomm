@@ -1,11 +1,11 @@
 ---
 type: concept
 title: GPX routes on operations
-description: How a .gpx operation attachment is parsed on save into simplified operation_routes lines and waypoint suggestions, copied with operations, shown to members only on the operation map, and exposed through the list_op_routes MCP tool.
+description: How a .gpx operation attachment is parsed on save into simplified operation_routes lines and waypoint suggestions, copied with operations, shown to members only on the operation map, and exposed through the list_op_routes, list_op_waypoints and import_op_waypoints MCP tools.
 tags: [gpx, operations, routes, maps, postgis, mcp]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-3087b38fd88ba535db49bcc0
     resource: repo://assets/js/hooks/leaflet_map.js
@@ -21,10 +21,14 @@ sources:
     resource: repo://lib/mc_emcomm/gpx.ex
   - id: openwiki-source-0a1fdf8b9cf5380a82a5b222
     resource: repo://lib/mc_emcomm/gpx/handler.ex
+  - id: openwiki-source-7dba0f70d4da7271b53b921c
+    resource: repo://lib/mc_emcomm/mcp/tools/import_op_waypoints.ex
   - id: openwiki-source-f1de90c8c172f14e39eacd45
     resource: repo://lib/mc_emcomm/mcp/tools/list_op_routes.ex
   - id: openwiki-source-26b458bc869f82c919ba30be
     resource: repo://lib/mc_emcomm/mcp/tools/present.ex
+  - id: openwiki-source-dc4ae283b51cb859acc6d116
+    resource: repo://lib/mc_emcomm/mcp/tools/waypoints.ex
   - id: openwiki-source-44a1ee6ac714bb94da35c5b8
     resource: repo://lib/mc_emcomm/operations.ex
   - id: openwiki-source-bb6dd2d307c235cf89d665bc
@@ -39,7 +43,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-9f05fb0514367a4b7893f24a
     resource: repo://test/mc_emcomm/operations_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # GPX routes on operations
@@ -49,11 +53,12 @@ An administrator can attach a GPX file to an [operation](./operations-and-rsvps.
 | Piece | Responsibility |
 | --- | --- |
 | `McEmcomm.Gpx` and `McEmcomm.Gpx.Handler` | Pure parsing of XML into routes and waypoints; no database or storage access. |
-| `McEmcomm.Operations` (`import_gpx/1`, `import_waypoints/3`, `copy_operation/3`, `delete_operation_attachment/1`) | Reads the stored object, persists and simplifies routes, names waypoints, copies routes. |
+| `McEmcomm.Operations` (`import_gpx/1`, `read_waypoints/1`, `import_waypoints/3`, `copy_operation/3`, `delete_operation_attachment/1`) | Reads the stored object, persists and simplifies routes, names waypoints, copies routes. |
 | `McEmcomm.Operations.OperationRoute` | Ecto schema for one drawn line. |
 | `McEmcommWeb.AdminLive.OperationIndex` | Admin upload UI that triggers the read and the waypoint picker. |
 | `McEmcommWeb.MapHelpers`, `OperationLive.Show`, `leaflet_map.js` | Member-facing map and text list. |
-| `McEmcomm.MCP.Tools.ListOpRoutes` | Read-only MCP listing. |
+| `McEmcomm.MCP.Tools.ListOpRoutes` | Read-only MCP listing of routes. |
+| `McEmcomm.MCP.Tools.ListOpWaypoints`, `ImportOpWaypoints`, and their shared `Waypoints` | Admin-only MCP listing and import of waypoints. |
 
 ## Lifecycle
 
@@ -108,9 +113,11 @@ On success `replace_routes/2` runs one transaction that:
 
 ## Waypoint suggestions
 
-Waypoints are **returned, not saved**. `name_waypoints/1` gives each a usable name: unnamed ones become `Waypoint N`, and repeated names become `Rest Stop`, `Rest Stop (2)` because location names are unique per operation. After a successful read, the admin page shows a picker (all selected, default geofence radius 500 m, names already used by a location shown disabled). `Operations.import_waypoints/3` then appends the chosen ones as locations after the existing ones, uses the waypoint description as notes, and skips names already in use via `on_conflict: :nothing`, so importing the same file twice adds nothing; the result reports how many were added and how many skipped. Waypoint names are cut to 240 characters before de-duplication. Each location is built through `OperationLocation.changeset/2`, which requires `operation_id`, `name`, and `point`, defaults the geofence radius to 500 m, requires a radius greater than zero, and enforces name uniqueness per operation (error "is already used on this operation"). A changeset error other than that name conflict (for example a zero radius) rolls back the whole import transaction instead of adding some waypoints. Submitted checkbox values are treated as list positions and anything else is ignored. See [Geofencing and sightings](./geofencing-and-sightings.md) for what locations are used for.
+Waypoints are **returned, not saved**. `name_waypoints/1` gives each a usable name: unnamed ones become `Waypoint N`, and repeated names become `Rest Stop`, `Rest Stop (2)` because location names are unique per operation. The file may itself use a name like `Rest Stop (2)`, so a repeat takes the next number that is still free and no two names come back alike. That is what lets the connector choose waypoints by name. After a successful read, the admin page shows a picker (all selected, default geofence radius 500 m, names already used by a location shown disabled). `Operations.import_waypoints/3` then appends the chosen ones as locations after the existing ones, uses the waypoint description as notes, and skips names already in use via `on_conflict: :nothing`, so importing the same file twice adds nothing; the result reports how many were added and how many skipped. Waypoint names are cut to 240 characters before de-duplication. Each location is built through `OperationLocation.changeset/2`, which requires `operation_id`, `name`, and `point`, defaults the geofence radius to 500 m, requires a radius greater than zero, and enforces name uniqueness per operation (error "is already used on this operation"). A changeset error other than that name conflict (for example a zero radius) rolls back the whole import transaction instead of adding some waypoints. Submitted checkbox values are treated as list positions and anything else is ignored. See [Geofencing and sightings](./geofencing-and-sightings.md) for what locations are used for.
 
 Failures are surfaced as flashes: the file stays attached but a message says it could not be read as GPX, or could not be fetched from storage (retry with "Read GPX again").
+
+`Operations.read_waypoints/1` reads the file and returns the same waypoints with the same names, but leaves the attachment's routes alone. It returns the same two errors as `import_gpx/1`.
 
 ## Display: members only
 
@@ -123,9 +130,17 @@ Failures are surfaced as flashes: the file stays attached but a message says it 
 
 `list_op_routes` (title "List operation routes") takes `operation_id` and an optional `cursor`, is read-only, requires the operations OAuth scope and the `:member` role, and returns a page of routes. Each item has `id`, `name`, `length_m`, `position`, and the source `attachment` (`id`, `filename`, `content_type`, `description`); **the line geometry is not sent**. The tool description directs callers to `get_op_attachment_url` to download the file. An invalid or unknown operation id yields a tool error, and an account without an approved membership is refused. See [MCP connector](../integrations/mcp-connector.md).
 
+## MCP: waypoints
+
+Both waypoint tools need the operations scope and the `:admin` role, like the admin page. They find the attachment within the operation, refuse one that is not a GPX file, and read the stored file again with `read_waypoints/1`, so neither redraws routes.
+
+- `list_op_waypoints` returns a page of waypoints, each with `name`, `location`, `description`, and `already_added` (whether the operation already has a location of that name).
+- `import_op_waypoints` adds the waypoints given in `names` (1 to 100 per call) with one `geofence_radius_m` (default 500). There is no argument that means all of them. A name the file does not have refuses the whole call; a name the operation already uses is skipped. It returns the `added` and `skipped` counts and all of the operation's locations.
+
 ## Tests
 
 - `test/mc_emcomm/gpx_test.exs`: parsing rules above, prefixes/BOM, empty files, rejection of other XML, DTD entity safety.
-- `test/mc_emcomm/operations_test.exs`: `import_gpx/1` (naming, simplification, replace-on-reimport, unreadable/non-GPX leaves routes, cascade on attachment delete) and `copy_operation/3` copying routes.
+- `test/mc_emcomm/operations_test.exs`: `import_gpx/1` (naming, simplification, replace-on-reimport, unreadable/non-GPX leaves routes, cascade on attachment delete, repeated waypoint names), `read_waypoints/1` leaving the routes alone, and `copy_operation/3` copying routes.
 - `test/mc_emcomm_web/live/operation_live/show_test.exs` and `public_show_test.exs`: member display and public absence.
 - `test/mc_emcomm/mcp/tools_test.exs`: `list_op_routes` shape and authorization.
+- `test/mc_emcomm/mcp/waypoint_tools_test.exs`: listing, paging, choosing by name, and refusals of the waypoint tools.

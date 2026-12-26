@@ -5,7 +5,7 @@ description: The hand-rolled OAuth 2.1 authorization server built into the app f
 tags: [oauth, mcp, authorization-server, pkce, security, tokens, liveview]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -39,13 +39,17 @@ sources:
     resource: repo://lib/mc_emcomm/release.ex
   - id: openwiki-source-954495f7a92f7ea3e08d6185
     resource: repo://lib/mc_emcomm/retention_scrubber.ex
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
   - id: openwiki-source-b2f38f22ca81bbf4165446ae
     resource: repo://test/mc_emcomm/oauth/tokens_test.exs
   - id: openwiki-source-5138e7e978c50138b44e7375
     resource: repo://test/mc_emcomm/release_test.exs
+  - id: openwiki-source-e4ed56ee732f6bf5a283213c
+    resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # OAuth 2.1 Authorization Server
@@ -193,7 +197,7 @@ Caption: refresh token states. Reuse of a rotated token or loss of all permitted
 
 ## Operations notes
 
-- **Purge is not scheduled.** `AuthorizationCodes.purge_expired/0` and `Tokens.purge_expired/0` delete rows that expired more than a day ago and return the count. Nothing calls them: no job, supervisor child, or the `RetentionScrubber` (the code comment says "housekeeping for the scrubber", but the scrubber does not reference them). Expired and used rows accumulate until an operator calls the functions manually or wires them up. Correctness does not depend on purging, because verification and redemption check expiry and revocation themselves.
+- **Expired rows are purged hourly.** `McEmcomm.RetentionScrubber` calls `AuthorizationCodes.purge_expired/0` and `Tokens.purge_expired/0`, which delete rows that expired more than a day ago, whether or not they were used or revoked. Correctness does not depend on purging, because verification and redemption check expiry and revocation themselves. One effect follows from it: a rotated refresh token presented after its row is gone is refused like any unknown token and no longer revokes its family. See [Privacy and Retention](../operations/privacy-and-retention.md).
 - **Hashed storage:** client secrets, codes, and tokens are stored as SHA-256 digests (`OAuth.hash/1`), and the raw secret is shown once. Secrets are 256-bit random values, so unsalted fast hashing is the chosen design.
 - **Rate limiting:** the OAuth endpoints are limited per IP. `/mcp` is additionally limited per token.
 - **Clients and tokens are not tied to browser sessions.** Revoking access means revoking the token family or changing the user's role (which takes effect at the next refresh and on each tool call).

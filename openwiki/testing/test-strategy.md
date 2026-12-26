@@ -4,8 +4,8 @@ title: Test Strategy and Support
 description: How the mc_emcomm test suite is organized and run, including the Ecto SQL sandbox, Mox storage mock, Swoosh test adapter, disabled config-gated processes, LiveView and PhoenixTest conventions, and the precommit and prepush quality gates.
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -67,6 +67,8 @@ sources:
     resource: repo://test/mc_emcomm/health/probe_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
+  - id: openwiki-source-66ed5ea8ad25787a54f8caee
+    resource: repo://test/mc_emcomm/mcp/waypoint_tools_test.exs
   - id: openwiki-source-b6f2f11f5252116c64c35b85
     resource: repo://test/mc_emcomm/members_test.exs
   - id: openwiki-source-9f05fb0514367a4b7893f24a
@@ -95,7 +97,7 @@ sources:
     resource: repo://test/support/race_case.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 
@@ -125,7 +127,7 @@ Useful commands (from `CONTRIBUTING.md`): `mix test path/to/test.exs:42` for one
 - **Endpoint.** `server: false`; `PhoenixTest` is pointed at `McEmcommWeb.Endpoint` and drives it directly.
 - **Mailer.** `Swoosh.Adapters.Test`, with the Swoosh API client disabled.
 - **Storage.** `:storage_client` is `McEmcomm.StorageMock` and `s3_bucket` is `"mc-emcomm-test"`, so no code reaches a real bucket.
-- **Background processes switched off.** `:start_retention_scrubber`, `:start_health_probe` and `:start_aprs_client` are all `false`. The comments in the config give the reasons. The health probe's boot-time query races the sandbox mode flip. The APRS-IS client would open a real socket and query outside the sandbox. The retention scrubber is exercised directly through `McEmcomm.Sightings.scrub_before/1`. Tests for the probe and APRS client start their own supervised instance.
+- **Background processes switched off.** `:start_retention_scrubber`, `:start_health_probe` and `:start_aprs_client` are all `false`. The comments in the config give the reasons. The health probe's boot-time query races the sandbox mode flip. The APRS-IS client would open a real socket and query outside the sandbox. The sighting scrub is exercised directly through `McEmcomm.Sightings.scrub_before/1`. Tests for the scrubber, the probe and the APRS client start their own supervised instance; the scrubber's `:tasks` option lets a test pass tasks that fail.
 - **Metrics port** is `0`, so the OS picks a free port.
 - **MCP** (always on, as in every environment) gets a very large `rate_limit` (100,000) so the suite never trips the limiter. `McEmcommWeb.Plugs.MCPRateLimitTest` lowers it itself.
 - **Resend webhook secret** is fixed, so `McEmcomm.ResendHelpers.sign_webhook/3` can produce valid Svix-style signatures.
@@ -173,7 +175,7 @@ Tests that touch storage use `import Mox`, `setup :verify_on_exit!`, and `expect
 
 The last two assert on input selectors such as `input[name='members_only'][checked]` and `input[name='title'][value='Flyer']` with `has_element?/2`, in line with the [assertion style](#assertion-style-element-ids-and-semantic-selectors) below. See [Catalogs and Content](../concepts/catalogs-and-content.md) for the behaviour under test.
 
-The `get_object` callback is what lets GPX import be tested without a bucket. Because `Operations.import_gpx/1` is the only production reader, tests express each outcome through the stubbed return: GPX XML for success, `{:error, {:http_status, 404}}` for an unreadable object (`{:error, :unavailable}`), and non-GPX content such as `"<html>not gpx</html>"` for `{:error, :invalid_gpx}`. `McEmcomm.Storage.S3` (the real ReqS3 client) is never exercised and is excluded from coverage. Mox is not used anywhere else. Other external boundaries are replaced differently, as described next.
+The `get_object` callback is what lets GPX import be tested without a bucket. Only `Operations.import_gpx/1` and `Operations.read_waypoints/1` read objects, through one private function, so tests express each outcome through the stubbed return: GPX XML for success, `{:error, {:http_status, 404}}` for an unreadable object (`{:error, :unavailable}`), and non-GPX content such as `"<html>not gpx</html>"` for `{:error, :invalid_gpx}`. `McEmcomm.Storage.S3` (the real ReqS3 client) is never exercised and is excluded from coverage. Mox is not used anywhere else. Other external boundaries are replaced differently, as described next.
 
 ## GPX fixtures
 
@@ -184,7 +186,7 @@ Real GPX documents live in `test/support/fixtures/gpx/` and are read from disk w
 | `charity_ride.gpx` | A GPX 1.1 file with a Garmin extension namespace: one `rte` ("25 Mile Loop"), a two-segment `trk` ("50 Mile Loop") and an unnamed track, plus four waypoints | The adversarial file. It contains a blank-named waypoint, an out-of-range latitude (`91.0`), a non-numeric `lat`, an empty `trkseg`, `ele`/`time` data and extensions that must be ignored. Tests assert three routes in order (the unnamed one named `course 3` after the attachment file), a segment gap that is not counted in `length_m`, and waypoints `Start / Finish`, `Rest Stop 1`, `Waypoint 3`. |
 | `rochester_road_cycling.gpx` | One long recorded `trk` with a single segment of about 190 points and no waypoints | Simplification (fewer stored points, identical first and last point, `length_m > 30_000`), replace-on-reimport, route copying, cascade delete, and the "no routes" assertions. |
 
-Where they are consumed: `operations_test.exs` (`import_gpx/1`, `copy_operation/3`), `mcp/tools_test.exs` (`list_op_routes` and attachment downloads), `admin_live/operation_index_test.exs` (upload, "Read GPX again", waypoint picker), and `operation_live/show_test.exs` and `public_show_test.exs` (members-only display). All follow one pattern: create an operation and an attachment fixture, `expect(StorageMock, :get_object, ...)` returning `{:ok, McEmcommFixtures.gpx_fixture(name)}`, then call `Operations.import_gpx/1`. Small malformed or hostile inputs (DTD entities, prefixed elements, a byte-order mark, truncated XML) are written inline in `gpx_test.exs` rather than added as files.
+Where they are consumed: `operations_test.exs` (`import_gpx/1`, `read_waypoints/1`, `copy_operation/3`), `mcp/tools_test.exs` (`list_op_routes` and attachment downloads), `mcp/waypoint_tools_test.exs` (`list_op_waypoints`, `import_op_waypoints`), `admin_live/operation_index_test.exs` (upload, "Read GPX again", waypoint picker), and `operation_live/show_test.exs` and `public_show_test.exs` (members-only display). All follow one pattern: create an operation and an attachment fixture, `expect(StorageMock, :get_object, ...)` returning `{:ok, McEmcommFixtures.gpx_fixture(name)}` or inline GPX, then call `Operations.import_gpx/1` or the page or tool under test. Small malformed or hostile inputs (DTD entities, prefixed elements, a byte-order mark, truncated XML) are written inline in `gpx_test.exs` rather than added as files.
 
 To add a new GPX case, prefer an inline string for a one-off edge, and add a file only for realistic, larger data. Keep the `creator="mc-emcomm test fixture"` marker so it is clear the data is synthetic.
 
@@ -282,7 +284,7 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Net logger and APRS | `net_test.exs`, `net_aprs_test.exs`, `aprs/*`, `live/net_live/*`, `active_net_test.exs` |
 | Locations, content, catalogs (capabilities, courses, certifications) | `locations_test.exs`, `live/admin_live/*_index_test.exs`, `live/public_live/*` |
 | GPX routes | `gpx_test.exs` (pure parser), `operations_test.exs` (`import_gpx/1`, copy), `live/admin_live/operation_index_test.exs`, `live/operation_live/show_test.exs`, `public_show_test.exs`; fixtures in `test/support/fixtures/gpx` |
-| MCP and OAuth | `test/mc_emcomm/mcp/*` (`tools_test.exs` drives tools through `Registry.call/3`), `oauth/*`, `test/mc_emcomm_web/mcp/*`, `controllers/oauth_controller_test.exs`, `live/oauth_live/consent_test.exs`, `plugs/mcp_rate_limit_test.exs` (see [MCP Testing](mcp-testing.md)) |
+| MCP and OAuth | `test/mc_emcomm/mcp/*` (`tools_test.exs` and the per-feature files drive tools through `Registry.call/3`), `oauth/*`, `test/mc_emcomm_web/mcp/*`, `controllers/oauth_controller_test.exs`, `live/oauth_live/consent_test.exs`, `plugs/mcp_rate_limit_test.exs` (see [MCP Testing](mcp-testing.md)) |
 | Inbound webhooks | `inbound_test.exs`, `controllers/webhook_controller_test.exs`, `plugs/cache_raw_body_test.exs` |
 | Health, metrics, telemetry, release | `health/*`, `controllers/health_controller_test.exs`, `metrics_endpoint_test.exs`, `telemetry_test.exs`, `prom_ex_mcp_plugin_test.exs`, `release_test.exs` |
 | Security headers, SEO, caching | `plugs/content_security_policy_test.exs`, `cache_control_test.exs`, `seo_controller_test.exs`, `seo_metadata_test.exs`, `plugs/trace_context_test.exs` |

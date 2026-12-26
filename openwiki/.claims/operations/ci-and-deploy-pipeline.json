@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cf1d92ef22c1dba9c858c10104eabb2bbba2afc127006f7ab6bf38827bd35a6c",
+  "pageVersion": "sha256:39deafde2da492284ad637f224411d715dd68ca8ddca53b7b05e9c14c13737bd",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
@@ -126,11 +126,11 @@
     },
     {
       "id": "claim_73facc88250640f79f828303965e8e37",
-      "statement": "The `update` job (needs `check`, run only when its `changed` output is 'true') checks out trunk with fetch-depth: 0 so `openwiki code --update` can diff HEAD against its last-documented commit, installs only Node through mise (mise-action, mise 2026.12.13) and runs `mise run openwiki:install` for the pinned CLI, starts a local federation proxy that swaps a placeholder API key for a federated bearer token (failing the job if no ready file appears within 30 one-second polls or the proxy exits), then runs `mise run openwiki:update` with continue-on-error against that proxy, using OPENWIKI_PROVIDER=anthropic and model claude-sonnet-5-5.",
+      "statement": "The `update` job (needs `check`, run only when its `changed` output is 'true') checks out trunk with fetch-depth: 0 so `openwiki code --update` can diff HEAD against its last-documented commit, installs only Node through mise (mise-action, mise 2026.12.13) and runs `mise run openwiki:install` for the pinned CLI, starts a local federation proxy that swaps a placeholder API key for a federated bearer token (failing the job if no ready file appears within 30 one-second polls or the proxy exits), then runs `mise run openwiki:update` with continue-on-error against that proxy, using OPENWIKI_PROVIDER=anthropic and model claude-opus-5-6.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L55-L115",
-          "version": "repo-lines-v1:sha256:f0f3fa4681fc730257502b0cae2600370b1419bbe1251c62bc3e5acf4c65d266:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzMzczMzRhZWMwZGNiMjRlNDBlM2MyMGRjMDlkNTlhZjY3NDNkMDI3ZGJmZjUwYzFhY2EwODk3NDcxMTc2NzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NGMzZTA1NmUyZjkxZDM5MTQzYzAxYTFiMjUyZjBjNTA1ZDU5ZTA5ZjRmMGExNWIwNTNkM2Y5NWVkYjJlZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0MmZhMGE2ZDczOGU4YTViNjlmYWIzZmNhODQ1MjFmY2RjM2E4ZDVjYTQxNGUyYjhhMzUzOTkxNDM1ZTFhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZTc5NGRkZjMyYTNlMmRhYWFkODgyNjMxM2MyNGY0ZTRjZGE2ZjYxYWJmNDE3ZTQ4OWJlMzlkNWI5OGE1NTkifQ"
+          "resource": "repo://.github/workflows/openwiki-update.yml#L52-L115",
+          "version": "repo-lines-v1:sha256:6afa46d6844e5a7752a6e2d345008d1287d457723e4766d34247e3bd59792d4e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5Y2VhZjlkNWFmMDA3MDUwOTYyN2MwZDlhMWY2NzRiYzQwMGYxN2ZiZmNkMDIyNTk4MzIyYTI4YWFiODZkNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjMmU0NjYzOWJhMThiZWE3YmY4OTU2MWExM2E4NGJkNjUzOGQ3OWU5NjMzOWQ3MmFkZjFkMmNkZjEyYzk4YzciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFmMDkwZWI3OWMwNjdkNTk1NGFkNGJjMTRkNTY1MmRhYTk0YzZhYTFmN2U2YTdiNzAxNmFhMWM3ODNkMjhhYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0ZTc5NGRkZjMyYTNlMmRhYWFkODgyNjMxM2MyNGY0ZTRjZGE2ZjYxYWJmNDE3ZTQ4OWJlMzlkNWI5OGE1NTkifQ"
         }
       ]
     },
@@ -351,6 +351,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T18:08:48.884Z"
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

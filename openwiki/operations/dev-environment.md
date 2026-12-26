@@ -5,7 +5,7 @@ description: How to stand up the mc_emcomm development environment locally (mise
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock, openwiki]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-185164adffab5f1ba5c1f5d8
     resource: repo://.claude/skills/run-dev-app/scripts/second-server.sh

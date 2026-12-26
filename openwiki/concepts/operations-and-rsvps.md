@@ -4,8 +4,8 @@ title: Operations and RSVPs
 description: How operations (events with a time window, visibility, geofenced locations, attachments, GPX routes and planned tactical call signs) are modelled, copied, shown to the public, members and admins, and how RSVPs (intent) differ from attendance (who showed up). Also covers the nearest-stations view, account-merge behavior and the default-location catalog.
 tags: [operations, rsvp, attendance, geofence, visibility, routes, tactical-call-signs, nearest-stations, default-locations, liveview]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex
@@ -29,10 +29,14 @@ sources:
     resource: repo://lib/mc_emcomm/locations.ex
   - id: openwiki-source-763bc2b19d6a660f785fcd46
     resource: repo://lib/mc_emcomm/locations/default_location.ex
+  - id: openwiki-source-7b7f399cd7389c6609d18a07
+    resource: repo://lib/mc_emcomm/mcp/tools/copy_op.ex
   - id: openwiki-source-7de049e05f636e87d84279f6
     resource: repo://lib/mc_emcomm/mcp/tools/mark_op_attendance.ex
   - id: openwiki-source-98602504c5faab17a07e96e3
     resource: repo://lib/mc_emcomm/mcp/tools/rsvp_op.ex
+  - id: openwiki-source-c7705608fa0209e439d44eab
+    resource: repo://lib/mc_emcomm/mcp/tools/update_op_location.ex
   - id: openwiki-source-68120bc981fe8db39036d319
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
@@ -59,7 +63,9 @@ sources:
     resource: repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs
   - id: openwiki-source-d2f098ea0773d0e503617803
     resource: repo://test/mc_emcomm/audit_fixes_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+  - id: openwiki-source-3886ecf80aacdfd396b6706f
+    resource: repo://test/mc_emcomm/mcp/update_op_location_tool_test.exs
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Operations and RSVPs
@@ -87,10 +93,10 @@ erDiagram
 Caption: the operation aggregate and its member-linked children. RSVP, attendance and planned tactical call sign each hold at most one row per operation and member.
 
 - **Operation** (`operations`): title, optional description, a UTC window, `visibility` (`public` or `members`, default `members`) and `created_by`. The changeset requires title, window and creator, and rejects `ends_at` that is not strictly after `starts_at` ("must be after the start time"). The creator is fixed at creation: `Operations.update_operation/2` drops any `created_by_id` change. `Operations.get_operation!/1` preloads locations (by `position`), attachments (by id), routes, attendance, RSVPs and tactical call signs with their members.
-- **OperationLocation**: a named `Geo.PostGIS.Geometry` point with `geofence_radius_m` (default 500, must be greater than 0), notes and a `position`. Names are unique within an operation and locations preload in `position` order.
+- **OperationLocation**: a named `Geo.PostGIS.Geometry` point with `geofence_radius_m` (default 500, must be greater than 0), notes and a `position`. Names are unique within an operation and locations preload in `position` order. `Operations.update_operation_location/2` edits one in place and drops any `operation_id` change, so a location never moves to another operation.
 - **OperationAttachment**: an object-storage `key`, filename, content type and a required non-empty description, plus the uploading user. The bytes live in object storage (see [Storage and Uploads](../architecture/storage-and-uploads.md)), not in the database.
 - **OperationRoute**: a simplified line read from a GPX attachment; see [GPX routes](gpx-routes.md).
-- **OperationRsvp**: `response` of `yes`, `maybe` or `no`, an optional note (max 500 characters, blank trimmed to `nil`) and `responded_at`.
+- **OperationRsvp**: `response` of `yes`, `maybe` or `no`, an optional note (max 500 characters, counted by the changeset; the column is `text`; blank trimmed to `nil`) and `responded_at`.
 - **OperationAttendance**: a `source` of `manual`, `asset_checkin` or `admin`, `recorded_at`, and an optional `sighting_id` linking to the scan that produced it.
 - **OperationTacticalCallSign**: the tactical name planned for one member on the operation (see below).
 
@@ -173,7 +179,7 @@ The page subscribes to each active net's topic and re-ranks on `:checkin_added` 
 | Approved members (and admins) | `/app/operations`, `/app/operations/:id` | All operations regardless of visibility, with a visibility badge, plus map (locations with geofence circles, and routes), locations, routes list, attachments, tactical call signs, RSVP form and counts, and attendance list. |
 | Admin | `/admin/operations*` | Full CRUD, copy, attachment, GPX and tactical call sign management. |
 
-`OperationLive.PublicShow` treats "does not exist" and "exists but members-only" identically. Both the `Ecto.NoResultsError` rescue and the non-public check return `:error`, which flashes "That operation isn't public." and navigates to `/operations`. A visitor therefore cannot tell a private operation's id from a missing one. The tests assert the same redirect for both cases, and that a public operation with imported GPX routes still shows no route list or `data-routes` map. The member detail page uses `get_operation!/1` and relies on the `:member` live session gate (approved members or admins), not on a per-operation check.
+`OperationLive.PublicShow` treats "does not exist" and "exists but members-only" identically. A members-only id, an unknown id and an id that is not an integer all return `:error` from `fetch_public_operation/1`, which flashes "That operation isn't public." and navigates to `/operations`. A visitor therefore cannot tell a private operation's id from a missing one. The tests assert the same redirect for each case, and that a public operation with imported GPX routes still shows no route list or `data-routes` map. The member detail page uses `get_operation!/1` and relies on the `:member` live session gate (approved members or admins), not on a per-operation check.
 
 Public pages also feed SEO. The public show page builds a `meta_description` from the first 160 characters of the description, falling back to a generated sentence. `SeoController.sitemap` lists only public operations, using `updated_at` as `lastmod`, and responses carry a one-hour public cache header. Making an operation `members` removes it from the public list and the sitemap.
 
@@ -192,7 +198,11 @@ Public pages also feed SEO. The public show page builds a `meta_description` fro
 
 ## Programmatic access
 
-The MCP connector exposes parallel tools (`list_ops`, `get_op`, `create_op`, `update_op`, `delete_op`, `add_op_location`, `remove_op_location`, `list_op_rsvps`, `list_op_attendance`, `rsvp_op`, `mark_op_attendance`, and `list_op_routes` for routes). They call the same context functions, so the same rules apply, including the ended-operation RSVP refusal, the refusal of attendance before the start, and the idempotent attendance insert.
+The MCP connector exposes parallel tools (`list_ops`, `get_op`, `create_op`, `copy_op`, `update_op`, `delete_op`, `add_op_location`, `update_op_location`, `remove_op_location`, `list_op_rsvps`, `list_op_attendance`, `rsvp_op`, `mark_op_attendance`, `set_op_tactical_call_sign`, `list_op_routes` and `get_op_attachment_url`, and `list_op_waypoints` and `import_op_waypoints` for [GPX waypoints](gpx-routes.md)). They call the same context functions, so the same rules apply, including the ended-operation RSVP refusal, the refusal of attendance before the start, and the idempotent attendance insert.
+
+- `copy_op` (administrators) calls `copy_operation/3`. `starts_at` and `ends_at` are required; title, description and visibility are the source's unless given.
+- `update_op_location` (administrators) changes the name, point, radius, notes or position of a location and keeps its id. Only the fields sent change. Sightings and check-ins already recorded are not re-matched or moved.
+- Attachments can be neither uploaded nor deleted through the connector.
 
 ## Operational notes and gotchas
 

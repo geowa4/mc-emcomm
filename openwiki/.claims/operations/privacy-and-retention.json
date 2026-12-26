@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a4f5bfdc4f47ef647e509cd856c33ac996809b662d2be8430de6813fdcda8acf",
+  "pageVersion": "sha256:fd31c51de15864c77b28112b2981b941a6fc1b937a903b37dd45da4aff2e015f",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -22,15 +22,15 @@
     },
     {
       "id": "claim_44e6a74003854901a3e966f2c0d9d268",
-      "statement": "McEmcomm.RetentionScrubber is a supervised GenServer that re-arms a Process.send_after :scrub timer (hourly by default), reads :sighting_raw_retention_days (MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS, default 90), and calls Sightings.scrub_before/1 with the computed cutoff; it is not built on Oban.",
+      "statement": "McEmcomm.RetentionScrubber is a supervised GenServer that re-arms a Process.send_after :scrub timer (hourly by default) and on each run scrubs sightings older than :sighting_raw_retention_days (MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS, default 90) through Sightings.scrub_before/1, then purges expired OAuth authorization codes and tokens; it is not built on Oban.",
       "evidence": [
         {
           "resource": "repo://config/runtime.exs#L20-L30",
           "version": "repo-lines-v1:sha256:67465143d85f6fc050675c90c32d2dd99319c8335be71f4dfcde042b9362a972:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ4NThlMjJjYzJjOTY3YjQyMTUwZmE1NTA1NjJhMmM4MzljMmNlYmNhYWI5MWNhYmRmNmY0ZGEwMjAwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZWYzNDhkZTAwMzJiYjdmYzFlZGFhZjM2YjkzZTc3Y2I2YzUxMTYyZmNmYTdmZDAxODM3Mzg3YzJiODhjMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhOTllYjQ2ZDY0ZWFkZTFkMmQxMDA2NTI2MzI4OTM5Mjk3NjY1ZTE3OGM1OTNjZTI0OWZiNjk5YjA2ZmYxYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAzMTdlMzliZmViNmY2MjE5ZGEzNzc1ODA3MmU3N2VlMTMzMDUzYWIwYTViNGIxOWMwM2M0Y2E2MTUxOWY4N2UifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L1-L46",
-          "version": "repo-lines-v1:sha256:32d93c66fcb0f868834d9c179e74477c9b2d052e371b937c55c82e71e6af2f51:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2ZjMDdkODc4YTYxZmIyMDNlNDJjYzFiNTcyNDY2ZmY2ZjQzOTVhZmY1ZTA0ZWJjMzFmYjc3YWM2ZTY1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L27-L76",
+          "version": "repo-lines-v1:sha256:ae664c170723ff3ee3a232ae28cec1bdf0f7a4ba6e8bf1c8d022c7e668c7de1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYTczNTYzYTczNzBmNjBiMzg5NWZjMWZiYTVmMDdhNjM1N2RmZTBiNGE3MzZhNDBkOTRkZjk4Y2ViNTAyODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2OWM4ZTE5ZjA5ZGNkZmRhNzMxNWIxNjg0MWRhOGMxZDQ1ZDVhOTUxZWQyYmY5ZDU3MDE1MDhjZjMxOGM3NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
     },
@@ -54,15 +54,15 @@
     },
     {
       "id": "claim_a17e2440a1b047699f56b3deaed6cb8e",
-      "statement": "The RetentionScrubber is started by McEmcomm.Application only when :start_retention_scrubber is not false; test config disables it so the periodic scrub does not race the SQL sandbox, and the scrubber's own test is only a liveness check.",
+      "statement": "The RetentionScrubber is started by McEmcomm.Application only when :start_retention_scrubber is not false; test config disables it so the periodic scrub does not race the SQL sandbox, and the scrubber's own tests start an instance themselves.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/application.ex#L58-L66",
-          "version": "repo-lines-v1:sha256:5fceb6c13cfb94b09b3a4b0c61bf7221fbdb416e111553cf6eaa6a056ebf6443:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQxZGM5MjgzY2FiOWZkZGQ3NTQ2OTRkYzI5NzQwOTlkNzg4MzNjZjQ1NWM0MDUyZTE3ODdiZDRlNThiYmFlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQ2YmYxM2QwMDIyMzE1NDMyMGI5MmMzNjg0ZmM1ZjYxMDA0ODYwNjc2ZDU1YzU3OTlkOGVhNDJlNmJlNDc4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NjFjZTRjMjBmYWE0Y2VmN2Y0ZTk2MmQyYjc3MWU5OTEzMmRiM2I2NjYzMjU5YTAyNDBiNjBhMGFhOTNlZiJ9"
+          "resource": "repo://lib/mc_emcomm/application.ex#L60-L68",
+          "version": "repo-lines-v1:sha256:c7acaad84f058f4a42ea5b2a83a400ce7b77a71e04919b6dc95ceb791916d5b6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWRlYzBhZjg3NTU0YWRkNTI1NmQzN2NmMGFlYjJjYzAyMGYzNmE3MjBlOTIxMTVmYjJjNmNlODFmZWI2YTI5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE0NjFjZTRjMjBmYWE0Y2VmN2Y0ZTk2MmQyYjc3MWU5OTEzMmRiM2I2NjYzMjU5YTAyNDBiNjBhMGFhOTNlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzQyYzIwMTYyYjJlOGE3Nzc2MjNhNmJkZDY2YjBkZGYyZmE0ZjE1NDAzMjEyOTE0YWM1NWRhYTg5MzYwNmFhNCJ9"
         },
         {
-          "resource": "repo://test/mc_emcomm/retention_scrubber_test.exs#L1-L13",
-          "version": "repo-lines-v1:sha256:70144058e52d9082b27219355883b811447b1ff18ff15ffc546b8435c89c81a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2YjE4MGE3MzAzZDM5N2UzNmJmZTM5OTFiZDkxNTY2MDE0ODUwYzg3M2NhMmMxMDNjZDY2NDI3MzcwMjQ2NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+          "resource": "repo://test/mc_emcomm/retention_scrubber_test.exs#L12-L22",
+          "version": "repo-lines-v1:sha256:a9c8c5b218c1f124961cdd77a1835dd3fbc140f36ef0956d5808765fec7a982c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzN2UxMzkwYmU5MDI0NDc1ODMwMjQ1NDI0NWM0MDg2Y2RkMjk1NTFhOWI0Y2ViNWViMzA3ZjA2OTE1YTZmNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmMzAyNjI2MGY0ZTQ0MzIxMDIwYTE0M2U2YTU5YWFlYTgxYTMwYjNmNzFkMjgxZTkxZDc1MDYxYWJiMzU4ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzOGE3OWYwZDEwYjliNDMxZTgxN2NlNzczZDAwNjZlZGYzMmI5MTgwZjc4NjgwZWExZGI3MDI4Njc4MDAzM2MifQ"
         }
       ]
     },
@@ -177,12 +177,12 @@
       "statement": "Member PII never renders on public routes (only approved leadership holders' name and call sign), approved members see one another through the directory subset, a sighting shows its submitter's email and call sign to members only while that submitter is approved, and emergency contacts and sighting IP/UA/geolocation data are restricted, with sighting telemetry excluded from member-facing queries at the query layer.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L309-L313",
-          "version": "repo-lines-v1:sha256:97268a2be0d43404b92510051b2d5cd68650ea69acbb1112f362bfe561b50aa8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3M2FhZDI5MzhmZGI1MDhjZWQzZTQ3YjFjZDQ3NDA5MzhkODM5NDY3MGM1MmU0MDFjMTk0YTE2NmQ2MDdlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlhZDUxZDQyNzgzY2NkNzNjNjRlMmQ5MTBjNzQzOTljZjQyNTA2YWYzNTE3NmZlNjAxMWI1MzIzNDczMWNmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGViY2E2NDEyOWZlMDhkMTMyOTc1YzI4ZTFhMTI4NjU5OTZkZjc0MjFhNDYyNjIwZjFlNGU0NTNlZTM1ODVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NDQ2ZjY5NDRiMWQ2NzJjNWUwYjBlYThkM2NhMDgyYjdjN2IwYmE0MjgzZjExNzQ5ZmU4NjdkNzVhNjk5MCJ9"
+          "resource": "repo://CONTRIBUTING.md#L309-L315",
+          "version": "repo-lines-v1:sha256:b2cd77800464ef9d58c514e5e093aa8881a5a2a02fff9420d4cf1f7bd28d1da4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg3OGI2ZmMyNTQ4MGRmZTg3ZmI2ODU3Y2RmMjg4NWI5ODEwZTM0NTVhZjRhNTRhOGY4ZmJkNGQ1OTIyZTE2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjk1NGVlNmUzYjhkZDFmMDMzMWJhZGMxZDE4NzVmNjIzOGZlM2YwZWIwNmZhYzMxZTcwZWE4ZDNmN2Y3ODE1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTI5YzEzZjBiMzFmMjY0NzFkZTJmNWUzYzZlNTUwZGU5NDkzMzNlNWYxNTg0ZWEzMWNlMGI0MTA3ODBmODliYyJ9"
         },
         {
           "resource": "repo://SPEC.md#L359-L359",
-          "version": "repo-lines-v1:sha256:d1667cc57202390107c83f8808a76bcc93033bc95155c4b1fa53678821fecc03:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDE2NjdjYzU3MjAyMzkwMTA3YzgzZjg4MDhhNzZiY2M5MzAzM2JjOTUxNTVjNGIxZmE1MzY3ODgyMWZlY2MwMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDE2NjdjYzU3MjAyMzkwMTA3YzgzZjg4MDhhNzZiY2M5MzAzM2JjOTUxNTVjNGIxZmE1MzY3ODgyMWZlY2MwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyJ9"
+          "version": "repo-lines-v1:sha256:3b95e84c1f21e5484020add35fbb58bdf9047715ec9999cf61e70b03246bc0e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I5NWU4NGMxZjIxZTU0ODQwMjBhZGQzNWZiYjU4YmRmOTA0NzcxNWVjOTk5OWNmNjFlNzBiMDMyNDZiYzBlMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I5NWU4NGMxZjIxZTU0ODQwMjBhZGQzNWZiYjU4YmRmOTA0NzcxNWVjOTk5OWNmNjFlNzBiMDMyNDZiYzBlMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyJ9"
         }
       ]
     },
@@ -267,10 +267,24 @@
           "version": "repo-lines-v1:sha256:2ec9dc447d6b6b214d807d61fd6a793c8e2fae131e343af5e29826528cb1d96f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjOWRjNDQ3ZDZiNmIyMTRkODA3ZDYxZmQ2YTc5M2M4ZTJmYWUxMzFlMzQzYWY1ZTI5ODI2NTI4Y2IxZDk2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjOWRjNDQ3ZDZiNmIyMTRkODA3ZDYxZmQ2YTc5M2M4ZTJmYWUxMzFlMzQzYWY1ZTI5ODI2NTI4Y2IxZDk2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_d6f219398a3f48ddafdaad4ec14ee366",
+      "statement": "A retention task that raises, exits or throws is caught and logged, and stops neither the other tasks nor the next run.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L44-L68",
+          "version": "repo-lines-v1:sha256:d63b59dbf78270664a0cb537de39cec0dcc790673bd83fc1ce7207abca5de670:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZGExMDgxYjdjODkzYjVhNWFhYWI1NWFmZmMxNWVkYTRhYmY0OWRjOTE5OGMyODNmY2Y1MjE5NTdhMmI3YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU0OTRkNTQ2YjdkZmJlMDA1NzMzNmE5OThiYmJhNzQ2MGQ5ZDYyZmFkMTQ0YTIzNDdhYjQwNmM5NGMyMDUzZWIifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/retention_scrubber_test.exs#L45-L70",
+          "version": "repo-lines-v1:sha256:9ca23174516ba963f01f5a54f80ec006cf6379e44482d639aae5c24a81253139:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNjE2YzBhYzlmZGU4MTk0YjEzODJkODEwMjE4YTJjNTMyYTFhZWJhM2QzNDJkYWIyOGJkN2Y2MjMwMDYzZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3MjQ4Yjc1ODc3NmNlY2I1ODMwNWM5MWYxMWIwZGFhYjRkM2IwNGRjMzcxYjRhYjE5NDAwNDkzMDVjNzgzMDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhlNTA3ZmNiYzY4OTRhOTQ2OTI1YjgzOTI5M2U0NzM2NDgxOTQ4MjY3NTAyNTg0NTRlYTAwNzEyZDdjNmI5MDEifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-25T15:35:07.851Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

@@ -5,7 +5,7 @@ description: Step-by-step flow of running a net in the app, from starting a sess
 tags: [workflow, net-logger, aprs, liveview, check-ins]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-115ebdcb14c413bd2ee3071c
     resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
@@ -21,6 +21,12 @@ sources:
     resource: repo://lib/mc_emcomm/aprs/packet.ex
   - id: openwiki-source-b29fe746b14b8341f38f3b62
     resource: repo://lib/mc_emcomm/mcp/tools/add_checkin.ex
+  - id: openwiki-source-9cd77c6023a8c3c0dd6d5183
+    resource: repo://lib/mc_emcomm/mcp/tools/check_out_station.ex
+  - id: openwiki-source-9e05d0d8cb5f0f24a0170003
+    resource: repo://lib/mc_emcomm/mcp/tools/checkin_location.ex
+  - id: openwiki-source-f0b6e3b9d356cd0a55af7f7d
+    resource: repo://lib/mc_emcomm/mcp/tools/edit_checkin.ex
   - id: openwiki-source-cfe7f6d06dfc9af5a0f266e5
     resource: repo://lib/mc_emcomm/mcp/tools/end_net.ex
   - id: openwiki-source-38cb76ab9fa769fca68c9f56
@@ -31,7 +37,9 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_checkin.ex
   - id: openwiki-source-f7e03958e519528a282273a2
     resource: repo://lib/mc_emcomm/net/net_session.ex
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+  - id: openwiki-source-771f97fd17492c9073b2c29c
+    resource: repo://test/mc_emcomm/mcp/net_checkin_tools_test.exs
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 
@@ -61,7 +69,7 @@ sequenceDiagram
     participant IS as APRS-IS server
 
     Web->>Net: start_session / check_in / check_out / end_session
-    MCP->>Net: start_session / check_in / end_session
+    MCP->>Net: the same functions, one per net tool
     Net->>DB: write session or check-in
     Net->>PS: net_session topic message
     PS-->>Viewers: checkin_added, checkin_updated, session_updated, session_ended
@@ -127,7 +135,8 @@ Consequences worth knowing: a home station and a mobile beacon under different S
 
 - **Leave** (`Net.check_out/2`) sets `ended_at` on the open check-in, keeping its start time so the roster shows joined, left and duration. It vacates net control if applicable, broadcasts `{:checkin_updated, ...}` and `:nets_changed(:checkin)`. The Leave button only shows for open rows on a live net, and the LiveView ignores a stale click on an already-ended row. `check_out/2` returns a check-in that is already closed as it is, with the end it has, and broadcasts nothing.
 - **Return**: the operator simply checks in again. Each stint is its own `NetCheckin` row, so the log preserves every join and leave. Via APRS, the same happens automatically: once the old row is closed there is no open check-in, so the next keyword beacon inserts a new row.
-- **Edits** (`Net.update_checkin/3`): call sign, tactical call sign and notes can be corrected; the member link is re-matched when the call sign changes, and a non-blank `location_ref` re-resolves the snapshot (blank or absent keeps the existing one, and the edit form's `"qth"`/`"none"` values are explicit choices). A present `tactical_call_sign` renames the station, or clears it when blank, and is refused if another station on the air holds it. It broadcasts `checkin_updated` and `nets_changed(:checkin)`.
+- **Edits** (`Net.update_checkin/3`): call sign, tactical call sign and notes can be corrected; the member link is re-matched when the call sign changes, and a non-blank `location_ref` re-resolves the snapshot (blank or absent keeps the existing one, and the edit form's `"qth"`/`"none"` values are explicit choices). A present `tactical_call_sign` renames the station, or clears it when blank, and is refused if another station on the air holds it. Correcting only the call sign of a named station that is still on the air is refused for the same reason, if it would leave two stations with one name. It broadcasts `checkin_updated` and `nets_changed(:checkin)`.
+- **From MCP:** `check_out_station` and `edit_checkin` act on a check-in id from `list_net_checkins`, through `check_out/2` and `update_checkin/3`. `edit_checkin` also works after the net has ended.
 - **Naming a station from MCP:** `Net.set_tactical_call_sign/3` (used by the `set_net_tactical_call_sign` tool) finds the call sign's open check-in and goes through `update_checkin/3`; it returns `{:error, :not_on_net}` when there is none.
 
 ## 5. Ending the net
@@ -135,6 +144,8 @@ Consequences worth knowing: a home station and a mobile beacon under different S
 `Net.end_session/1` runs a transaction that sets the session's `ended_at` and sets the same `ended_at` on every still-open check-in, so no check-in outlives its net. Only after a successful commit does it broadcast `{:session_ended, ended}` and `{:nets_changed, :session_ended}`. Any approved member may end a net from the page or the `end_net` tool; the MCP tool is a no-op for an already-ended net so retries are safe, because it skips the call. `Net.end_session/1` itself answers `{:error, :ended}` for an ended net, and `NetLive.Show` routes that result to its net-has-ended handling. After ending, `NetLive.Show` hides check-in controls and the map switches from "currently on frequency" to "everyone who checked in with a known location".
 
 Other session edits: rename (`:session_renamed`, no nets broadcast), keyword change (`update_aprs_keyword/2`, uniqueness re-checked, `session_updated` plus `nets_changed(:keyword)`), and operation (re)assignment (`assign_operation/2`, which re-validates that the operation is in progress, then gives every station on the air that has no tactical call sign the one the operation plans for its member, skipping names already taken; broadcasts `session_updated` plus `nets_changed(:operation)`).
+
+The connector has a tool for each: `rename_net` (also after the end), `set_net_aprs_keyword` and `set_net_operation`, and `assign_net_control` and `vacate_net_control` for §3 above. `list_past_nets` finds an ended net's id. See [MCP Connector](../integrations/mcp-connector.md#net-logger-tools).
 
 ## 5a. Nearest stations
 
@@ -182,7 +193,7 @@ The diagram shows the `Aprs.Client` connection status as driven by filter refres
 - Every write to a net on the air locks the net's row and works from it (`on_air/2`), so nothing joins a net that is ending and two stations cannot take one tactical call sign.
 - An ended net is never revived by a late APRS packet (row lock plus `ended_at` guard).
 - Keywords are unique among active nets, so a beacon is attributed unambiguously; the same packet may still be applied to several nets if it contains several keywords.
-- MCP retries are safe: `add_checkin` through `idempotency_key`, `end_net` by being a no-op once ended.
+- MCP retries are safe: `add_checkin` through `idempotency_key`, `end_net` and `check_out_station` by being a no-op once ended.
 - Only approved members may start a net or hold net control.
 - Broadcasts happen after the database write succeeds; failed writes broadcast nothing.
 
@@ -194,4 +205,4 @@ The diagram shows the `Aprs.Client` connection status as driven by filter refres
 
 ## Tests
 
-Relevant suites: `test/mc_emcomm/net_test.exs` (sessions, check-ins, tactical call signs and nearest stations), `test/mc_emcomm/net_aprs_test.exs` (APRS position rules), `test/mc_emcomm/aprs/{client,filter,packet}_test.exs` (client runs against a fake server, plus pure builders and parser), `test/mc_emcomm_web/live/net_live/aprs_test.exs` and `test/mc_emcomm_web/active_net_test.exs` (LiveView behavior).
+Relevant suites: `test/mc_emcomm/net_test.exs` (sessions, check-ins, tactical call signs and nearest stations), `test/mc_emcomm/net_aprs_test.exs` (APRS position rules), `test/mc_emcomm/aprs/{client,filter,packet}_test.exs` (client runs against a fake server, plus pure builders and parser), `test/mc_emcomm_web/live/net_live/aprs_test.exs` and `test/mc_emcomm_web/active_net_test.exs` (LiveView behavior), and `test/mc_emcomm/mcp/net_checkin_tools_test.exs` and `net_session_tools_test.exs` (the connector's net tools).

@@ -4,8 +4,8 @@ title: File Storage and Uploads
 description: How the app stores files in a private S3-compatible bucket (DigitalOcean Spaces on stage), including the bucket CORS rule that browser uploads need, presigned external LiveView uploads, the object key layout, reading, copying and deleting objects, GPX processing when an operation attachment is saved, download URLs, the CSP storage origin, and Mox stubbing of the storage client.
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-039ddad63cc27e3884da8d6f
     resource: repo://.claude/skills/provision-stage/scripts/set-bucket-cors.sh
@@ -67,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # File Storage and Uploads
@@ -147,7 +147,7 @@ On the member profile every course and certification row has **its own** upload 
 
 Interpolating an id from an event into an atom is a hazard, since atoms are not garbage collected and an unknown upload name raises. `McEmcommWeb.ParamHelpers` guards against this:
 
-- `id/1` coerces an event param to an integer or `nil`. It never raises, unlike `String.to_integer/1`.
+- `id/1` coerces an event param to an integer or `nil`. It never raises, unlike `String.to_integer/1`, and an integer too wide for a `bigint` id is `nil` too, because Postgrex would raise on it.
 - `known_id(records, param)` additionally returns the id only if one of `records` (the courses or certifications the socket already assigned and rendered) carries it.
 
 `save_course`, `save_certification`, and the `validate_*` handlers call `known_id/2` against `socket.assigns.courses` or `.certifications` and ignore the event on `nil`. The upload names are only built from an id that passed this check, so the event payload cannot create atoms without bound. The upload configs themselves are registered in `mount/3` for the active courses and certifications at that moment.
@@ -183,12 +183,12 @@ flowchart TD
     H --> L
 ```
 
-[`Operations.import_gpx/1`](../../lib/mc_emcomm/operations.ex#L299-L309) does the work:
+[`Operations.import_gpx/1`](../../lib/mc_emcomm/operations.ex#L303-L312) does the work:
 
 1. `Storage.get_object/1` fetches the object bytes (see below). Any failure maps to `{:error, :unavailable}`.
 2. `Gpx.parse/1` returns `{:error, :invalid_gpx}` for anything that is not well-formed XML with a `gpx` root.
 3. `replace_routes/2` runs in a transaction: it deletes the attachment's existing `OperationRoute` rows, inserts one route per `trk`/`rte` (named from the file when the file does not name it) positioned after the operation's other routes, then in a single `update_all` records `length_m` from the line as uploaded and replaces the stored path with a Douglas-Peucker simplification (tolerance about 5 m) cast back to geography.
-4. Waypoints are returned, **not saved**. They get usable unique names ("Waypoint N", "Name (2)") and the LiveView offers them in a selection form (all preselected, default radius 500 m) from which the admin chooses which become operation locations via `Operations.import_waypoints/3`, which skips names already used by a location.
+4. Waypoints are returned, **not saved**. They get usable unique names ("Waypoint N", "Name (2)") and the LiveView offers them in a selection form (all preselected, default radius 500 m) from which the admin chooses which become operation locations via `Operations.import_waypoints/3`, which skips names already used by a location. The connector offers the same choice through `list_op_waypoints` and `import_op_waypoints`; both read the file with `Operations.read_waypoints/1`, which does not touch the routes.
 
 Failure semantics: the attachment row is created *before* the GPX is read, so an invalid or unreadable file stays a plain attachment and existing routes are untouched; the flash message says the file is saved but no routes were drawn. A storage fetch failure suggests **Read GPX again**. That button (`read_gpx` event, shown only for GPX attachments) re-runs the same import against the attachment found in the already loaded operation, which is idempotent for routes and also re-offers the waypoints. Deleting an attachment deletes its row; the route rows reference it with `on_delete: :delete_all`, so routes drawn from it go with it, and pending waypoints from that attachment are dropped. The confirmation text warns when routes will be removed. See [GPX Routes](../concepts/gpx-routes.md) for the parsing and map side.
 
@@ -205,7 +205,7 @@ Because the bucket is private and every access is a signed, short-lived URL, aut
 
 ## Reading objects
 
-`Storage.get_object(key)` returns `{:ok, binary}` or `{:error, term}`. The S3 client presigns a 60-second GET URL and fetches it with `Req.get(url, decode_body: false)`, so Req does not decode the body by content type and the caller sees the bytes as uploaded. A 200 is `{:ok, body}`, any other status is `{:error, {:http_status, status}}`, and a transport error is returned as `{:error, exception}`. Its only production caller is `Operations.import_gpx/1`, which folds every failure into `:unavailable`. Reads are bounded in memory by the 8 MB upload cap.
+`Storage.get_object(key)` returns `{:ok, binary}` or `{:error, term}`. The S3 client presigns a 60-second GET URL and fetches it with `Req.get(url, decode_body: false)`, so Req does not decode the body by content type and the caller sees the bytes as uploaded. A 200 is `{:ok, body}`, any other status is `{:error, {:http_status, status}}`, and a transport error is returned as `{:error, exception}`. Its production callers are `Operations.import_gpx/1` and `Operations.read_waypoints/1`, which share a helper that folds every failure into `:unavailable`. Reads are bounded in memory by the 8 MB upload cap.
 
 ## Copy semantics
 

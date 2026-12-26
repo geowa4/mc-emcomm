@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b8d8e4f72818f87cc3a10a56796ec6aa4e6f13d1a51976ec8a232811e5e42c0f",
+  "pageVersion": "sha256:b0961915600a2c9997f34dfcfe48fdfa1af9c05edee74d793b0437913781c9ff",
   "claims": [
     {
       "id": "claim_ef869f04ee9d41a1aa7958617bbb1c62",
@@ -236,19 +236,27 @@
     },
     {
       "id": "claim_37261944c8b6420faf1a22c9281fee76",
-      "statement": "The expired-code and expired-token purge functions (purge_expired/0, deleting rows expired over a day ago) exist but nothing in the codebase calls them; the RetentionScrubber does not reference OAuth, so expired rows accumulate until purged manually.",
+      "statement": "The hourly RetentionScrubber calls AuthorizationCodes.purge_expired/0 and Tokens.purge_expired/0, which delete codes and tokens that expired more than a day ago, revoked or not; a purged refresh token presented again is refused as unknown and revokes nothing.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/oauth/authorization_codes.ex#L92-L105",
-          "version": "repo-lines-v1:sha256:96bfccb83e0a48f49cb720b86ea0632a51184cfb181832a073885deb05e1c9c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NTJlODNlMGY3MmMwNGIxYWM3Mzc3ZDFmZjVlYjZjMDZmZDY2ODRmZThkMjM1MjI3OWFjMTQ0YzRmN2M1Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://SPEC.md#L166-L170",
+          "version": "repo-lines-v1:sha256:26d6f01724acc6e77a625601e76690a98c48b183d395c181aad84dea9d68ea99:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjVlZDhhMDA4MDA5MjRmYzQ5YTQ1ZGU5MzI4NDY4OTQ3ZDY2YzE2MWI2NGYwZjY4NzJlNGFjYjE2OGY1NThiNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2YwNjExNTA2MGNiY2YwY2E1ZmZhZmI4ZDZiYzAzMmQ5ZTMzMWQxMmQ5YmJhNjI3N2JhMGZiZTY2MDkwMDM1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2E4ZDg0YjVhNmQ2NzI4MmNmNTQzMzIxZjI3OTNhYjEwMDc3MjVhNDJkZWExODI4OWMwZTUyZTBlMWNhOTEwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUyYTE2ZDU1NDhjMmYxYTI5M2ZlMjA5MmUyNzI4MmE0YzMxNDdmYWVjYjQ4NDc1NzBhNzlkNWZlNTJiYWRhYiJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L227-L235",
-          "version": "repo-lines-v1:sha256:78a8633b484136283de61f352529ae4c8f428f97d8339339401c1f2763fd625a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmE4MGJiNDQ2YjM5MzM5NWNiZTI1YjE0NjEzYmFhNGNlMGZlNzRkY2I3MThmZDU1MzIwZTFmNGViNzNjNDFhOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+          "resource": "repo://lib/mc_emcomm/oauth/authorization_codes.ex#L93-L104",
+          "version": "repo-lines-v1:sha256:77cab312ca93b27f11d1cb35c2c51358717e8f2b33f25e7c8278d0dd2d2e5c29:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NmMzZjI0YzY5MWVlNjYzOGQxYjM1ZjU3NDU4NTg1NWRmNzVjMTE4MmUzMDg3NzM5MDhlMTAyYzE3NDQ2ZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L1-L46",
-          "version": "repo-lines-v1:sha256:32d93c66fcb0f868834d9c179e74477c9b2d052e371b937c55c82e71e6af2f51:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2ZjMDdkODc4YTYxZmIyMDNlNDJjYzFiNTcyNDY2ZmY2ZjQzOTVhZmY1ZTA0ZWJjMzFmYjc3YWM2ZTY1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L228-L234",
+          "version": "repo-lines-v1:sha256:1964306f6f4b0048d2df19c7c7bb3df3f879a8855f00495ff40570bcaedddc69:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQyZWE4MTQ1YWM5YTllYmJhOWQ0YWE5OTNlOTBjZmMwMWVlZWZkYTY0NmU4OWQ2ZDg1NWRlNDUwZWE4MDE3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlkYjY2NzE1ZWUzNjczZmE2ZDRjYWVhNzA0YTBkM2MwZDcwMzk1MjQyMDY5N2M0OWNjNjA5M2U4NzcxZWU1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L44-L59",
+          "version": "repo-lines-v1:sha256:d1e2d928db8007d970213b038deea3649242207c1779662a297d4f773ec77dd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZGExMDgxYjdjODkzYjVhNWFhYWI1NWFmZmMxNWVkYTRhYmY0OWRjOTE5OGMyODNmY2Y1MjE5NTdhMmI3YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ZjJhZWQ1MDk5ZmNhNTBhMGYyZTdiOTY2ZmU0MGY5YjMzODE2MDQ5MDYzOWNjMjgyMDQ1NTgzOGFiMjdmMjUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/retention_scrubber_test.exs#L24-L43",
+          "version": "repo-lines-v1:sha256:4cc69fafe5f115d6c38bbca07f1f41261dd86796a2b9dab7bdd15ccc115222da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyMTcxNDg2MTA2MjcwMjYxNTZmMzg1YjZiZDM2MWJhNzUxYzFhN2IwN2ZmNTgwYzliNmY3YTJkNDMzMDI0ZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YWUxNzI3MGRjY2M4ODExMGIwOWQ4ZGVjMGM0NmMyNjc0YWY0OWUzZDVjZDA5NjVhNmI3MWU4ZDQ4NmY4YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc0ZmMzYWQzZTc3MGMxZjI0MDZhODI5ZmNlMmNiNDZlYmM5NDNlZDM1Y2ZiZGQ2YmFiMzA3YzdjYWZhZjc5YzgifQ"
         }
       ]
     },
@@ -315,6 +323,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T18:08:48.884Z"
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

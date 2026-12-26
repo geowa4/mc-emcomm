@@ -5,7 +5,7 @@ description: How McEmcomm keeps one receive-only APRS-IS TCP connection, includi
 tags: [aprs, aprs-is, tcp, genserver, net-logger, configuration, reconnect, testing]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -41,7 +41,7 @@ sources:
     resource: repo://test/mc_emcomm/aprs/packet_test.exs
   - id: openwiki-source-c445b1cac273290deae40632
     resource: repo://test/mc_emcomm/net_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # APRS-IS Integration
@@ -120,7 +120,7 @@ The moved or tracked check-in gets `location_name: "APRS"` and the packet point.
 A tactical call sign (for example `SAG1`) is the name a station goes by on a net. It is at most 32 characters. `TacticalCallSign.normalize/1` trims it, collapses inner whitespace and turns a blank into `nil`. Comparison is case-insensitive (`same?/2`), though the name keeps the case typed. `NetCheckin.display_name/1` shows the tactical name when present and the call sign otherwise.
 
 - **Inheritance on APRS insert.** `insert_aprs_checkin/4` has no operator to type a name, so it fills `tactical_call_sign` from `inherited_tactical_call_sign/3`. That is the name from the station's most recent stint on this net, otherwise the name planned for the matched member on the net's operation (`Operations.planned_tactical_call_sign/2`). A candidate that another open check-in on the net already holds is dropped, not refused. A keyword beacon therefore never fails because of a name clash. `net_test.exs` covers this ("an APRS check-in takes the planned name too").
-- **Manual entry is stricter.** `check_in/2` and `update_checkin/3` refuse a name that a different call sign holds on an open check-in of the same net, with the error "is already in use on this net by ...". The same call sign may hold it on a second open check-in, and a name becomes free when its holder checks out.
+- **Manual entry is stricter.** `check_in/2` and `update_checkin/3` refuse a name that a different call sign holds on an open check-in of the same net, with the error "is already in use on this net by ...". The same call sign may hold it on a second open check-in, and a name becomes free when its holder checks out. `update_checkin/3` also refuses a call sign correction that would put one name on two stations on the air.
 - **Moving or tracking never touches the name.** `aprs_position_changeset/3` changes only `aprs_call_sign`, `location_name` and `location_point`. A name set by net control survives the station's beacons.
 - **Planning on assignment.** `assign_operation/2` names stations already on the air that have no tactical call sign and whose member the operation plans for, skipping names already held, and then sends `:operation`.
 - `set_tactical_call_sign/3` renames the open check-in for a call sign, and returns `{:error, :not_on_net}` when there is none.
@@ -169,7 +169,7 @@ Client status transitions (`:idle`, `:connecting`, `:connected`).
 ### Debounce and refresh
 
 - Any `{:nets_changed, _reason}` message cancels the pending refresh timer and schedules `:refresh` in **500 ms**. A burst of changes, such as a net starting and being assigned an operation, or one packet touching several nets, therefore collapses into one refresh shortly after the last change.
-- `Net` broadcasts the event with these reasons: `:session_started`, `:session_ended`, `:keyword` (`update_aprs_keyword/2`), `:checkin` (`update_checkin/3`, which also covers `set_tactical_call_sign/3`, and `check_out/2`), `:operation` (`assign_operation/2`), and `:aprs_checkin`. The `notify_nets_changed/2` helper broadcasts only on `{:ok, _}` results, so a refused edit does not wake the client.
+- `Net` broadcasts the event with these reasons: `:session_started`, `:session_ended`, `:keyword` (`update_aprs_keyword/2`), `:checkin` (`update_checkin/3`, which also covers `set_tactical_call_sign/3`, and `check_out/2`), `:operation` (`assign_operation/2`), and `:aprs_checkin`. The `notify_nets_changed/2` helper broadcasts only on `{:ok, _}` results, so a refused edit does not wake the client. The MCP tools `set_net_aprs_keyword`, `set_net_operation`, `edit_checkin` and `check_out_station` call these functions, so a change made through the connector refreshes the filter the same way.
 - `:aprs_checkin` is sent after an APRS packet inserts a check-in or hands tracking to a new station (`:inserted` or `:tracked`), which is how a newly tracked station gains its `b/` term. A plain pin move (`:moved`) does not change the filter inputs and sends no event.
 - A tactical call sign rename goes through `update_checkin/3`, so it triggers a refresh. The filter does not contain tactical names, so that refresh finds an unchanged filter and does nothing on the wire. A manual `check_in/2` sends no `:nets_changed` at all, because a check-in without an `aprs_call_sign` cannot change the filter.
 - A `:periodic_refresh` every **60 s** (`refresh_ms`) runs the same refresh as a safety net against missed events. It also covers the case where the server dropped the connection while the filter was unchanged.

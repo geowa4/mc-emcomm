@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T18:20:12.610Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -67,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -99,7 +99,7 @@ Related pages: [Storage and Uploads](../architecture/storage-and-uploads.md) (pr
 
 **Default locations versus operation locations.** The two are separate tables. A default location is a global catalog row. An operation location belongs to one operation. On `NetLive.Show`, the check-in and edit-check-in selects offer the member's QTH, then every default location (value `default:<id>`), then the locations of the operation the net is assigned to (value `op:<id>`, labelled `<operation title>: <name>`). The APRS filter likewise adds the points of each active net's operation on top of the default points.
 
-**GPX waypoints.** Waypoints found in a `.gpx` operation attachment are *offered* as locations and are never imported automatically. `Operations.import_gpx/1` returns them with usable names, and `Operations.import_waypoints/3` adds the admin's chosen ones as **operation locations**, not default locations. Names are unique per operation, so a waypoint whose name is already in use is skipped and re-importing the same file adds nothing. Once imported, they appear in the net check-in selects through the operation. See [GPX Routes](./gpx-routes.md) for the parsing and import flow.
+**GPX waypoints.** Waypoints found in a `.gpx` operation attachment are *offered* as locations and are never imported automatically. `Operations.import_gpx/1` returns them with usable names, and `Operations.import_waypoints/3` adds the admin's chosen ones as **operation locations**, not default locations. An administrator can do the same through the connector with `list_op_waypoints` and `import_op_waypoints`. Names are unique per operation, so a waypoint whose name is already in use is skipped and re-importing the same file adds nothing. Once imported, they appear in the net check-in selects through the operation. See [GPX Routes](./gpx-routes.md) for the parsing and import flow.
 
 ## Member records and verified flags
 

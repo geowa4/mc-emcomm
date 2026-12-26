@@ -5,7 +5,7 @@ description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto sch
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -49,6 +49,8 @@ sources:
     resource: repo://lib/mc_emcomm/operations.ex
   - id: openwiki-source-8ab9c8129e04f88c2e501b3b
     resource: repo://lib/mc_emcomm/operations/operation_route.ex
+  - id: openwiki-source-6f0e8027f7eef0f58bf04f82
+    resource: repo://lib/mc_emcomm/operations/operation_rsvp.ex
   - id: openwiki-source-8d0e7f872e28b07c8d70994c
     resource: repo://lib/mc_emcomm/operations/operation_tactical_call_sign.ex
   - id: openwiki-source-6fc61b19d41881b9f75dd8c5
@@ -67,13 +69,15 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
+  - id: openwiki-source-8a8eff638772f2eec5d657cf
+    resource: repo://priv/repo/migrations/20261226190100_widen_operation_rsvp_note.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-8552b20f6d4a78456ea108f5
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-f067984a755eec8f8d1c18b2
     resource: repo://test/mc_emcomm/schema_contract_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Data Model and Persistence
@@ -126,7 +130,7 @@ Tables that reference object storage (`member_courses.evidence_*`, `member_certi
 | `notes`, `recorded_at`, `ended_at` | Both timestamps are `utc_datetime_usec`; `ended_at` is null while the station is on the air. |
 | `idempotency_key` | 1-128 characters, a client retry key for MCP check-ins. |
 
-`NetCheckin.changeset/2` casts `tactical_call_sign` and `idempotency_key` along with the ids the context supplies. `update_changeset/2` (corrections after entry) casts only `call_sign`, `tactical_call_sign` and `notes`. Uniqueness of a tactical call sign among the stations on the air is not a database constraint: `Net` validates it in code (`validate_tactical_call_sign_free/1`) against open check-ins whose call sign differs, while holding a lock on the net's row so two requests cannot both find the name free. The same operator may hold it on more than one open row.
+`NetCheckin.changeset/2` casts `tactical_call_sign` and `idempotency_key` along with the ids the context supplies. `update_changeset/2` (corrections after entry) casts only `call_sign`, `tactical_call_sign` and `notes`. Uniqueness of a tactical call sign among the stations on the air is not a database constraint: `Net` validates it in code against open check-ins whose call sign differs, while holding a lock on the net's row so two requests cannot both find the name free. `validate_tactical_call_sign_free/1` covers a new check-in; `validate_correction_keeps_name_unique/2` covers a correction, including one that only changes the call sign of a named check-in still on the air. The same operator may hold it on more than one open row.
 
 ### Tactical call sign plan and routes
 
@@ -225,7 +229,9 @@ When adding a column, decide first whether any user can influence it. If it gran
 
 ## Migration history
 
-`priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (last squashed on 2026-12-20, per the migration header), so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
+`priv/repo/migrations/` starts from one baseline migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (last squashed on 2026-12-20, per the migration header), so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
+
+One migration follows the baseline so far. `20261226190100_widen_operation_rsvp_note` turns `operation_rsvps.note` from `varchar(255)` into `text`, because the changeset allows 500 characters. The limit is enforced only by the changeset, which counts graphemes while PostgreSQL counts code points.
 
 Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Start the database over" procedure of the `stage-database` skill (`.claude/skills/stage-database/SKILL.md`; see [Agent Skills](../workflows/agent-skills.md)). That procedure stops `app`, deletes and recreates the `mc_emcomm_stage` database (which deletes all stage data, including the administrator account), re-enables `citext` and `postgis` and restores the app user's ownership as `doadmin`, then migrates the baseline and creates the first administrator again. The same skill restores a DigitalOcean backup into a new cluster, which is a separate path and does not touch the migration history. `SPEC.md` §7.24 records the collapse and requires every later change to follow the expand-contract rules below.
 

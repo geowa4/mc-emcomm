@@ -5,7 +5,7 @@ description: End-to-end trace of how an MCP client such as Claude discovers the 
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T18:20:12.610Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -37,13 +37,15 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/scopes.ex
   - id: openwiki-source-2ddd73aab536ce75e9fa9a7f
     resource: repo://lib/mc_emcomm/oauth/tokens.ex
+  - id: openwiki-source-954495f7a92f7ea3e08d6185
+    resource: repo://lib/mc_emcomm/retention_scrubber.ex
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-9eaa85b91d7cf177cac967eb
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -138,7 +140,7 @@ When the access token expires, `/mcp` answers 401 `invalid_token` and the client
 
 Each refresh first locks the token's family (`lock_family/1`) and reads the token again, so the same token sent twice at once is answered as reuse, and a revocation also takes a pair that is just being issued. A client must therefore send one refresh at a time and keep the newest token.
 
-Every failure is a 400 `invalid_grant`, which tells the client to restart the full authorization. Because the scopes are recomputed on each rotation, demoting a member narrows their connector's access at the next refresh. `POST /oauth/revoke` (RFC 7009) always answers 200 for an authenticated client: revoking a refresh token takes its whole family, revoking an access token affects only that token, and unknown or foreign tokens are ignored. `Tokens.purge_expired/0` and `AuthorizationCodes.purge_expired/0` delete rows that expired more than a day ago, but nothing schedules them, so expired rows accumulate until someone calls the functions (see [OAuth Authorization Server](../integrations/oauth-authorization-server.md)).
+Every failure is a 400 `invalid_grant`, which tells the client to restart the full authorization. Because the scopes are recomputed on each rotation, demoting a member narrows their connector's access at the next refresh. `POST /oauth/revoke` (RFC 7009) always answers 200 for an authenticated client: revoking a refresh token takes its whole family, revoking an access token affects only that token, and unknown or foreign tokens are ignored. `Tokens.purge_expired/0` and `AuthorizationCodes.purge_expired/0` delete rows that expired more than a day ago; the hourly `RetentionScrubber` calls both (see [OAuth Authorization Server](../integrations/oauth-authorization-server.md)).
 
 ## 6. First `tools/call`
 

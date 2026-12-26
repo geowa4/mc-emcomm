@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8acca9919e4fc413531b13d99e4ac8a65049a4ab69a17eddd710b01a508ab9a7",
+  "pageVersion": "sha256:59683c0062949ae56d343ad438bbaa3c37d2cad3b691edcb4de712f249a84ce3",
   "claims": [
     {
       "id": "claim_65bcc78dbd974c2ea95788d1a32d45a3",
@@ -68,15 +68,15 @@
     },
     {
       "id": "claim_43c14f3e6d07463e9fe40e00626b6bec",
-      "statement": "ParamHelpers.id/1 coerces event params to an integer or nil instead of raising, and known_id/2 only accepts ids present in records the socket rendered, which bounds per-record upload atom creation in AppLive.Profile.",
+      "statement": "ParamHelpers.id/1 coerces event params to an integer that fits a bigint id, or nil instead of raising, and known_id/2 only accepts ids present in records the socket rendered, which bounds per-record upload atom creation in AppLive.Profile.",
       "evidence": [
         {
           "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L413-L454",
           "version": "repo-lines-v1:sha256:284134885414e7c5d73cf431d6554d35c3c5c5abf086d1747796f274afbcbfef:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOTA5NzMzZjJmYjFmMmNjZmM0MDAxNzc0NjlhODA1MjE4ODU5OTFhNDNkY2MzZDE3OGRmMWNjYWMwNDJjZTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MDlmMDA2ZjRhY2Q5ODRjNjgxZGUxMjY0M2YxN2Y4NTZlYjMyMGU5OTAzOTA5MzQ0ZTlkY2QzNmQ4ZWI3YTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2YzllOGE5ZTk2MTNiNGJlNWZiZDhkNjkwNjlmM2NlYzUwNDY2NmFlMzExYjdiNzBkN2MzYjIyMGZlOTdmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBkMDVkOWE0NDNlNzRjYjdmYjg0NWE1YThmZDFjMGI2ZDViYzMyMmEyNmUwYjJmODg5YWY4ZDNkYmEzNzUwMzYifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/param_helpers.ex#L1-L38",
-          "version": "repo-lines-v1:sha256:c2e43ef72f4f93f08c344cb4deb57ecc4e28635b053421813e33f44b014463db:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMTc5Y2I0ZTdiOTE3MDYzMDVhNTY2ZjVhNTU1OGY3NWRkNzc0OWUwNzVmOWFiYjUxYTFhN2JiOGE2MjAzOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/param_helpers.ex#L1-L41",
+          "version": "repo-lines-v1:sha256:ec45e361390a9618f04f08b5ad99127771b5b96ca7614516b12959454dcf8cc9:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYyMTc5Y2I0ZTdiOTE3MDYzMDVhNTY2ZjVhNTU1OGY3NWRkNzc0OWUwNzVmOWFiYjUxYTFhN2JiOGE2MjAzOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -107,7 +107,7 @@
       "statement": "Resend webhooks are verified manually (no svix dependency): headers svix-id/timestamp/signature, HMAC-SHA256 over id.timestamp.rawbody with the whsec_-stripped base64 key, only v1-tagged signatures compared in constant time, a ±300s timestamp tolerance, and any failure yields 401 and halt; the raw body is captured by CacheRawBody only for /webhooks paths.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L148-L163",
+          "resource": "repo://CONTRIBUTING.md#L153-L168",
           "version": "repo-lines-v1:sha256:5c559e03e4fcc6bb9402681b0e971430e7d9d38c8fef99bc56c87bdfeba428d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYzVmMGRlYWYwNGU3MjdiODUwZjMxZDg1ZjRlYzQxOGQ5ZDM1ZGVmYTZlOTA3NzM1N2ZhNGYyM2NmZmJkNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MGQ1MjFmZDFjZmYzNzE2N2JiMzg4NmQwYmIxNGU5MTc2Mzg5OGI0ZDIxZWNkYjRlODU0MGQ1N2YxZmNhNmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODNmYTVhMGEyOGMxZTliMTE4ZDczNTdmZTY4MzlkNGJjZGY2ZWJjZTI5ODc2MjVjNDE2NmQ0MDMwY2I5YzEifQ"
         },
         {
@@ -311,6 +311,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T18:08:48.884Z"
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

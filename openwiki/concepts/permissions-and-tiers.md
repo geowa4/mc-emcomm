@@ -5,7 +5,7 @@ description: How the app's three access tiers (public, member, admin) are derive
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T18:20:12.610Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -29,14 +29,28 @@ sources:
     resource: repo://lib/mc_emcomm_web/user_auth.ex
   - id: openwiki-source-96fbceb5bf2216a96b872a24
     resource: repo://lib/mc_emcomm/accounts/scope.ex
+  - id: openwiki-source-bf3e13f95782860e6b56461c
+    resource: repo://lib/mc_emcomm/mcp/tools/assign_net_control.ex
+  - id: openwiki-source-9cd77c6023a8c3c0dd6d5183
+    resource: repo://lib/mc_emcomm/mcp/tools/check_out_station.ex
+  - id: openwiki-source-f0b6e3b9d356cd0a55af7f7d
+    resource: repo://lib/mc_emcomm/mcp/tools/edit_checkin.ex
   - id: openwiki-source-ea740fc230b09dc20bbe9500
     resource: repo://lib/mc_emcomm/mcp/tools/positions.ex
   - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
     resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
+  - id: openwiki-source-93bf110b38c78bcb4da64923
+    resource: repo://lib/mc_emcomm/mcp/tools/rename_net.ex
+  - id: openwiki-source-4bfb8ae480df96b909512ab9
+    resource: repo://lib/mc_emcomm/mcp/tools/set_net_aprs_keyword.ex
+  - id: openwiki-source-c04e86037052b77a603b4744
+    resource: repo://lib/mc_emcomm/mcp/tools/set_net_operation.ex
   - id: openwiki-source-38cb76ab9fa769fca68c9f56
     resource: repo://lib/mc_emcomm/mcp/tools/set_net_tactical_call_sign.ex
   - id: openwiki-source-44112fc7b697524c2a050bd9
     resource: repo://lib/mc_emcomm/mcp/tools/set_op_tactical_call_sign.ex
+  - id: openwiki-source-440e68efddbb4dc5a0a676fc
+    resource: repo://lib/mc_emcomm/mcp/tools/vacate_net_control.ex
   - id: openwiki-source-68120bc981fe8db39036d319
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
@@ -57,9 +71,11 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-8b844c12b65cdd4d7c609d9b
     resource: repo://test/mc_emcomm_web/state_invariants_test.exs
+  - id: openwiki-source-771f97fd17492c9073b2c29c
+    resource: repo://test/mc_emcomm/mcp/net_checkin_tools_test.exs
   - id: openwiki-source-7ec511b76b3b710ccb295e49
     resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
-generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Permissions, Tiers and Scope
@@ -164,7 +180,7 @@ A denied user always lands on `/` with an error flash, never a 403 page. `Member
 
 The same operation record has two audiences with different routes and different loaded data.
 
-- **Public** (`/operations`, `/operations/:id`, `OperationLive.PublicIndex` / `PublicShow`): only operations with `visibility == :public` are reachable. `PublicShow` fetches the operation, and if the visibility is not `:public` *or* the id does not exist it flashes "That operation isn't public." and navigates to `/operations`, so a private operation is indistinguishable from a missing one. The view renders only title, time window, and description (and a meta description). Locations, routes, attachments, RSVPs, attendance, and tactical call signs are not rendered, even though `Operations.get_operation!/1` preloads them. The sitemap likewise lists only public operations.
+- **Public** (`/operations`, `/operations/:id`, `OperationLive.PublicIndex` / `PublicShow`): only operations with `visibility == :public` are reachable. `PublicShow` fetches the operation, and if the visibility is not `:public`, the id does not exist, *or* the id is not an integer, it flashes "That operation isn't public." and navigates to `/operations`, so a private operation is indistinguishable from a missing one. The view renders only title, time window, and description (and a meta description). Locations, routes, attachments, RSVPs, attendance, and tactical call signs are not rendered, even though `Operations.get_operation/1` preloads them. The sitemap likewise lists only public operations.
 - **Member** (`/app/operations/:id`, `OperationLive.Show`): reachable by any approved member or admin, and it does **not** filter by `visibility`; members see private operations too. It shows locations with a geofence radius, routes with downloadable GPX attachments (attachments are served through a presigned storage URL created on click), the planned tactical call sign list, RSVP counts and the member names, call signs and notes behind them, recorded attendance, and the "nearest stations" ranking drawn from nets on the air for that operation (via `ActiveNet.attach_before/3` so it still sees `{:nets_changed, _}` messages).
 - **Acting as a member.** The "Mark my attendance" button and the RSVP form render only when `current_scope.member` is present with status `:approved`. An admin without an approved profile can read the page but cannot RSVP or record attendance. RSVPs also close once the operation window ends (`Operations.rsvp/3` returns `{:error, :operation_ended}`), and attendance opens when it starts (`{:error, :not_started}` before that).
 - **Editing** an operation, its locations, attachments, routes, and tactical call sign plan is only under `/admin/operations*` (`AdminLive.OperationIndex`, `:admin` live_session). The planning form offers only approved members (`Members.list_members(status: :approved)`).
@@ -174,10 +190,10 @@ The same operation record has two audiences with different routes and different 
 Nets live under the `:member` gate (`/app/net` console, `/app/net/:id`), so the tier check is "approved member or admin". Finer rules live in `McEmcomm.Net`, not in the router:
 
 - **Starting a net** requires an approved member profile. `Net.start_session/2` pattern-matches `%Member{status: :approved}`, and the console refuses with "Only approved members may start a net." otherwise, so an admin with no profile can browse the console but not start a net. The starter becomes the initial net control and, if the member has a call sign, the first check-in. A net can be assigned only to an operation whose window contains the present (`validate_operation_in_progress/1`).
-- **Net control is advisory, not a permission.** Any user who can open `/app/net/:id` can rename the net, change its APRS keyword, edit or check out any check-in, assign or vacate net control, reassign the operation, and end the net. There is no "only net control may do this" check. Assigning net control requires an approved member (`Net.assign_net_control/2` returns `{:error, :not_approved}` for others), and "Take net control" needs a member profile on the scope. Net control is vacated automatically when its holder checks out or stops being approved.
+- **Net control is advisory, not a permission.** Any user who can open `/app/net/:id` can rename the net, change its APRS keyword, edit or check out any check-in, assign or vacate net control, reassign the operation, and end the net. There is no "only net control may do this" check. Assigning net control requires an approved member (`Net.assign_net_control/2` returns `{:error, :not_approved}` for others), and "Take net control" needs a member profile on the scope. Net control is vacated automatically when its holder checks out or stops being approved. The connector follows the same rule: `rename_net`, `set_net_aprs_keyword`, `set_net_operation`, `edit_checkin`, `check_out_station`, `assign_net_control`, `vacate_net_control` and `end_net` have role `:member`, and each needs an approved member profile.
 - **Tactical call signs** (§33) are the names stations go by on a net (for example `SAG1`). They have two editing paths with different tiers:
   - **Operation plan, admin only.** `Operations.set_tactical_call_sign/3` maps one tactical call sign to one member per operation (case-insensitive) and removes it when blank. It is reachable from the `:admin` operation editor and from the MCP tool `set_op_tactical_call_sign` (role `:admin`, scope `emcomm:operations`; the tool also refuses to plan a name for a member who is not approved, though removal is always allowed). Changing the plan does not rename a station already on the air.
-  - **Live net, any approved member.** The check-in form and the edit-check-in form on `NetLive.Show`, `Net.update_checkin/3`, `Net.set_tactical_call_sign/3`, and the MCP tool `set_net_tactical_call_sign` (role `:member`, scope `emcomm:member`, approved member profile required, net must still be on the air) can name or clear a station. A name is refused ("is already in use on this net by …") if another station with an open check-in holds it; the same call sign holding it on several open check-ins is allowed.
+  - **Live net, any approved member.** The check-in form and the edit-check-in form on `NetLive.Show`, `Net.update_checkin/3`, `Net.set_tactical_call_sign/3`, and the MCP tools `set_net_tactical_call_sign` (net must still be on the air) and `edit_checkin` (also after the net has ended) can name or clear a station. Both tools have role `:member` and scope `emcomm:member`, and require an approved member profile. A name is refused ("is already in use on this net by …") if another station with an open check-in holds it; the same call sign holding it on several open check-ins is allowed. Correcting the call sign of a named check-in on the air is held to the same rule.
   - **Inheritance, not a privilege.** On check-in without an explicit name, the station keeps the name from its last stint on that net, else the one planned for the matched member on the net's operation, and drops a carried-over name that someone else has since taken. Assigning a net to an operation fills in planned names for stations on the air that have none.
 - Tactical call signs are shown only inside member-tier pages (the net pages and `/app/operations/:id`) and the member MCP tools; the public operation view never exposes them.
 

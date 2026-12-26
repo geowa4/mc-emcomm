@@ -5,7 +5,7 @@ description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView 
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -73,7 +73,7 @@ sources:
     resource: repo://test/project/dependencies_test.exs
   - id: openwiki-source-52ab31bc2ae057623128b58f
     resource: repo://test/project/pipeline_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 
@@ -105,7 +105,7 @@ Each context is a plain module that owns its schemas and its `Repo` access. Live
 | Inventory | `Assets`, `Sightings` | Assets with a six-character public id. The three-update-point sighting lifecycle and its retention scrub. Sightings are tied to the logged-in account. |
 | Content and files | `Content`, `Storage` (`Storage.Client` behaviour, `Storage.S3`) | Resource documents. Presigned access to the private S3-compatible bucket (DigitalOcean Spaces on stage). |
 | Integrations | `Inbound`, `Mailer`, `OAuth.*`, `MCP.*` | Resend webhook dedupe. Outbound mail through Swoosh. The in-app OAuth 2.1 authorization server and the MCP protocol layer with its tool catalog. |
-| Runtime support | `Health.Probe`, `RetentionScrubber`, `Release`, `PromEx` (plus `PromEx.MCPPlugin`) | Readiness, periodic scrubbing, release-time tasks, metrics. |
+| Runtime support | `Health.Probe`, `RetentionScrubber`, `Release`, `PromEx` (plus `PromEx.MCPPlugin`) | Readiness, periodic retention tasks, release-time tasks, metrics. |
 
 ### How the domains relate
 
@@ -146,7 +146,7 @@ Points worth knowing:
 - `Accounts` is the root of identity. A `Member` profile hangs off a user, and authorization is derived from both through `Accounts.Scope` (see [Permissions and Tiers](../concepts/permissions-and-tiers.md)).
 - `Net` is the busiest integration point and owns the whole live-net domain: sessions, check-ins, net control, the tactical call sign rules for a net, "nearest stations" ranking, and applying APRS position reports. It reads `Locations` (rally points) and `Operations` (operation locations, used as geofence and check-in locations, and the planned tactical call signs). It matches check-ins to `Members` by call sign. It broadcasts on `McEmcomm.PubSub`, both per net session (`net_session:<id>`) and on a global `nets` topic, whose `{:nets_changed, reason}` messages fire for session start and end, keyword changes, operation assignment, check-in edits and check-outs, and APRS check-ins. A new manual or MCP check-in is broadcast only on the per-net topic, because it cannot change the APRS filter. Every change that depends on whether the net is on the air, who is on it, or which tactical call signs are taken runs under a lock on the net's row and works from that row, not from the caller's struct.
 - **Tactical call signs** (SPEC.md §33) are free-text names such as "SAG1" that a station uses instead of its call sign. `McEmcomm.TacticalCallSign` holds the shared normalization (trim, collapse whitespace, 32-character cap, case-insensitive comparison). `Operations` stores the planned assignment per member (`OperationTacticalCallSign`). `Net` stores the live one on each check-in, enforces that one name belongs to one station on the air at a time, and has a new check-in inherit its last stint's name or the operation's plan. Assigning a net to an operation backfills stations that have none. The MCP tools `set_net_tactical_call_sign` and `set_op_tactical_call_sign` call these same context functions.
-- **GPX routes** (SPEC.md §31): `McEmcomm.Gpx` is a pure parser on `saxy`'s SAX reader that returns routes (`trk`/`rte`) and waypoints (`wpt`) and never touches the database. `Operations.import_gpx/1` reads a `.gpx` attachment through `Storage`, replaces that attachment's stored `OperationRoute` lines in one transaction (simplified in PostGIS for the map) and returns waypoints without saving them. `Operations.import_waypoints/3` then turns the admin's chosen waypoints into operation locations. See [GPX Routes](../concepts/gpx-routes.md).
+- **GPX routes** (SPEC.md §31): `McEmcomm.Gpx` is a pure parser on `saxy`'s SAX reader that returns routes (`trk`/`rte`) and waypoints (`wpt`) and never touches the database. `Operations.import_gpx/1` reads a `.gpx` attachment through `Storage`, replaces that attachment's stored `OperationRoute` lines in one transaction (simplified in PostGIS for the map) and returns waypoints without saving them. `Operations.import_waypoints/3` then turns the admin's chosen waypoints into operation locations. `Operations.read_waypoints/1` returns the same waypoints without redrawing the routes, for the MCP tools. See [GPX Routes](../concepts/gpx-routes.md).
 - `Aprs.Client` is a consumer and producer around `Net`. It subscribes to the nets topic, rebuilds its server-side filter from `Net.aprs_filter_inputs/0` and feeds every position report to `Net.record_aprs_position/1`. With no active net it idles disconnected.
 - `Sightings` records the logged-in account on every sighting. The sighting form asks for no identity: the submitter's own member profile is passed in by the caller, and `Operations` supplies the geofence match and attendance. See [Geofencing and Sightings](../concepts/geofencing-and-sightings.md).
 - `AccountMerge` (SPEC.md §29) is the cross-cutting writer for merging two accounts of one person. `plan/2` describes the merge for the review page, and `merge/3` runs it in one transaction with the member profiles and then both account rows locked in id order. It moves or retires records across users and emails, member profiles and positions, net sessions and check-ins, operation attendance, RSVPs and tactical call signs, sightings, OAuth tokens and authorization codes, and removes replaced evidence objects from `Storage` after the commit. The survivor inherits approved standing and the admin flag, the other account is deactivated, and an account with two-factor authentication cannot be absorbed. See [Membership and Accounts](../concepts/membership-and-accounts.md).
@@ -205,7 +205,7 @@ Three singletons are included only when an application-env flag is truthy. Each 
 | Child | Flag | What it does | Why it is off in test |
 |---|---|---|---|
 | `Health.Probe` | `:start_health_probe` | Runs `SELECT 1` on boot and every 10 s, caching the result in `:persistent_term`. `GET /healthz/ready` reads the cache without touching the pool. Readiness is `false` until the first success. | Its boot-time query would run before `test_helper.exs` flips the SQL sandbox to `:manual`, and the flip then kills its in-flight connection. Probe tests start their own process. |
-| `RetentionScrubber` | `:start_retention_scrubber` | A GenServer on an hourly `Process.send_after` timer. It calls `Sightings.scrub_before/1` with a cutoff of `:sighting_raw_retention_days` (default 90). | A periodic scrub from an unowned connection would race the sandbox. The suite calls `Sightings.scrub_before/1` directly. |
+| `RetentionScrubber` | `:start_retention_scrubber` | A GenServer on an hourly `Process.send_after` timer. It runs three tasks in turn: `Sightings.scrub_before/1` with a cutoff of `:sighting_raw_retention_days` (default 90), then `OAuth.AuthorizationCodes.purge_expired/0` and `OAuth.Tokens.purge_expired/0`. A task that fails is logged and stops neither the others nor the next run. | A periodic scrub from an unowned connection would race the sandbox. Tests call `Sightings.scrub_before/1` directly or start their own scrubber. |
 | `Aprs.Client` | `:start_aprs_client` | The app's one receive-only APRS-IS TCP connection. It rebuilds its filter on `{:nets_changed, _}` (debounced 500 ms) and every 60 s. It reconnects with backoff and swallows database errors so a blip cannot crash-loop the supervisor. | It would open a real socket and query outside the sandbox. Client tests start their own instance against a fake server. |
 
 Because the tree is `:one_for_one`, a crash in one child restarts only that child. One consequence is that `Aprs.Client` and the retention scrubber are plain supervised GenServers rather than a job queue, so they hold no durable job state.

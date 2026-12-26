@@ -5,7 +5,7 @@ description: How tactical call signs (names such as SAG1) are assigned to statio
 tags: [tactical-call-signs, nearest-stations, nets, operations, mcp, liveview, postgis]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -37,9 +37,11 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
+  - id: openwiki-source-c445b1cac273290deae40632
+    resource: repo://test/mc_emcomm/net_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Tactical call signs and nearest stations
@@ -90,12 +92,13 @@ When a net is assigned to an operation (`Net.assign_operation/2`), `apply_planne
 
 ### Uniqueness invariant
 
-A tactical call sign names one station on the air at a time. `validate_tactical_call_sign_free/1` queries open check-ins (`ended_at` is null) of the same net with the same name and a *different* call sign. The check and the write happen under a lock on the net's row, so two stations cannot take one name at the same moment. If one exists, the changeset error is "is already in use on this net by <holder>". Consequences:
+A tactical call sign names one station on the air at a time. At check-in, `validate_tactical_call_sign_free/1` queries open check-ins (`ended_at` is null) of the same net with the same name and a *different* call sign. For a correction, `validate_correction_keeps_name_unique/2` makes the same query, leaving out the check-in being corrected and judging the row as it will be stored. The check and the write happen under a lock on the net's row, so two stations cannot take one name at the same moment. If one exists, the changeset error is "is already in use on this net by <holder>". Consequences:
 
 - The same call sign may hold the name on several open check-ins.
 - A name is free again once its holder leaves (`check_out/2`).
 - The rule is enforced in application code, with no database index for it. The plan table, by contrast, has a real unique index.
-- Per SPEC.md's follow-ups, it is checked when a name is given or changed, not when a named check-in's call sign is corrected.
+- A correction is checked when it changes the name, and when it changes the call sign of a named check-in still on the air. The error is on the tactical call sign field and nothing is changed; renaming or clearing the name in the same edit is accepted.
+- A check-in that has left the net may have its call sign corrected freely.
 
 Changing the operation's plan does not rename stations already on the air. `Operations.set_tactical_call_sign/3` only affects later check-ins and later assignments of the net.
 
@@ -179,19 +182,20 @@ Only this page currently uses `attach_before/3`. The net page subscribes to its 
 
 ## MCP tools
 
-All three tools are registered with the MCP connector (see [MCP connector](../integrations/mcp-connector.md)).
+These tools are registered with the MCP connector (see [MCP connector](../integrations/mcp-connector.md)).
 
 | Tool | Access | Behavior |
 | --- | --- | --- |
 | `nearest_stations` (read-only) | `member` scope, `:member` role | Ranks a net's stations from exactly one of `location_id` (operation location, the net must be assigned to that operation), `default_location_id`, or `point`. `limit` is 1 to 50, default 10. Refuses an ended net, and zero or several targets. Returns `net`, `target` (name null for a bare point), `stations` nearest first and `unlocated_count`. Each station is a check-in with `distance_m` and `distance_mi`. |
 | `set_net_tactical_call_sign` (idempotent write) | `member` scope, approved profile | `net_id`, the station's own `call_sign`, and `tactical_call_sign` (null clears). Calls `Net.set_tactical_call_sign/3`. Refused for an ended net, for a call sign with no open check-in, and when another station holds the name. |
+| `edit_checkin` (idempotent write) | `member` scope, approved profile | Corrects one check-in by id, on the air or after the net has ended, through `Net.update_checkin/3`. `tactical_call_sign` is one of its fields (null clears), next to the call sign, notes and location. |
 | `set_op_tactical_call_sign` (idempotent write) | `operations` scope, `:admin` role | `operation_id`, `member_id` and a name (null removes). Only an approved member may be given a name, but removal is always allowed. Returns the operation's whole plan, which `get_op` also carries as `tactical_call_signs`. |
 
 `add_checkin` also accepts an optional `tactical_call_sign`, and the `nearest_stations` description tells the assistant to answer with the tactical name first. A station ranked by the tool uses the same `Net.nearest_stations/3` and `Net.nearest_target/2` as the web pages. `Present.nearest_station/1` adds `distance_m` rounded to 0.1 m and `distance_mi` to 0.1 mi.
 
 ## Testing
 
-- `test/mc_emcomm/net_test.exs`: ranking order and units, limit and tie-break, left stations and unlocated counts, de-duplication by call sign, multi-net ranking, `nearest_target/2`, and the "tactical call signs" group (refusal while another holds a name, case-insensitive clash, freed on leaving, carry-over and drop on a taken name, plan at check-in, assignment backfill, APRS check-in).
+- `test/mc_emcomm/net_test.exs`: ranking order and units, limit and tie-break, left stations and unlocated counts, de-duplication by call sign, multi-net ranking, `nearest_target/2`, and the "tactical call signs" group (refusal while another holds a name, case-insensitive clash, freed on leaving, carry-over and drop on a taken name, plan at check-in, assignment backfill, APRS check-in, call sign corrections).
 - `test/mc_emcomm/operations_test.exs`: planning, replacing, removing, case-insensitive uniqueness and the length bound.
 - `test/mc_emcomm/mcp/tools_test.exs`: `nearest_stations` ranking and refusals, and the naming and planning tools.
 - `test/mc_emcomm/members/` and `members_test.exs`: the home-location ranking.

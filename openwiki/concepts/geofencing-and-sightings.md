@@ -5,7 +5,7 @@ description: How a QR scan of an inventory asset becomes a sighting row across t
 tags: [sightings, assets, qr, geofence, postgis, attendance, retention, privacy]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -33,7 +33,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/inventory_live/show_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Asset Inventory, QR Sightings and Geofence Attendance
@@ -143,7 +143,7 @@ The `verified` flag is displayed but nothing in the application writes it, so it
 
 ## Retention scrub
 
-`McEmcomm.RetentionScrubber` is a supervised `GenServer` that sends itself `:scrub` every hour (`Process.send_after`), deliberately not using Oban or another job framework. It is started from `McEmcomm.Application` unless `:start_retention_scrubber` is false (test config disables it so the scrub does not race the SQL sandbox). Each run reads `:sighting_raw_retention_days` (environment variable `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS`, default 90 in `config/runtime.exs`), computes a cutoff, and calls `Sightings.scrub_before/1`.
+`McEmcomm.RetentionScrubber` is a supervised `GenServer` that sends itself `:scrub` every hour (`Process.send_after`), deliberately not using Oban or another job framework. It is started from `McEmcomm.Application` unless `:start_retention_scrubber` is false (test config disables it so the scrub does not race the SQL sandbox). Each run reads `:sighting_raw_retention_days` (environment variable `MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS`, default 90 in `config/runtime.exs`), computes a cutoff, and calls `Sightings.scrub_before/1`. The same run also purges the connector's expired authorization codes and tokens, and a failure in one task does not stop the others (see [Privacy and Retention](../operations/privacy-and-retention.md)).
 
 `scrub_before/1` selects sightings with `visited_at < cutoff` and `scrubbed_at` null, and applies `Sighting.scrub_changeset/1` to each. That nulls these columns and stamps `scrubbed_at`:
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3b27b8d7165b38696e4c98da3922a8e4e0a1e1e4f62e9ef736e2a846dd0a873b",
+  "pageVersion": "sha256:b21aa6d0f7d3171360861b45aeb21b7cd4a1f0747a52b96434c4acfcfa23b479",
   "claims": [
     {
       "id": "claim_6e2bf84b179c468283a4b823ef32d986",
@@ -105,7 +105,7 @@
       "statement": "Operations.match_location uses PostGIS ST_DWithin against each location's geofence_radius_m, restricts to operations whose starts_at..ends_at window contains the submit time, and orders by ST_Distance with limit 1 so the nearest matching location wins.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L630-L654",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L661-L685",
           "version": "repo-lines-v1:sha256:82a88546e2b86e537d6782eabb9739ca7c5d706cdbd27910b605ce310fe583e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2MTg3Yjk4ZGQ3YzhjZTRlNTgxMTcyMDA5NWUwNTY1OWE3N2NkNDEwZmY0YTIxN2RjODNiZTM1YTgyNDY5YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -115,7 +115,7 @@
       "statement": "When a sighting is both submitted and located inside an active operation's geofence, attendance with source :asset_checkin and the sighting_id is recorded for a submitter who is an approved member; the attendance insert is on_conflict nothing on operation/member so repeat scans do not duplicate it, and no attendance is created without a geofence match.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L472-L487",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L503-L518",
           "version": "repo-lines-v1:sha256:bf25dba3b748ebba7d1d74487a304eb251181a4ef39d36f6b1b777282c9ae757:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYjQ2OGFlYmE2ODJhMTRiMjdjMzJkNWE4ZWRjOGI4ZDA0NmJiYjc3OGY2OTRkMjA2MDIxZTJhMjc1MmI2NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZjJjOTI3OGRkNDU5NGJlYWEwY2NlNjdlMzcwMzljNzJkMDViODEwZTlhZjZiNWUwYzNjZDgyNzYyMjIzN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMGMzYjU0ZGQ4NWExNDk1OTNlZjY2YzlmMGI4MmQ5Mzg0NjhjOWRiZDU4MGE3MWViNmUyZTA0NTQ2YmIwMGEifQ"
         },
         {
@@ -187,8 +187,8 @@
           "version": "repo-lines-v1:sha256:5fceb6c13cfb94b09b3a4b0c61bf7221fbdb416e111553cf6eaa6a056ebf6443:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQxZGM5MjgzY2FiOWZkZGQ3NTQ2OTRkYzI5NzQwOTlkNzg4MzNjZjQ1NWM0MDUyZTE3ODdiZDRlNThiYmFlZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjQ2YmYxM2QwMDIyMzE1NDMyMGI5MmMzNjg0ZmM1ZjYxMDA0ODYwNjc2ZDU1YzU3OTlkOGVhNDJlNmJlNDc4MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NjFjZTRjMjBmYWE0Y2VmN2Y0ZTk2MmQyYjc3MWU5OTEzMmRiM2I2NjYzMjU5YTAyNDBiNjBhMGFhOTNlZiJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L1-L46",
-          "version": "repo-lines-v1:sha256:32d93c66fcb0f868834d9c179e74477c9b2d052e371b937c55c82e71e6af2f51:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwN2ZjMDdkODc4YTYxZmIyMDNlNDJjYzFiNTcyNDY2ZmY2ZjQzOTVhZmY1ZTA0ZWJjMzFmYjc3YWM2ZTY1ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L27-L76",
+          "version": "repo-lines-v1:sha256:ae664c170723ff3ee3a232ae28cec1bdf0f7a4ba6e8bf1c8d022c7e668c7de1a:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkYTczNTYzYTczNzBmNjBiMzg5NWZjMWZiYTVmMDdhNjM1N2RmZTBiNGE3MzZhNDBkOTRkZjk4Y2ViNTAyODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2OWM4ZTE5ZjA5ZGNkZmRhNzMxNWIxNjg0MWRhOGMxZDQ1ZDVhOTUxZWQyYmY5ZDU3MDE1MDhjZjMxOGM3NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
     },
@@ -285,6 +285,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

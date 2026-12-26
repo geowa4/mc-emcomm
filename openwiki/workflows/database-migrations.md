@@ -5,7 +5,7 @@ description: How to change the Postgres schema safely when old and new code shar
 tags: [migrations, database, ecto, expand-contract, postgis, citext, release, managed-postgres, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-e861243df8e6d1148ae35cb0
     resource: repo://.claude/skills/deploy-stage/SKILL.md
@@ -35,11 +35,13 @@ sources:
     resource: repo://mix.exs
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
+  - id: openwiki-source-8a8eff638772f2eec5d657cf
+    resource: repo://priv/repo/migrations/20261226190100_widen_operation_rsvp_note.exs
   - id: openwiki-source-357f2e9c83f416a33a7423bb
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Database Schema Changes and Migrations
@@ -92,11 +94,17 @@ Rules 1 to 3 are checked by `SafeMigration` in every migration newer than the ba
 
 It does refuse a dropped column, but it cannot tell whether the exception you add is justified. Ecto selects every field a schema declares, so the field must be gone from the schema of the release on stage before the column goes, even if no code reads it.
 
-### The single baseline
+### The baseline and what follows it
 
-`priv/repo/migrations/` holds exactly one migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (2026-12-20, `SPEC.md` §7.24), so it creates the schema directly in its final shape: it enables `citext` and `postgis`, creates every table, and builds every index inside the transaction because the tables start empty. It contains no `NOT VALID` constraints, no concurrent indexes and no `lock_timeout`/`statement_timeout` settings; those rules apply to the migrations that come after it, when tables already hold data.
+The history starts with one baseline migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (2026-12-20, `SPEC.md` §7.24), so it creates the schema directly in its final shape: it enables `citext` and `postgis`, creates every table, and builds every index inside the transaction because the tables start empty. It contains no `NOT VALID` constraints, no concurrent indexes and no `lock_timeout`/`statement_timeout` settings; those rules apply to the migrations that come after it, when tables already hold data.
 
 Collapsing the history was itself not an expand-contract change. Databases created before it are not upgraded in place: they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Start the database over" procedure of the `stage-database` skill, which deletes all stage data including the administrator account: stop `app`, delete and recreate `mc_emcomm_stage`, enable the extensions and hand ownership back to `mc_emcomm` as `doadmin`, migrate, and create the first administrator again. Migrating means deploying the commit with the new history, or running `deploy.sh` on the droplet if it already has that commit, because pushing it again does nothing. Once the app is live this is no longer an option, and every change must follow the rules above.
+
+The first migration after the baseline is `20261226190100_widen_operation_rsvp_note`, which turns `operation_rsvps.note` from `varchar(255)` into `text`, because the changeset accepts notes longer than the column held. It is an example of a justified exception to the check:
+
+- `modify` is refused by default, but widening takes nothing away from the running release, so the migration disables the check for that one line and says why in a comment. A `modify` that narrows or tightens still has to wait for a later deploy.
+- PostgreSQL does not rewrite the table for `varchar` to `text`, so the lock is brief, and `SET LOCAL lock_timeout = '5s'` makes the migration fail instead of queueing behind a long transaction.
+- `down` fails, rather than truncating, once a note longer than 255 characters exists.
 
 The pattern to follow for the next migrations:
 
@@ -106,6 +114,7 @@ The pattern to follow for the next migrations:
 | New `null: false` column | Give it a constant default, or add it nullable and tighten it in a later deploy; otherwise the old release's inserts fail. |
 | New nullable column with no default | Catalog-only change in Postgres (no rewrite), so no `lock_timeout` needed; old code never selects it. |
 | Index on an existing live table | `concurrently: true` with `@disable_ddl_transaction true` and `@disable_migration_lock true`, in its own migration. A build that fails leaves an invalid index: drop it before retrying, and do not use `create_if_not_exists`, which would accept it. |
+| Widening a column's type (`varchar` to `text`) | One deploy, with `lock_timeout` and a commented exception to the check. |
 | Dropping or tightening a column | Stop writing and reading it in one deploy; drop or tighten it in a later deploy. |
 | Deactivating or merging data | Old code must still behave correctly; do not rely on a new flag alone to enforce a rule the old release still has to respect. |
 

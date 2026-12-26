@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:512b8af1ff322dcb2695e984fbc05ef057ddc14e5e6d4bc3e2e4965bcd415806",
+  "pageVersion": "sha256:6ad6335d239c5c8c4164a08cfaded39634e7d97bcbd426cc2ad628016105cb9f",
   "claims": [
     {
       "id": "claim_5a5db770663b45cd8798ee83b85a2db1",
@@ -194,11 +194,11 @@
     },
     {
       "id": "claim_3167f61489b348899de337873aed1949",
-      "statement": "RFC 7009 revocation at /oauth/revoke always answers 200 to an authenticated client: revoking a refresh token takes its whole family, revoking an access token only itself, and unknown or other-client tokens are ignored. Functions exist to delete tokens and codes that expired more than a day ago, but nothing schedules them.",
+      "statement": "RFC 7009 revocation at /oauth/revoke always answers 200 to an authenticated client: revoking a refresh token takes its whole family, revoking an access token only itself, and unknown or other-client tokens are ignored. The hourly RetentionScrubber deletes tokens and codes that expired more than a day ago.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L485-L485",
-          "version": "repo-lines-v1:sha256:379f9b1d3ec4753c4f35f87dd6f7ed6b38e4811c6d2c535de473140a5f27d156:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc5ZjliMWQzZWM0NzUzYzRmMzVmODdkZDZmN2VkNmIzOGU0ODExYzZkMmM1MzVkZTQ3MzE0MGE1ZjI3ZDE1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzc5ZjliMWQzZWM0NzUzYzRmMzVmODdkZDZmN2VkNmIzOGU0ODExYzZkMmM1MzVkZTQ3MzE0MGE1ZjI3ZDE1NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY1MzJiOGI5M2QzMzQ5ZGRjY2ExNzBiMzlmNDE0ZGViOTgwMzZhZjU4M2YyODA0MWY2ZDhjMGFhZDA2ZGRhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTNmMGE2MjM3Njg4ZDQ1NTk0YmY4NWJiYzMyMDEzZTdjNjAwNjI4ZjM1NDAwMDcyNjY4YjQyM2Y2NDE1ZTg1ZiJ9"
+          "resource": "repo://SPEC.md#L459-L459",
+          "version": "repo-lines-v1:sha256:c67df403c8f888652a6d55e91cc4bacb6e40b96b5a78b1ceb061914016033ea7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3ZGY0MDNjOGY4ODg2NTJhNmQ1NWU5MWNjNGJhY2I2ZTQwYjk2YjVhNzhiMWNlYjA2MTkxNDAxNjAzM2VhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3ZGY0MDNjOGY4ODg2NTJhNmQ1NWU5MWNjNGJhY2I2ZTQwYjk2YjVhNzhiMWNlYjA2MTkxNDAxNjAzM2VhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBhNGU2NmExMTJkZTY3ZDZmNzc2NWU2ZGM5N2UzM2VkY2JhMTFlODJhYzk4MDk0YTMyMTg5OTAwY2M2ZDBlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjBhODg3NWQzMWEwNDdmMDg0NWNkZjAyNjdkZWRkOTMwYTc1YTlhOWU5OTcxNmIxMjQ2NzgwMjcxMTJkMTI3ZSJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm/oauth/authorization_codes.ex#L93-L104",
@@ -211,6 +211,10 @@
         {
           "resource": "repo://lib/mc_emcomm/oauth/tokens.ex#L228-L234",
           "version": "repo-lines-v1:sha256:1964306f6f4b0048d2df19c7c7bb3df3f879a8855f00495ff40570bcaedddc69:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDQyZWE4MTQ1YWM5YTllYmJhOWQ0YWE5OTNlOTBjZmMwMWVlZWZkYTY0NmU4OWQ2ZDg1NWRlNDUwZWE4MDE3NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlkYjY2NzE1ZWUzNjczZmE2ZDRjYWVhNzA0YTBkM2MwZDcwMzk1MjQyMDY5N2M0OWNjNjA5M2U4NzcxZWU1MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/retention_scrubber.ex#L44-L59",
+          "version": "repo-lines-v1:sha256:d1e2d928db8007d970213b038deea3649242207c1779662a297d4f773ec77dd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZGExMDgxYjdjODkzYjVhNWFhYWI1NWFmZmMxNWVkYTRhYmY0OWRjOTE5OGMyODNmY2Y1MjE5NTdhMmI3YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4ZjJhZWQ1MDk5ZmNhNTBhMGYyZTdiOTY2ZmU0MGY5YjMzODE2MDQ5MDYzOWNjMjgyMDQ1NTgzOGFiMjdmMjUifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L132-L148",
@@ -245,7 +249,7 @@
       "statement": "On tools/call, Registry.call looks the tool up, then compares the tool's required_scope with the token: a present scope continues to the role check, argument validation and execution; a missing scope the live role could hold (Scopes.permitted?) yields HTTP 403 insufficient_scope with a challenge naming the scope (step-up); and a scope the role can never hold passes the scope check and is refused by the role check as an ordinary isError tool result, so clients do not loop re-authorizing.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L105-L195",
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L117-L207",
           "version": "repo-lines-v1:sha256:8708589915cdcc3eea44082dd03c91ccd83655ce5f14507a647a7383311c268a:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NjI4ZmQyYzViNjViNjU4M2IyZGJhNWM0MmU3MWUzOWExNGQwNWJjZjUwZmM4YzFlMmM2MjUyOTYzZGU1ZTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkYzBkZjdjNWQwNDBiYjhlZTUzMmEwNGM4MzVkNjk2YmFhMTA0YzY5YjMyZDNmNjAzYmI0NGY4MzE1MjY2ZDUifQ"
         },
         {
@@ -297,6 +301,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-26T18:20:12.610Z"
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

@@ -5,7 +5,7 @@ description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveVie
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -45,7 +45,7 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Quickstart
@@ -108,7 +108,7 @@ Tests use ExUnit, the Ecto SQL Sandbox (`async: true` only when no mutable globa
 
 Most of these fail `mix precommit` when broken. A request does not override a MUST in `SPEC.md`: say which one it runs into and leave reversing it to the maintainer.
 
-- **Schema changes are expand-contract.** A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart (`deploy/do/deploy.sh`): an additive migration may ship with the code that uses it, and anything that removes, renames or tightens waits for a later deploy. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first (`MC0004`). Prod migrates only via `McEmcomm.Release.migrate/0`. The history is a single baseline migration (the pre-launch history was collapsed); databases from before the collapse are recreated, not upgraded. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
+- **Schema changes are expand-contract.** A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart (`deploy/do/deploy.sh`): an additive migration may ship with the code that uses it, and anything that removes, renames or tightens waits for a later deploy. Indexes are concurrent (`@disable_ddl_transaction true`, `@disable_migration_lock true`); CHECK constraints go in `NOT VALID` first (`MC0004`). Prod migrates only via `McEmcomm.Release.migrate/0`. The history starts with one baseline migration (the pre-launch history was collapsed into it), and the ones after it follow these rules; databases from before the collapse are recreated, not upgraded. Read [Database Migrations](workflows/database-migrations.md) before touching any schema.
 - **Programmatic fields stay out of `cast/3`** (`MC0003`). Fields such as `user_id` are set explicitly on the struct.
 - **Check and write under one lock.** A decision that depends on a row's current state (a net on the air, a member's status, a one-time code) is made from the locked row, not from the struct the page holds. `McEmcomm.RaceCase` tests two real connections at once.
 - **Auth.** Magic-link and password login are both first-class, and login is required at confirmation as pre-stuffing defense. Login-challenge TOTP codes are verified only in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation. Look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: ...)` (`MC0002`); account merge never absorbs an account that has 2FA on. See [Membership and Accounts](concepts/membership-and-accounts.md).
@@ -147,9 +147,10 @@ Most of these fail `mix precommit` when broken. A request does not override a MU
 | Understand how Claude connects (OAuth) | [MCP Authorization Flow](workflows/mcp-authorization-flow.md), [OAuth Server](integrations/oauth-authorization-server.md) |
 | **Deploy to stage (DigitalOcean droplet, managed PostgreSQL, Spaces, Cloudflare Tunnel), or configure env vars** | [Deployment and Configuration](operations/deployment-and-configuration.md), [CI and Deployment Guards](operations/ci-and-deploy-pipeline.md) |
 | **Debug a net** (check-ins, PubSub, APRS) | [Net Logger](concepts/net-logger.md), [Running a Net](workflows/net-logging-and-aprs.md), [APRS-IS Integration](integrations/aprs-is.md) |
+| Run or correct a net from Claude (net control, check-out, editing check-ins, past nets) | [MCP Connector](integrations/mcp-connector.md#net-logger-tools), [Net Logger](concepts/net-logger.md) |
 | Debug a QR scan or attendance | [Geofencing and Sightings](concepts/geofencing-and-sightings.md), [QR Sighting Flow](workflows/qr-sighting-flow.md) |
 | Work on operations, RSVPs, locations | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
-| **GPX routes**: a `.gpx` operation attachment becoming map lines and waypoint suggestions, `list_op_routes` | [GPX Routes on Operations](concepts/gpx-routes.md), then [Storage and Uploads](architecture/storage-and-uploads.md) and [Maps and Client Hooks](architecture/maps-and-client-hooks.md) |
+| **GPX routes**: a `.gpx` operation attachment becoming map lines and waypoint suggestions, `list_op_routes`, `list_op_waypoints`, `import_op_waypoints` | [GPX Routes on Operations](concepts/gpx-routes.md), then [Storage and Uploads](architecture/storage-and-uploads.md) and [Maps and Client Hooks](architecture/maps-and-client-hooks.md) |
 | **Tactical call signs or "nearest to" stations** (net page, operation page, `nearest_stations` MCP tool) | [Tactical Call Signs and Nearest Stations](concepts/tactical-call-signs-and-nearest-stations.md), then [Net Logger](concepts/net-logger.md) |
 | Edit catalogs, documents, public copy, SEO | [Catalogs and Content](concepts/catalogs-and-content.md) |
 | Registration, approval, invites | [Member Onboarding](workflows/member-onboarding-and-approval.md) |

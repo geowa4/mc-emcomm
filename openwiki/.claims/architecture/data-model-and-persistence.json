@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:881b50901b6bd6a8d78993c73324d8da9725146b5cfe3c4e47f17f1f4aa1ade9",
+  "pageVersion": "sha256:0ffd4e525a7e2bbe30ed33e7c0d95d26050bb0b9e758853a0957e9ad99c724f9",
   "claims": [
     {
       "id": "claim_95cd94b9c9a842549ffac30c32e79f16",
@@ -63,7 +63,7 @@
       "statement": "Geofence matching is performed in PostGIS: Operations.match_location/2 joins locations to operations whose window contains the timestamp, filters with ST_DWithin against each location's geofence_radius_m, orders by ST_Distance and takes the nearest one.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L634-L654",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L665-L685",
           "version": "repo-lines-v1:sha256:dd43f87c27e9e7ae403c0bf60c88f28b72e30538d38cfaa3f8f945693385fe94:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmNWIzYmIxNDI2OGMyYjJhNDZjOTFmMzkyNzZkYTM1ZWUyZmI4ZWI1YTE0NmIwOWU3MTJkMTU3NTk2MGFmYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -171,11 +171,11 @@
       "statement": "Operation attendance and RSVPs are unique per (operation_id, member_id) and written idempotently: attendance with on_conflict :nothing and RSVPs with an upsert replacing response, note, responded_at and updated_at.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L472-L487",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L503-L518",
           "version": "repo-lines-v1:sha256:bf25dba3b748ebba7d1d74487a304eb251181a4ef39d36f6b1b777282c9ae757:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYjQ2OGFlYmE2ODJhMTRiMjdjMzJkNWE4ZWRjOGI4ZDA0NmJiYjc3OGY2OTRkMjA2MDIxZTJhMjc1MmI2NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyZjJjOTI3OGRkNDU5NGJlYWEwY2NlNjdlMzcwMzljNzJkMDViODEwZTlhZjZiNWUwYzNjZDgyNzYyMjIzN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyMGMzYjU0ZGQ4NWExNDk1OTNlZjY2YzlmMGI4MmQ5Mzg0NjhjOWRiZDU4MGE3MWViNmUyZTA0NTQ2YmIwMGEifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L522-L548",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L553-L579",
           "version": "repo-lines-v1:sha256:a8e02ed973036e13d03c04b9fc7dd2bd42cac5bd83ce5200d4ee865fb64fb0b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1MzBiOGY0ZWQzNWRlZTkyNmI3NmIzNmQ1MDYxZDdjNjAxNDQzZTgwMTBjY2MyNmEwODI4NTViM2VjN2JhZjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzZGQ2ZmM1ZmI1M2NlNDQyMWM3NWZiZmI5ZWU4YWNmNTRjODg1ZDY3YWUyODFmZmQwMmVmYjY3YmM2NTk5MGEifQ"
         }
       ]
@@ -321,7 +321,7 @@
       "statement": "A deploy migrates before it restarts the app, so the old release runs against the new schema until the restart; schema changes therefore follow expand-contract: ship an additive migration, roll out code, and contract in a later deploy. The SafeMigration Credo check refuses most violations, such as live-table indexes not built concurrently and CHECK constraints not added NOT VALID, and the default :table_lock migration lock is kept.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L133-L143",
+          "resource": "repo://CONTRIBUTING.md#L138-L148",
           "version": "repo-lines-v1:sha256:9a1095dd4e13eabc96c27af06a124462721366b48902f273e75ef1def3d757e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjMjFjMmFmNWUzNGFjM2M2NWVmYTk1NGY1ZmNiMDAzODQzZThiODU2ZGU2NDI3YWZlYTI3NmEyN2Q3MTIzYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYwNjc2YjFhOTM5OWZlM2MyNmIwMWUzMmQxNWU2OWU3YzgwNWRkZDY2MzUwNGU1Nzc5NzEzZmMxZDI3NWFkNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjMDRlZTYwMDNlNzMwZDhiMzRhNGU3NDE4YzFhNTFjNDcyZTNlN2E5M2EwNmY1ZmU5ZDI5MjlkZDBhOWRhZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhNDA5ZWRmMGVmMjk2ZWQ4ZWEzM2M5NmFhNzg3ZWMxYjU4YTY5YWE5NDkxYzM4ZmM5NDUxNjIzYjk1MmE3OTQifQ"
         },
         {
@@ -339,7 +339,7 @@
       "statement": "In production migrations run only through McEmcomm.Release.migrate/0 (via rel/overlays/bin/migrate, invoked by deploy/do/deploy.sh after building the release and before restarting app.service), which runs all pending migrations up with Ecto.Migrator inside with_repo, never mix ecto.migrate on a production box; Release also exposes rollback/2 and operator commands.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L144-L146",
+          "resource": "repo://CONTRIBUTING.md#L149-L151",
           "version": "repo-lines-v1:sha256:8a409edf0ef296ed8ea33c96aa787ec1b58a69aa9491c38fc9451623b952a794:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEzMjBmY2Q3Yjk4ZjZjN2YxZWM3ZWIxOGVlN2E3MzhlMWY4OWY2ZmNkZjRjYzU5M2JiZDVhOGFhOTE3OWM2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdlMjlhMzQ0NTI3ZDAxMDc0ZGYyMDllOGYwOTc0OTgwOTdjODcxNDcyNzYwMGViMzY1YmNlNGFhMWU3NDIwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcyNzJmZjgwNjJmOTdkNzg2MTM4ZGU0MWM3OGI2MWFhYTFhZDY2ZGY2ZjE2MjYzYmM4YzcxZjIyNDFkZGJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U1YzE2OTRlYzI2YzAwZTI3NWRkNzZlMjYyYjBiOGYzZTYyMDg1M2YzMWZmZTY3ZGFlMWM3M2YxNmNkZDE0OSJ9"
         },
         {
@@ -361,7 +361,7 @@
       "statement": "The positions table ships empty in production (admins manage it at /admin/positions) and dev seeds create the position catalog; sightings raw telemetry is nulled by Sighting.scrub_changeset/1 via the RetentionScrubber after MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS (default 90), stamping scrubbed_at.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L309-L311",
+          "resource": "repo://CONTRIBUTING.md#L315-L317",
           "version": "repo-lines-v1:sha256:4a4446f6944b1d672c5e0b0ea8d3ca082b7c7b0ba4283f11749fe867d75a6990:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg3OGI2ZmMyNTQ4MGRmZTg3ZmI2ODU3Y2RmMjg4NWI5ODEwZTM0NTVhZjRhNTRhOGY4ZmJkNGQ1OTIyZTE2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhNWU4YTdlZmE1ZDcxYjM1M2IwZDk1ZGIwMzcwNDg5NGIyZjU3ZDVjMGM4YjUxM2I5ODg3N2JlNzcwNWU5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWMxNTVhM2EzNDE4NWQ5ZGMyYjMwZjMwNGQ4YjhlMmQyODBiMjEzMTUyYjZmMjE1NzFhZGJlYjgyZjhjOTc4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNkOGZiMTkyM2RiMjkzMTZkOTRjM2Y3YTMyMzQwNTU1NmIyM2IzOWRkNTdiOGE3N2EyZDllOWRhY2IwZjhkZCJ9"
         },
         {
@@ -383,7 +383,7 @@
           "version": "repo-lines-v1:sha256:a055c1ccf2f864bf3295efa3159ec53559d125729d9e5f23fa51a4e3f61d91ff:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MDRjNDI2OWU5NDUxNmIyOTY1NDY0ZTFjZmE1ZjAzNzU1MmY0MDc3YjczYTYzMjk5NjUyZThjNGUxYWY4MzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2NWE3Y2IzYjU2ZGJiYTUxOGQ2ZDYyNjExNzA0ZGIxZmI1MTdiZmU5MTRlMWFkOWJiYjcyOWUxM2Y0NjM2YWYifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L600-L631",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L631-L662",
           "version": "repo-lines-v1:sha256:e2e3c43c9125ad3c720544bc295fe5f6284e3ba6c19b11ac8112305ead5a281c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiMTY0MjgxY2Y0YjYxMjUxZmJkNDM2NDVmMjkyYTA5MWNmOTMyMTkxMTUwMjdmZjIwYTBjMGQ4N2VlMDJlMWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRkMTEwM2NhNThkNzNmMzZkZjQ3YzY5ZDkyZWFjMDIzOWE2ODAyODU0M2FkZmY4ZWM0MTQ1MGY4Zjk3YjZjMmEifQ"
         },
         {
@@ -398,11 +398,11 @@
     },
     {
       "id": "claim_3f43ab3a830f46a8863bd8bd5a80f1e9",
-      "statement": "net_checkins carries a nullable, deliberately unindexed citext tactical_call_sign (max 32 chars, normalized by McEmcomm.TacticalCallSign.validate/2) that is a per-check-in snapshot; NetCheckin.display_name/1 prefers it over call_sign. Its uniqueness among open check-ins on a net is enforced in application code (Net.validate_tactical_call_sign_free), not by a database constraint, and the value is inherited from the station's last stint or the operation's plan when a station checks in or a net is assigned to an operation.",
+      "statement": "net_checkins carries a nullable, deliberately unindexed citext tactical_call_sign (max 32 chars, normalized by McEmcomm.TacticalCallSign.validate/2) that is a per-check-in snapshot; NetCheckin.display_name/1 prefers it over call_sign. Its uniqueness among open check-ins on a net is enforced in application code (Net.validate_tactical_call_sign_free for a new check-in, Net.validate_correction_keeps_name_unique for a correction), not by a database constraint, and the value is inherited from the station's last stint or the operation's plan when a station checks in or a net is assigned to an operation.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/net.ex#L365-L444",
-          "version": "repo-lines-v1:sha256:69c6027e94b3d6a6c66a5eaba5746365aee75d4e587d79bb47d96d06b16220c4:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwMzdhMGY5YTMyYTRiZWQ5ZmM2OGRhZGI2NzIzMzU4OTkyNzFmNDBmYzVhZGY0MjgwNzE3OWJkMWRjMTIyMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlMzZjZmE5YmEyNDAzZTFhZDdlMjdhNDg1NTYyMjRjNzk3YmMzMDEyMmY4OWI2M2NjNjI1YzlkZDNiNjE2Y2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIwN2Y3YzZjNjIzMWUyMjIxMmYzMGVhMTdkMjg4NDgzODdiMDEyNzQ1NzAzODRmY2Y1MTc4YjZkNDNiNTRkNjMifQ"
+          "resource": "repo://lib/mc_emcomm/net.ex#L367-L475",
+          "version": "repo-lines-v1:sha256:ca867030e1a01c1ffd2da8204d96bb12e09dc5889766b050b518f73fd0e97a7b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMDM3YTBmOWEzMmE0YmVkOWZjNjhkYWRiNjcyMzM1ODk5MjcxZjQwZmM1YWRmNDI4MDcxNzliZDFkYzEyMjA3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiZTM2Y2ZhOWJhMjQwM2UxYWQ3ZTI3YTQ4NTU2MjI0Yzc5N2JjMzAxMjJmODliNjNjYzYyNWM5ZGQzYjYxNmNkIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMDdmN2M2YzYyMzFlMjIyMTJmMzBlYTE3ZDI4ODQ4Mzg3YjAxMjc0NTcwMzg0ZmNmNTE3OGI2ZDQzYjU0ZDYzIn0"
         },
         {
           "resource": "repo://lib/mc_emcomm/net/net_checkin.ex#L54-L65",
@@ -431,11 +431,11 @@
       "statement": "operation_routes holds one row per GPX track or route, with a NOT NULL geography(MultiLineString,4326) path and length_m; the attachment foreign key is delete_all so routes vanish with their file. No field is cast from user input: rows are built only by Operations.import_gpx/1 (which replaces an attachment's routes in a transaction, measures length with ST_Length on the uploaded line, then simplifies path with ST_Simplify) and by copy_operation/3.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L199-L219",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L203-L223",
           "version": "repo-lines-v1:sha256:62eebf4042c0f2d021098759c38f821d5746730468c9e3ccd35130d657bd243d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhhY2EzZmEwMGI4NGE3MjQ2MDVhMmRjNjQ5YmU3NjVjZGIyNDg1OTBlZDM2NjBhODJmNWJlOTUyNGU0NDQ1ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNzUzOWJiMzA4ZTZkZmMwMjQyMGM1MWMzOWQ1YmYzNTAyZjkwZWY5Mzg4MjlmNzc0NjhiMzA1NWViY2JmOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkMWExYjZjZWM1OGFiZmE2ZTY2ZTBhZTBhMmMzMjAyNzg5ZTcwYjg1MDZkZWJiOTNmM2NmYTI0MWU5OTRhOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0OWQwOTYxMzNkM2M3MDNlOGY2MDE0OGMxNzJlYmFiNjBjODZlZTZiNzc0ZTI0OTU1NjA4MGY4ZjkwMWI5MmMifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/operations.ex#L314-L364",
+          "resource": "repo://lib/mc_emcomm/operations.ex#L331-L381",
           "version": "repo-lines-v1:sha256:bfa9ad717cd763343f8433f6cd0a32bb2ebc1b3091c3019a07557e68e2041677:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNjZTdiNWRlY2ZiY2ZhYjI3Mjg4OGY4OTFhOWQyZTJmMzg1NmU4NzFkYWZhYjk1MzM0MDM5ZDA1MTM3OThlMGMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1M2ZmYjRhN2I0ZjgzZjRkM2U0NmMzNzNlOGZjY2Y2YmIyOGQ5ZDQ4ZDFiNjQyNDM1ZDRjZGY1YTAzYjEzYzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmOTAzNjcwNWEwMzExZmU1YjYzZGRlYmY3NTU1ZGVlNjlhM2EzMjZmMGY5YTE0ODEyZTEzMDYxMTZkODkzYjcifQ"
         },
         {
@@ -486,7 +486,7 @@
     },
     {
       "id": "claim_624f01598984496983c4a2404f3ea50f",
-      "statement": "The migration history is a single baseline, 20260831000000_create_initial_schema, into which the whole pre-launch history was collapsed while the app was not live; databases created before the collapse are recreated rather than upgraded. On stage the stage-database skill's start-over procedure deletes and recreates mc_emcomm_stage (losing all stage data including the administrator), re-enables citext and postgis, and migrates the baseline.",
+      "statement": "The migration history starts from a single baseline, 20260831000000_create_initial_schema, into which the whole pre-launch history was collapsed while the app was not live; databases created before the collapse are recreated rather than upgraded. On stage the stage-database skill's start-over procedure deletes and recreates mc_emcomm_stage (losing all stage data including the administrator), re-enables citext and postgis, and migrates.",
       "evidence": [
         {
           "resource": "repo://.claude/skills/stage-database/SKILL.md#L147-L167",
@@ -529,10 +529,24 @@
           "version": "repo-lines-v1:sha256:619b40c2ebb2586c259b899eca4114236f1751ec0f6beef0ac66fa85edd834fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZTUzYWIyYzYzNmZkNmI1ZWM5M2VhNmU0OWE5ODI5ZjFlNDI0NjIzYjA5NmRkMjU5YmRmNjcxZWVhNmE1MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_74dfd49a9c7a43d78ffcfc9922603c8d",
+      "statement": "The migration 20261226190100_widen_operation_rsvp_note changes operation_rsvps.note from varchar(255) to text, because the changeset allows 500 characters; the limit is enforced only by OperationRsvp's changeset, which counts graphemes where PostgreSQL counts code points.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/operations/operation_rsvp.ex#L18-L41",
+          "version": "repo-lines-v1:sha256:3462aba50de7283a88f5141e2367c1c85be633ab5fcacecab11f37ba840adce9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliYjU1ZGNiZWQ4NWRjODQ1YmI1YThkYzE1MWRiMzZmNTcwOWQzMzk5Y2FiNTQ1MGYwMzEyMjk3ODNjZTY2NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMDJmNjBjOGUxNzg1NjI5Yzc3MzY4YjIwNWZhOGM2NDhjYzYzYWY0ZmRiYmViNzE4YWY1Mjg5YTM5OTNkMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlNmU1ZDRkZjEzMWU4YjRkYTQ1Mjg3NDZiYWVkNTVhNDE2MjRmNDA4OGU3YTU0NzM5OTIzOGJhYTliOTc1OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExMWJkM2ViZTY4M2JkM2FiZGIyZjg0YWEyMGQ4YTAxNGE4NzA3NWM1M2JjM2FmOWI3NTlkZDQ3OWRhZWM2NDYifQ"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261226190100_widen_operation_rsvp_note.exs#L1-L20",
+          "version": "repo-lines-v1:sha256:54828506f92eec15340ccbbe9024e999b7bce7f4729d8b1780c307603c46d6da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YWQ2NWYyZWU2YjQ0ZWJjMmM0NDE0ZTRkN2Q5NTkwZTNiNTBkZWExNjY2MzNlZWQwMDIxNDgyNjIxMzIzMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNTExYmRiMGY1YjA3YTMyYmRjNWQ0ZjgzZjM0M2QyNWJkMzZlZDBmYTI4N2M1ZmI4Y2MzMmM4ODBiYWVkZTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T18:08:48.884Z"
+    "at": "2026-12-26T20:26:10.408Z"
   }
 }

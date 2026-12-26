@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-92bbb210272340ef4bcd4e16
     resource: repo://.claude/skills/rotate-stage-secrets/scripts/rotate.sh
@@ -71,7 +71,7 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Security Hardening and Invariants
@@ -129,10 +129,10 @@ Fields set programmatically (for example `user_id`) must **not** be listed in `c
 
 `McEmcommWeb.ParamHelpers` treats client-shaped event payloads as untrusted:
 
-- `id/1` returns an integer, or `nil` when the param is not wholly an integer (`Integer.parse` with an empty remainder). This avoids `String.to_integer/1` raising and crashing the LiveView process.
+- `id/1` returns an integer, or `nil` when the param is not wholly an integer (`Integer.parse` with an empty remainder) or does not fit a `bigint` id. This avoids `String.to_integer/1`, or Postgrex on a number too wide, raising and crashing the LiveView process.
 - `known_id/2` additionally requires that the id be present in a list of records the socket rendered, so the handler can decline ids the page never offered.
 
-Admin member/operation/position pages, the directory pagination, the operation page and user settings use `id/1`; `AppLive.Profile` uses `known_id/2` for capabilities, courses and certifications. That narrowing is what bounds the per-record upload names (`:"course_evidence_#{id}"`) to the catalog rather than to attacker-controlled atom creation, which is the reason Sobelow's `DOS.BinToAtom` finding is acknowledged. New event handlers that take ids should go through these helpers; a new interpolated atom without such narrowing is a regression.
+Admin member/operation/position pages, the directory pagination, the member and public operation pages, the net page and user settings use `id/1`; `AppLive.Profile` uses `known_id/2` for capabilities, courses and certifications. That narrowing is what bounds the per-record upload names (`:"course_evidence_#{id}"`) to the catalog rather than to attacker-controlled atom creation, which is the reason Sobelow's `DOS.BinToAtom` finding is acknowledged. New event handlers that take ids should go through these helpers; a new interpolated atom without such narrowing is a regression.
 
 ## Authentication invariants
 

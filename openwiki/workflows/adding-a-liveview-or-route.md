@@ -5,7 +5,7 @@ description: Step-by-step guide to adding a LiveView or controller route in McEm
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T20:26:10.408Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -21,6 +21,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/app_live/dashboard.ex
   - id: openwiki-source-c9827791916554caceac2b93
     resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
+  - id: openwiki-source-112ae89c7ab640ca9e77d8c0
+    resource: repo://lib/mc_emcomm_web/live/net_live/show.ex
   - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
     resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-a2f2d896f3d61c0e2c8413e4
@@ -45,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-e1f395dcb87108643e23efba
     resource: repo://test/mc_emcomm_web/seo_metadata_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 ---
 
 # Adding a LiveView or Route
@@ -147,11 +149,11 @@ Conventions to follow:
 
 Payloads from `phx-click`, `phx-value-*` and URL params are client-controlled. [`McEmcommWeb.ParamHelpers`](../../lib/mc_emcomm_web/live/param_helpers.ex) exists so that a malformed id is ordinary input rather than a crash:
 
-- `ParamHelpers.id/1` returns the integer id for an integer or a fully numeric string, and `nil` for anything else. `String.to_integer/1` would raise on bad input and take the LiveView process down.
+- `ParamHelpers.id/1` returns the integer id for an integer or a fully numeric string, and `nil` for anything else, including a number too wide for a `bigint` id. `String.to_integer/1` would raise on bad input, and Postgrex on the wide number, and either would take the LiveView process down.
 - `ParamHelpers.known_id/2` additionally requires that the id belongs to one of the records the socket already rendered. This stops handlers from acting on ids the page never offered. It also stops a per-record upload name such as `:"course_evidence_#{id}"` from creating unbounded atoms out of event payloads. `AppLive.Profile` uses it for capability and course events.
 - Handle the `nil` result explicitly (decline the event, or flash an error) instead of passing it down to a context function.
 
-SPEC §22 (open questions) records that the net page still calls `String.to_integer/1` on client-supplied ids, in `find_checkin/2` and `assign_operation`; `NetLive.Show` does so today. Treat that as a known gap, not a pattern to copy.
+No page calls `String.to_integer/1` on an id from the client. `NetLive.Show` ignores or refuses a bad check-in, member or operation id, and the public operation page answers one with the same redirect as an operation that is not public.
 
 ## 4. Stable element IDs for tests
 
