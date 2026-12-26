@@ -107,8 +107,12 @@ defmodule McEmcomm.MCP.UpdateOpLocationToolTest do
     assert call!(ctx, Map.put(args, "name", location.name))["id"] == location.id
   end
 
-  test "refuses a radius below one meter", %{ctx: ctx, args: args} do
+  test "refuses a radius below one meter and numbers too large to store", %{ctx: ctx, args: args} do
     assert error!(ctx, Map.put(args, "geofence_radius_m", 0)) =~ "Invalid arguments"
+
+    for field <- ~w(geofence_radius_m position) do
+      assert error!(ctx, Map.put(args, field, 99_999_999_999)) =~ "Invalid arguments"
+    end
   end
 
   test "refuses unknown ids and another operation's location", %{ctx: ctx, args: args} do

@@ -7,6 +7,9 @@ defmodule McEmcomm.MCP.Tools.UpdateOpLocation do
   alias McEmcomm.OAuth.Scopes
   alias McEmcomm.Operations
 
+  # The columns are 32-bit integers.
+  @max_integer 2_147_483_647
+
   @impl true
   def name, do: "update_op_location"
   @impl true
@@ -28,10 +31,16 @@ defmodule McEmcomm.MCP.Tools.UpdateOpLocation do
         "geofence_radius_m" => %{
           "type" => "integer",
           "minimum" => 1,
+          "maximum" => @max_integer,
           "description" => "Radius in meters."
         },
         "notes" => Schemas.string("Notes; an empty string clears them.", max: 1000),
-        "position" => %{"type" => "integer", "minimum" => 0, "description" => "Display order."}
+        "position" => %{
+          "type" => "integer",
+          "minimum" => 0,
+          "maximum" => @max_integer,
+          "description" => "Display order."
+        }
       },
       ["operation_id", "location_id"]
     )
