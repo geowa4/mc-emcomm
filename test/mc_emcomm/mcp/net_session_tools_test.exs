@@ -1,0 +1,86 @@
+defmodule McEmcomm.MCP.NetSessionToolsTest do
+  @moduledoc """
+  The tools for past nets and for changing a net's name, APRS keyword, and
+  operation, driven through the registry.
+  """
+  use McEmcomm.DataCase, async: true
+
+  alias McEmcomm.Accounts.Scope
+  alias McEmcomm.McEmcommFixtures
+  alias McEmcomm.MCP.Context
+  alias McEmcomm.MCP.Tools.Registry
+  alias McEmcomm.Net
+  alias McEmcomm.OAuth.Scopes
+
+  setup do
+    member = McEmcommFixtures.member_fixture(%{call_sign: "W2NET"})
+    %{member: member, ctx: context(Scope.for_user(member.user))}
+  end
+
+  defp context(scope) do
+    %Context{
+      scope: scope,
+      scopes: Scopes.permitted_for(scope),
+      client_id: "test-client",
+      token_id: System.unique_integer([:positive])
+    }
+  end
+
+  defp call!(ctx, name, args \\ %{}) do
+    {:ok, %{"isError" => false, "structuredContent" => structured}} =
+      Registry.call(name, args, ctx)
+
+    structured
+  end
+
+  defp error!(ctx, name, args) do
+    {:ok, %{"isError" => true, "content" => [%{"text" => text}]}} =
+      Registry.call(name, args, ctx)
+
+    text
+  end
+
+  # The shared tests cover the declared role; these are the other accounts.
+  defp assert_refused(name, args) do
+    pending = McEmcommFixtures.pending_member_fixture()
+
+    assert error!(context(Scope.for_user(pending.user)), name, args) =~ "approved member"
+  end
+
+  defp end!(net) do
+    {:ok, ended} = Net.end_session(net)
+    ended
+  end
+
+  test "lists ended nets, newest first, with ids list_net_checkins takes", %{
+    ctx: ctx,
+    member: member
+  } do
+    older = member |> McEmcommFixtures.net_session_fixture() |> end!()
+    newer = member |> McEmcommFixtures.net_session_fixture() |> end!()
+    McEmcommFixtures.net_session_fixture(member)
+
+    assert %{"nets" => nets, "next_cursor" => nil} = call!(ctx, "list_past_nets")
+    assert Enum.map(nets, & &1["id"]) == [newer.id, older.id]
+    assert Enum.all?(nets, &(&1["on_air"] == false and &1["ended_at"]))
+
+    log = call!(ctx, "list_net_checkins", %{"net_id" => older.id})
+    assert [%{"call_sign" => "W2NET"}] = log["checkins"]
+  end
+
+  test "past nets are paged with a cursor", %{ctx: ctx, member: member} do
+    ids = for _ <- 1..51, do: (member |> McEmcommFixtures.net_session_fixture() |> end!()).id
+
+    first = call!(ctx, "list_past_nets")
+    assert length(first["nets"]) == 50
+    second = call!(ctx, "list_past_nets", %{"cursor" => first["next_cursor"]})
+    assert second["next_cursor"] == nil
+
+    assert Enum.map(first["nets"] ++ second["nets"], & &1["id"]) == Enum.reverse(ids)
+    assert error!(ctx, "list_past_nets", %{"cursor" => "nope"}) =~ "cursor"
+  end
+
+  test "past nets need an approved member" do
+    assert_refused("list_past_nets", %{})
+  end
+end

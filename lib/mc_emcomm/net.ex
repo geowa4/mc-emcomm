@@ -85,7 +85,7 @@ defmodule McEmcomm.Net do
   def list_past_sessions do
     NetSession
     |> where([n], not is_nil(n.ended_at))
-    |> order_by([n], desc: n.started_at)
+    |> order_by([n], desc: n.started_at, desc: n.id)
     |> preload(:started_by_member)
     |> Repo.all()
   end

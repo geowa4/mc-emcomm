@@ -21,6 +21,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
   @tools [
     # Net logger (emcomm:member)
     Tools.ListActiveNets,
+    Tools.ListPastNets,
     Tools.StartNet,
     Tools.AddCheckin,
     Tools.SetNetTacticalCallSign,
