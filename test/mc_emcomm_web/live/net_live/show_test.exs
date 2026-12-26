@@ -739,6 +739,37 @@ defmodule McEmcommWeb.NetLive.ShowTest do
       assert has_element?(lv, "#checkin-license-#{unchecked.id}", "License not checked")
     end
 
+    test "goes once the net ends, and is not looked up again", %{conn: conn, session: session} do
+      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, "W9NAE" ->
+        {:ok, McEmcomm.CallsignFixtures.callook_person()}
+      end)
+
+      {:ok, checkin} = McEmcomm.Net.check_in(session, %{"call_sign" => "W9NAE"})
+      {:ok, lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+      render_async(lv)
+      assert has_element?(lv, "#checkin-license-#{checkin.id}")
+
+      {:ok, _ended} = McEmcomm.Net.end_session(session)
+      refute has_element?(lv, "#checkin-license-#{checkin.id}")
+
+      Mox.stub(McEmcomm.CallsignMock, :fetch, fn _, call_sign ->
+        flunk("looked up #{call_sign}")
+      end)
+
+      {:ok, ended_lv, _html} = live(conn, ~p"/app/net/#{session.id}")
+
+      ended_lv
+      |> element("#edit-checkin-#{checkin.id}")
+      |> render_click()
+
+      ended_lv
+      |> form("#edit-checkin-form", net_checkin: %{call_sign: "W9NAF"})
+      |> render_submit()
+
+      render_async(ended_lv)
+      refute has_element?(ended_lv, "#checkin-license-#{checkin.id}")
+    end
+
     test "is not looked up for a member", %{conn: conn, session: session} do
       Mox.stub(McEmcomm.CallsignMock, :fetch, fn _, call_sign ->
         flunk("looked up #{call_sign}")

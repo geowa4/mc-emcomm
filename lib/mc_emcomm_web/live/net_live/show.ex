@@ -352,7 +352,7 @@ defmodule McEmcommWeb.NetLive.Show do
           <span class={["font-mono", c.tactical_call_sign && "text-base-content/60"]}>
             {c.call_sign}
           </span>
-          <.guest_license checkin={c} licenses={@licenses} />
+          <.guest_license :if={is_nil(@session.ended_at)} checkin={c} licenses={@licenses} />
           <span
             :if={c.aprs_call_sign}
             id={"checkin-aprs-#{c.id}"}
@@ -478,7 +478,8 @@ defmodule McEmcommWeb.NetLive.Show do
 
   # Looks up the guests among `checkins` without holding the page up. A call
   # sign that could not be checked is tried again when its check-in changes.
-  defp identify_guests(socket, checkins) do
+  # An ended net is a log: nothing on it is looked up.
+  defp identify_guests(%{assigns: %{session: %{ended_at: nil}}} = socket, checkins) do
     checkins
     |> Enum.filter(&is_nil(&1.member_id))
     |> Enum.map(&Callsigns.normalize(&1.call_sign))
@@ -491,6 +492,8 @@ defmodule McEmcommWeb.NetLive.Show do
       |> start_async({:license, call_sign}, fn -> Callsigns.identify(call_sign) end)
     end)
   end
+
+  defp identify_guests(socket, _checkins), do: socket
 
   @impl true
   def handle_async({:license, call_sign}, result, socket) do
