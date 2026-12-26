@@ -531,6 +531,9 @@ defmodule McEmcomm.Members do
 
   def get_position!(id), do: Repo.get!(Position, id)
 
+  @doc "Like `get_position!/1` but `nil` for an unknown id, with the holder preloaded."
+  def get_position(id), do: Position |> Repo.get(id) |> Repo.preload(:members)
+
   def change_position(%Position{} = position, attrs \\ %{}) do
     Position.changeset(position, attrs)
   end

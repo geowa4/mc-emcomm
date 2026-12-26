@@ -11,6 +11,7 @@ defmodule McEmcomm.MCP.Tools.Present do
   alias McEmcomm.Content.Document
   alias McEmcomm.Locations.DefaultLocation
   alias McEmcomm.Members.Member
+  alias McEmcomm.Members.Position
   alias McEmcomm.Net.NetCheckin
   alias McEmcomm.Net.NetSession
   alias McEmcomm.Operations
@@ -250,6 +251,22 @@ defmodule McEmcomm.MCP.Tools.Present do
       "operation_id" => sighting.operation_id
     }
   end
+
+  def leadership_position(%Position{members: members} = position) do
+    %{
+      "id" => position.id,
+      "name" => position.name,
+      "sort_order" => position.sort_order,
+      "grants_admin" => position.grants_admin,
+      "notify_on_new_member" => position.notify_on_new_member,
+      "holder" => position_holder(members)
+    }
+  end
+
+  defp position_holder([]), do: nil
+
+  defp position_holder([%Member{} = member]),
+    do: %{"member_id" => member.id, "name" => member.name, "call_sign" => member.call_sign}
 
   def catalog_item(kind, item) do
     %{

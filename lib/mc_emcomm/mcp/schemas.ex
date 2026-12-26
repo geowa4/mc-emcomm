@@ -471,6 +471,34 @@ defmodule McEmcomm.MCP.Schemas do
     )
   end
 
+  def sort_order(description),
+    do: %{"type" => "integer", "minimum" => 1, "description" => description}
+
+  def leadership_position do
+    holder =
+      object(
+        %{
+          "member_id" => id("Member id."),
+          "name" => string("Name."),
+          "call_sign" => nullable_string("Call sign.")
+        },
+        ~w(member_id name call_sign)
+      )
+
+    object(
+      %{
+        "id" => id("Position id."),
+        "name" => string("Position name."),
+        "sort_order" => sort_order("Display order, lowest first."),
+        "grants_admin" => boolean("Whether the holder is a site administrator."),
+        "notify_on_new_member" =>
+          boolean("Whether the holder is emailed when a new member registers."),
+        "holder" => nullable(holder, "The member who holds it, or null when it is vacant.")
+      },
+      ~w(id name sort_order grants_admin notify_on_new_member holder)
+    )
+  end
+
   def catalog_item do
     object(
       %{

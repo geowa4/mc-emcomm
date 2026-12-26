@@ -211,8 +211,9 @@ which the authorization server accepts on any port.
 - Every connector route is rate limited per client IP and `/mcp` additionally
   per token (`MC_EMCOMM_MCP_RATE_LIMIT`, per minute); 429 carries `Retry-After`.
 - Tools mirror the web UI: any approved member runs nets and reads
-  operations, equipment, and catalogs; writes to operations, membership, and
-  catalogs need an administrator. Denials are ordinary tool results with
+  operations, equipment, and catalogs; writes to operations, membership,
+  leadership positions, and catalogs need an administrator. A position that
+  grants administrator access is assigned only in the browser. Denials are ordinary tool results with
   `isError: true` so the model can explain them; a token missing a scope the
   account could hold is a 403 `insufficient_scope` step-up instead.
 - Telemetry: `[:mc_emcomm, :mcp, :request | :tool | :oauth]` events, Prometheus

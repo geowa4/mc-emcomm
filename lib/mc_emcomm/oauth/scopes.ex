@@ -27,8 +27,8 @@ defmodule McEmcomm.OAuth.Scopes do
         "RSVP, and mark your own attendance. Administrators may also create and " <>
         "edit operations.",
     @membership =>
-      "Administration: approve and manage members and maintain the catalogs of " <>
-        "equipment, capabilities, courses, certifications, and locations."
+      "Administration: approve and manage members, assign leadership positions, and " <>
+        "maintain the catalogs of equipment, capabilities, courses, certifications, and locations."
   }
 
   @doc "Every scope, in canonical order."

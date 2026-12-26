@@ -20,9 +20,10 @@ defmodule McEmcomm.MCP.ToolCatalogTest do
       {[], ~w(create_op update_op add_op_location set_op_tactical_call_sign),
        ~w(delete_op remove_op_location)},
     {"emcomm:membership", :admin} =>
-      {~w(list_pending_members get_member),
+      {~w(list_pending_members get_member list_positions),
        ~w(invite_member approve_member create_asset update_asset create_catalog_item
-          update_catalog_item create_location update_location), ~w(transition_member)}
+          update_catalog_item create_location update_location create_position
+          update_position), ~w(transition_member assign_position vacate_position)}
   }
 
   test "every tool is in the tier and has the effect written down for it" do

@@ -48,6 +48,11 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.ApproveMember,
     Tools.TransitionMember,
     Tools.GetMember,
+    Tools.ListPositions,
+    Tools.CreatePosition,
+    Tools.UpdatePosition,
+    Tools.AssignPosition,
+    Tools.VacatePosition,
     # Profile and member directory (emcomm:member)
     Tools.GetMyProfile,
     Tools.UpdateMyProfile,
