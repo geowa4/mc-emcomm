@@ -31,6 +31,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.VacateNetControl,
     Tools.EndNet,
     Tools.RenameNet,
+    Tools.SetNetAprsKeyword,
     Tools.ListNetCheckins,
     Tools.NearestStations,
     # Operations (emcomm:operations)

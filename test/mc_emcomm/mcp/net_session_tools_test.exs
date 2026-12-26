@@ -112,4 +112,36 @@ defmodule McEmcomm.MCP.NetSessionToolsTest do
     assert_refused("rename_net", args)
     assert Net.get_session(net.id).name == net.name
   end
+
+  test "changes the APRS keyword of a net on the air", %{ctx: ctx, member: member} do
+    net = McEmcommFixtures.net_session_fixture(member)
+    args = %{"net_id" => net.id, "aprs_keyword" => "STORMX"}
+
+    assert call!(ctx, "set_net_aprs_keyword", args)["aprs_keyword"] == "STORMX"
+    assert call!(ctx, "set_net_aprs_keyword", args)["aprs_keyword"] == "STORMX"
+    assert Net.get_session(net.id).aprs_keyword == "STORMX"
+  end
+
+  test "the keyword is one word, unique on the air, and fixed once the net ends", %{
+    ctx: ctx,
+    member: member
+  } do
+    net = McEmcommFixtures.net_session_fixture(member, %{"aprs_keyword" => "MINE"})
+    McEmcommFixtures.net_session_fixture(member, %{"aprs_keyword" => "TAKEN"})
+    args = %{"net_id" => net.id, "aprs_keyword" => "TWO WORDS"}
+
+    assert error!(ctx, "set_net_aprs_keyword", args) =~ "spaces"
+
+    assert error!(ctx, "set_net_aprs_keyword", %{args | "aprs_keyword" => "taken"}) =~
+             "already used"
+
+    admin = context(McEmcommFixtures.admin_scope_fixture())
+    other = %{args | "aprs_keyword" => "FRESH"}
+    assert error!(admin, "set_net_aprs_keyword", other) =~ "approved member profile"
+    assert_refused("set_net_aprs_keyword", other)
+
+    end!(net)
+    assert error!(ctx, "set_net_aprs_keyword", other) == "That net has ended."
+    assert Net.get_session(net.id).aprs_keyword == "MINE"
+  end
 end
