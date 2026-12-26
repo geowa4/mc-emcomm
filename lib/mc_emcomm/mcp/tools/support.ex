@@ -9,6 +9,8 @@ defmodule McEmcomm.MCP.Tools.Support do
   alias McEmcomm.MCP.Context
   alias McEmcomm.MCP.Cursor
   alias McEmcomm.Members.Member
+  alias McEmcomm.Net.NetCheckin
+  alias McEmcomm.Net.NetSession
 
   @doc """
   The caller's approved member profile, or an actionable error. Net logging,
@@ -36,6 +38,16 @@ defmodule McEmcomm.MCP.Tools.Support do
   end
 
   def fetch(_id, _getter, noun), do: {:error, "#{noun} id must be an integer."}
+
+  @doc "Finds a check-in among those of a net loaded with `McEmcomm.Net.get_session/1`."
+  @spec fetch_checkin(NetSession.t(), integer()) ::
+          {:ok, NetCheckin.t()} | {:error, String.t()}
+  def fetch_checkin(%NetSession{id: net_id, checkins: checkins}, id) do
+    case Enum.find(checkins, &(&1.id == id)) do
+      nil -> {:error, "Check-in #{id} was not found on net #{net_id}."}
+      checkin -> {:ok, checkin}
+    end
+  end
 
   @doc "Paginates a list into `{key => page, next_cursor}`."
   @spec page([term()], String.t() | nil, String.t(), (term() -> map())) ::

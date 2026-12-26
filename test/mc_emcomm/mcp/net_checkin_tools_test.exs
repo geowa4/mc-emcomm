@@ -1,6 +1,6 @@
 defmodule McEmcomm.MCP.NetCheckinToolsTest do
   @moduledoc """
-  Net control, driven through the registry
+  Net control and check-out, driven through the registry
   (SPEC.md §14, §28).
   """
   use McEmcomm.DataCase, async: true
@@ -40,7 +40,8 @@ defmodule McEmcomm.MCP.NetCheckinToolsTest do
   setup do
     member = McEmcommFixtures.member_fixture(%{call_sign: "W2NCS"})
     session = McEmcommFixtures.net_session_fixture(member)
-    %{member: member, ctx: context(member.user), session: session}
+    [own] = Net.get_session!(session.id).checkins
+    %{member: member, ctx: context(member.user), session: session, own: own}
   end
 
   defp control(session), do: Net.get_session!(session.id).net_control_member_id
@@ -91,17 +92,61 @@ defmodule McEmcomm.MCP.NetCheckinToolsTest do
     end
   end
 
+  describe "check_out_station" do
+    test "ends the check-in and vacates net control, once", %{
+      ctx: ctx,
+      session: session,
+      own: own
+    } do
+      args = %{"net_id" => session.id, "checkin_id" => own.id}
+
+      left = call!(ctx, "check_out_station", args)
+      assert left["ended_at"]
+      assert control(session) == nil
+      assert call!(ctx, "check_out_station", args) == left
+    end
+
+    test "another station leaving keeps net control", %{
+      ctx: ctx,
+      member: member,
+      session: session
+    } do
+      {:ok, guest} = Net.check_in(session, %{"call_sign" => "W2GST"})
+
+      left =
+        call!(ctx, "check_out_station", %{"net_id" => session.id, "checkin_id" => guest.id})
+
+      assert left["ended_at"]
+      assert control(session) == member.id
+    end
+
+    test "a check-in of another net is not found", %{ctx: ctx, own: own} do
+      elsewhere = McEmcommFixtures.net_session_fixture(McEmcommFixtures.member_fixture())
+
+      assert error!(ctx, "check_out_station", %{
+               "net_id" => elsewhere.id,
+               "checkin_id" => own.id
+             }) == "Check-in #{own.id} was not found on net #{elsewhere.id}."
+
+      assert [%{ended_at: nil}] =
+               Enum.filter(Net.get_session!(own.net_session_id).checkins, &(&1.id == own.id))
+    end
+  end
+
   describe "who may use them" do
     test "an administrator without a member profile is told so", %{
       session: session,
+      own: own,
       member: member
     } do
       ctx = context(McEmcommFixtures.admin_scope_fixture().user)
       net = %{"net_id" => session.id}
+      checkin = Map.put(net, "checkin_id", own.id)
 
       for {name, args} <- [
             {"assign_net_control", Map.put(net, "member_id", member.id)},
-            {"vacate_net_control", net}
+            {"vacate_net_control", net},
+            {"check_out_station", checkin}
           ] do
         assert error!(ctx, name, args) =~ "approved member profile"
       end
@@ -109,13 +154,15 @@ defmodule McEmcomm.MCP.NetCheckinToolsTest do
       assert control(session) == member.id
     end
 
-    test "a pending member is refused", %{session: session, member: member} do
+    test "a pending member is refused", %{session: session, own: own, member: member} do
       pending = McEmcommFixtures.pending_member_fixture()
       ctx = context(pending.user, [Scopes.member()])
+      checkin = %{"net_id" => session.id, "checkin_id" => own.id}
 
       for {name, args} <- [
             {"assign_net_control", %{"net_id" => session.id}},
-            {"vacate_net_control", %{"net_id" => session.id}}
+            {"vacate_net_control", %{"net_id" => session.id}},
+            {"check_out_station", checkin}
           ] do
         assert error!(ctx, name, args) =~ "approved member account"
       end
