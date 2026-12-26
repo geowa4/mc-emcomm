@@ -12,13 +12,16 @@ defmodule McEmcommWeb.ParamHelpers do
   turning an event payload into unbounded atom creation.
   """
 
+  # Ids are bigints; Postgrex raises on anything wider.
+  @max_id 9_223_372_036_854_775_807
+
   @doc "The param as an integer id, or nil when it isn't one."
   @spec id(term()) :: integer() | nil
-  def id(param) when is_integer(param), do: param
+  def id(param) when is_integer(param) and param >= -@max_id and param <= @max_id, do: param
 
   def id(param) when is_binary(param) do
     case Integer.parse(param) do
-      {id, ""} -> id
+      {id, ""} -> id(id)
       _not_an_id -> nil
     end
   end

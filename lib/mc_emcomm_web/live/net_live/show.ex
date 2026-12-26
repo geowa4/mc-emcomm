@@ -9,6 +9,7 @@ defmodule McEmcommWeb.NetLive.Show do
   alias McEmcomm.Operations
   alias McEmcomm.TacticalCallSign
   alias McEmcommWeb.MapHelpers
+  alias McEmcommWeb.ParamHelpers
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -509,13 +510,17 @@ defmodule McEmcommWeb.NetLive.Show do
   end
 
   def handle_event("edit_checkin", %{"id" => id}, socket) do
-    checkin = find_checkin(socket, id)
+    case find_checkin(socket, id) do
+      nil ->
+        {:noreply, socket}
 
-    {:noreply,
-     assign(socket,
-       editing_checkin: checkin,
-       edit_checkin_form: to_form(Net.change_checkin(checkin))
-     )}
+      checkin ->
+        {:noreply,
+         assign(socket,
+           editing_checkin: checkin,
+           edit_checkin_form: to_form(Net.change_checkin(checkin))
+         )}
+    end
   end
 
   def handle_event("cancel_edit_checkin", _params, socket) do
@@ -555,7 +560,12 @@ defmodule McEmcommWeb.NetLive.Show do
   end
 
   def handle_event("assign_net_control", %{"member-id" => member_id}, socket) do
-    assign_net_control(socket, Members.get_member!(member_id))
+    with id when is_integer(id) <- ParamHelpers.id(member_id),
+         %Member{} = member <- Members.get_member(id) do
+      assign_net_control(socket, member)
+    else
+      _unknown -> {:noreply, put_flash(socket, :error, "That member could not be found.")}
+    end
   end
 
   def handle_event("vacate_net_control", _params, socket) do
@@ -573,26 +583,16 @@ defmodule McEmcommWeb.NetLive.Show do
     {:noreply, assign(socket, editing_operation?: false)}
   end
 
-  def handle_event("assign_operation", %{"operation_id" => operation_id}, socket) do
-    operation_id =
-      case operation_id do
-        "" -> nil
-        id -> String.to_integer(id)
-      end
+  # A blank choice unassigns; anything else must name an operation, so that a
+  # malformed id cannot be mistaken for a blank one.
+  def handle_event("assign_operation", %{"operation_id" => ""}, socket) do
+    assign_operation(socket, nil)
+  end
 
-    case Net.assign_operation(socket.assigns.session, operation_id) do
-      {:ok, session} ->
-        {:noreply,
-         socket |> assign(session: session, editing_operation?: false) |> assign_markers()}
-
-      {:error, :ended} ->
-        net_has_ended(socket)
-
-      {:error, %Ecto.Changeset{}} ->
-        {:noreply,
-         socket
-         |> assign(operations: assignable_operations(socket.assigns.session))
-         |> put_flash(:error, "That operation is not in progress.")}
+  def handle_event("assign_operation", %{"operation_id" => param}, socket) do
+    case ParamHelpers.id(param) do
+      nil -> operation_not_in_progress(socket)
+      id -> assign_operation(socket, id)
     end
   end
 
@@ -689,6 +689,27 @@ defmodule McEmcommWeb.NetLive.Show do
          |> put_flash(:error, "Only approved members may be net control.")
          |> assign(ncs_modal?: false, ncs_results: nil)}
     end
+  end
+
+  defp assign_operation(socket, operation_id) do
+    case Net.assign_operation(socket.assigns.session, operation_id) do
+      {:ok, session} ->
+        {:noreply,
+         socket |> assign(session: session, editing_operation?: false) |> assign_markers()}
+
+      {:error, :ended} ->
+        net_has_ended(socket)
+
+      {:error, %Ecto.Changeset{}} ->
+        operation_not_in_progress(socket)
+    end
+  end
+
+  defp operation_not_in_progress(socket) do
+    {:noreply,
+     socket
+     |> assign(operations: assignable_operations(socket.assigns.session))
+     |> put_flash(:error, "That operation is not in progress.")}
   end
 
   # Reloads the session and closes the forms an ended net no longer offers.
@@ -831,8 +852,9 @@ defmodule McEmcommWeb.NetLive.Show do
     "#{operation.title} — #{Calendar.strftime(operation.starts_at, "%Y-%m-%d")}"
   end
 
-  defp find_checkin(socket, id) do
-    id = String.to_integer(id)
+  # nil for an id that is malformed or not on this net's roster.
+  defp find_checkin(socket, param) do
+    id = ParamHelpers.id(param)
     Enum.find(socket.assigns.session.checkins, fn c -> c.id == id end)
   end
 

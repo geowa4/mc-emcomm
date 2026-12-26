@@ -58,6 +58,53 @@ defmodule McEmcommWeb.NetLive.ShowTest do
     assert has_element?(lv, "#net-map[data-markers*='NW']")
   end
 
+  describe "ids the page never offered" do
+    setup %{conn: conn} do
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W2NCO"})
+      session = McEmcommFixtures.net_session_fixture(member)
+      {:ok, _checkin} = McEmcomm.Net.check_in(session, %{"call_sign" => "W2OTH"})
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/net/#{session.id}")
+
+      %{lv: lv, session: session}
+    end
+
+    @bad_ids ["abc", "", "1.5", "999999", "99999999999999999999"]
+
+    test "editing or checking out a check-in does nothing", %{lv: lv, session: session} do
+      for id <- @bad_ids do
+        render_click(lv, "edit_checkin", %{"id" => id})
+        refute has_element?(lv, "#edit-checkin-modal")
+        render_click(lv, "check_out", %{"id" => id})
+      end
+
+      assert [%{ended_at: nil}] = checkins_for(session.id, "W2OTH")
+    end
+
+    test "assigning an operation is refused and keeps the assignment", %{
+      lv: lv,
+      session: session
+    } do
+      operation = McEmcommFixtures.operation_fixture()
+      {:ok, _session} = McEmcomm.Net.assign_operation(session, operation.id)
+
+      for id <- @bad_ids -- [""] do
+        html = render_click(lv, "assign_operation", %{"operation_id" => id})
+        assert html =~ "That operation is not in progress."
+        assert McEmcomm.Net.get_session!(session.id).operation_id == operation.id
+      end
+    end
+
+    test "assigning net control is refused and keeps the holder", %{lv: lv, session: session} do
+      holder = McEmcomm.Net.get_session!(session.id).net_control_member_id
+
+      for id <- @bad_ids do
+        html = render_click(lv, "assign_net_control", %{"member-id" => id})
+        assert html =~ "That member could not be found."
+        assert McEmcomm.Net.get_session!(session.id).net_control_member_id == holder
+      end
+    end
+  end
+
   describe "nearest to (§32)" do
     defp place(name, lat) do
       McEmcommFixtures.default_location_fixture(%{
