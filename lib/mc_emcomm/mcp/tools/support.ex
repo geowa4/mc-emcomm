@@ -11,6 +11,8 @@ defmodule McEmcomm.MCP.Tools.Support do
   alias McEmcomm.Members.Member
   alias McEmcomm.Net.NetCheckin
   alias McEmcomm.Net.NetSession
+  alias McEmcomm.Operations.Operation
+  alias McEmcomm.Operations.OperationAttachment
 
   @doc """
   The caller's approved member profile, or an actionable error. Net logging,
@@ -46,6 +48,16 @@ defmodule McEmcomm.MCP.Tools.Support do
     case Enum.find(checkins, &(&1.id == id)) do
       nil -> {:error, "Check-in #{id} was not found on net #{net_id}."}
       checkin -> {:ok, checkin}
+    end
+  end
+
+  @doc "Finds an attachment among those of an operation loaded with `Operations.get_operation/1`."
+  @spec fetch_attachment(Operation.t(), integer()) ::
+          {:ok, OperationAttachment.t()} | {:error, String.t()}
+  def fetch_attachment(%Operation{id: operation_id, attachments: attachments}, id) do
+    case Enum.find(attachments, &(&1.id == id)) do
+      nil -> {:error, "Operation #{operation_id} has no attachment #{id}."}
+      attachment -> {:ok, attachment}
     end
   end
 

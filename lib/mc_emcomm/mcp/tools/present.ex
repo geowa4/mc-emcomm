@@ -139,6 +139,16 @@ defmodule McEmcomm.MCP.Tools.Present do
     }
   end
 
+  @doc "A GPX waypoint (§31) and whether the operation already has a location of that name."
+  def waypoint(waypoint, already_added) do
+    %{
+      "name" => waypoint.name,
+      "location" => point(waypoint.point),
+      "description" => waypoint.description,
+      "already_added" => already_added
+    }
+  end
+
   def rsvp(%OperationRsvp{member: %Member{} = member} = rsvp) do
     %{
       "member_id" => member.id,

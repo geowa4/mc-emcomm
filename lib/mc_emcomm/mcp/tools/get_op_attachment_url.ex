@@ -58,20 +58,13 @@ defmodule McEmcomm.MCP.Tools.GetOpAttachmentUrl do
   @impl true
   def run(args, _context) do
     with {:ok, op} <- fetch(args["operation_id"], &Operations.get_operation/1, "Operation"),
-         {:ok, attachment} <- find_attachment(op, args["attachment_id"]) do
+         {:ok, attachment} <- fetch_attachment(op, args["attachment_id"]) do
       {:ok,
        %{
          "attachment" => Present.operation_attachment(attachment),
          "url" => Storage.presign_download_url(attachment.key),
          "expires_in_seconds" => Storage.download_url_ttl_seconds()
        }}
-    end
-  end
-
-  defp find_attachment(op, id) do
-    case Enum.find(op.attachments, &(&1.id == id)) do
-      nil -> {:error, "Operation #{op.id} has no attachment #{id}."}
-      attachment -> {:ok, attachment}
     end
   end
 end

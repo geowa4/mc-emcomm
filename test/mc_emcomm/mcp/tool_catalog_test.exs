@@ -19,7 +19,8 @@ defmodule McEmcomm.MCP.ToolCatalogTest do
       {~w(list_ops get_op list_op_rsvps list_op_attendance list_op_routes get_op_attachment_url),
        ~w(rsvp_op mark_op_attendance), []},
     {"emcomm:operations", :admin} =>
-      {[], ~w(create_op update_op add_op_location set_op_tactical_call_sign),
+      {~w(list_op_waypoints),
+       ~w(create_op update_op add_op_location set_op_tactical_call_sign import_op_waypoints),
        ~w(delete_op remove_op_location)},
     {"emcomm:membership", :admin} =>
       {~w(list_pending_members get_member list_positions),

@@ -307,6 +307,19 @@ defmodule McEmcomm.Operations do
     end
   end
 
+  @doc """
+  The waypoints of a GPX attachment, named as `import_gpx/1` names them. Only
+  reads: the routes drawn from the file stay as they are.
+  """
+  @spec read_waypoints(OperationAttachment.t()) ::
+          {:ok, [Gpx.waypoint()]} | {:error, :unavailable | :invalid_gpx}
+  def read_waypoints(%OperationAttachment{} = attachment) do
+    with {:ok, xml} <- read_attachment(attachment),
+         {:ok, gpx} <- Gpx.parse(xml) do
+      {:ok, name_waypoints(gpx.waypoints)}
+    end
+  end
+
   defp read_attachment(%OperationAttachment{key: key}) do
     case Storage.get_object(key) do
       {:ok, xml} when is_binary(xml) -> {:ok, xml}
@@ -382,20 +395,34 @@ defmodule McEmcomm.Operations do
     do: filename |> Path.rootname() |> String.slice(0, OperationRoute.name_max_length() - 10)
 
   # `operation_locations.name` is unique per operation, so two waypoints that
-  # share a name in the file become "Rest Stop" and "Rest Stop (2)".
+  # share a name in the file become "Rest Stop" and "Rest Stop (2)". No two
+  # come back alike, so a name is enough to choose a waypoint by.
   defp name_waypoints(waypoints) do
     {named, _seen} =
       waypoints
       |> Enum.with_index(1)
       |> Enum.map_reduce(%{}, fn {waypoint, number}, seen ->
         base = String.slice(waypoint.name || "Waypoint #{number}", 0, 240)
-        count = Map.get(seen, base, 0) + 1
-        name = if count == 1, do: base, else: "#{base} (#{count})"
-        {%{waypoint | name: name}, Map.put(seen, base, count)}
+        {name, seen} = unique_name(base, seen)
+        {%{waypoint | name: name}, seen}
       end)
 
     named
   end
+
+  # `seen` maps each name given out to the last number tried for it. The file
+  # may itself name a waypoint "Rest Stop (2)", so a number can be taken.
+  defp unique_name(base, seen) when is_map_key(seen, base) do
+    number =
+      (seen[base] + 1)
+      |> Stream.iterate(&(&1 + 1))
+      |> Enum.find(&(not is_map_key(seen, "#{base} (#{&1})")))
+
+    name = "#{base} (#{number})"
+    {name, seen |> Map.put(base, number) |> Map.put(name, 1)}
+  end
+
+  defp unique_name(base, seen), do: {base, Map.put(seen, base, 1)}
 
   @doc """
   Adds the chosen GPX waypoints to the operation as locations with the given

@@ -310,6 +310,41 @@ defmodule McEmcomm.OperationsTest do
       assert Enum.map(waypoints, & &1.name) == ["Rest Stop", "Rest Stop (2)", "Waypoint 3"]
     end
 
+    test "a repeated waypoint does not take a name the file uses itself" do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+      wpts =
+        for name <- ["Stop", "Stop (2)", "Stop", "Stop", "Stop (2)"],
+            do: ~s(<wpt lat="43.1" lon="-77.6"><name>#{name}</name></wpt>)
+
+      expect(StorageMock, :get_object, fn _key -> {:ok, "<gpx>#{wpts}</gpx>"} end)
+
+      assert {:ok, waypoints} = Operations.read_waypoints(attachment)
+
+      assert Enum.map(waypoints, & &1.name) ==
+               ["Stop", "Stop (2)", "Stop (3)", "Stop (4)", "Stop (2) (2)"]
+    end
+
+    test "read_waypoints/1 returns the same waypoints and leaves the routes alone" do
+      operation = McEmcommFixtures.operation_fixture()
+      attachment = McEmcommFixtures.operation_attachment_fixture(operation)
+
+      expect(StorageMock, :get_object, 2, fn _key ->
+        {:ok, McEmcommFixtures.gpx_fixture("charity_ride.gpx")}
+      end)
+
+      {:ok, %{waypoints: waypoints}} = Operations.import_gpx(attachment)
+      routes = Operations.get_operation!(operation.id).routes
+
+      assert Operations.read_waypoints(attachment) == {:ok, waypoints}
+      # The same rows, not equal ones drawn again.
+      assert Operations.get_operation!(operation.id).routes == routes
+
+      expect(StorageMock, :get_object, fn _key -> {:error, {:http_status, 404}} end)
+      assert Operations.read_waypoints(attachment) == {:error, :unavailable}
+    end
+
     test "an unreadable or non-GPX file leaves existing routes alone" do
       operation = McEmcommFixtures.operation_fixture()
       attachment = McEmcommFixtures.operation_attachment_fixture(operation)

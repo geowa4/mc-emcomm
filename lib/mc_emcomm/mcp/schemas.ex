@@ -222,6 +222,19 @@ defmodule McEmcomm.MCP.Schemas do
     )
   end
 
+  @doc "A waypoint of a GPX attachment, offered as an operation location (§31)."
+  def waypoint do
+    object(
+      %{
+        "name" => string("Waypoint name, unique within the file."),
+        "location" => point(),
+        "description" => nullable_string("Description from the GPX file."),
+        "already_added" => boolean("True when the operation already has a location of this name.")
+      },
+      ~w(name location description already_added)
+    )
+  end
+
   def attendance do
     object(
       %{
