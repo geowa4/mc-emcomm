@@ -5,7 +5,7 @@ description: How the hand-rolled, stateless MCP 2026-07-28 server at POST /mcp w
 tags: [mcp, json-rpc, oauth-scopes, tools, rate-limiting, telemetry, elixir, phoenix]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T18:20:12.610Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -47,6 +47,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/list_op_routes.ex
   - id: openwiki-source-2d4871b3fc9ae78c52999792
     resource: repo://lib/mc_emcomm/mcp/tools/nearest_stations.ex
+  - id: openwiki-source-ea740fc230b09dc20bbe9500
+    resource: repo://lib/mc_emcomm/mcp/tools/positions.ex
   - id: openwiki-source-26b458bc869f82c919ba30be
     resource: repo://lib/mc_emcomm/mcp/tools/present.ex
   - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
@@ -57,6 +59,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/set_op_tactical_call_sign.ex
   - id: openwiki-source-fa3677594b4fbee792f17d0b
     resource: repo://lib/mc_emcomm/mcp/tools/support.ex
+  - id: openwiki-source-68120bc981fe8db39036d319
+    resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-c054b92f71c0cd9ce3583dfb
     resource: repo://lib/mc_emcomm/oauth.ex
   - id: openwiki-source-f51569143a29794cae9000c6
@@ -65,11 +69,13 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
+  - id: openwiki-source-7ec511b76b3b710ccb295e49
+    resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
   - id: openwiki-source-8e79a2d91b82b589cc7e7fe1
     resource: repo://test/mc_emcomm/mcp/tool_catalog_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
 ---
 
 # MCP Connector and Tool Catalog
@@ -178,14 +184,20 @@ Caption: end-to-end handling of a `tools/call`; protocol failures short-circuit 
   3. Inside a `:telemetry.span([:mc_emcomm, :mcp, :tool], ...)`: `check_role` (live role; `:admin` needs `Scope.admin?`, `:member` needs an approved member or admin), then `check_arguments` against `input_schema` (message `Invalid arguments: ...`), then `module.run/2`.
   4. A `{:ok, map}` is validated against `output_schema`; success yields `content` (JSON text), `structuredContent`, `isError: false`. A schema violation, or an exception raised in `run/2`, is logged and turned into a generic `isError: true` result that tells the user to contact an administrator; exceptions never leak.
   5. `{:error, reason}` goes through `Tools.Support.format_error/1` (strings pass through, changesets become `Validation failed: field message.`, known atoms such as `:illegal_transition` get friendly text).
-- **Catalog.** Forty tools, in `@tools` order, grouped by area with a comment per group in `Registry`:
+- **Catalog.** Forty-five tools, in `@tools` order, grouped by area with a comment per group in `Registry`:
   - *Net logger* (`emcomm:member`, 7): `list_active_nets`, `start_net`, `add_checkin`, `set_net_tactical_call_sign`, `end_net`, `list_net_checkins`, `nearest_stations`.
   - *Operations* (`emcomm:operations`, 14): list/get/create/update/delete, `add_op_location`/`remove_op_location`, RSVPs, attendance, plus `list_op_routes`, `get_op_attachment_url` and `set_op_tactical_call_sign`.
-  - *Membership* (`emcomm:membership`, 5): pending list, invite, approve, transition, get.
+  - *Membership* (`emcomm:membership`, 10): pending list, invite, approve, transition, get, plus the leadership position tools `list_positions`, `create_position`, `update_position`, `assign_position` and `vacate_position`.
   - *Profile and directory* (`emcomm:member`, 3): `get_my_profile`, `update_my_profile`, `search_members`.
   - *Equipment, catalogs, locations, documents* (11): reads need `emcomm:member`, writes `emcomm:membership`.
 
   Reads and writes are always separate tools. See [New tools](#route-station-and-tactical-call-sign-tools) below for the newest additions.
+
+### Leadership position tools
+
+Administrators can list, create, update, assign and vacate leadership positions. `Members.assign_position/2` applies as on the website: only an approved member can hold a position, and assigning a held one replaces its holder. `assign_position` and `vacate_position` are therefore marked destructive.
+
+The connector is deliberately stricter than `/admin/positions` in one respect. A position with `grants_admin` makes its holder an administrator, so making or unmaking one stays in the browser. No tool accepts `grants_admin`, and `Tools.Positions.fetch_for_holder_change/1` refuses to assign or vacate a position that has it, naming `/admin/positions`. Such a position can still be listed, renamed and reordered. `transition_member` is unaffected: leaving `approved` vacates every position. Deleting a position and reordering them all at once are not available through the connector.
 
 ### Scopes and role checks
 

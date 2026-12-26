@@ -5,7 +5,7 @@ description: How the app's three access tiers (public, member, admin) are derive
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-26T18:20:12.610Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -29,6 +29,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/user_auth.ex
   - id: openwiki-source-96fbceb5bf2216a96b872a24
     resource: repo://lib/mc_emcomm/accounts/scope.ex
+  - id: openwiki-source-ea740fc230b09dc20bbe9500
+    resource: repo://lib/mc_emcomm/mcp/tools/positions.ex
   - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
     resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
   - id: openwiki-source-38cb76ab9fa769fca68c9f56
@@ -45,6 +47,8 @@ sources:
     resource: repo://lib/mc_emcomm/operations.ex
   - id: openwiki-source-ed000add9b11fc12a00da059
     resource: repo://lib/mc_emcomm/sightings.ex
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
   - id: openwiki-source-6dd25bcd89a48e01aa906460
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
@@ -53,7 +57,9 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-8b844c12b65cdd4d7c609d9b
     resource: repo://test/mc_emcomm_web/state_invariants_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+  - id: openwiki-source-7ec511b76b3b710ccb295e49
+    resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
+generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
 ---
 
 # Permissions, Tiers and Scope
@@ -74,6 +80,8 @@ Related pages: [Web layer and routing](../architecture/web-layer-and-routing.md)
 - An admin does not need a member profile at all. Be aware of the consequence: an admin with no approved profile passes the route gates, but features that act *as a member* (see below) need `current_scope.member` and refuse them.
 
 Position-derived admin follows the position. It appears on assignment and disappears when the position is vacated, reassigned, or the holder leaves approved status. Leaving approved status deletes the member's position assignments in the same transaction. The `:approved` check in `Scope.position_admin?/1` is only defense in depth.
+
+Granting admin this way is a browser-only action. The MCP position tools can neither set nor clear `grants_admin`, and refuse to assign or vacate a position that has it. The one connector call that can remove position-derived admin is `transition_member`, because leaving approved status vacates every position. See [MCP Connector](../integrations/mcp-connector.md).
 
 Because the scope is computed per request (plug) or per socket mount (`mount_current_scope`), a demotion takes effect on the next request or mount. A page that is already open is re-evaluated too: in the `:member` and `:admin` sessions, `MemberAuth` reads the scope again (`Scope.refresh/1`) before every event and redirects when the tier no longer holds. A log-out or session deletion also broadcasts `disconnect` on the session topic.
 

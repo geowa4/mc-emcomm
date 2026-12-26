@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:8461a5990854e9db9aa39deaad74a9fd323ba260322b570147cac2b08fedad5e",
+  "pageVersion": "sha256:62b82a6662221620f1652f2fa185e1d92ce14f6d6259899dfe7797a5392b3eaa",
   "claims": [
     {
       "id": "claim_9d28082ed09a4098a7a82d32f0377bdf",
@@ -309,7 +309,7 @@
       "statement": "GPX waypoints from an operation attachment are only offered as locations: `Operations.import_gpx/1` returns them with usable names and `Operations.import_waypoints/3` adds the admin-chosen ones as operation locations (not default locations), skipping names the operation already uses so re-import adds nothing.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L530-L530",
+          "resource": "repo://SPEC.md#L532-L532",
           "version": "repo-lines-v1:sha256:d7099b45368e07e82e8e1424a306b2cc63e97544c4d5b2dfdcb17b4eb7adcd28:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcwOTliNDUzNjhlMDdlODJlOGUxNDI0YTMwNmIyY2M2M2U5NzU0NGM0ZDViMmRmZGNiMTdiNGViN2FkY2QyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDcwOTliNDUzNjhlMDdlODJlOGUxNDI0YTMwNmIyY2M2M2U5NzU0NGM0ZDViMmRmZGNiMTdiNGViN2FkY2QyOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjQyMDdhOTgzYWFkNTA2ZmIxYjY0ZjFmODliNGM0MDI5OWE0ZjljNTNjZWMyNzE2N2RlZTI2MjMyNmQ0M2E3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5OGEzYTBlNzNjMzRiMmE0YzIzNDY2ZDIxMzZhYWMwY2I4YTYwN2E2YTljMTM5ZDJlYzM0MDc4NGNjZjg0NCJ9"
         },
         {
@@ -335,10 +335,24 @@
           "version": "repo-file-v1:sha256:12f1f89cad6ff98d874855dbfe7cc4e4eb736c61679c7792d227850866118f3a"
         }
       ]
+    },
+    {
+      "id": "claim_168da6eb020c4015b795d1b3dc3fa6a9",
+      "statement": "The MCP connector can list, create, update, assign and vacate leadership positions, but never writes grants_admin and refuses to change the holder of a position that has it.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L483-L483",
+          "version": "repo-lines-v1:sha256:ca77e4ef37ac3d34735b854d0dc1b178126a6d013798f8a0332e6c1a6312fedd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E3N2U0ZWYzN2FjM2QzNDczNWI4NTRkMGRjMWIxNzgxMjZhNmQwMTM3OThmOGEwMzMyZTZjMWE2MzEyZmVkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E3N2U0ZWYzN2FjM2QzNDczNWI4NTRkMGRjMWIxNzgxMjZhNmQwMTM3OThmOGEwMzMyZTZjMWE2MzEyZmVkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBiN2Y5N2M1ZDgzN2ExMTE2NDQ4MzdmZjAwOTQ2OGMzMDc5YTAwYmI3ZGI4MzE4ODRhYjYyZWNjMWUyY2I2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRmMjUwZDg0NTAwMjNlMzk5MWRiM2Y3YjViYTE2MmJkZDYyN2IwMDI3YjM1ZWVlNDU0NjcxNWVhMTViYjZmOSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/positions.ex#L1-L29",
+          "version": "repo-lines-v1:sha256:3c8e94db755bc07fac7b48e086939c083923319dbb904b98387b768b23b5e19f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNTUwY2YwYWU2NWQxMjkxZWFlNGI3Y2U2ZWY0YTdlN2M2NzM0ZGI2ZjViYWJiMmNiNDEwZmExYjMxYzE3M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-25T15:35:07.851Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-26T18:20:12.610Z"
   }
 }

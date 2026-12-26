@@ -5,7 +5,7 @@ description: End-to-end trace of how an MCP client such as Claude discovers the 
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T18:20:12.610Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -43,7 +43,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -150,7 +150,7 @@ The client repeats `POST /mcp` with `Authorization: Bearer <access_token>`. `MCP
 - Scope missing but the live role could hold it (`Scopes.permitted?/2`): the registry returns `{:error, {:insufficient_scope, scope}}` and the transport answers HTTP 403 `insufficient_scope` via `MCPAuth.insufficient_scope/2`, with a `WWW-Authenticate` challenge naming the scope, a step-up signal to re-authorize.
 - Scope missing and the role can never hold it: the scope check passes through, and the role check then produces an ordinary tool result with `isError: true` ("requires an administrator account" or "requires an approved member account"), so the client does not loop through re-authorization it cannot satisfy.
 
-Each tool declares one scope. The registry's list groups them: net logger, profile and member directory, and equipment/catalog reads use `emcomm:member`; operations tools use `emcomm:operations`; membership tools and equipment, catalog and location writes use `emcomm:membership`. Tool modules and their `required_scope/0` are the source of truth, not the registry comments. Tool-level failures (role, arguments, business rules, raised exceptions, output-schema mismatch) are all `isError: true` results rather than HTTP errors.
+Each tool declares one scope. The registry's list groups them: net logger, profile and member directory, and equipment/catalog reads use `emcomm:member`; operations tools use `emcomm:operations`; membership and leadership position tools and equipment, catalog and location writes use `emcomm:membership`. Tool modules and their `required_scope/0` are the source of truth, not the registry comments. Tool-level failures (role, arguments, business rules, raised exceptions, output-schema mismatch) are all `isError: true` results rather than HTTP errors.
 
 ## Invariants worth preserving
 

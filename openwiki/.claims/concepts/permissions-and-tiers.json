@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a250639a9d61a7d4e4632753129ce57cc9e040963ad644e1c34c67f9f6fb0c17",
+  "pageVersion": "sha256:4aad925a314a6efd3a7d90288255f4ce5859e60ab6ff9b9c6569d5a9f5441ca6",
   "claims": [
     {
       "id": "claim_cccb1be089174de7a665b1e40e10ffe4",
@@ -105,7 +105,7 @@
       "statement": "The MCP connector derives permitted OAuth scopes from the live Scope role (admin: all; approved member: emcomm:member and emcomm:operations; others: none) and the tool registry re-checks the live role on each call.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L160-L173",
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L165-L178",
           "version": "repo-lines-v1:sha256:1e6942fb8d305767b0d6e5106fad4d4dd2a945537bd98a7956b9bde242713969:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkwOWUwNjE2ZWU0NjE3ODI1NDEzOTA1NzZkZWFhNjgwMmVkNjY2ZjYxYWFkNmQyZTc2MzM5NWY1ZjlkN2IwMjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNTQ2MTc0ODFiYmFmYTc1NWNlMmFkYTRkM2I3OTYwYWU2NmVhY2UzNjlkZTYyOTllM2JiNmMxZTU1MjZiNmMifQ"
         },
         {
@@ -229,7 +229,7 @@
           "version": "repo-lines-v1:sha256:69d2e461fd5c00c44e8f7c54ec6c2faaa0adfe49087b47711fe94b9531398e3e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmYTc5MTkxYTNlOGQ0ZGQxY2Y4ZTZiMmVhMWM2OWE0YzA3NWQ0NDc5NTVlODY4NzAzMmZmY2Y4OTYwZWQ1ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVmZDczMDM3NDhmYmUxMjc1NWM5NDQyNjhhY2Y4YTQ4MjExYmU2Y2I3ODdjZmM1MDc4NGFjZTExYjY5NGI1ZWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZDU4NmRjMjJmOWQzNjE4NGQzYzUwYTNmZDQ4Yzc5MDYwZDMxMzQyNzhhMjliNjEwZDdhZDY4MDAxMGE4OTMifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L560-L595",
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex#L581-L616",
           "version": "repo-lines-v1:sha256:0aef099f2eb2edaeac7654ae0406fad9f0ca073a63ba7ada275de77e09de8487:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4MzI4ODU3NDBjNTRiN2I4NmIyMzc1Yjk0NmU5NTJmMWYxNmQwZjI1ZjNjN2JmNGUzMjhiZWNhM2IxNjE1MWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVkMWRmZTAxMWE2YzVlODg4YTYyMjNjMWY0NGYzYTIzM2JiZDQ4M2I2MjViN2QwNTJmODEyZjVlMTM3NmZlYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3ZjBlOTE5ZjJjMjBmMmY0YTI5NTM4NzU1OTI3OWUxNDZjYWQ5ZmNkMTk2ZGU5ZWJiZjBjNDViODRiZDA5NDMifQ"
         }
       ]
@@ -277,7 +277,7 @@
       "statement": "OAuth scopes are areas, not roles: tools requiring :admin role can sit under the emcomm:operations scope that approved members may hold, and the registry's check_role enforces each tool's required_role (:member admits approved members or admins; :admin requires Scope.admin?) on every call.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L150-L168",
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L155-L173",
           "version": "repo-lines-v1:sha256:cc2549341490be6658cd7ae85ecec32eef73c58b71720451759e4c9f7f7bd463:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0NWU0MWJhMTg5NTMxNDMzYTU1ZWJkMzUyY2YxNjI4ZGE3OWNkYmFiNzgxOWE4OTdlNDQ2MGM4NDkyYzM2YWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwMzE5ODhiMjI1ZDgwMDRiMWVmNzFiODRjZWY3MGJiNGNhMDJmZjgzYzRmZGIwOTdlZWE2YzUzYzFkNjJlZjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MDMwODc0ZGE3Njg5NmQyZGNhMDQzMjA5NmQ3MmJjMGY5NTYyNTVlMWVmZDZkZDU5OTVhZTQzODIxM2NhOGUifQ"
         },
         {
@@ -317,10 +317,28 @@
           "version": "repo-lines-v1:sha256:583864580d907317c777e1b02f3c053c79c77761cd6c3a7a2832fc756f9df525:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3N2I1ZWM2Mjc5NTc4ZmE0MmNmMDJmZGM1ZGE5OGEwZDFkN2QzNjdiN2U5ZGMwY2FiNjE2ODgwODAzNTcxYzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2MWYzNjlkMWQ1YjRhMDg3YWIzODFlOGY0MjIzMGE3NmFmNDk4NGY1MjJhOWU5YjlkZDZmYzM0MWEwZGE5NTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiMTkwMmQ3NmQzMjNhNWJhMDlmMGU0ZjBmMDAyMGZmMmRiMTliMDE5MDY4MjBjNzNiMWIyNDM0ZmZkNWVlMjMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_d68f65cb8dab49baa5d794101f524f71",
+      "statement": "The MCP position tools cannot grant or remove position-derived admin: they neither set nor clear grants_admin and refuse to assign or vacate a position that has it; transition_member still vacates every position when a member leaves approved status.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L483-L483",
+          "version": "repo-lines-v1:sha256:ca77e4ef37ac3d34735b854d0dc1b178126a6d013798f8a0332e6c1a6312fedd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E3N2U0ZWYzN2FjM2QzNDczNWI4NTRkMGRjMWIxNzgxMjZhNmQwMTM3OThmOGEwMzMyZTZjMWE2MzEyZmVkZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2E3N2U0ZWYzN2FjM2QzNDczNWI4NTRkMGRjMWIxNzgxMjZhNmQwMTM3OThmOGEwMzMyZTZjMWE2MzEyZmVkZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBiN2Y5N2M1ZDgzN2ExMTE2NDQ4MzdmZjAwOTQ2OGMzMDc5YTAwYmI3ZGI4MzE4ODRhYjYyZWNjMWUyY2I2ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmRmMjUwZDg0NTAwMjNlMzk5MWRiM2Y3YjViYTE2MmJkZDYyN2IwMDI3YjM1ZWVlNDU0NjcxNWVhMTViYjZmOSJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/positions.ex#L1-L29",
+          "version": "repo-lines-v1:sha256:3c8e94db755bc07fac7b48e086939c083923319dbb904b98387b768b23b5e19f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwNTUwY2YwYWU2NWQxMjkxZWFlNGI3Y2U2ZWY0YTdlN2M2NzM0ZGI2ZjViYWJiMmNiNDEwZmExYjMxYzE3M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/position_tools_test.exs#L127-L164",
+          "version": "repo-lines-v1:sha256:a02eac216715e40d4165a96b512294fa53fb604be1530466c9181729afafc0a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZTBiZWE3MmFiMjU4ZGIyMjhkMGVlMmRhMDAzYzRmM2ZhZDZjMmVhZjYzYjQwMDcxNzU3NGM5MWQzOTQyOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-26T18:20:12.610Z"
   }
 }

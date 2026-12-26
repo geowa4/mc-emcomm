@@ -4,8 +4,8 @@ title: Testing the MCP and OAuth Layer
 description: How the MCP connector and its OAuth server are tested - the layered suites, the MCPHelpers and OAuthFixtures helpers, transport and header rules, PKCE, refresh rotation and reuse cases, per-tool role and scope denial sweeps, and the rate limiter and telemetry tests.
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-26T18:20:12.610Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -33,6 +33,8 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs
   - id: openwiki-source-203a06aa7d44a46db3f37c8b
     resource: repo://test/mc_emcomm_web/telemetry_test.exs
+  - id: openwiki-source-7ec511b76b3b710ccb295e49
+    resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
   - id: openwiki-source-ea928fbd27e9b31f8513eb70
     resource: repo://test/mc_emcomm/mcp/protocol_test.exs
   - id: openwiki-source-fc9610d1fd4f8bda35ea4d84
@@ -53,7 +55,7 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -69,6 +71,7 @@ Each layer is tested at the lowest level that can see its behaviour, and only th
 | JSON-RPC and header rules | `test/mc_emcomm/mcp/protocol_test.exs` | `ExUnit.Case`, pure functions | `Protocol.decode/1`, `validate_headers/3`, `result/1`, `trace_carrier/1`, `http_status/1` |
 | Schema subset and cursors | `test/mc_emcomm/mcp/schema_test.exs`, `cursor_test.exs` | pure | The in-repo JSON Schema validator and opaque offset cursors |
 | Tools and Registry | `test/mc_emcomm/mcp/tools_test.exs` | `DataCase` | Every tool through `Registry.call/3` with real users |
+| Leadership position tools | `test/mc_emcomm/mcp/position_tools_test.exs` | `DataCase`, `group: :positions` | Create, edit, assign and vacate, and the refusals that keep `grants_admin` in the browser |
 | Transport over HTTP | `test/mc_emcomm_web/mcp/transport_test.exs` | `ConnCase` | Auth challenges, header validation, envelope, CORS, statelessness, `tools/list`, scope step-up |
 | Token lifecycle | `test/mc_emcomm/oauth/tokens_test.exs`, `authorization_codes_test.exs`, `pkce_test.exs` | `DataCase` or pure | Hashing, audience, rotation, reuse detection, revocation, code redemption |
 | OAuth HTTP endpoints | `test/mc_emcomm_web/controllers/oauth_controller_test.exs` | `ConnCase` | Discovery metadata, registration, token and revoke endpoints |

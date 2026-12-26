@@ -4,8 +4,8 @@ title: Catalogs, Documents and Public Pages
 description: How admin-managed catalogs (capabilities, courses, certifications, positions, default locations), member-recorded records with verified flags, Resources documents, fixed public page copy, and robots/sitemap SEO behavior fit together in McEmcomm.
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-26T18:20:12.610Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -47,6 +47,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/create_location.ex
   - id: openwiki-source-75cf31cf8ca0ff4e1ac1fafb
     resource: repo://lib/mc_emcomm/mcp/tools/list_locations.ex
+  - id: openwiki-source-ea740fc230b09dc20bbe9500
+    resource: repo://lib/mc_emcomm/mcp/tools/positions.ex
   - id: openwiki-source-e91249d89a3dabfbb92a9f48
     resource: repo://lib/mc_emcomm/mcp/tools/update_location.ex
   - id: openwiki-source-68120bc981fe8db39036d319
@@ -65,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -89,7 +91,7 @@ Related pages: [Storage and Uploads](../architecture/storage-and-uploads.md) (pr
 
 ### Positions
 
-`McEmcomm.Members.Position` is the leadership catalog: `name`, a unique positive `sort_order`, and the flags `grants_admin` and `notify_on_new_member`. Members are linked through `MemberPosition`. `Members.list_positions/0` returns every position in `sort_order` and preloads only **approved** holders. A position with no approved holder still appears, so the public page can show it as vacant. Passing `holders: :all` includes non-approved holders for the admin page. Because `grants_admin` lives on a position, editing positions also changes who is an admin; see [Membership and Accounts](./membership-and-accounts.md).
+`McEmcomm.Members.Position` is the leadership catalog: `name`, a unique positive `sort_order`, and the flags `grants_admin` and `notify_on_new_member`. Members are linked through `MemberPosition`. `Members.list_positions/0` returns every position in `sort_order` and preloads only **approved** holders. A position with no approved holder still appears, so the public page can show it as vacant. Passing `holders: :all` includes non-approved holders for the admin page. Because `grants_admin` lives on a position, editing positions also changes who is an admin; see [Membership and Accounts](./membership-and-accounts.md). The MCP connector can list, create, update, assign and vacate positions, except that it never changes `grants_admin` or the holder of a position that has it.
 
 ### Default locations
 

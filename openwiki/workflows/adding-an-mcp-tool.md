@@ -5,7 +5,7 @@ description: Step-by-step recipe for implementing a new MCP tool (or changing on
 tags: [mcp, tools, registry, json-schema, oauth-scopes, pagination, workflow, elixir]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-26T18:20:12.610Z
 sources:
   - id: openwiki-source-5a0b89229d356d4ad9d06e0e
     resource: repo://lib/mc_emcomm/mcp/cursor.ex
@@ -23,6 +23,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/list_ops.ex
   - id: openwiki-source-2d4871b3fc9ae78c52999792
     resource: repo://lib/mc_emcomm/mcp/tools/nearest_stations.ex
+  - id: openwiki-source-ea740fc230b09dc20bbe9500
+    resource: repo://lib/mc_emcomm/mcp/tools/positions.ex
   - id: openwiki-source-26b458bc869f82c919ba30be
     resource: repo://lib/mc_emcomm/mcp/tools/present.ex
   - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
@@ -41,13 +43,15 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-697ec8c389c908e7ef21308c
     resource: repo://test/mc_emcomm_web/mcp/transport_test.exs
+  - id: openwiki-source-7ec511b76b3b710ccb295e49
+    resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
   - id: openwiki-source-8e79a2d91b82b589cc7e7fe1
     resource: repo://test/mc_emcomm/mcp/tool_catalog_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-26T18:20:12.610Z" }
 ---
 
 # Adding or Changing an MCP Tool
@@ -172,6 +176,8 @@ Compose context calls with `with`, using the `Support` helpers:
 - Return the context's `{:error, changeset}` or error atom unchanged. `Support.format_error/1` turns changesets into "Validation failed: field message; ..." and known atoms (`:illegal_transition`, `:ended`, `:not_approved`, `:operation_ended`, `:not_started`, `:not_on_net`) into one actionable sentence. If your context introduces a new error atom a model should act on, add a clause there; otherwise it falls back to a generic "The request failed" message.
 
 Because the schema subset has no `oneOf`, a rule such as "exactly one of these arguments" has to be enforced in `run/2`. `nearest_stations` declares `location_id`, `default_location_id`, and `point` as optional properties, then takes whichever of the three are present with `Map.take/2` and answers "Give exactly one of location_id, default_location_id, or point." for none or several. It resolves a named place through `Net.nearest_target/2` (the shared `op:<id>` / `default:<id>` references, so a location of an operation the net is not assigned to is "not found"), refuses an ended net, bounds `limit` in the schema (1 to 50, default 10), and shapes the result with `Present.net/1`, `Present.point/1`, and `Present.nearest_station/1`. Write the description so the model knows these rules (it also tells the assistant to answer with a station's `tactical_call_sign` first).
+
+A tool may also be deliberately stricter than the website when SPEC.md §28 says so. The leadership position tools are the example: `McEmcomm.MCP.Tools.Positions` holds the attributes they may write (`grants_admin` is left out, so the input schema rejects it) and `fetch_for_holder_change/1`, which refuses a position that grants administrator access and names the page to use instead. Put such a rule in one shared module, and test each refusal in its own test, because the registry-wide denial tests only cover role and scope.
 
 Do not rescue exceptions in the tool. The registry catches any raise, logs it with a stack trace, and returns a generic "failed unexpectedly" tool error without internal detail.
 
