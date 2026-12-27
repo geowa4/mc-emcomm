@@ -122,6 +122,8 @@ defmodule McEmcommWeb.InventoryLive.Show do
         {if @admin?, do: "Sighting log", else: "Recent activity"}
       </h2>
       <.table :if={@sightings != []} id="sightings" rows={@sightings}>
+        <%!-- First, so who had the asset shows without scrolling the table sideways. --%>
+        <:col :let={s} :if={@admin?} label="Seen by">{seen_by(s)}</:col>
         <:col :let={s} label="Email">{email(s)}</:col>
         <:col :let={s} label="Call sign">{call_sign(s)}</:col>
         <:col :let={s} label="Submitted">
@@ -133,7 +135,6 @@ defmodule McEmcommWeb.InventoryLive.Show do
           {Calendar.strftime(s.visited_at, "%Y-%m-%d %H:%M")}
         </:col>
         <:col :let={s} :if={@admin?} label="IP">{s.remote_ip}</:col>
-        <:col :let={s} :if={@admin?} label="Seen by">{seen_by(s)}</:col>
       </.table>
       <p :if={@sightings == []} class="text-base-content/60">No sightings recorded yet.</p>
     </Layouts.app>

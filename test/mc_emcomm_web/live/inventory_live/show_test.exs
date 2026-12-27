@@ -89,9 +89,10 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
   } do
     scope = McEmcommFixtures.admin_scope_fixture()
 
-    {:ok, _lv, html} =
+    {:ok, lv, html} =
       conn |> log_in_user(scope.user) |> live(~p"/app/inventory/#{asset.public_id}")
 
+    assert has_element?(lv, "table thead th:first-child", "Seen by")
     assert html =~ "Sighting log"
     assert html =~ "Sighting map"
     assert html =~ "W2SEE"
