@@ -101,18 +101,20 @@ defmodule McEmcommWeb.ConnCase do
 
   @doc """
   Parks a two-factor login for `user` in the `conn` session, as
-  `McEmcommWeb.UserAuth.challenge_two_factor/4` would after a successful
+  `McEmcommWeb.UserAuth.challenge_two_factor/5` would after a successful
   password or magic-link login.
 
   Options: `:remember_me` (`"true"` or nil), `:info` (the success flash),
-  `:at` (unix seconds, to simulate an old challenge), `:attempts`.
+  `:at` (unix seconds, to simulate an old challenge), `:attempts`,
+  `:primary_factor` (`:password` unless given).
   """
   def put_pending_two_factor(conn, user, opts \\ []) do
     pending =
       McEmcommWeb.UserAuth.build_pending_two_factor(
         user,
         %{"remember_me" => opts[:remember_me]},
-        opts[:info] || "Welcome back!"
+        opts[:info] || "Welcome back!",
+        opts[:primary_factor] || :password
       )
 
     overrides =

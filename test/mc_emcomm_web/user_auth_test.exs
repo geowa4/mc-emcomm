@@ -397,7 +397,7 @@ defmodule McEmcommWeb.UserAuthTest do
     }
   end
 
-  describe "challenge_two_factor/4" do
+  describe "challenge_two_factor/5" do
     test "parks the login in the session and redirects to the challenge", %{
       conn: conn,
       user: user
@@ -405,7 +405,12 @@ defmodule McEmcommWeb.UserAuthTest do
       conn =
         conn
         |> put_session(:user_return_to, "/app")
-        |> UserAuth.challenge_two_factor(user, %{"remember_me" => "true"}, "Welcome back!")
+        |> UserAuth.challenge_two_factor(
+          user,
+          %{"remember_me" => "true"},
+          "Welcome back!",
+          :magic_link
+        )
 
       assert redirected_to(conn) == ~p"/users/two-factor"
       refute get_session(conn, :user_token)
@@ -416,13 +421,14 @@ defmodule McEmcommWeb.UserAuthTest do
       assert pending["remember_me"] == "true"
       assert pending["info"] == "Welcome back!"
       assert pending["attempts"] == 0
+      assert UserAuth.pending_primary_factor(pending) == :magic_link
       assert_in_delta pending["at"], System.os_time(:second), 5
     end
   end
 
   describe "valid_pending_two_factor/1" do
     test "returns a fresh pending map", %{user: user} do
-      pending = UserAuth.build_pending_two_factor(user, %{}, "Welcome back!")
+      pending = UserAuth.build_pending_two_factor(user, %{}, "Welcome back!", :password)
       assert UserAuth.valid_pending_two_factor(pending) == pending
     end
 
@@ -432,10 +438,16 @@ defmodule McEmcommWeb.UserAuthTest do
 
       expired =
         user
-        |> UserAuth.build_pending_two_factor(%{}, "Welcome back!")
+        |> UserAuth.build_pending_two_factor(%{}, "Welcome back!", :password)
         |> Map.put("at", System.os_time(:second) - 601)
 
       refute UserAuth.valid_pending_two_factor(expired)
+    end
+  end
+
+  describe "pending_primary_factor/1" do
+    test "treats a login parked without one as a password login", %{user: user} do
+      assert UserAuth.pending_primary_factor(%{"user_id" => user.id}) == :password
     end
   end
 

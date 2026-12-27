@@ -4,7 +4,7 @@ defmodule McEmcomm.AccountsTest do
   alias McEmcomm.Accounts
 
   import McEmcomm.AccountsFixtures
-  alias McEmcomm.Accounts.{RecoveryCode, User, UserToken}
+  alias McEmcomm.Accounts.{RecoveryCode, TwoFactorThrottle, User, UserToken}
   alias McEmcomm.McEmcommFixtures
   alias McEmcomm.Members
 
@@ -551,29 +551,31 @@ defmodule McEmcomm.AccountsTest do
     end
   end
 
-  describe "verify_totp/2" do
+  describe "verify_totp/3" do
     setup do
       user_with_totp_fixture()
     end
 
     test "accepts the current code and records its use", %{user: user, secret: secret} do
       before = user.totp_last_used_at
-      assert :ok = Accounts.verify_totp(user, totp_code(secret))
+      assert :ok = Accounts.verify_totp(user, totp_code(secret), :password)
       assert DateTime.after?(Accounts.get_user!(user.id).totp_last_used_at, before)
     end
 
     test "rejects a wrong code", %{user: user} do
-      assert {:error, :invalid_code} = Accounts.verify_totp(user, "000000")
+      assert {:error, :invalid_code} = Accounts.verify_totp(user, "000000", :password)
     end
 
     test "rejects a replayed code", %{user: user, secret: secret} do
       code = totp_code(secret)
-      assert :ok = Accounts.verify_totp(user, code)
-      assert {:error, :invalid_code} = Accounts.verify_totp(Accounts.get_user!(user.id), code)
+      assert :ok = Accounts.verify_totp(user, code, :password)
+
+      assert {:error, :invalid_code} =
+               Accounts.verify_totp(Accounts.get_user!(user.id), code, :password)
     end
 
     test "rejects a user without TOTP" do
-      assert {:error, :invalid_code} = Accounts.verify_totp(user_fixture(), "123456")
+      assert {:error, :invalid_code} = Accounts.verify_totp(user_fixture(), "123456", :password)
     end
   end
 
@@ -601,19 +603,133 @@ defmodule McEmcomm.AccountsTest do
     end
   end
 
-  describe "verify_two_factor/2" do
+  describe "verify_two_factor/3" do
     setup do
       user_with_totp_fixture()
     end
 
     test "treats six digits as an authenticator code", %{user: user, secret: secret} do
-      assert {:ok, :totp} = Accounts.verify_two_factor(user, " #{totp_code(secret)} ")
-      assert {:error, :invalid_code} = Accounts.verify_two_factor(user, "000000")
+      assert {:ok, :totp} = Accounts.verify_two_factor(user, " #{totp_code(secret)} ", :password)
+      assert {:error, :invalid_code} = Accounts.verify_two_factor(user, "000000", :password)
     end
 
     test "treats anything else as a recovery code", %{user: user, recovery_codes: [code | _]} do
-      assert {:ok, :recovery_code} = Accounts.verify_two_factor(user, code)
-      assert {:error, :invalid_code} = Accounts.verify_two_factor(user, "not-a-code")
+      assert {:ok, :recovery_code} = Accounts.verify_two_factor(user, code, :password)
+      assert {:error, :invalid_code} = Accounts.verify_two_factor(user, "not-a-code", :password)
+    end
+  end
+
+  # SPEC §9.3
+  describe "two-factor lock" do
+    setup do
+      user_with_totp_fixture()
+    end
+
+    @lock_subject "Failed attempts to log in to your account"
+
+    defp wrong_code(user, factor \\ :password),
+      do: Accounts.verify_two_factor(user, "000000", factor)
+
+    defp lock_out(user, factor \\ :password) do
+      for _ <- 1..4, do: assert({:error, :invalid_code} = wrong_code(user, factor))
+      assert {:error, {:locked, until}} = wrong_code(user, factor)
+      until
+    end
+
+    defp expire_lock(user) do
+      past = DateTime.add(DateTime.utc_now(:second), -1)
+
+      Repo.update_all(from(t in TwoFactorThrottle, where: t.user_id == ^user.id),
+        set: [locked_until: past]
+      )
+    end
+
+    defp seconds_left(until), do: DateTime.diff(until, DateTime.utc_now())
+
+    test "refuses even the right code, without extending the lock", %{user: user, secret: secret} do
+      until = lock_out(user)
+      assert_in_delta seconds_left(until), 15 * 60, 5
+
+      assert {:error, {:locked, ^until}} =
+               Accounts.verify_two_factor(user, totp_code(secret), :password)
+    end
+
+    test "leaves the other login method and recovery codes working", %{
+      user: user,
+      secret: secret,
+      recovery_codes: [code | _]
+    } do
+      lock_out(user)
+      assert {:ok, :recovery_code} = Accounts.verify_two_factor(user, code, :password)
+      assert {:ok, :totp} = Accounts.verify_two_factor(user, totp_code(secret), :magic_link)
+      assert {:error, {:locked, _}} = wrong_code(user)
+    end
+
+    test "does not count wrong recovery codes", %{user: user, secret: secret} do
+      for _ <- 1..6, do: Accounts.verify_two_factor(user, "not-a-code", :password)
+      assert {:ok, :totp} = Accounts.verify_two_factor(user, totp_code(secret), :password)
+    end
+
+    test "doubles after each expiry, up to a day", %{user: user} do
+      lock_out(user)
+
+      for hours <- [0.5, 1, 2, 4, 8, 16, 24, 24] do
+        expire_lock(user)
+        assert {:error, {:locked, until}} = wrong_code(user)
+        assert_in_delta seconds_left(until), hours * 3600, 5
+      end
+    end
+
+    test "a right code after the lock expires starts the count over", %{
+      user: user,
+      secret: secret
+    } do
+      lock_out(user)
+      expire_lock(user)
+      assert {:ok, :totp} = Accounts.verify_two_factor(user, totp_code(secret), :password)
+      assert {:error, :invalid_code} = wrong_code(user)
+    end
+
+    test "changing the password clears only the password count", %{user: user} do
+      lock_out(user)
+      lock_out(user, :magic_link)
+
+      {:ok, _} =
+        Accounts.update_user_password(user, %{
+          current_password: valid_user_password(),
+          password: "a brand new password"
+        })
+
+      assert {:error, :invalid_code} = wrong_code(user)
+      assert {:error, {:locked, _}} = wrong_code(user, :magic_link)
+    end
+
+    test "turning two-factor off clears both counts", %{user: user} do
+      lock_out(user)
+      lock_out(user, :magic_link)
+      {:ok, user} = Accounts.disable_totp(user)
+      refute Repo.exists?(from t in TwoFactorThrottle, where: t.user_id == ^user.id)
+    end
+
+    test "emails the account once per streak", %{user: user} do
+      lock_out(user)
+
+      assert_receive {:email, %{subject: @lock_subject} = email}
+      assert [{_, address}] = email.to
+      assert address == user.email
+      assert email.text_body =~ "correct password"
+      assert email.text_body =~ "/users/log-in"
+
+      expire_lock(user)
+      assert {:error, {:locked, _}} = wrong_code(user)
+      refute_receive {:email, %{subject: @lock_subject}}, 100
+    end
+
+    test "the email says when a login link was used", %{user: user} do
+      lock_out(user, :magic_link)
+      assert_receive {:email, %{subject: @lock_subject} = email}
+      assert email.text_body =~ "opened a login link"
+      refute email.text_body =~ "correct password"
     end
   end
 

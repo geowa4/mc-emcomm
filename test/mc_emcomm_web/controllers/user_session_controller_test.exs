@@ -159,6 +159,7 @@ defmodule McEmcommWeb.UserSessionControllerTest do
       assert pending["user_id"] == user.id
       assert pending["remember_me"] == "true"
       assert pending["info"] == "Welcome back!"
+      assert pending["primary_factor"] == "password"
     end
 
     test "parks a magic link login when TOTP is enabled", %{conn: conn} do
@@ -170,6 +171,7 @@ defmodule McEmcommWeb.UserSessionControllerTest do
       assert redirected_to(conn) == ~p"/users/two-factor"
       refute get_session(conn, :user_token)
       assert get_session(conn, :pending_two_factor)["user_id"] == user.id
+      assert get_session(conn, :pending_two_factor)["primary_factor"] == "magic_link"
 
       # the magic link was consumed by the primary factor
       refute Accounts.get_user_by_magic_link_token(token)
@@ -252,6 +254,32 @@ defmodule McEmcommWeb.UserSessionControllerTest do
       assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "Too many invalid codes"
       refute get_session(conn, :pending_two_factor)
       refute get_session(conn, :user_token)
+    end
+
+    # SPEC §9.3: the limit is the account's, so a fresh cookie does not help,
+    # and the parked login survives for a recovery code.
+    test "locks the account across sessions but still takes a recovery code", %{
+      user: user,
+      recovery_codes: [code | _]
+    } do
+      attempt = fn code, opts ->
+        build_conn()
+        |> put_pending_two_factor(user, opts)
+        |> post(~p"/users/two-factor", %{"user" => %{"code" => code}})
+      end
+
+      for _ <- 1..4, do: attempt.("000000", [])
+      conn = attempt.("000000", [])
+
+      assert redirected_to(conn) == ~p"/users/two-factor"
+      assert Phoenix.Flash.get(conn.assigns.flash, :error) =~ "log in with an emailed link"
+      assert get_session(conn, :pending_two_factor)
+      refute get_session(conn, :user_token)
+
+      other = attempt.("000000", primary_factor: :magic_link)
+      assert Phoenix.Flash.get(other.assigns.flash, :error) == "Invalid code."
+
+      assert code |> attempt.([]) |> get_session(:user_token)
     end
 
     test "rejects a code when nothing is pending or the login expired", %{

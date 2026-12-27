@@ -4,12 +4,23 @@ defmodule McEmcomm.Accounts do
   """
 
   import Ecto.Query, warn: false
+
+  require Logger
+
   alias McEmcomm.Repo
 
-  alias McEmcomm.Accounts.{RecoveryCode, User, UserEmail, UserNotifier, UserToken}
+  alias McEmcomm.Accounts.{
+    RecoveryCode,
+    TwoFactorThrottle,
+    User,
+    UserEmail,
+    UserNotifier,
+    UserToken
+  }
 
   @totp_issuer "Monroe County ARES/RACES"
   @totp_code_format ~r/^\d{6}$/
+  @primary_factors [:password, :magic_link]
 
   ## Database getters
 
@@ -357,6 +368,7 @@ defmodule McEmcomm.Accounts do
   `current_password`; accounts without one set their first password freely.
 
   Returns a tuple with the updated user, as well as a list of expired tokens.
+  Wrong two-factor codes that followed the old password are forgotten.
 
   ## Examples
 
@@ -370,9 +382,15 @@ defmodule McEmcomm.Accounts do
   @spec update_user_password(User.t(), map()) ::
           {:ok, {User.t(), [UserToken.t()]}} | {:error, Ecto.Changeset.t()}
   def update_user_password(user, attrs) do
-    user
-    |> User.password_changeset(attrs)
-    |> update_user_and_delete_all_tokens()
+    # Built out here so that hashing does not hold the transaction open.
+    changeset = User.password_changeset(user, attrs)
+
+    Repo.transact(fn ->
+      with {:ok, {user, _tokens}} = updated <- update_user_and_delete_all_tokens(changeset) do
+        reset_two_factor_throttles(user, [:password])
+        updated
+      end
+    end)
   end
 
   ## Session
@@ -559,6 +577,7 @@ defmodule McEmcomm.Accounts do
 
   defp persist_totp(user, secret) do
     with {:ok, user} <- user |> User.totp_enable_changeset(secret) |> Repo.update() do
+      reset_two_factor_throttles(user, @primary_factors)
       {:ok, {user, replace_recovery_codes(user)}}
     end
   end
@@ -572,40 +591,109 @@ defmodule McEmcomm.Accounts do
     Repo.transact(fn ->
       with {:ok, user} <- user |> User.totp_disable_changeset() |> Repo.update() do
         Repo.delete_all(from(r in RecoveryCode, where: r.user_id == ^user.id))
+        reset_two_factor_throttles(user, @primary_factors)
         {:ok, user}
       end
     end)
   end
 
   @doc """
-  Verifies a six-digit authenticator code for the user.
+  Verifies a six-digit authenticator code for a login whose first step was
+  `primary_factor`.
 
   A code is accepted at most once: the time window of the last successful
   verification is remembered and rejected if presented again.
+
+  Wrong codes are counted per account and primary factor
+  (`McEmcomm.Accounts.TwoFactorThrottle`). While that login method is locked
+  every code is refused unchecked, and the refusal does not extend the lock.
+  The wrong code that starts a lock streak also emails the account.
   """
-  @spec verify_totp(User.t(), String.t()) :: :ok | {:error, :invalid_code}
-  def verify_totp(%User{id: user_id, totp_secret: secret}, code)
+  @spec verify_totp(User.t(), String.t(), TwoFactorThrottle.primary_factor()) ::
+          :ok | {:error, :invalid_code | {:locked, DateTime.t()}}
+  def verify_totp(%User{id: user_id, totp_secret: secret}, code, primary_factor)
       when is_binary(secret) and is_binary(code) do
-    result =
+    # The transaction succeeds for a wrong code too: an error would roll back
+    # the count.
+    {:ok, {user, result, throttle}} =
       Repo.transact(fn ->
         # The row, locked: the same code may be arriving on another request,
-        # which must see that this one spent it.
+        # which must see that this one spent it, and parallel guesses must
+        # each be counted.
         user = Repo.one!(from u in User, where: u.id == ^user_id, lock: "FOR NO KEY UPDATE")
-        spend_totp(user, code)
+        {result, throttle} = spend_totp(user, code, primary_factor)
+        {:ok, {user, result, throttle}}
       end)
 
-    with {:ok, _user} <- result, do: :ok
+    if result == :first_lock, do: notify_two_factor_locked(user, primary_factor)
+
+    case result do
+      :ok -> :ok
+      :invalid_code -> {:error, :invalid_code}
+      lock when lock in [:first_lock, :locked] -> {:error, {:locked, throttle.locked_until}}
+    end
   end
 
-  def verify_totp(_user, _code), do: {:error, :invalid_code}
+  def verify_totp(_user, _code, _primary_factor), do: {:error, :invalid_code}
 
-  defp spend_totp(%User{totp_secret: secret} = user, code) when is_binary(secret) do
-    if NimbleTOTP.valid?(secret, code, since: user.totp_last_used_at),
-      do: user |> User.totp_used_changeset(DateTime.utc_now()) |> Repo.update(),
-      else: {:error, :invalid_code}
+  # Two-factor was turned off while the code was on its way.
+  defp spend_totp(%User{totp_secret: nil}, _code, _primary_factor), do: {:invalid_code, nil}
+
+  defp spend_totp(%User{totp_secret: secret} = user, code, primary_factor) do
+    now = DateTime.utc_now(:second)
+
+    throttle =
+      Repo.get_by(TwoFactorThrottle, user_id: user.id, primary_factor: primary_factor) ||
+        %TwoFactorThrottle{user_id: user.id, primary_factor: primary_factor}
+
+    cond do
+      TwoFactorThrottle.locked?(throttle, now) ->
+        {:locked, throttle}
+
+      NimbleTOTP.valid?(secret, code, since: user.totp_last_used_at) ->
+        user |> User.totp_used_changeset(now) |> Repo.update!()
+        reset_two_factor_throttles(user, [primary_factor])
+        {:ok, nil}
+
+      true ->
+        throttle
+        |> TwoFactorThrottle.failure_changeset(now)
+        |> Repo.insert_or_update!()
+        |> failed()
+    end
   end
 
-  defp spend_totp(_user, _code), do: {:error, :invalid_code}
+  defp failed(%TwoFactorThrottle{locked_until: nil} = throttle), do: {:invalid_code, throttle}
+
+  defp failed(%TwoFactorThrottle{failures: failures} = throttle) do
+    if failures == TwoFactorThrottle.max_failures(),
+      do: {:first_lock, throttle},
+      else: {:locked, throttle}
+  end
+
+  defp reset_two_factor_throttles(%User{id: user_id}, primary_factors) do
+    Repo.delete_all(
+      from t in TwoFactorThrottle,
+        where: t.user_id == ^user_id and t.primary_factor in ^primary_factors
+    )
+  end
+
+  # Runs after the count is committed and under `McEmcomm.TaskSupervisor`, so
+  # a mail outage can neither undo the lock nor hold up the login page.
+  defp notify_two_factor_locked(%User{} = user, primary_factor) do
+    at = DateTime.utc_now(:second)
+
+    {:ok, _pid} =
+      Task.Supervisor.start_child(McEmcomm.TaskSupervisor, fn ->
+        with {:error, reason} <- UserNotifier.deliver_two_factor_locked(user, primary_factor, at) do
+          Logger.error(
+            "Could not deliver two-factor lock notice for user #{user.id}: #{inspect(reason)}"
+          )
+        end
+      end)
+
+    :ok
+  end
 
   @doc """
   Consumes one of the user's unused recovery codes.
@@ -631,15 +719,17 @@ defmodule McEmcomm.Accounts do
 
   @doc """
   Verifies either second factor: six digits are treated as an authenticator
-  code, anything else as a recovery code.
+  code, anything else as a recovery code. `primary_factor` is how the login
+  began; see `verify_totp/3` for the lock it selects, which recovery codes
+  neither count towards nor wait for.
   """
-  @spec verify_two_factor(User.t(), String.t()) ::
-          {:ok, :totp} | {:ok, :recovery_code} | {:error, :invalid_code}
-  def verify_two_factor(%User{} = user, code) when is_binary(code) do
+  @spec verify_two_factor(User.t(), String.t(), TwoFactorThrottle.primary_factor()) ::
+          {:ok, :totp | :recovery_code} | {:error, :invalid_code | {:locked, DateTime.t()}}
+  def verify_two_factor(%User{} = user, code, primary_factor) when is_binary(code) do
     code = String.trim(code)
 
     if Regex.match?(@totp_code_format, code) do
-      with :ok <- verify_totp(user, code), do: {:ok, :totp}
+      with :ok <- verify_totp(user, code, primary_factor), do: {:ok, :totp}
     else
       with :ok <- verify_recovery_code(user, code), do: {:ok, :recovery_code}
     end

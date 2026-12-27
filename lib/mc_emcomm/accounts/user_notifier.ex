@@ -1,10 +1,13 @@
 defmodule McEmcomm.Accounts.UserNotifier do
   @moduledoc """
   Delivers account emails (magic links, confirmation, email change,
-  additional addresses, account merges) through `McEmcomm.Mailer`.
+  additional addresses, account merges, two-factor locks) through `McEmcomm.Mailer`.
   """
+  use McEmcommWeb, :verified_routes
+
   import Swoosh.Email
 
+  alias McEmcomm.Accounts.TwoFactorThrottle
   alias McEmcomm.Accounts.User
   alias McEmcomm.Mailer
 
@@ -95,6 +98,62 @@ defmodule McEmcomm.Accounts.UserNotifier do
 
     ==============================
     """)
+  end
+
+  @doc """
+  Tells the user that wrong two-factor codes locked a login method, and what
+  that says about their password or mailbox. Sent to the primary address. It
+  carries no login token.
+  """
+  @spec deliver_two_factor_locked(User.t(), TwoFactorThrottle.primary_factor(), DateTime.t()) ::
+          {:ok, Swoosh.Email.t()} | {:error, term()}
+  def deliver_two_factor_locked(%User{} = user, primary_factor, %DateTime{} = at) do
+    deliver(user.email, "Failed attempts to log in to your account", """
+
+    ==============================
+
+    Hi #{user.email},
+
+    #{two_factor_lock_reason(primary_factor)}
+    They then entered #{TwoFactorThrottle.max_failures()} wrong two-factor codes, the last one at
+    #{Calendar.strftime(at, "%Y-%m-%d %H:%M UTC")}. They did not get in with those codes.
+
+    #{two_factor_lock_advice(primary_factor)}
+
+    The login page:
+
+    #{url(~p"/users/log-in")}
+
+    ==============================
+    """)
+  end
+
+  defp two_factor_lock_reason(:password),
+    do: "Someone entered the correct password for your Monroe County ARES/RACES\naccount."
+
+  defp two_factor_lock_reason(:magic_link) do
+    "Someone opened a login link for your Monroe County ARES/RACES account\n" <>
+      "that was sent to one of your email addresses."
+  end
+
+  defp two_factor_lock_advice(:password) do
+    """
+    If this was you, wait 15 minutes, log in with an emailed link, or use
+    one of your recovery codes.
+
+    If this wasn't you, someone knows your password. Log in with an emailed
+    link and change it, here and anywhere else you use it.\
+    """
+  end
+
+  defp two_factor_lock_advice(:magic_link) do
+    """
+    If this was you, wait 15 minutes, log in with your password if you have
+    set one, or use one of your recovery codes.
+
+    If this wasn't you, someone can read your email. Change the password of
+    your email account and check who has access to it.\
+    """
   end
 
   @doc """

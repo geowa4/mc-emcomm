@@ -10,9 +10,9 @@ defmodule McEmcommWeb.UserAuth do
   until `McEmcommWeb.UserSessionController.verify_two_factor/2` accepts a
   code. The pending map carries no secrets (the session cookie is signed,
   not encrypted): only the user id, the remember-me choice, the flash to
-  show on success, a timestamp, and a failed-attempt counter. Because the
-  counter lives in the cookie it bounds attempts per cookie rather than per
-  user; network-level rate limiting is out of scope here.
+  show on success, how the login began, a timestamp, and a failed-attempt
+  counter. That counter only bounds one parked login. The limit that holds
+  across cookies is per account, in `McEmcomm.Accounts.verify_totp/3`.
   """
   use McEmcommWeb, :verified_routes
 
@@ -21,6 +21,7 @@ defmodule McEmcommWeb.UserAuth do
 
   alias McEmcomm.Accounts
   alias McEmcomm.Accounts.Scope
+  alias McEmcomm.Accounts.TwoFactorThrottle
   alias McEmcomm.Accounts.User
   alias Phoenix.LiveView.Socket
 
@@ -73,14 +74,22 @@ defmodule McEmcommWeb.UserAuth do
   Builds the session payload for a login that still needs a second factor.
 
   `params` are the login form params (`"remember_me"` is kept); `info` is
-  the flash to show once the challenge succeeds.
+  the flash to show once the challenge succeeds; `primary_factor` is how the
+  login began.
   """
-  @spec build_pending_two_factor(User.t(), map(), String.t()) :: map()
-  def build_pending_two_factor(%User{id: user_id}, params, info) when is_binary(info) do
+  @spec build_pending_two_factor(
+          User.t(),
+          map(),
+          String.t(),
+          TwoFactorThrottle.primary_factor()
+        ) :: map()
+  def build_pending_two_factor(%User{id: user_id}, params, info, primary_factor)
+      when is_binary(info) and primary_factor in [:password, :magic_link] do
     %{
       "user_id" => user_id,
       "remember_me" => params["remember_me"],
       "info" => info,
+      "primary_factor" => Atom.to_string(primary_factor),
       "at" => System.os_time(:second),
       "attempts" => 0
     }
@@ -94,10 +103,18 @@ defmodule McEmcommWeb.UserAuth do
   sudo mode stays logged in while they complete the challenge, and
   `:user_return_to` survives for `log_in_user/3` afterwards.
   """
-  @spec challenge_two_factor(Plug.Conn.t(), User.t(), map(), String.t()) :: Plug.Conn.t()
-  def challenge_two_factor(conn, user, params, info) do
+  @spec challenge_two_factor(
+          Plug.Conn.t(),
+          User.t(),
+          map(),
+          String.t(),
+          TwoFactorThrottle.primary_factor()
+        ) :: Plug.Conn.t()
+  def challenge_two_factor(conn, user, params, info, primary_factor) do
+    pending = build_pending_two_factor(user, params, info, primary_factor)
+
     conn
-    |> put_session(:pending_two_factor, build_pending_two_factor(user, params, info))
+    |> put_session(:pending_two_factor, pending)
     |> redirect(to: ~p"/users/two-factor")
   end
 
@@ -125,6 +142,14 @@ defmodule McEmcommWeb.UserAuth do
       pending -> {:ok, pending}
     end
   end
+
+  @doc """
+  How a parked login began. One parked by a release that did not record it
+  counts as a password login.
+  """
+  @spec pending_primary_factor(map()) :: TwoFactorThrottle.primary_factor()
+  def pending_primary_factor(%{"primary_factor" => "magic_link"}), do: :magic_link
+  def pending_primary_factor(_pending), do: :password
 
   @doc """
   Records a failed challenge attempt.

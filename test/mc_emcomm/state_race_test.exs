@@ -11,7 +11,7 @@ defmodule McEmcomm.StateRaceTest do
   import Phoenix.ConnTest
 
   alias McEmcomm.Accounts
-  alias McEmcomm.Accounts.{User, UserEmail, UserToken}
+  alias McEmcomm.Accounts.{TwoFactorThrottle, User, UserEmail, UserToken}
   alias McEmcomm.Members
   alias McEmcomm.Members.MemberPosition
   alias McEmcomm.Net
@@ -111,7 +111,17 @@ defmodule McEmcomm.StateRaceTest do
     assert [_one_account] = primary ++ additional
   end
 
-  # `Accounts.verify_totp/2`: "A code is accepted at most once."
+  # SPEC §9.3: every wrong code counts, so guessing in parallel gains nothing.
+  test "wrong authenticator codes that arrive together are both counted" do
+    %{user: user} = user_with_totp_fixture()
+    guess = fn -> Accounts.verify_totp(user, "000000", :password) end
+
+    race(~r/"users"/, guess, guess)
+
+    assert Repo.get_by!(TwoFactorThrottle, user_id: user.id).failures == 2
+  end
+
+  # `Accounts.verify_totp/3`: "A code is accepted at most once."
   test "an authenticator code opens one session" do
     %{user: user, secret: secret} = user_with_totp_fixture()
     code = totp_code(secret)

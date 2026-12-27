@@ -17,7 +17,7 @@ defmodule McEmcommWeb.UserSessionController do
     case Accounts.login_user_by_magic_link(token) do
       {:ok, {user, tokens_to_disconnect}} ->
         UserAuth.disconnect_sessions(tokens_to_disconnect)
-        complete_login(conn, user, user_params, info, mode)
+        complete_login(conn, user, user_params, info, mode, :magic_link)
 
       _ ->
         conn
@@ -31,7 +31,7 @@ defmodule McEmcommWeb.UserSessionController do
     %{"email" => email, "password" => password} = user_params
 
     if user = Accounts.get_user_by_email_and_password(email, password) do
-      complete_login(conn, user, user_params, info, mode)
+      complete_login(conn, user, user_params, info, mode, :password)
     else
       # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
       conn
@@ -43,22 +43,22 @@ defmodule McEmcommWeb.UserSessionController do
 
   # The primary factor succeeded. Users with TOTP enabled are parked in the
   # session and sent to the challenge page; everyone else is logged in now.
-  defp complete_login(conn, user, user_params, info, :require_two_factor) do
+  defp complete_login(conn, user, user_params, info, :require_two_factor, primary_factor) do
     if Accounts.totp_enabled?(user) do
-      UserAuth.challenge_two_factor(conn, user, user_params, info)
+      UserAuth.challenge_two_factor(conn, user, user_params, info, primary_factor)
     else
-      complete_login(conn, user, user_params, info, :skip_two_factor)
+      complete_login(conn, user, user_params, info, :skip_two_factor, primary_factor)
     end
   end
 
-  defp complete_login(conn, user, user_params, info, :skip_two_factor) do
+  defp complete_login(conn, user, user_params, info, :skip_two_factor, _primary_factor) do
     conn
     |> put_flash(:info, info)
     |> UserAuth.log_in_user(user, user_params)
   end
 
   @doc """
-  Finishes a login parked by `McEmcommWeb.UserAuth.challenge_two_factor/4`.
+  Finishes a login parked by `McEmcommWeb.UserAuth.challenge_two_factor/5`.
 
   This is the only place a second factor is verified and a session minted:
   the challenge LiveView just posts the code here, because it cannot set
@@ -80,7 +80,9 @@ defmodule McEmcommWeb.UserSessionController do
   def verify_two_factor(conn, _params), do: expired_challenge(conn)
 
   defp verify_pending(user, conn, pending, code) do
-    case Accounts.verify_two_factor(user, code) do
+    primary_factor = UserAuth.pending_primary_factor(pending)
+
+    case Accounts.verify_two_factor(user, code, primary_factor) do
       {:ok, :totp} ->
         finish_challenge(conn, user, pending, pending["info"])
 
@@ -88,6 +90,12 @@ defmodule McEmcommWeb.UserSessionController do
         remaining = Accounts.count_unused_recovery_codes(user)
         info = "#{pending["info"]} You used a recovery code; #{remaining} remaining."
         finish_challenge(conn, user, pending, info)
+
+      # The login stays parked, because a recovery code still finishes it.
+      {:error, {:locked, until}} ->
+        conn
+        |> put_flash(:error, locked_message(until, primary_factor))
+        |> redirect(to: ~p"/users/two-factor")
 
       {:error, :invalid_code} ->
         case UserAuth.fail_pending_two_factor(conn) do
@@ -102,6 +110,19 @@ defmodule McEmcommWeb.UserSessionController do
             |> redirect(to: ~p"/users/log-in")
         end
     end
+  end
+
+  defp locked_message(until, primary_factor) do
+    minutes = max(ceil(DateTime.diff(until, DateTime.utc_now()) / 60), 1)
+
+    other_way =
+      case primary_factor do
+        :password -> "an emailed link"
+        :magic_link -> "your password"
+      end
+
+    "Too many invalid codes. Authenticator codes are refused for this login method " <>
+      "for #{minutes} more min. Use a recovery code, or log in with #{other_way} instead."
   end
 
   defp finish_challenge(conn, user, pending, info) do

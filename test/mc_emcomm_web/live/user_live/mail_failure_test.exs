@@ -8,10 +8,10 @@ defmodule McEmcommWeb.UserLive.MailFailureTest do
 
   alias McEmcomm.Accounts
 
-  # The fixture confirms the user through the mailer, so it must run before
-  # the adapter is swapped for the failing one.
+  # The fixtures confirm their users through the mailer, so they must run
+  # before the adapter is swapped for the failing one.
   setup do
-    %{user: user_fixture()}
+    %{user: user_fixture(), two_factor: user_with_totp_fixture()}
   end
 
   setup do
@@ -63,6 +63,36 @@ defmodule McEmcommWeb.UserLive.MailFailureTest do
         end)
 
       assert log =~ "Could not deliver login instructions"
+    end
+  end
+
+  describe "two-factor lock" do
+    test "holds, and a recovery code still logs in", %{
+      two_factor: %{user: user, recovery_codes: [code | _]}
+    } do
+      attempt = fn code ->
+        build_conn()
+        |> put_pending_two_factor(user)
+        |> post(~p"/users/two-factor", %{"user" => %{"code" => code}})
+      end
+
+      log =
+        capture_log(fn ->
+          for _ <- 1..5, do: attempt.("000000")
+          wait_for_tasks()
+        end)
+
+      assert log =~ "Could not deliver two-factor lock notice for user #{user.id}"
+      refute log =~ user.email
+      assert {:error, {:locked, _}} = Accounts.verify_totp(user, "000000", :password)
+      assert code |> attempt.() |> get_session(:user_token)
+    end
+
+    defp wait_for_tasks do
+      for pid <- Task.Supervisor.children(McEmcomm.TaskSupervisor) do
+        ref = Process.monitor(pid)
+        assert_receive {:DOWN, ^ref, :process, ^pid, _}, 1_000
+      end
     end
   end
 
