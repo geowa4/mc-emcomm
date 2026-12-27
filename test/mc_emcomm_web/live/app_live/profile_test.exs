@@ -7,6 +7,7 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
   alias McEmcomm.Certifications
   alias McEmcomm.Courses
   alias McEmcomm.McEmcommFixtures
+  alias McEmcomm.Members
 
   test "redirects a logged-in user with no member profile", %{conn: conn} do
     user = McEmcomm.AccountsFixtures.user_fixture()
@@ -339,79 +340,91 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
     refute html =~ "Certification error"
   end
 
-  describe "call sign lookup" do
+  describe "sync from license" do
     setup %{conn: conn} do
-      member = McEmcommFixtures.member_fixture()
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W9PAA"})
       {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/profile")
 
       %{lv: lv, member: member}
     end
 
-    defp look_up(lv, call_sign) do
-      lv |> form("#profile-form", member: %{call_sign: call_sign}) |> render_change()
-      lv |> element("#callsign-lookup-button") |> render_click()
+    defp sync(lv, body) do
+      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, "W9PAA" -> {:ok, body} end)
+      lv |> element("#license-sync-button") |> render_click()
       render_async(lv)
     end
 
-    test "offers the record to review, and saves nothing by itself", %{lv: lv, member: member} do
-      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, "W9PAA" ->
-        {:ok, McEmcomm.CallsignFixtures.callook_person()}
-      end)
+    test "saves the ticked changes once accepted", %{lv: lv, member: member} do
+      lv |> form("#profile-form", member: %{emergency_contact_name: "Pat"}) |> render_change()
+      sync(lv, McEmcomm.CallsignFixtures.callook_person())
 
-      look_up(lv, "w9paa")
-      assert has_element?(lv, "#callsign-result", "Jordan Q McSample")
-      assert has_element?(lv, "#callsign-point", "43.16")
+      assert has_element?(lv, "#license-sync-form", "Jordan Q McSample")
+      assert has_element?(lv, "#license-change-name[checked]")
+      assert has_element?(lv, "#license-change-qth_point")
+      refute has_element?(lv, "#license-change-qth_point[checked]")
+      assert Members.get_member!(member.id).name == member.name
 
-      lv |> element("#callsign-fill") |> render_click()
+      # Leaving the name out sticks, and the location is left out by default.
+      fields = ["license_class", "qth_address"]
+      render_change(element(lv, "#license-sync-form"), %{"fields" => fields})
+      refute has_element?(lv, "#license-change-name[checked]")
+      render_submit(element(lv, "#license-sync-form"), %{"fields" => fields})
 
-      assert has_element?(lv, "#profile-form input[value='Jordan Q McSample']")
-      assert has_element?(lv, "#profile-form option[value='amateur_extra'][selected]")
-      assert %{name: name, qth_point: nil} = McEmcomm.Members.get_member!(member.id)
-      assert name == member.name
-
-      # Confirming the point saves it and keeps what was filled in.
-      lv |> element("#callsign-use-point") |> render_click()
-
-      saved = McEmcomm.Members.get_member!(member.id)
-      assert saved.qth_point.coordinates == {-77.61, 43.16}
+      saved = Members.get_member!(member.id)
+      assert %{license_class: :amateur_extra, qth_point: nil} = saved
+      assert saved.qth_address == "1 EXAMPLE ST, ROCHESTER, NY 14604"
       assert saved.name == member.name
-      assert has_element?(lv, "#profile-form input[value='Jordan Q McSample']")
+      refute has_element?(lv, "#license-sync-review")
 
-      lv |> form("#profile-form") |> render_submit()
-
-      assert %{name: "Jordan Q McSample", qth_address: "1 EXAMPLE ST, ROCHESTER, NY 14604"} =
-               McEmcomm.Members.get_member!(member.id)
+      # The form shows what was synced and keeps what was not yet saved.
+      assert has_element?(lv, "#profile-form option[value='amateur_extra'][selected]")
+      assert has_element?(lv, "#profile-form input[value='Pat']")
     end
 
-    test "has nothing to fill in for a club", %{lv: lv} do
-      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, _ ->
-        {:ok, McEmcomm.CallsignFixtures.callook_club()}
-      end)
+    test "saves the location when it is ticked", %{lv: lv, member: member} do
+      sync(lv, McEmcomm.CallsignFixtures.callook_person())
+      render_submit(element(lv, "#license-sync-form"), %{"fields" => ["qth_point"]})
 
-      look_up(lv, "W9PAB")
-
-      assert has_element?(lv, "#callsign-club")
-      refute has_element?(lv, "#callsign-fill")
-      refute has_element?(lv, "#callsign-use-point")
+      assert Members.get_member!(member.id).qth_point.coordinates == {-77.61, 43.16}
+      assert_push_event(lv, "picker:set_point", %{id: "qth-map", lat: 43.16, lng: -77.61})
     end
 
-    test "says when it could not check, or there is nothing to check", %{lv: lv} do
-      look_up(lv, "W9PAC")
-      assert has_element?(lv, "#callsign-message", "Couldn't check W9PAC")
+    test "saves nothing when cancelled or with nothing ticked", %{lv: lv, member: member} do
+      sync(lv, McEmcomm.CallsignFixtures.callook_person())
+      render_submit(lv, "accept_license_changes", %{"fields" => ["status"]})
+      assert has_element?(lv, "#license-sync-error", "Choose at least one")
 
-      # The message goes once the field names another station.
-      lv |> form("#profile-form", member: %{call_sign: "SAG1"}) |> render_change()
-      refute has_element?(lv, "#callsign-message")
-
-      lv |> element("#callsign-lookup-button") |> render_click()
-      assert has_element?(lv, "#callsign-message", "Enter a call sign")
+      lv |> element("#license-sync-form button", "Cancel") |> render_click()
+      refute has_element?(lv, "#license-sync-review")
+      assert Members.get_member!(member.id).name == member.name
     end
 
-    test "events with nothing looked up do nothing", %{lv: lv, member: member} do
-      render_click(lv, "fill_from_license", %{})
-      render_click(lv, "use_license_point", %{"lat" => "1", "lng" => "2"})
+    test "has nothing to accept for a club, and shows an expired license", %{lv: lv} do
+      club =
+        Map.put(McEmcomm.CallsignFixtures.callook_club(), "otherInfo", %{
+          "expiryDate" => "01/01/2020"
+        })
 
-      assert McEmcomm.Members.get_member!(member.id).qth_point == nil
+      sync(lv, club)
+
+      assert has_element?(lv, "#license-club")
+      assert has_element?(lv, "#license-expired")
+      refute has_element?(lv, "#license-sync-form")
+    end
+
+    test "says why there is nothing to compare", %{lv: lv} do
+      sync(lv, %{"status" => "INVALID"})
+      assert has_element?(lv, "#license-sync-message", "isn't in license records")
+
+      lv |> form("#profile-form", member: %{call_sign: "W9PAC"}) |> render_change()
+      lv |> element("#license-sync-button") |> render_click()
+      assert has_element?(lv, "#license-sync-message", "Save your new call sign first")
+    end
+
+    test "events with nothing on screen do nothing", %{lv: lv, member: member} do
+      render_click(lv, "choose_license_changes", %{"fields" => ["name"]})
+      render_click(lv, "accept_license_changes", %{"fields" => ["name"], "name" => "Mallory"})
+      assert Members.get_member!(member.id).name == member.name
     end
   end
 end

@@ -263,4 +263,37 @@ defmodule McEmcommWeb.AdminLive.MemberIndexTest do
     lv |> element("#audit-modal .modal-backdrop") |> render_click()
     refute has_element?(lv, "#audit-modal")
   end
+
+  describe "syncing a member from their license" do
+    test "saves what the administrator accepts", %{conn: conn} do
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W9ADA"})
+      {:ok, lv, _html} = live(conn, ~p"/admin/members")
+
+      Mox.expect(McEmcomm.CallsignMock, :fetch, fn :callook, "W9ADA" ->
+        {:ok, McEmcomm.CallsignFixtures.callook_person()}
+      end)
+
+      lv |> element("#sync-license-#{member.id}") |> render_click()
+      render_async(lv)
+      refute has_element?(lv, "#license-change-qth_point[checked]")
+      render_submit(element(lv, "#license-sync-form"), %{"fields" => ["name"]})
+
+      refute has_element?(lv, "#license-sync-modal")
+      assert has_element?(lv, "#members-#{member.id}", "Jordan Q McSample")
+      assert %{license_class: nil, qth_point: nil} = Members.get_member!(member.id)
+    end
+
+    test "is refused for someone who is not approved", %{conn: conn} do
+      pending = McEmcommFixtures.pending_member_fixture(%{call_sign: "W9ADB"})
+      {:ok, lv, _html} = live(conn, ~p"/admin/members")
+      refute has_element?(lv, "#sync-license-#{pending.id}")
+
+      render_click(lv, "sync_license", %{"id" => pending.id})
+      render_async(lv)
+      assert has_element?(lv, "#license-sync-message", "Only an approved member")
+
+      lv |> element("#license-sync-modal button", "Close") |> render_click()
+      refute has_element?(lv, "#license-sync-modal")
+    end
+  end
 end

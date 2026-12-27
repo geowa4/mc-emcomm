@@ -4,6 +4,7 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
   use McEmcommWeb, :live_view
 
   alias McEmcomm.Members
+  alias McEmcommWeb.LicenseSyncComponents
   alias McEmcommWeb.ParamHelpers
 
   @impl true
@@ -15,7 +16,9 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
        positions: Members.list_positions(),
        reason_for: nil,
        audit_for: nil,
-       invite_form: nil
+       invite_form: nil,
+       sync_for: nil,
+       sync: nil
      )
      |> load_members()}
   end
@@ -184,6 +187,16 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
           >Reopen<span class="sr-only">{m.name}</span></button>
         </:action>
         <:action :let={m}>
+          <button
+            :if={m.status == :approved}
+            id={"sync-license-#{m.id}"}
+            type="button"
+            class="link link-hover"
+            phx-click="sync_license"
+            phx-value-id={m.id}
+          >Sync license<span class="sr-only">{m.name}</span></button>
+        </:action>
+        <:action :let={m}>
           <button type="button" class="link link-hover" phx-click="show_audit" phx-value-id={m.id}>Audit<span class="sr-only">{m.name}</span></button>
         </:action>
       </.table>
@@ -212,6 +225,22 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
             <.button class="btn btn-primary">Confirm</.button>
           </div>
         </.form>
+      </.modal>
+
+      <.modal
+        :if={@sync_for}
+        id="license-sync-modal"
+        title={"Sync #{@sync_for.name} from license"}
+        on_close="cancel_license_sync"
+      >
+        <p class="text-sm text-base-content/60">
+          Compares the saved profile with the member's license record. Nothing changes until you
+          accept it.
+        </p>
+        <LicenseSyncComponents.review sync={@sync} />
+        <div :if={!LicenseSyncComponents.changes?(@sync)} class="modal-action">
+          <button type="button" phx-click="cancel_license_sync" class="btn btn-ghost">Close</button>
+        </div>
       </.modal>
 
       <.modal
@@ -288,6 +317,32 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
     transition(socket, Members.get_member!(id), to, reason)
   end
 
+  # `LicenseSync` itself refuses anyone who is not approved.
+  def handle_event("sync_license", %{"id" => id}, socket) do
+    member = Members.get_member!(id)
+    {:noreply, socket |> assign(sync_for: member) |> LicenseSyncComponents.start(member.id)}
+  end
+
+  def handle_event("choose_license_changes", params, socket),
+    do: {:noreply, LicenseSyncComponents.choose(socket, params)}
+
+  def handle_event("cancel_license_sync", _params, socket),
+    do: {:noreply, assign(socket, sync_for: nil, sync: nil)}
+
+  def handle_event("accept_license_changes", params, socket) do
+    case LicenseSyncComponents.accept(socket, params) do
+      {:ok, member, _accepted, socket} ->
+        {:noreply,
+         socket
+         |> assign(sync_for: nil)
+         |> put_flash(:info, "#{member.name}'s profile was updated from their license.")
+         |> load_members()}
+
+      {:error, socket} ->
+        {:noreply, socket}
+    end
+  end
+
   def handle_event("show_audit", %{"id" => id}, socket) do
     {:noreply, assign(socket, audit_for: Members.get_member!(id))}
   end
@@ -315,6 +370,10 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
          |> load_members()}
     end
   end
+
+  @impl true
+  def handle_async(:license_sync, result, socket),
+    do: {:noreply, LicenseSyncComponents.finish(socket, result)}
 
   defp assign_invite_form(socket, changeset) do
     assign(socket, invite_form: to_form(changeset, as: "invitation"))

@@ -60,6 +60,8 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.ApproveMember,
     Tools.TransitionMember,
     Tools.GetMember,
+    Tools.ProposeMemberSync,
+    Tools.AcceptMemberSync,
     Tools.ListPositions,
     Tools.CreatePosition,
     Tools.UpdatePosition,
@@ -70,6 +72,8 @@ defmodule McEmcomm.MCP.Tools.Registry do
     # Profile and member directory (emcomm:member)
     Tools.GetMyProfile,
     Tools.UpdateMyProfile,
+    Tools.ProposeMySync,
+    Tools.AcceptMySync,
     Tools.SearchMembers,
     # Equipment and catalogs (reads emcomm:member, writes emcomm:membership)
     Tools.ListAssets,
