@@ -4,8 +4,8 @@ title: "Workflow: QR Scan to Attendance"
 description: End-to-end trace of a QR scan on /a/:public_id/s through the login requirement, the RecordSighting plug, the SightingLive.Show mount, the SightingClient JS hook, form submit, geofence matching and automatic operation attendance.
 tags: [sightings, qr, geofencing, attendance, liveview, workflow]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-7f8fa983a20b0436dbc7c4d8
     resource: repo://assets/js/hooks/sighting_client.js
@@ -29,7 +29,7 @@ sources:
     resource: repo://test/mc_emcomm_web/state_invariants_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Workflow: QR Scan to Attendance
@@ -132,7 +132,9 @@ The form has an optional `note` and a `claimed_responsibility` checkbox. The `su
 2. **Attribute whitelist.** The form payload comes over the socket and a client can shape it freely. `submit/3` keeps only `note` and `claimed_responsibility`, and adds the server-resolved `submitted_at` and `member_id`. `verified` is never writable here, and no other application code sets it.
 3. **Persist, once.** The row is locked (`update_locked/2`) and updated through `Sighting.submit_changeset/2`. A sighting that was already submitted is returned as it is.
 4. **Geofence match.** `match_operation/1` runs only if the sighting has a `Geo.Point`. It calls `Operations.match_location(point, submitted_at)`. That query joins `OperationLocation` to `Operation` and keeps operations whose `starts_at..ends_at` window contains the submit time. It requires `ST_DWithin(location.point, point, geofence_radius_m)`, orders by `ST_Distance` and takes one row. The result is the nearest location of a currently running operation, or `nil`. `Sighting.match_changeset/3` stores the link. If the visitor denied location, no operation is matched.
-5. **Attendance.** `record_attendance/1` fires only if an operation was matched and the linked member has `status: :approved`. It calls `Operations.record_attendance(operation_id, member.id, :asset_checkin, sighting_id: ..., recorded_at: submitted_at)`. That insert uses `on_conflict: :nothing` on `[:operation_id, :member_id]`. Repeated check-ins, or an earlier manual record, never duplicate or overwrite attendance.
+5. **Attendance.** `record_attendance/1` fires only if an operation was matched and the linked member has `status: :approved`. It calls `Operations.record_attendance(operation_id, member.id, :asset_checkin, sighting_id: ..., recorded_at: submitted_at)`. The insert uses `on_conflict: :nothing` on `[:operation_id, :member_id]`. Repeated check-ins, or an earlier manual or admin record, never duplicate or overwrite attendance.
+
+   The approval check for `:asset_checkin` is the caller's job: `Sightings` makes it, and `Operations.record_attendance/4` does not repeat it. Only the `:admin` source, an administrator recording somebody else, is checked inside `Operations`, which returns `{:error, :not_approved}` for an unapproved member. For every source, `Operations` also refuses with `{:error, :not_started}` before the operation's window opens; a geofence match already implies the window was open at submit time.
 
 **A location that arrives after the form** is handled too: `record_geolocation/2` locks the same row, stores the point, and runs steps 4 and 5 itself, still as of `submitted_at`. Whichever half comes second does the matching.
 

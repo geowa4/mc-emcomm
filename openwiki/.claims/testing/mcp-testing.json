@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6d27ae1bc6f421c5e436fb2d398dabf2012bf7ac1b88a5beffd6dffc6bac4fee",
+  "pageVersion": "sha256:1dad7716599e3ef131a91a445c3710df63dc2779cfa6bd375fd9a1f883f84249",
   "claims": [
     {
       "id": "claim_51a88862fda94535b3fa065b989d0c98",
@@ -147,7 +147,7 @@
       "statement": "tools_test drives Registry.call/3 with a hand-built MCP.Context. Scope enforcement tests show that a token missing a scope the role could hold returns {:error, {:insufficient_scope, scope}} (HTTP 403 step-up at the transport, with a challenge naming the scope), while a tool the role can never use is a normal isError tool error, matching the Registry's scope-before-role-before-arguments ordering.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L123-L197",
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L130-L204",
           "version": "repo-lines-v1:sha256:09f288b92061c3b4b2155820080204a0d43e999266e42618d92a9e9b42614072:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczYThhZDkwYjhhYmFhN2Q4NjlhOGM3NTYyZTk4MDQ5YTZkNGRjODYyOTE1ZWJkZjA5MTViNWNlMzQwNDJhODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3OGZmZGM0ZTAwYWExYWE2Mjc4ZWE1ZWU5NzYxMTBjZjAwOWU0ZGQ0NGFlMGQ2YTA4OGFiOGFjZGVmZDEzMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyMTE0YzlkYmEzMzQyNzg4OTRjN2I4MzE1YjkwNmM3ZWE2NDQ4OGMxYWJlNGJjYWFlZjdhNjQ0NGJlMmNlZDEifQ"
         },
         {
@@ -155,7 +155,7 @@
           "version": "repo-lines-v1:sha256:4f6e8b7170f8b880de32c294fbcac058f1c7fb745e94121c4a7225a8ba64a41a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmZTgzMzYyMGY2YTNiYjk0NDMzZjBkM2RlMmM1ZjIzYzc5MzVhZjFlMmZjNjFjZDNiMjdmMDgzMzNlNTA4NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUzODcwMzE3NDRmMGU1MDkxZGRkOWMxYzk1ZTY4NGQ3YTdiMGIyMGEwOWI3MWM5ZTYzZTAxNWU2YjMwMWJmYzgifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1046-L1060",
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1169-L1183",
           "version": "repo-lines-v1:sha256:3d6b0a68b3921075f16e1da33ca89485ae52236ac7e4c1e5e75f5d3b1a7b31d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFkMzc1NzEzZjI5MDFhYTEzODg2ZjMzMzhlMzRmZDlkYzg1Mjk3NWQ1OGU3ZDc4ODFkN2JhNDQ3MWM2ODRkYTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiODc4MGFhYTcyZTMxNWY3OGJkOWMyZjhjZTY0NGU0OGRkODYyNzQ2MDYxM2UwZjYwMTgxYzdkNjM0NmRhM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmOTA2ZTFlNDg0M2U3MjZjMTVkZDRkZjkwZWQ0OTkwNGQzMmE0NzExZDBkY2U4MDRlOGYzMmMyNDVmMTI2ODcifQ"
         },
         {
@@ -169,7 +169,7 @@
       "statement": "Registry-wide sweep tests guard every tool: all tools deny a pending member even with all scopes, every admin-role tool denies an approved member with all scopes, every declared required_scope is one the server issues, and names are unique and within 30 characters; new tools are picked up automatically.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1060-L1092",
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1183-L1215",
           "version": "repo-lines-v1:sha256:4b6c57eaf9211be0c1908823eec9a588b2a4b0e7c6d4b6243df6c3bdb37db44b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiODc4MGFhYTcyZTMxNWY3OGJkOWMyZjhjZTY0NGU0OGRkODYyNzQ2MDYxM2UwZjYwMTgxYzdkNjM0NmRhM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4NmNhODQ2YjczYzliZmQxYTkyMThhODZmZWEwMzlmYjg1MjZjNmNjYTZhZjM0ZTFlMWY0ZmU5ZTEzMmUyMzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkYzY3MzkwMmIxMGI2MDM0ZTFjYmVkMjE4NTE2NjY1Y2MzYjUxNWFlNGI2ZGEwNmI5MTVkNGNmODE4ZDc4YzkifQ"
         }
       ]
@@ -183,7 +183,7 @@
           "version": "repo-lines-v1:sha256:85cb1872dc0a2e21ed7d3bc39f4bcf604c788eaf85fe073a700688a7313d7f5e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MWY3YjE4NDE5MmM1OGEyYjVhNWM2YWNkNzk2YTVkOTU0N2VkN2FmMjNlYzhkODllNmE1ZTg4N2I5YjgzOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZmVhZWRlYWYyN2JhNmNiZmZjOTc5Y2Q5YmIyOTJhNWQxNDU0YzcyM2NlYzdiNWI4YTk2ZmVhMjdiMTQ3NDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZjYyYmI5NDhmNGNkZDhjZThiODAzNTdhMjY0MTFjZWI4NDEzNzY0NDQ4Yzg4NDRmN2ZiNWI1MjM1ODM5OWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L130-L187",
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L137-L194",
           "version": "repo-lines-v1:sha256:59120362c49505c1116e340e4f462f97325b825be0150f5927d6c6369067bde0:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4N2U5Zjk0ODhiZTY1NzMyYWE0OWY1MzlmZWVlMmUyNmYyNDcwYTdhMmYzM2U5ZjcwOGQ4OTU3ODU2MmEwMmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxYTVlYzI3OTU3YzEzNDllNDQ1ODBkZDBlZTNkZjE3YjE4NzZjYmUyNzhhMDYxMzg0ZGQ2YmMzZGRiNzQ2N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdhMjIxMDcyMDAyZDVlNTEyNzM0OWI1OTU3YWY1YmI1MTQ3ZmU5MjU0YjA1N2YwN2Y0Nzg0MDFlMTQxOGQ2MDgifQ"
         },
         {
@@ -191,23 +191,23 @@
           "version": "repo-lines-v1:sha256:06f69883b4405ad9b9df4ac1d33cfeb270e0a6a7c6d3abac06c9d0176c9272a6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhZTlhN2U3ODVlMDY3NDhiOGRjMWFhNjVmMTAwN2FhOWJkYmEyZGFlOTI3MzliMzlhMzcyNzdjOGFhMjI3ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0ZDBlM2UyYjQ3NjdiN2Y4NDk1MzdhYWE5NjUyZjAwZDVjYzljYzY3M2I4YTg2MWJjMDBiOWUzNzVhZGUxNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L495-L513",
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L618-L636",
           "version": "repo-lines-v1:sha256:269115f9101d00b7a26d6136869cb4f1441ba299bf533fa80f2c5cc71b394735:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4YjU5ZTkyMzhhNmE2NWZjOGEwZTEzYTQyMGNhOGE4M2U0ZjI3OTcxZWZhODY2ZTQ5YWQ2Njc0ZmIwMjhkZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzNTUwZTYzOWViZDgyOTdjMWZkODgyNmE4YmIyMDFmYzQ5MDNlOWRhOTA1NGNhODM0ZGQyZWNkYTNmMDZmN2MifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L581-L602",
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L704-L725",
           "version": "repo-lines-v1:sha256:067e79889b573735e5ed11306c78f0ac729c16aa4b08178f4eb59394aaa46244:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNzMxNDNkNWU5YWRlNTQ3NmFiODM5YjcyMWRkNWY1NTMwN2U4M2ZiOTU2NmY3OWY3MWJhMWE2M2EyNDFkZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYzNjA3ODY2NDEyY2Q4MTEyZTFlZjY0MzUzMDYwY2RlYzNlYjQ5MmJjN2I3Yzc1M2ZmYzBmNGE3M2IwMzIxNzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliNjQ4YWE3NWE2ZTA1OTljODFkMjM1OTVmM2RiOTZiMzU1ZWI4OGY0OGRmYWI1ZGQ3MTBkYjYwZTNlNDBjOTgifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L722-L771",
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L845-L894",
           "version": "repo-lines-v1:sha256:3591ca4b25a3af1b356f71c918f6f95200f3d1900d4defe235f079c69097b352:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNjE1ZjE3ZDM1ZjM3MTBjZmUwODQ5YTRjOTRlNzViYjc1MWM0ZTFkZGQwZjYxNzEzNWZiYWRmMWYxMzc3ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMDVlY2RlMWRiN2JjZjk4ZGM4ZGE4NjA1MmIwMDczMjA3N2U3N2RjNmZiMjI2MzI0MTU5MzU3YmJhYWVkNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhYWEwMThkNTFjYWMxNDcwMDZiY2Y5NGM3NTliNDNhNmQyNzMzMTQ2OGViMzI2ZThmZDc4ZDc5ODhhMGNkYWMifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L905-L908",
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1028-L1031",
           "version": "repo-lines-v1:sha256:48746106d5fc3705c243f6083ced23aa449fd93abdfe8d3cd32d581f667c385a:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I4YWM1MDYwZDY4NjQ0YmRjN2EyODBlNjBkZDE5ZmY4MDY2NDNhZWZmZTYzODZmODg3NDQ5NzAyNWFjYjI3MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRkMzg5N2EwZjlkNjljOWRiODFiYzk3NzQxNWU0MGI3MjJhNWQ0NGRkZTViZDhmNzI2NDUxYmFlZDI0OGE0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODlmNmMzODFmYjQyMzljZDI5ZDMyNjUzYzZmMjdhNzBjMmY3YzIyYTliOWEyMjYzODlhOWVhNTdmNzMyNjg2MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDdiMmI5NDIzMGFlNTI1YWMxYzgxMmI2YjRkYzQ4OTliODg3YWM4OWEyMDc3Mzk1NzlkNGEyMzIzNTVlZTk3ZCJ9"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L915-L974",
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L1038-L1097",
           "version": "repo-lines-v1:sha256:cabfcb09262cde38c8b5def7b1fbab8f2571a20e13cd002df368ba1173059382:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiYjQyMjIyMWNiOTIzNTc2M2QxMTVhZjUxNzBlYjA3OGUyN2ViYjVlMmM0YWY5YjVkMjAwMTIyYjkwOTU2N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4ZWI2ODNmNDI0NmExMDdhZWQwNzVmNmYwNDU5NWM0ZjlkZTUxMmRmNDM0OTQ1NWY3MjE4ZGYwOTIxMTQ1NzkifQ"
         }
       ]
@@ -254,15 +254,15 @@
     },
     {
       "id": "claim_14c14998956d4b04ade1af8776e81591",
-      "statement": "tools_test covers the net-logger tools beyond CRUD: nearest_stations ranks checked-in stations by distance from a default location, operation location or raw point and counts unlocated ones, refusing ambiguous, foreign, unknown or ended-net targets; tactical call signs are unique among stations on the air, renamable at the net level, and plannable per operation by admins only, with the plan applied when a member checks in to the operation's net.",
+      "statement": "tools_test covers nearest_stations for a single net: it ranks checked-in stations by distance from a default location, operation location or raw point and counts unlocated ones, refusing ambiguous, foreign, unknown or ended-net targets. It also covers tactical call signs, which are unique among stations on the air, renamable at the net level, and plannable per operation by admins only, with the plan applied when a member checks in to the operation's net.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L143-L363",
-          "version": "repo-lines-v1:sha256:6d6b2ceb085d42a89c1a2a172e2906074398a616576ed77db4f8397e153bb6a0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjMjc0YzYxYWU0OWM3NWI3OThiN2JjNDEzNjFhYjkxZWM3ZGZkMTZmODQ2MTVkNDc1NzIzN2ZmM2RkZjY0ZDUzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5ZThlYzg3NGMxZmVmMDU4OWIwYWY5YjU1ZDM5N2JjM2M0MzJjYmVlOWE3N2U4NmVlM2ZmNjRhNDlmYzViMjZiIn0"
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L273-L360",
+          "version": "repo-lines-v1:sha256:b604308ac577231a905f83b2324b41725b9ba1c46eab6252644f262f29c52d48:eyJzZWxlY3RlZExpbmVDb3VudCI6ODgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxOTkwNzA2NWQ1M2NkZTA4ZWViN2E0OThiY2NjYTJmZThiMmE2NjlhYmQwYjAxZTlkNjcwZTYwMDQ5YjNmZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljZGUyYTQyMzZmMDE3YTk3OGU0NjIyNDBmNmNlODU4YzJhNWRjZGUyOGI4ZWY3NjlhYWQ2NTNkYjE4MWZhNTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0YzgxZDM2ODc4M2RhNDhjYmEyYjllNGJjNjNhZjAyMmZjNjJiNzliNjNkNjRjZWFkZjlhMDVlMzg5ZjI4ZmYifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L365-L493",
-          "version": "repo-lines-v1:sha256:ad44acf2572545ef60f22f3609a7c4a6defebc5dfd68753aafc84bebc00e8a17:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMWRhOWJiNThlNTRlMjdmOTFiMDgyMThiMTQ5MmVlYmFkZGQzNzU5MzA3ZTAzNjkxOTJlZTRiMDBlZjdlNmFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlMGZiYmEwYWNjM2EwNjUyNDAzNDg1MmIwNzQ5MDlkNjE1NmY0NzM2ZTg2NDc0MzljZTJmZjNiYWU1YzliOTQ3In0"
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L488-L615",
+          "version": "repo-lines-v1:sha256:3111a03ff1b6349d468d973e4fee48c927e4c45392c54224fe8957dc6cbdf591:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmMWRhOWJiNThlNTRlMjdmOTFiMDgyMThiMTQ5MmVlYmFkZGQzNzU5MzA3ZTAzNjkxOTJlZTRiMDBlZjdlNmFkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNGQzODk3YTBmOWQ2OWM5ZGI4MWJjOTc3NDE1ZTQwYjcyMmE1ZDQ0ZGRlNWJkOGY3MjY0NTFiYWVkMjQ4YTQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkMzU1NTllNzA1ZTA4NDQ4ZjNkNTRmOWYzZWZlYzE3YjUzNGZiNTg4MjI5YzA4ODM4ODdiZDhkZmMxN2VhYjAzIn0"
         }
       ]
     },
@@ -292,11 +292,19 @@
     },
     {
       "id": "claim_d3c244ba3083490f89dada91394e1162",
-      "statement": "position_tools_test.exs, in the :positions test group, drives the leadership position tools through the registry and covers the refusals to set or clear grants_admin or to change the holder of a position that grants it.",
+      "statement": "position_tools_test.exs, in the :positions test group, drives the leadership position tools through the registry and covers the refusals to set or clear grants_admin, to change the holder of a position that grants it, or to delete such a position even when vacant.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm/mcp/position_tools_test.exs#L1-L164",
-          "version": "repo-lines-v1:sha256:25f4f3c8ac6fe4aaab2e6cc4b56ab40ce20479c6c28bb0569b5dda6edd7ae201:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNjNjNGVhMmRlZjUzMDhiYjcyMDY2YjE2NGVhZTlkZWJjMmU1ZTJlMjdjMDMwYzMwMWVlNTkxMzAzMmI3MTIxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://test/mc_emcomm/mcp/position_tools_test.exs#L1-L43",
+          "version": "repo-lines-v1:sha256:a2db485e7385ad11aa035c4ff7d88742c366278b7285ba02f103bd2b4eef1a85:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2M2M0ZWEyZGVmNTMwOGJiNzIwNjZiMTY0ZWFlOWRlYmMyZTVlMmUyN2MwMzBjMzAxZWU1OTEzMDMyYjcxMjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NmUyNWE1Mzk2YWFkZWNlYzliYWQxNjMyYzM2OWRmMzdhOGVmNjYyZTYwZjQ2YTQzNzU0M2U0MWZlMmNmN2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhYThhZDhjZDY3ZjlmMDZjYzQxYTFlMzAwNWM3Y2JjODMwMTYwN2JkMzA4MDE5Y2UzOTEwY2FmZGQ0ZTllOGIifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/position_tools_test.exs#L118-L125",
+          "version": "repo-lines-v1:sha256:25a811d1bc368da86016c25d19a97afee88ad7c388ee1aa1c57f14d51eac7a89:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGU4ZTczNDMxNGFjYjE3NDA2YzhjNjhiMGQwYWU3MGRlMGUwNzkwNWEwOWM5Y2QwMWM5ODA0MDI2YThiZTc3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmI4ZTJhOTQyNjhjNjQ5ODkxZTVlZGE1MTQwZTNjMjk0YTk0MjFhOWUxNmMwOWVhZTBhMzI5YmQxZDAxZTIxYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzdhMzg0OTRjNTA2YjZhYzg2ODY4ZTg4NjQ5NmI0OTA1MmU3NDI3ODUzODZmMzM4NzQ2N2ZjZmU4ZTA5ZWE2MCJ9"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/position_tools_test.exs#L180-L217",
+          "version": "repo-lines-v1:sha256:a02eac216715e40d4165a96b512294fa53fb604be1530466c9181729afafc0a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZTBiZWE3MmFiMjU4ZGIyMjhkMGVlMmRhMDAzYzRmM2ZhZDZjMmVhZjYzYjQwMDcxNzU3NGM5MWQzOTQyOGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -331,10 +339,80 @@
           "version": "repo-lines-v1:sha256:69960b05fd8edb5eabdf3e40ee226a5bd34b1e4b361d11f2bc26db028b21748c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU5NWE5ZDc2ZGRlMDhjYTcwYTRmZTFjMzQ2NDY4MGM3ZTAxN2FhOGJjMTlkYTNkMGU3MDkxZGRmY2UyOGIxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFjZjNhNzE4OGQ1YWM0NTg4N2ZlNjMwY2ZlNWQ5NzQ5MDM0YjQwYWEwNDdlYmE4OTM1ZWE2ZWYxMmIyODEzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTg1MjFkODEzOTBlNGMxNmMzNmExMDQ0NDU1Y2JmMTJhYTFlODJiMmI0MTI3MDU0MzI4YWI0M2VlMDhjOTY2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_74388eb4fccc4b55a3942cbe779926a7",
+      "statement": "nearest_stations tests for an operation assert that all of the operation's nets on the air are ranked together and never mixed with home locations, and that with none of its nets on the air it ranks approved members by home location instead, with planned tactical call signs and an exact key set that carries no coordinates.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L362-L439",
+          "version": "repo-lines-v1:sha256:11e8a7ad8c24b67589b0b562fb34be4e5905ab3b7a6bb1095842368db405c6ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5OGQ5YTg5YzU2MWVhY2Q1MjE1Y2JmZWY0OTVmMWNhYzExNjk2ZmVmNjgzMGIwNTdiMmI2MTQxZjkyYTQ5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgyN2E5NjgwYWViNzcwOWY4MjJlZWNkMDI0NjNkMzMwNTE1N2E2MTc4YjQ0N2JjYWZiMmM3NzlhOWEyMDljNmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhMTQ5Y2JmYjU5ZTE3YmY1ODIwOTVhYTQyZDBlMjk5ZWMwMGQwNDY1ZTJmOTQ0NGU1OWUyZWVkNzY4ZDI3OGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_881a73813c634c1f902839ecb507b9d6",
+      "statement": "nearest_stations requires exactly one of net_id or operation_id, and with operation_id accepts only a location_id of that operation, refusing default locations and raw points.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tools_test.exs#L441-L472",
+          "version": "repo-lines-v1:sha256:964d69d838dd5889f1e671136d3b2637280ff4fbece61d9a399cde9a10d0961c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkYmEwYTczYzc0MjQzZDNkMzgyNWJjMDIyODEyODEwMTY5YzczNzM3ZGEwZDc5OGY2ODkxMjBhYTQ2OTNmOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0NGQ3MGMzOTlmMjJkOWEwOTI4ZjYyZjVmMTQwOWViNjM1NWMzNWY3YmIyOTM0NDJlMTAzZGMxYWM4NmNhYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZkZTdlYTYyYjU1MGNmNmJlZTk2MzBkNzVmMzdjM2FiYTQ1MjE5ZWVlNDNiODBmNWRkNjljZGRmMmU4ZmFmODcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_b16a6c02e15941c6919ae1661d73ddca",
+      "statement": "Position tool tests assert that a position can be deleted only once vacant, that reorder_positions must name every current position exactly once or nothing changes, and that assigning replaces the holder, is repeatable, and accepts only approved members.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/position_tools_test.exs#L75-L164",
+          "version": "repo-lines-v1:sha256:429b3608663e02638737b8de186550cf5ea8586d8b00abc06d5b22412e41a511:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlOTgwNDU0MDE2ZTZjZDM2ODRjZDM0MTEzMjcyNTJkODM5ZTIyNjJiMzZhY2FmMDBmZTBiMjY0OGY4OWI4NGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiMzNkNGVjZDBmYTE2NWJmZGUzMTU3OTlkNzIzM2E2YjRkNGM3NjRmNmNhMzQ5OWNlN2I4NTA5MjVlZTk0MWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyNjAzMmUzMGZkYWIyMzRkMjZhZTBhZTdlOTViOWM0NWY0Yjk3OGY5MGE4ZDljNzUzN2RmYTFmZWUwNGM3M2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4199bddba43d48e5969df0298d424448",
+      "statement": "License sync tool tests, with CallsignMock stubbed, assert a propose-then-accept contract: proposing saves nothing, accepting saves only the named fields, and an accept is refused as out of date when the proposal id is wrong, was already accepted, or the license record has since changed; naming a field with no proposed change saves nothing.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/license_sync_tools_test.exs#L17-L111",
+          "version": "repo-lines-v1:sha256:5709b0548a76646f9787428783a79df415ddc84f36ac8394c16caf5edbd0a7f6:eyJzZWxlY3RlZExpbmVDb3VudCI6OTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxYzE0ODliNjI3N2M2MjI5YTNjYjE3YWI5MmJmM2IzZjEwMWFkN2JkNzMyZTAyZDU2Y2JjOTYzZTU4Y2JiZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3MzMyMWIyNTc0NjIyODM2NzU5NDZjYjljNGE4Y2ZjYjI3MjgyYTNkMjE4N2ZjZDE1MjIzODM2ZGNiMDdjNjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2YmE1YWU2ZmM3N2Y0MWVhZjg3OTE2ZGFkMWYyNThmOGJlNWZlN2YxOTc4NmM0NTFmZWI4NmY2NDgzM2FiMWIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8529ef6a4cc74c9187f276decb56b13e",
+      "statement": "License sync tests assert that the member variants are refused to non-administrators, that only approved members can be synced, and that an administrator without a member profile cannot use the propose_my_sync and accept_my_sync tools.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/license_sync_tools_test.exs#L113-L135",
+          "version": "repo-lines-v1:sha256:3dfa597a0837fa86898f88805df933e39d246a5596abe75ba4c0f2e11713125c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmOTQxM2E2ZjJlYjgxNDYxZDk5ZDE5OGRiM2I5YTYxNWMzY2Q1YTRlMzM3OWFhMzNlMWRlMmM4Y2JkY2ZhZjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBiMDVlOWUzYzNiNjZjMDFmODk3Yjk0NjE2MDRmMDZmOTkyMjFlMTk2YTc5NGRjYmQwOGM4MzQxY2JkNzBkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a5b7bce2ba0a4acf9b8d8ce776f73487",
+      "statement": "record_op_attendance tests assert that an administrator without a member profile can record another member once with source admin, that a member's own manual record is returned unchanged, and that unknown ids, unapproved members, operations that have not started and non-administrator callers are refused.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/record_op_attendance_tool_test.exs#L13-L95",
+          "version": "repo-lines-v1:sha256:5d0771caea67d9888b070eb8fc585436bd6925a648869f687792be2b6acc6452:eyJzZWxlY3RlZExpbmVDb3VudCI6ODMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMmM0ZmQ2OTgzNDY4YjQyZjRkMmNlODk5OTBiNWVjOTBkYWMwOTg5ZTdhMmIxMzZlNDc0ODk2YjA1ZDYxYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE0ZjE5MzQyMWMzNzQyYzExNjg5ZjQ2NDZmZTgyMGQxM2I0N2VmY2EyNmQwN2I1NmFlZDg1NGZmMWI3MDcyMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_84f033c98e0349f0b657708f0c96a728",
+      "statement": "tool_catalog_test compares the whole Registry with a written-down map of each tool's scope, role and read, write or destructive effect, so a new tool fails until it is listed there; it also requires openWorldHint to be false on every tool.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tool_catalog_test.exs#L1-L61",
+          "version": "repo-lines-v1:sha256:a7ab6266056b4405c44b58c59482176c8f06b7d96bd25ab029c85d7f1a26cda0:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwYmE3Njc4ODU0YzJkNjJhZTFjZTQyNGY1NWFmNWVhZDQ3OGYzZGU3MDEyOGQ3NDk2ODMwZDkxMThjNDI1ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-27T00:32:13.457Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T15:13:20.131Z"
   }
 }

@@ -4,8 +4,8 @@ title: Data Model and Persistence
 description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto schemas grouped by context, including geography columns, on_delete referential rules, fields that must never be cast, the migration history, and the expand-contract policy required because a deploy migrates before it restarts, so the old release runs against the new schema.
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -83,7 +83,7 @@ sources:
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-f067984a755eec8f8d1c18b2
     resource: repo://test/mc_emcomm/schema_contract_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Data Model and Persistence
@@ -237,7 +237,10 @@ When adding a column, decide first whether any user can influence it. If it gran
 
 `priv/repo/migrations/` starts from one baseline migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (last squashed on 2026-12-20, per the migration header), so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
 
-One migration follows the baseline so far. `20261226190100_widen_operation_rsvp_note` turns `operation_rsvps.note` from `varchar(255)` into `text`, because the changeset allows 500 characters. The limit is enforced only by the changeset, which counts graphemes while PostgreSQL counts code points.
+Two migrations follow the baseline so far:
+
+- `20261226190100_widen_operation_rsvp_note` turns `operation_rsvps.note` from `varchar(255)` into `text`, because the changeset allows 500 characters. The limit is enforced only by the changeset, which counts graphemes while PostgreSQL counts code points.
+- `20261227003000_create_users_two_factor_throttles` creates `users_two_factor_throttles` with a `delete_all` key to `users` and a unique index on `(user_id, primary_factor)`, under a 5-second `lock_timeout`. The table is new and the old release never touches it, so the index is built inside the transaction and no later contracting migration is needed.
 
 Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Start the database over" procedure of the `stage-database` skill (`.claude/skills/stage-database/SKILL.md`; see [Agent Skills](../workflows/agent-skills.md)). That procedure stops `app`, deletes and recreates the `mc_emcomm_stage` database (which deletes all stage data, including the administrator account), re-enables `citext` and `postgis` and restores the app user's ownership as `doadmin`, then migrates the baseline and creates the first administrator again. The same skill restores a DigitalOcean backup into a new cluster, which is a separate path and does not touch the migration history. `SPEC.md` §7.24 records the collapse and requires every later change to follow the expand-contract rules below.
 

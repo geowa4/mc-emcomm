@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:67e728fa2cc04206e6f28a3b3846d0029c0611bdc48c6411a4a4efb604f1e074",
+  "pageVersion": "sha256:1ef08cb7b7e311e695f2c9c9ddc8081a79201ca779c27583470fcf275067e47a",
   "claims": [
     {
       "id": "claim_daa77bb65c5e4f76a7c5c8e9ce3bf775",
@@ -19,7 +19,7 @@
           "version": "repo-lines-v1:sha256:f8ccdd3c85f5c786f6f8811551c98d0f5013be4db058536fef8d70e991c6090a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjY2RkM2M4NWY1Yzc4NmY2Zjg4MTE1NTFjOThkMGY1MDEzYmU0ZGIwNTg1MzZmZWY4ZDcwZTk5MWM2MDkwYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhjY2RkM2M4NWY1Yzc4NmY2Zjg4MTE1NTFjOThkMGY1MDEzYmU0ZGIwNTg1MzZmZWY4ZDcwZTk5MWM2MDkwYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTA5YWI5MzYwNjNkZjAyZDQxMGVkM2Q5MGE2MWM3NTQxZDQ0NmE4N2IzZjQzYWU2N2FhYWU3ZDIyNWQyY2MzYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://mix.exs#L188-L193",
+          "resource": "repo://mix.exs#L195-L200",
           "version": "repo-lines-v1:sha256:2dff28cd69f2fb55c8f4d996274317be98f3cf740cb307dbc5d528dcf4498dd6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA5YWYxZTRjMGU5NGNjOTVjYmVlMDllZGVmOGY5MDQyN2I4NzEyNDczZGQ3OWQyNmE2YTU5NGRiODZhM2FjNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg2Y2M2ODhiZmVkMmMwNTFmMDk1ZDQwNDBkNjY0OWE2ZTdmOGQ0MTc5YTkyYjYzNDk3Mzc3Y2EyNDIwNmU4ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDFkYTQ0NTE3ODA3MjYxYWNmODY3NGE5YTE5ZTQxNmM1MGM1MzAxMzMwOTEzZTM1NDYzMzAyZGNjMTJiYWViZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmMyZTM4M2YyNDdmODJlYTE2NDA3NmY1MTIzZDkwNzU5NzgxODQxZjBkZTRjMTA4N2NjMmVkNWNmM2I3NGQ0YyJ9"
         }
       ]
@@ -119,8 +119,8 @@
       "statement": "route_policy_test.exs, tool_catalog_test.exs and template_contract_test.exs fail for a route, MCP tool or template event that has no declared tier, no written-down scope, role and effect, or no handler.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm/mcp/tool_catalog_test.exs#L28-L39",
-          "version": "repo-lines-v1:sha256:1be7e599a348ee44ac3a79333d4e84cbbcb66c26dee8e03cb644e42e29f3eba6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxYjlkNTc3ZjZlZGU3NmFhYjg3ZjE3ZWM4ODYxYzIwZThhNzk3MGIzNmY0ZmMyNDU0NzBmNjAyY2E1OGJjOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5M2Q3OTNkZWZjNTlhMTlhMjE1YjNlYWNhNWFlNmYwMWZjMzI5NTMwZjcxZDlhN2E3MDI2YzNiYWEwOTc0MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNWM5NzQwMDk3Yjg5NjA1NmVjNDRhYzJjMWUyZmQxMjAyZmJmYzA4MGNlMjU5ZWEwZWE5ODQyZWU0NzdlZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOTAyMzM0NTMzNzQxZjNkZGVhYmI1MzQ4YTQ4NWQ5Njg2ZGU3YzZlMjVmYzllYWRhYTJlZTliY2UwMzNkYjYifQ"
+          "resource": "repo://test/mc_emcomm/mcp/tool_catalog_test.exs#L10-L48",
+          "version": "repo-lines-v1:sha256:b70f0e8d5d8201201eb79f34ddeb68e9b661528c4cdcd7f46c28c332760243e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjdjYTJmZjAzZTViOTk2OGE2ZjEyNjVlZmEyYTJkZDFkMjlhZDAzNjZmNTg4OTg2MjFiZTI2YWQ4NTg5MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNGIxZTU3ZDBhZjA5ODgwMzY2ZjY5ZWI1Y2YyMDIyNWVhN2RkNjYzYzkxNTU0MWNlYzg1YjI4YTY4OGNkMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0N2RlNGQ1ZjUyMzA0OTRhYWY0M2M4MDZmOWQyNWMxMzBlOGM4YThhYTYzMzkwN2ZmNGE0MDE2ZTc5MmI3YmEifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L51-L60",
@@ -165,10 +165,96 @@
           "version": "repo-lines-v1:sha256:c140aec816e5244fc386a386acca6b9f8599ae19f91406c8d3b67d1a6f6aa9cf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNGQyZTI2NDMwZTM5OGRmZGE4MDZkMzdlYzdlNGJiODQ2MGJiODczMTRiMzE2NWZhNDg2OGJkODdjZWYwMDkzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlNWZlODc4MzAwYTI5ZmY4M2FmYTEwNmM5OWY4MTIzNzA1NmM2MjEwMDA2OWI5Yjg4OTI5MjcwMGYyNjllNDdjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJkNWEyZTE4NWRlYTg3MGM3MGU1MWY3NTI1ZjIzM2E3MGFkZDljMWRjMWMwYmIzODQ0N2I5Y2I5ODJhZThlNmQwIn0"
         }
       ]
+    },
+    {
+      "id": "claim_8f1e75fa76b342249d587d858cc5f137",
+      "statement": "SPEC.md sections keep their numbers because code and tests cite them; its introduction still says new sections go after §33, but §34 (Call-sign lookup) is already the last numbered section, so the next one goes after §34.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L572-L572",
+          "version": "repo-lines-v1:sha256:866b59af2f047994687eaf91ded1d168e32351f794f28e918b84978659bb71a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODY2YjU5YWYyZjA0Nzk5NDY4N2VhZjkxZGVkMWQxNjhlMzIzNTFmNzk0ZjI4ZTkxOGI4NDk3ODY1OWJiNzFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODY2YjU5YWYyZjA0Nzk5NDY4N2VhZjkxZGVkMWQxNjhlMzIzNTFmNzk0ZjI4ZTkxOGI4NDk3ODY1OWJiNzFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTI0MWMwOWRkNjc3MzYwYTUwOGQxYjczYzEwMDBhMTE2ODg1ZmIyNTQ2Mjk3YTBlYTc4ZDRmZGIwOTYzNzY1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmI5NWFlNTg5YTFkZTk0ODNjZThjYWM0ODAyZmRkZGEzOWEzNTE5YTkyZGI2NTVkNWI0MDcwYmU4NDZhMmM3OSJ9"
+        },
+        {
+          "resource": "repo://SPEC.md#L596-L596",
+          "version": "repo-lines-v1:sha256:8917b38af09f7f6cdd9ea9ee7ed174816c534fb650eb264319572431bf25b592:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODkxN2IzOGFmMDlmN2Y2Y2RkOWVhOWVlN2VkMTc0ODE2YzUzNGZiNjUwZWIyNjQzMTk1NzI0MzFiZjI1YjU5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkxN2IzOGFmMDlmN2Y2Y2RkOWVhOWVlN2VkMTc0ODE2YzUzNGZiNjUwZWIyNjQzMTk1NzI0MzFiZjI1YjU5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGIwNTg0ZjhiZWMxMTBkYTU5ZTAyZGUyYTRkMzAwMWQ2ODg3NDcwMzQwNTM1YWFmNWI5Y2VmYTQ4YTI0OTY4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTFmMDY4NDJmZDlhNzgxYmEyYTg1ODBkZWM5NGNjOTZjYzYzYTE5Zjc2OTRlMmJhNDljMWFiMGZlYTllM2Y1NSJ9"
+        },
+        {
+          "resource": "repo://SPEC.md#L622-L622",
+          "version": "repo-lines-v1:sha256:1ab44399784c34a2788f9e193b290db3928d17c826c78acaf72d3b5474620174:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFiNDQzOTk3ODRjMzRhMjc4OGY5ZTE5M2IyOTBkYjM5MjhkMTdjODI2Yzc4YWNhZjcyZDNiNTQ3NDYyMDE3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFiNDQzOTk3ODRjMzRhMjc4OGY5ZTE5M2IyOTBkYjM5MjhkMTdjODI2Yzc4YWNhZjcyZDNiNTQ3NDYyMDE3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FiNmQ3ZDI4NDQwOWE3MjE3MWQxYzQxN2NkMzc0YmU0NTVmYmI1ZTAyMzA5OTdjMjMyNDZiMzYxMzc5ZjQ5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTM5ZTEwMjZiYmE2YTQyZDcyYWM1ODRiMTQzOGZjNjhlY2FlMDUwZTgyYjk0MGE2ZWM3ZjlkMzVhZDc2N2QwNiJ9"
+        },
+        {
+          "resource": "repo://SPEC.md#L7-L7",
+          "version": "repo-lines-v1:sha256:e6a04cb44a9bd1d52240d52f12d56638b861e0074c5a5ac1294178f8124067b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZhMDRjYjQ0YTliZDFkNTIyNDBkNTJmMTJkNTY2MzhiODYxZTAwNzRjNWE1YWMxMjk0MTc4ZjgxMjQwNjdiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZhMDRjYjQ0YTliZDFkNTIyNDBkNTJmMTJkNTY2MzhiODYxZTAwNzRjNWE1YWMxMjk0MTc4ZjgxMjQwNjdiMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjg2NTc4MDU2MTE2Y2I2MDU2NzY0Y2Q5MjRkYTMyMWVmNmU5NmE4NThkNjNiZDI0ZDlkNzE5ZWY4NDRhODllOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWJiM2UzZWJjMWZkZmY5YjhhZTBiYTkyZDQ1YmY2NjNjMzk3YTZhNmIzYmM4MTI0ZmRlMjllZmQzOTIyY2ZhZSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6bf2a01218104af6b9c451c3a7a53908",
+      "statement": "docs_test.exs checks that every cited § matches a numbered SPEC.md heading, but collects headings into a set, so it does not detect a duplicated section number.",
+      "evidence": [
+        {
+          "resource": "repo://test/project/docs_test.exs#L12-L30",
+          "version": "repo-lines-v1:sha256:1c048c8f9769440a393d73fb1147969a1ada04d8dfbf012e9aecda7175c3068a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZDA2ZTI3Y2ZhYTQ2NTA2MGYxOWJlOGJmNzcxOGQxNzA1NjBhMTQ5N2U2ZTExYmVhNmY4MzQzMjg2ZmVkN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkOTU2YTljNDIwYjA2OTc1MmY5Y2Y1NTBlNzZiYzVhZmRlNmJhOWIwOWRlOWY4MDBlMWQyYmFkN2JhMmViNmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZjA0MTg5MWIxOGExNThhYmMzMzFmY2M0NDRiMjVlMDU2NTNlOTA0ZDdmOTE5NDgxNzBmODU0Y2Y3Y2Y2YjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_57beb4cb816c4687a448ec24cc7f2cbd",
+      "statement": "RaceCase.race/3 starts the second operation right after the first query of the first operation that matches the pattern, and fails the test when no query matches.",
+      "evidence": [
+        {
+          "resource": "repo://test/support/race_case.ex#L41-L68",
+          "version": "repo-lines-v1:sha256:3a321b2a399ce63580321442cd274463c4767c83daaea54b16ef21d52534aaa5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNDBjYjg4MWZhNGRjOWRkM2VhYjhmMGEwNGI3NGJmZGQzYzBiYWQ0YTdkNDEzZmUzYTkzNDMxYzhjYTYyMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmMGEwZmJmNjJlYmQ1YmRjZDdiNmZkYmNhYWZkYzFmNmJmNWU0MGE2ZmViMTQ4ZWViNDNkYjk4N2E0ZjIwZDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI2MjlkMWIxOTgxN2NlYjIwNWIzNzg4ZDg2OGQ1OTBkZDBmYjQ1MzJkYjYwODgzOGI5OWQ0YmQyYmMyODA5YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiYzEzZDI3MTAyY2IyNzcxZDZhZWUyNjRkYmQ5NDBlZTk4NTQwYzA5MTQzODdhYmU2OTlkMDVjOWM0OGVkNDcifQ"
+        },
+        {
+          "resource": "repo://test/support/race_case.ex#L6-L11",
+          "version": "repo-lines-v1:sha256:197c25a2a994ac1c0bfe0cd4d9cb25ec4356d634c40760663f892fa23cfb1701:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDVmOWE4NzQ2OGZlMGQyMTMxMDQ4M2Y3MmFkMTY1Y2E0MmRjMzYxODMyOGZjMGMwOGM3NmFkMjRjNjE4OWFlYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM1NTI2YzQ0MjUxNWM0ODBmYzkxZjgxMzAxMjNjNDI5ZjBjZjExNmI0ODBkYjg2MzQ4ZTg0ZDRjY2NiN2M1ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBhMTNmNzI3NTA5YjJiMzg5MjI0ZDIxMWMzMmM2YzFkODc1YjgyOTVkOWJkOGI2ZTUxM2ZjYjNhYTUwMTk4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGM3YWFmM2U5Njg4YTg5ZWJlYjc4YjA3YWY1ZWJiODQ0MWJjZDEwY2Y4MjMyOTAyY2RiNTVjYjBiMDVlNjVmYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5365456eaf6a4552a7fcfb7b871713de",
+      "statement": "state_race_test.exs covers net races: a check-in against the net's end leaves no open check-in, a net ends only once, and two simultaneous check-ins with one tactical call sign leave one open station holding it.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/state_race_test.exs#L23-L70",
+          "version": "repo-lines-v1:sha256:8f7f03af0df89df4e6415f9a45919f37b342e8eff5119b370ae5e580ea1add25:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3MmViZjA5YTEwMTA4NDg4M2U0MTQ2NzlhODUyZWRkZTQyMjBjZDEzZWU5MGYzNDgyYzk2YjZhM2RlZThkNTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhODZjY2MwZjViOTYyZDEwOThmOTY1OGU4NTQ3NzRlMjE1NDAxOTBkMzk4NzU0NTYyMDZmMjc4MjM0NTViZDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMjYwZDNkYzc2ODUzZDgxM2Q2ZjkzM2JjYWMxZGFiNmUxMWNiNzlhMjQ2YzIzNGUyMzU5YzEzNDI0NzM1MTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a46c079c8e84fb785fa3e5b595d2077",
+      "statement": "state_race_test.exs covers account races: a member deactivated during an assignment holds no position, an address claimed twice belongs to one account, two simultaneous wrong authenticator codes both count as failures, and one valid code opens one session.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/state_race_test.exs#L72-L141",
+          "version": "repo-lines-v1:sha256:a406009bea9fdec3f3a4c7d7579123adcae3eced1ed3be2715ee0b19a32584b5:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI0NzI4Y2E0M2ZjZDdlYjAxYTMwYzgyYjAxYmZlNmExMDhiYWFiZDU5NDNhZTY5NTlmMDk3MDBlNTYzZTUzMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ZGIyN2RlN2FiZjM5OGIzZGI1YmMyZDllODY5MWEzNDk5MGViM2JjNDUwOTY5OTg3ZmUxYzhiOTM3MWMxMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_226470c3f2c64495a4ba378018131d1d",
+      "statement": "state_race_test.exs covers OAuth refresh races: a refresh token used twice at once yields one 200 and one 400 with no live tokens left, and replaying an older token during a rotation is refused and also revokes the pair being issued.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/state_race_test.exs#L143-L186",
+          "version": "repo-lines-v1:sha256:f0754ee2849e788572b4734d0c3dd93ee59ee32fb801ecb19e0d6482a31f9d8a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4OTBkZDcyN2M3ZTdiZTkzOGRjYWE3OTUxODM0MzI1YjVjNTM1NWRlOWRmOGQ0YTVlYjViNTlmYTk5ZGEzYzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNzBjYjhlN2RkNTg1NjUzYjYwMTZlZGQ5M2NjMDVkZWEyN2JjODVlZTQ3MTVlZWE3ZTM3N2RkYjBlNDgyNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_10be4c80dfc34c27b12ba9e0882fa055",
+      "statement": "tool_catalog_test.exs limits MCP tool names to snake case of at most 30 characters and requires a title, a description and openWorldHint false.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tool_catalog_test.exs#L50-L56",
+          "version": "repo-lines-v1:sha256:1aebeb491fed10a7e18a5f78af17c3eaaf25bdf6322e75b28b45eacba680d75c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjNzliYjkxNmFhN2I0YzA0MjRkMzYxNDBmNGY3Y2E5NzQzOTM4Yzg2OGMzNjA0ZjI3NjNkZjhjMTkwMDdhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGY5NTE1NjFlZGZiYzllOGE4N2QzOWFjNTVmNmI1MDQzNmJiMzQ3ZmJlYWQxYTZkMzlmNTRkMWYxNmJkZTVlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTU1OGIwZTNkMGY3OWJlNjIyOWM5NDk1NTg3MjQ1N2U2NTVmMTlhMWFmZTY3MWFhNTA5MThlZTI2YWUxYjRhYiJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-24T18:08:48.884Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T15:13:20.131Z"
   }
 }

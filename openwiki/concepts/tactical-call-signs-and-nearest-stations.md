@@ -1,11 +1,11 @@
 ---
 type: concept
 title: Tactical call signs and nearest stations
-description: How tactical call signs (names such as SAG1) are assigned to stations on nets and planned per member on operations, and how the "nearest to" ranking of stations by distance works on the net page, the operation page, and the nearest_stations MCP tool, including the ActiveNet.attach_before/3 hook ordering the operation page depends on.
+description: How tactical call signs (names such as SAG1) are assigned to stations on nets and planned per member on operations, and how the "nearest to" ranking of stations by distance works on the net page, the operation page, and the nearest_stations MCP tool (by net or by operation, with a home-location fallback), including the ActiveNet.attach_before/3 hook ordering the operation page depends on.
 tags: [tactical-call-signs, nearest-stations, nets, operations, mcp, liveview, postgis]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -37,11 +37,13 @@ sources:
     resource: repo://lib/mc_emcomm/tactical_call_sign.ex
   - id: openwiki-source-576ccf87137431d982546b3e
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
+  - id: openwiki-source-4bfe8defae8b996894b5322f
+    resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-c445b1cac273290deae40632
     resource: repo://test/mc_emcomm/net_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Tactical call signs and nearest stations
@@ -49,7 +51,7 @@ generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
 Two related features were added to the net logger and the operations pages (SPEC.md §32 and §33):
 
 - **Tactical call signs**: a free-text name such as `SAG1` or `Rest Stop 2` that a station goes by for the length of a net, instead of the operator's own call sign. A name can also be *planned* for a member on an operation before any net exists.
-- **Nearest stations**: a ranking of stations by straight-line distance from a chosen place. It is shown on the net page and the operation page, and the `nearest_stations` MCP tool returns it.
+- **Nearest stations**: a ranking of stations by straight-line distance from a chosen place. It is shown on the net page and the operation page, and the `nearest_stations` MCP tool returns it. For an operation with no net on the air, members are ranked by home location instead.
 
 They are documented together because the ranking is where the tactical name matters most: wherever a station is named, the tactical call sign leads and the real call sign follows. Background lives in [Net logger](net-logger.md), [Operations and RSVPs](operations-and-rsvps.md), [Net logging and APRS](../workflows/net-logging-and-aprs.md) and the [MCP connector](../integrations/mcp-connector.md).
 
@@ -121,6 +123,17 @@ It returns `%{stations: [%{checkin:, distance_m:}], unlocated_count:}`. An empty
 
 The position of a station is the check-in's `location_point`. It is a snapshot. It can come from the matched member's QTH (named "QTH"), a catalog or operation location chosen at check-in, or an APRS position report, which sets `location_name` to "APRS". When APRS tracks a station, `NetCheckin.aprs_position_changeset/3` moves the pin, so the ranking follows it. In practice this means "active net check-ins/APRS positions", with member QTH only entering through the check-in's snapshot.
 
+### The shared choice for an operation
+
+`Net.nearest_for_operation(sessions, point, limit \\ 10)` decides who is ranked for an operation. The operation page and the MCP tool's `operation_id` mode both call it, so they follow one rule. Callers pass the operation's nets on the air, from `Net.list_active_sessions_for_operation/1`:
+
+- **At least one net**: `Net.nearest_stations/3` across all of them. The result has a `stations` key.
+- **No net**: `Members.nearest_members/2`, the home-location fallback. The result has a `members` key.
+
+The key present tells the caller which ranking it got. The fallback depends only on there being no net: a net on the air with no located stations gives an empty `stations` list, never home locations.
+
+`Members.nearest_members/2` ranks approved members with a `qth_point` by `ST_Distance`, ties by name then id, limited to 10 by default. It loads only `id`, `name`, `call_sign` and `qth_point`, and counts approved members without a QTH as `unlocated_count`.
+
 ### Targets
 
 `Net.nearest_target(session, ref)` resolves a place from the same client refs a check-in location uses:
@@ -128,7 +141,7 @@ The position of a station is the check-in's `location_point`. It is a snapshot. 
 - `"default:<id>"` is a catalog (default) location.
 - `"op:<id>"` is a location of the operation the net is assigned to. A location of another operation, a blank ref, `"qth"`, or anything unrecognized is `:error`.
 
-The net page and the MCP tool also accept a bare point. The operation page's target is always one of its own locations.
+The net page and the MCP tool's `net_id` mode also accept a bare point. For an operation, on the page and in the tool's `operation_id` mode, the target is always one of that operation's own locations.
 
 ### Net page
 
@@ -138,10 +151,7 @@ The `#nearest-to` section of `NetLive.Show` appears only while the net is live. 
 
 ### Operation page and the home-location fallback
 
-`OperationLive.Show` has a "Nearest stations" button per location, one open at a time (pressing it again closes it). `assign_nearest/1` ranks:
-
-- `Net.nearest_stations(nets, location.point)` across **every net on the air assigned to that operation** (`Net.list_active_sessions_for_operation/1`), when there is at least one.
-- Otherwise `Members.nearest_members(location.point)`, the fallback. It ranks approved members with a `qth_point` by `ST_Distance`, ties by name then id, at most 10. It loads only `id`, `name`, `call_sign` and `qth_point`, and counts approved members without a QTH as `unlocated_count`. The fallback is computed when a location is chosen or when the set of nets changes. It does not react to members editing their profiles.
+`OperationLive.Show` has a "Nearest stations" button per location, one open at a time (pressing it again closes it). `assign_nearest/1` calls `Net.nearest_for_operation(nets, location.point)` with the page's current nets, so it shows at most 10 stations or, with no net on the air, at most 10 members. The fallback is computed when a location is chosen or when the set of nets changes. It does not react to members editing their profiles.
 
 `MapComponents.nearest_stations/1` renders both shapes as an ordered list in an `aria-live="polite"` region that exists before anything is chosen, so a later answer is announced. A station with a tactical call sign shows it first (`#nearest-station-tactical-<id>`), then the call sign, member name and location label. The fallback list names members by the operation's plan map (`#nearest-member-tactical-<id>`).
 
@@ -186,17 +196,38 @@ These tools are registered with the MCP connector (see [MCP connector](../integr
 
 | Tool | Access | Behavior |
 | --- | --- | --- |
-| `nearest_stations` (read-only) | `member` scope, `:member` role | Ranks a net's stations from exactly one of `location_id` (operation location, the net must be assigned to that operation), `default_location_id`, or `point`. `limit` is 1 to 50, default 10. Refuses an ended net, and zero or several targets. Returns `net`, `target` (name null for a bare point), `stations` nearest first and `unlocated_count`. Each station is a check-in with `distance_m` and `distance_mi`. |
+| `nearest_stations` (read-only) | `member` scope, `:member` role | Ranks who is nearest a place, for exactly one of `net_id` or `operation_id`. `limit` is 1 to 50, default 10. The two modes and the result are described below the table. |
 | `set_net_tactical_call_sign` (idempotent write) | `member` scope, approved profile | `net_id`, the station's own `call_sign`, and `tactical_call_sign` (null clears). Calls `Net.set_tactical_call_sign/3`. Refused for an ended net, for a call sign with no open check-in, and when another station holds the name. |
 | `edit_checkin` (idempotent write) | `member` scope, approved profile | Corrects one check-in by id, on the air or after the net has ended, through `Net.update_checkin/3`. `tactical_call_sign` is one of its fields (null clears), next to the call sign, notes and location. |
 | `set_op_tactical_call_sign` (idempotent write) | `operations` scope, `:admin` role | `operation_id`, `member_id` and a name (null removes). Only an approved member may be given a name, but removal is always allowed. Returns the operation's whole plan, which `get_op` also carries as `tactical_call_signs`. |
 
-`add_checkin` also accepts an optional `tactical_call_sign`, and the `nearest_stations` description tells the assistant to answer with the tactical name first. A station ranked by the tool uses the same `Net.nearest_stations/3` and `Net.nearest_target/2` as the web pages. `Present.nearest_station/1` adds `distance_m` rounded to 0.1 m and `distance_mi` to 0.1 mi.
+`add_checkin` also accepts an optional `tactical_call_sign`.
+
+### `nearest_stations`: modes and result
+
+Giving neither or both of `net_id` and `operation_id` is refused.
+
+| | `net_id` | `operation_id` |
+| --- | --- | --- |
+| Place | Exactly one of `location_id` (a location of the operation the net is assigned to), `default_location_id` or `point` | `location_id` only, a location of that operation |
+| Ranking | `Net.nearest_target/2` for a named place and `Net.nearest_stations/3`, as on the net page | `Net.nearest_for_operation/3`, as on the operation page |
+| Nothing on the air | An ended net is refused | Falls back to approved members by home location |
+
+Both modes return the same fields:
+
+- `ranked_by`: `stations_on_air` or `home_locations`. It says which list holds the answer; the other is empty.
+- `net`: the net asked for, null with `operation_id`. `nets` lists every net whose stations are ranked, and is empty for the fallback.
+- `target`: the place's `name` (null for a bare point) and `location`.
+- `stations`: check-ins, nearest first, each with its live `tactical_call_sign`.
+- `members`: members by home location, nearest first. Each has only `id`, `name`, `call_sign`, `tactical_call_sign` and the distances, not the home coordinates. The tactical name here is the one the operation *plans* for the member, null when there is none.
+- `unlocated_count`: stations on the air with no position or, for `home_locations`, approved members with no home location.
+
+`Present` gives every ranked row `distance_m` rounded to 0.1 m and `distance_mi` rounded to 0.1 mi. The tool description tells the assistant to check `ranked_by`, to say when the answer is home locations and not where members are now, and to lead with the tactical name.
 
 ## Testing
 
 - `test/mc_emcomm/net_test.exs`: ranking order and units, limit and tie-break, left stations and unlocated counts, de-duplication by call sign, multi-net ranking, `nearest_target/2`, and the "tactical call signs" group (refusal while another holds a name, case-insensitive clash, freed on leaving, carry-over and drop on a taken name, plan at check-in, assignment backfill, APRS check-in, call sign corrections).
 - `test/mc_emcomm/operations_test.exs`: planning, replacing, removing, case-insensitive uniqueness and the length bound.
-- `test/mc_emcomm/mcp/tools_test.exs`: `nearest_stations` ranking and refusals, and the naming and planning tools.
-- `test/mc_emcomm/members/` and `members_test.exs`: the home-location ranking.
+- `test/mc_emcomm/mcp/tools_test.exs`: `nearest_stations` ranking and refusals in both modes, the home-location fallback with planned names, ranking across an operation's nets, and the naming and planning tools.
+- `test/mc_emcomm/members_test.exs`: the home-location ranking.
 - LiveView tests (`net_live/show_test.exs`, `operation_live/show_test.exs`, `admin_live/operation_index_test.exs`) cover the DOM ids these pages expose. `state_race_test.exs` has two stations asking for one name at once. `active_net_test.exs` does not exercise `attach_before/3` directly.

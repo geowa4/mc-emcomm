@@ -4,8 +4,8 @@ title: "Workflow: Claude Connects to the Connector"
 description: End-to-end trace of how an MCP client such as Claude discovers the /mcp connector from a 401 challenge, registers dynamically, gets user consent, exchanges a PKCE code for audience-bound tokens, rotates refresh tokens, and makes its first authenticated tools/call.
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -21,8 +21,16 @@ sources:
     resource: repo://lib/mc_emcomm_web/plugs/mcp_auth.ex
   - id: openwiki-source-c440261b7012131fce595b92
     resource: repo://lib/mc_emcomm_web/router.ex
+  - id: openwiki-source-47480a34eee86ced6350c985
+    resource: repo://lib/mc_emcomm/mcp/tools/create_op.ex
+  - id: openwiki-source-0cd7d01eecd5385fcd454e48
+    resource: repo://lib/mc_emcomm/mcp/tools/record_op_attendance.ex
   - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
     resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
+  - id: openwiki-source-f893e9bcfa12803b351c4f87
+    resource: repo://lib/mc_emcomm/mcp/tools/search_members.ex
+  - id: openwiki-source-1ff87e6b492f6303ff8d003f
+    resource: repo://lib/mc_emcomm/mcp/tools/update_op.ex
   - id: openwiki-source-c054b92f71c0cd9ce3583dfb
     resource: repo://lib/mc_emcomm/oauth.ex
   - id: openwiki-source-13b30c76028374c4f30010ab
@@ -45,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -123,6 +131,16 @@ The redirect URI must match a registered one exactly, except that a registered l
 
 If validation passes, the screen shows the client name, the host publishing its metadata document if it has one, the redirect host (with a warning if it is loopback), the scopes that will be granted, and any requested scopes withheld because of the account's tier. Granted scopes are `Scopes.effective/2`: the requested set (empty means all) intersected with what the user's live role permits. Approved members get `emcomm:member` and `emcomm:operations`, admins also `emcomm:membership`, and everyone else gets nothing. With nothing grantable, only Deny is offered (a forged `approve` event is treated as deny).
 
+Each granted scope is listed with its text from `Scopes.description/1`. A withheld scope shows only "administrators only" (`emcomm:membership`) or "approved members only" (the other two). The descriptions tell the user:
+
+| Scope | What the consent screen says it covers |
+| --- | --- |
+| `emcomm:member` | Run and log nets, view and edit your own profile, search the member directory, read the equipment inventory and training catalogs |
+| `emcomm:operations` | Read operations with their locations, attachments, RSVPs and attendance; RSVP; mark your own attendance. Administrators may also create and edit operations and record other members' attendance |
+| `emcomm:membership` | Administration: approve and manage members, assign leadership positions, maintain the catalogs of equipment, capabilities, courses, certifications and locations |
+
+The text is the same for every user, so an approved member also sees the administrator sentence under `emcomm:operations`. Holding that scope does not give them those abilities; the role check in step 6 does the refusing.
+
 **Approve** calls `AuthorizationCodes.issue/2`, storing a digest of a random code, bound to user, client, `redirect_uri`, PKCE challenge, `resource`, and the granted scopes, expiring after `MC_EMCOMM_MCP_AUTH_CODE_TTL` (60 s). The browser is redirected to the client with `code`, `state`, and `iss`. **Deny** redirects with `access_denied`. Both emit an `[:mc_emcomm, :mcp, :oauth]` telemetry event with `operation: :authorize`.
 
 ## 4. Code-for-token exchange
@@ -156,7 +174,7 @@ The client repeats `POST /mcp` with `Authorization: Bearer <access_token>`. `MCP
 - Scope missing but the live role could hold it (`Scopes.permitted?/2`): the registry returns `{:error, {:insufficient_scope, scope}}` and the transport answers HTTP 403 `insufficient_scope` via `MCPAuth.insufficient_scope/2`, with a `WWW-Authenticate` challenge naming the scope, a step-up signal to re-authorize.
 - Scope missing and the role can never hold it: the scope check passes through, and the role check then produces an ordinary tool result with `isError: true` ("requires an administrator account" or "requires an approved member account"), so the client does not loop through re-authorization it cannot satisfy.
 
-Each tool declares one scope. The registry's list groups them: net logger, profile and member directory, and equipment/catalog reads use `emcomm:member`; operations tools use `emcomm:operations`; membership and leadership position tools and equipment, catalog and location writes use `emcomm:membership`. Tool modules and their `required_scope/0` are the source of truth, not the registry comments. Tool-level failures (role, arguments, business rules, raised exceptions, output-schema mismatch) are all `isError: true` results rather than HTTP errors.
+Each tool declares one scope. The registry's list groups them: net logger, profile and member directory, and equipment/catalog reads use `emcomm:member`; operations tools use `emcomm:operations`, and those that create or edit operations or record others' attendance also require the `:admin` role; membership and leadership position tools and equipment, catalog and location writes use `emcomm:membership`. One tool checks a second scope itself: `search_members` needs only `emcomm:member` for approved members, but listing any other status takes an administrator whose token also has `emcomm:membership`, and is otherwise refused as a tool error. Tool modules and their `required_scope/0` are the source of truth, not the registry comments. Tool-level failures (role, arguments, business rules, raised exceptions, output-schema mismatch) are all `isError: true` results rather than HTTP errors.
 
 ## Invariants worth preserving
 

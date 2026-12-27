@@ -4,8 +4,8 @@ title: Web Layer, Router Pipelines and live_sessions
 description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -21,8 +21,18 @@ sources:
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
   - id: openwiki-source-1a849a585fd2f4f7fbbce26c
     resource: repo://lib/mc_emcomm_web/components/layouts/root.html.heex
+  - id: openwiki-source-e66d742fa9d10e75acd69904
+    resource: repo://lib/mc_emcomm_web/components/license_sync_components.ex
   - id: openwiki-source-35e7648cdfb7262dbe3eb892
     resource: repo://lib/mc_emcomm_web/endpoint.ex
+  - id: openwiki-source-ba3e6289243cb705a2033dae
+    resource: repo://lib/mc_emcomm_web/live/admin_live/member_index.ex
+  - id: openwiki-source-69480306046e3db56bbb216f
+    resource: repo://lib/mc_emcomm_web/live/admin_live/operation_index.ex
+  - id: openwiki-source-c9827791916554caceac2b93
+    resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
+  - id: openwiki-source-d185a0764aba62fb0c83023b
+    resource: repo://lib/mc_emcomm_web/live/member_helpers.ex
   - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
     resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-53790c3b52da7483031fb550
@@ -55,7 +65,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -151,6 +161,7 @@ Notes:
 - **Defence in two layers.** `require_authenticated_user` rejects anonymous visitors at the HTTP request, storing the GET path in `:user_return_to` so login returns the user there. The `on_mount` hooks repeat the check for navigation over the socket and, for `:member`/`:admin`, add the tier test. Hiding UI links is not the control; the hooks are.
 - **Redirect semantics.** `UserAuth :require_authenticated` redirects to `/users/log-in`. `MemberAuth` hooks first run `:require_authenticated`; a logged-in user who fails the tier test is flashed an error and redirected to `/`. `:require_member` accepts `Scope.approved_member?` *or* `Scope.admin?`, so an admin without a member profile can enter `/app`. `live_session_auth_test.exs` has one test per gate.
 - **A page left open.** Both `MemberAuth` hooks also attach a `:recheck_tier` hook on `:handle_event`. Before every event it reads the user, profile and positions again (`Scope.refresh/1`) and applies the same tier test, so someone deactivated or demoted while a page is open is flashed the error and redirected instead of having the event handled.
+- **Admin actions on member pages.** The `:member` session admits every approved member, so an admin-only event on an `/app` page needs its own check in the handler. `OperationLive.Show` renders the form for recording another member's attendance only for admins, and its `record_attendance` handler also matches on `admin?: true` and refuses anyone else.
 - **Route policy test.** `test/mc_emcomm_web/route_policy_test.exs` fails for a route outside `/app` and `/admin` until it is listed there as open, and checks each tier's pipeline, `live_session` and hooks. See [Project Checks](../testing/project-checks.md).
 - **LiveDashboard** exposes process state, ETS and the application environment (API key, webhook secret, DB URL), so it needs `require_admin_user` in every environment; registration is open to the public, and LiveView in another live_session always costs a full HTTP request, making this pipeline the only way in.
 - **Remember-me and sessions** (in `UserAuth`): a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, `live_socket_id` broadcasts to disconnect sockets on logout, and a parked `:pending_two_factor` session entry (10-minute window, 5 attempts) between a successful primary factor and the TOTP challenge. Wrong authenticator codes are also counted per account, in the database (see [Membership and Accounts](../concepts/membership-and-accounts.md)). `on_mount :require_sudo_mode` is the re-authentication gate: `UserLive.Settings` and `UserLive.TwoFactor` declare it themselves with `on_mount {McEmcommWeb.UserAuth, :require_sudo_mode}`, in addition to the live_session's hooks. It halts with the flash "You must re-authenticate to access this page." and a redirect to `/users/log-in` unless `Accounts.sudo_mode?(user, -10)` holds. The settings event handlers re-assert `Accounts.sudo_mode?(user)` before sensitive changes.
@@ -162,7 +173,7 @@ Notes:
 - The hook **halts** on every `{:nets_changed, _}` message, so a LiveView that needs those messages itself must attach its own hook *before* this one. Use `ActiveNet.attach_before(socket, name, fun)` rather than a plain `attach_hook/4`: it detaches the `:active_net` `:handle_info` hook, attaches `fun` under `name`, then re-attaches the ActiveNet hook behind it. `fun` receives every `{:nets_changed, reason}` first and must return `{:cont, socket}` for those messages, otherwise `@active_net` goes stale.
 - Any new live_session must list `ActiveNet`, otherwise `@active_net` is missing for `Layouts.app/1` callers.
 
-The one current user of `attach_before/3` is the member operation page (`OperationLive.Show`), which registers `:operation_nets`. It re-assigns the nets on the air for that operation on `:session_started`, `:session_ended` and `:operation`, and returns `{:cont, socket}` for everything else. This feeds the "nearest stations" ranking described in [Tactical call signs and nearest stations](../concepts/tactical-call-signs-and-nearest-stations.md). Because `attach_before/3` must run after `ActiveNet.on_mount/4` has attached its hook, call it from `mount/3`, not from another `on_mount`.
+The one current user of `attach_before/3` is the member operation page (`OperationLive.Show`), which registers `:operation_nets`. On `:session_started`, `:session_ended` and `:operation` it re-queries the nets on the air for that operation; every message, handled or not, returns `{:cont, socket}`. Most of these messages concern other operations, so if the list of net ids is unchanged the socket is left alone. Otherwise the page unsubscribes from nets that left, subscribes to nets that joined (connected sockets only), and recomputes the ranking. Check-ins then arrive on those per-net topics and refresh the ranking through the page's own `handle_info/2`. This feeds the "nearest stations" ranking described in [Tactical call signs and nearest stations](../concepts/tactical-call-signs-and-nearest-stations.md). Because `attach_before/3` must run after `ActiveNet.on_mount/4` has attached its hook, call it from `mount/3`, not from another `on_mount`.
 
 `Layouts.app/1` uses it to add the `net-active` class and `data-active-net` to the header emblem, add a screen-reader note, and point the brand link at `/app/net/:id` instead of `/`. The net console is member-only, so a logged-out visitor is sent through login and back. `active_net_test.exs` covers the emblem lighting up and going dark as nets start and end, the brand link, and the login round trip; it does not exercise `attach_before/3` directly.
 
@@ -171,6 +182,8 @@ The one current user of `attach_before/3` is the member operation page (`Operati
 - **Root layout** (`components/layouts/root.html.heex`) is set by the `:browser` pipeline. It renders the CSRF meta tag, title and description, canonical URL (or `noindex` robots meta when a page assigns `:noindex`), Open Graph/Twitter metadata, JSON-LD Organization markup (with `<` escaped so `</script>` cannot appear), the static CSS/JS with `phx-track-static`, and the **nonce-bearing inline theme script** that sets `data-theme` before first paint. SEO helpers (`meta_description/1`, `social_title/1`, `canonical_url/1`) live in `Layouts`; a page opts in by assigning `:meta_description` or `:noindex` in controller `render/3` or LiveView `mount/3`.
 - **`Layouts.app/1`** is the inner layout each template invokes explicitly (`flash`, `current_scope`, `active_net`): skip link, header and nav, mobile menu, tier-aware user menu (Member Portal for logged-in users, Admin link for admins, Profile for approved members), footer, and `flash_group/1` with client/server-disconnect banners.
 - **`theme_toggle/1`** is a component bound to the `ThemeToggle` hook; `CoreComponents` hosts the modal using `phx-hook="Modal"`, and `MapComponents` the Leaflet components.
+- **[`MemberHelpers`](../../lib/mc_emcomm_web/live/member_helpers.ex)** names a member in one line (`label/1`: the name, plus the call sign in parentheses when there is one) and builds `{label, id}` select options (`options/1`). The admin operations page and the attendance form on `OperationLive.Show` use it.
+- **[`LicenseSyncComponents`](../../lib/mc_emcomm_web/components/license_sync_components.ex)** holds the license-record comparison shared by the member profile and the admin members page: the `review/1` markup and the socket functions behind it (`start/2`, `finish/2`, `choose/2`, `accept/2`). The host page owns the `@sync` assign, passes the `choose_license_changes` and `accept_license_changes` events and the `:license_sync` async result to these functions, and clears `@sync` itself on `cancel_license_sync`. Proposed values stay on the server and events only name fields, so a client cannot submit its own values. The QTH location is never preselected, because saving it shows it to other members.
 
 ## Client JavaScript
 

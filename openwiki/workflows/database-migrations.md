@@ -4,8 +4,8 @@ title: Database Schema Changes and Migrations
 description: How to change the Postgres schema safely when old and new code share one database during a deploy - expand-contract sequencing, concurrent index and CHECK constraint rules, the McEmcomm.Release migrator, PostGIS/citext prerequisites, and which files to update alongside a migration.
 tags: [migrations, database, ecto, expand-contract, postgis, citext, release, managed-postgres, workflow]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-e861243df8e6d1148ae35cb0
     resource: repo://.claude/skills/deploy-stage/SKILL.md
@@ -27,6 +27,8 @@ sources:
     resource: repo://deploy/do/deploy.sh
   - id: openwiki-source-c1cbef47a80b279642e4308b
     resource: repo://deploy/do/provision.sh
+  - id: openwiki-source-fb5a211c908f2ebf90f34035
+    resource: repo://lib/mc_emcomm/accounts/two_factor_throttle.ex
   - id: openwiki-source-5e796e8ebe1b89cb6dfd1e41
     resource: repo://lib/mc_emcomm/postgrex_types.ex
   - id: openwiki-source-a21487de0348af808875a97c
@@ -37,11 +39,13 @@ sources:
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-8a8eff638772f2eec5d657cf
     resource: repo://priv/repo/migrations/20261226190100_widen_operation_rsvp_note.exs
+  - id: openwiki-source-d7d713f858e304405e83399d
+    resource: repo://priv/repo/migrations/20261227003000_create_users_two_factor_throttles.exs
   - id: openwiki-source-357f2e9c83f416a33a7423bb
     resource: repo://rel/overlays/bin/migrate
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Database Schema Changes and Migrations
@@ -105,6 +109,13 @@ The first migration after the baseline is `20261226190100_widen_operation_rsvp_n
 - `modify` is refused by default, but widening takes nothing away from the running release, so the migration disables the check for that one line and says why in a comment. A `modify` that narrows or tightens still has to wait for a later deploy.
 - PostgreSQL does not rewrite the table for `varchar` to `text`, so the lock is brief, and `SET LOCAL lock_timeout = '5s'` makes the migration fail instead of queueing behind a long transaction.
 - `down` fails, rather than truncating, once a note longer than 255 characters exists.
+
+The second is `20261227003000_create_users_two_factor_throttles`, which creates `users_two_factor_throttles`, the table that counts wrong authenticator codes per account and login method. It is an example of a purely additive change that needs one deploy and no exception to the check:
+
+- Its header comment says that the old release never reads or writes the table and that no later deploy has anything left to do. The code bears this out: the baseline has no throttle columns that this table replaces, so there is nothing to contract.
+- The unique index on `(user_id, primary_factor)` is built inside the transaction, without `concurrently: true`. The check accepts that because the same migration creates the table. The index cannot refuse the old release's writes either, because that release never writes to the table.
+- The table is new, but its `user_id` foreign key references the live `users` table, and PostgreSQL has to lock `users` briefly to add the key. The header comment does not mention this. `SET LOCAL lock_timeout = '5s'` makes the migration fail instead of queueing behind a long transaction.
+- The foreign key is `on_delete: :delete_all`, so the old release can still delete a user while the table exists.
 
 The pattern to follow for the next migrations:
 

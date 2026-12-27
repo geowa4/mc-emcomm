@@ -1,11 +1,11 @@
 ---
 type: testing guide
 title: Testing the MCP and OAuth Layer
-description: How the MCP connector and its OAuth server are tested - the layered suites, the MCPHelpers and OAuthFixtures helpers, transport and header rules, PKCE, refresh rotation and reuse cases, per-tool role and scope denial sweeps, and the rate limiter and telemetry tests.
+description: How the MCP connector and its OAuth server are tested - the layered suites, the MCPHelpers and OAuthFixtures helpers, transport and header rules, PKCE, refresh rotation and reuse cases, per-tool role and scope denial sweeps, the license sync, attendance, position and nearest_stations tool tests, and the rate limiter and telemetry tests.
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -33,12 +33,18 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/mcp_rate_limit_test.exs
   - id: openwiki-source-203a06aa7d44a46db3f37c8b
     resource: repo://test/mc_emcomm_web/telemetry_test.exs
+  - id: openwiki-source-ba5129b070b62b438357cb67
+    resource: repo://test/mc_emcomm/mcp/license_sync_tools_test.exs
   - id: openwiki-source-7ec511b76b3b710ccb295e49
     resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
   - id: openwiki-source-ea928fbd27e9b31f8513eb70
     resource: repo://test/mc_emcomm/mcp/protocol_test.exs
   - id: openwiki-source-fc9610d1fd4f8bda35ea4d84
     resource: repo://test/mc_emcomm/mcp/rate_limiter_test.exs
+  - id: openwiki-source-2916be18d1271286499d47e4
+    resource: repo://test/mc_emcomm/mcp/record_op_attendance_tool_test.exs
+  - id: openwiki-source-8e79a2d91b82b589cc7e7fe1
+    resource: repo://test/mc_emcomm/mcp/tool_catalog_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-57b44b74e11b427f671cd4e9
@@ -61,7 +67,7 @@ sources:
     resource: repo://test/support/mcp_helpers.ex
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -77,7 +83,9 @@ Each layer is tested at the lowest level that can see its behaviour, and only th
 | JSON-RPC and header rules | `test/mc_emcomm/mcp/protocol_test.exs` | `ExUnit.Case`, pure functions | `Protocol.decode/1`, `validate_headers/3`, `result/1`, `trace_carrier/1`, `http_status/1` |
 | Schema subset and cursors | `test/mc_emcomm/mcp/schema_test.exs`, `cursor_test.exs` | pure | The in-repo JSON Schema validator and opaque offset cursors |
 | Tools and Registry | `test/mc_emcomm/mcp/tools_test.exs` | `DataCase` | Tools through `Registry.call/3` with real users, and the sweeps over the whole Registry |
-| Leadership position tools | `test/mc_emcomm/mcp/position_tools_test.exs` | `DataCase`, `group: :positions` | Create, edit, assign and vacate, and the refusals that keep `grants_admin` in the browser |
+| Leadership position tools | `test/mc_emcomm/mcp/position_tools_test.exs` | `DataCase`, `group: :positions` | Create, edit, reorder, assign, vacate and delete, and the refusals that keep `grants_admin` in the browser |
+| License sync | `test/mc_emcomm/mcp/license_sync_tools_test.exs` | `DataCase`, `CallsignMock` | Propose then accept, for the caller or by an administrator, and refusal of a stale proposal |
+| Recording attendance | `test/mc_emcomm/mcp/record_op_attendance_tool_test.exs` | `DataCase` | An administrator recording another member, once, after the operation starts |
 | Tool catalog | `test/mc_emcomm/mcp/tool_catalog_test.exs` | pure | The scope, role and read, write or destructive effect of every tool |
 | Running a net | `test/mc_emcomm/mcp/net_checkin_tools_test.exs`, `net_session_tools_test.exs` | `DataCase` | Net control, check-out and editing check-ins; past nets, renaming, the APRS keyword and the net's operation |
 | Editing an operation | `test/mc_emcomm/mcp/copy_op_tool_test.exs`, `update_op_location_tool_test.exs`, `waypoint_tools_test.exs` | `DataCase` | Copying, changing a location in place, listing and importing GPX waypoints |
@@ -183,13 +191,56 @@ The denial tests encode these rules:
 - **Per-feature role checks:** members read and admins write operations, assets, catalogs, and locations; `search_members` hides non-approved statuses unless the caller is an admin *and* the token carries the membership scope (a narrow admin token gets "administrators" for `status: "pending"`); an admin without a member profile can read nets but cannot `start_net` (an "approved member profile" error) or `get_my_profile`.
 - **Argument and output validation.** Invalid arguments become tool errors naming the field (for example `starts_at must be an ISO 8601`, `ends_at must be after the start time`, or a `"bogus"` property rejected as "not a recognized property"). Success paths are checked against the tool's output schema implicitly, because the Registry converts a schema violation into an `isError` result, so `call!/3` would fail.
 - **Behavioural cases.** The suite is organised into `describe` blocks for operation routes and attachment downloads, the net logger, tactical call signs, pagination, operations, the member directory, membership, profile, equipment and catalogs, and scope enforcement. Highlights:
-  - *Net logger:* the `start_net` → `add_checkin` → `list_net_checkins` → `end_net` flow (ending twice is idempotent, checking in after the end is refused), location name resolution against catalog and operation locations (an unknown name lists the valid ones), `idempotency_key` on `add_checkin` (a repeated key returns the same row; `Net.check_in/2` is also tested without an MCP context), and `nearest_stations`, which ranks checked-in stations by distance from a default location, operation location or raw point, counts unlocated stations, and refuses an ambiguous (zero or two targets), foreign, unknown or ended-net target.
+  - *Net logger:* the `start_net` → `add_checkin` → `list_net_checkins` → `end_net` flow (ending twice is idempotent, checking in after the end is refused), location name resolution against catalog and operation locations (an unknown name lists the valid ones), `idempotency_key` on `add_checkin` (a repeated key returns the same row; `Net.check_in/2` is also tested without an MCP context), and `nearest_stations`, described under [Ranking from a net or an operation](#ranking-from-a-net-or-an-operation).
   - *Tactical call signs:* naming at check-in, uniqueness among stations on the air, renaming and clearing with `set_net_tactical_call_sign`, and admin-only planning with `set_op_tactical_call_sign` (members read the plan through `get_op`; a planned name is applied when the member checks in to the operation's net; duplicates and non-approved members are refused).
   - *Operation routes and attachments:* `list_op_routes` and `get_op_attachment_url` use GPX routes imported from `gpx_fixture/1` and a Mox `StorageMock` (`verify_on_exit!`) for the stored object and the presigned URL (300 s). An attachment belonging to another operation is not signed, and an account with no approved membership is denied.
   - *Operations and members:* admin-only operation CRUD with date-window validation, RSVP (refused once the operation has ended) and caller-only attendance, member invitation and status transitions with audit entries, the removed `list_members` tool answering `{:error, :unknown_tool}` (replaced by `search_members`), and privacy projections (sighting results never include `remote_ip` or `user_agent`, the exact key set is asserted, and `email` and `call_sign` turn null for members and admins alike once the submitter is no longer approved).
 - **Pagination.** List tools return pages of 50 with opaque `next_cursor` values (55 assets gives 50 then 5); a garbage cursor such as `"junk"` is an error mentioning "cursor". `search_members` pages by directory page number, so its cursor must be an offset that is a multiple of 50: a cursor encoded for offset 7 is rejected like garbage, while a well-formed cursor past the end (offset 100) returns an empty page with a `nil` `next_cursor`. `cursor_test.exs` covers the codec itself.
 
-When adding a tool, the sweeps pick it up automatically; add a focused describe block, or a test file for its feature, only for its behaviour, its argument errors and its role boundary, and a row in `tool_catalog_test.exs`.
+When adding a tool, the sweeps pick it up automatically; add a focused describe block, or a test file for its feature, only for its behaviour, its argument errors and its role boundary. Also add its name to `@catalog` in `tool_catalog_test.exs`: that test compares the whole Registry with a written-down map of scope, role and effect (read, write or destructive, from the annotations), so it fails until the new tool is listed. The same file requires `openWorldHint` to be false on every tool.
+
+## Feature tool suites
+
+### Ranking from a net or an operation
+
+`nearest_stations` takes exactly one of `net_id` or `operation_id`. The tests in the "net logger" block of `tools_test.exs` pin down what each one ranks:
+
+| Call | Ranked | Asserted result |
+| --- | --- | --- |
+| `net_id` | Stations on that net | `ranked_by` is `stations_on_air`, `net` is set, `members` is empty; a station without a position is counted in `unlocated_count` |
+| `operation_id` with its nets on the air | Stations on all of those nets | `stations_on_air`, `net` is `nil`, `nets` lists each one; home locations are never mixed in |
+| `operation_id` with none of its nets on the air | Approved members by home location | `home_locations`, `stations` is empty, planned tactical call signs are included; a net on the air that is not the operation's does not count |
+
+- Once the operation's nets end, the same call falls back to home locations. Pending members are left out, and approved members with no home location are counted in `unlocated_count`.
+- The exact key set of a ranked member is asserted (`call_sign`, `distance_m`, `distance_mi`, `id`, `name`, `tactical_call_sign`), so adding home coordinates to it would fail the test.
+- With `net_id` the place is exactly one of a default location, an operation location or a raw point. Zero or two places, a location of an operation the net is not assigned to, an unknown id, and an ended net are refused.
+- With `operation_id` the place must be one of that operation's own locations, named with `location_id`. A default location or a raw point is refused.
+
+### License sync
+
+`license_sync_tools_test.exs` stubs `McEmcomm.CallsignMock` with a person from `McEmcomm.CallsignFixtures`, so no lookup service is contacted. Its cases cover the two-step contract:
+
+- `propose_my_sync` and `propose_member_sync` return a `proposal_id` and a list of changes with `from` and `to`; proposing saves nothing. `accept_my_sync` and `accept_member_sync` save only the named `fields`.
+- An accept is refused as "out of date" when the id is wrong, when the same accept is repeated, or when the license record has changed since, even in a field that was not asked for.
+- Naming a field with no proposed change refuses the whole call and saves nothing; an empty `fields` list is an argument error.
+- The member variants are for administrators only, and only approved members can be synced. An administrator without a member profile cannot use the `my` variants.
+
+### Recording attendance
+
+`record_op_attendance_tool_test.exs` covers the administrator's counterpart to `mark_op_attendance`:
+
+- The administrator needs no member profile. The record has source `admin`, and repeating the call returns the same record.
+- A member who already marked themselves keeps their own record, with source `manual`.
+- Unknown ids, a member who is not approved, an operation that has not started, and a caller who is not an administrator are refused.
+
+### Leadership positions
+
+`position_tools_test.exs` runs in the `:positions` test group and covers:
+
+- **Holders.** Assigning replaces the current holder and vacating leaves none. Both can be repeated safely, and neither touches another position. Only an approved member can be assigned.
+- **Deleting.** `delete_position` works only on a vacant position; the refusal names `vacate_position`.
+- **Ordering.** `reorder_positions` takes every position id exactly once. An empty, partial, duplicated or unknown list changes nothing and points to `list_positions`. A name or sort order already in use is refused as "taken".
+- **`grants_admin`.** It can be neither set nor cleared. A position that grants it cannot be assigned, vacated or deleted through a tool, and the refusal names `/admin/positions`; it can still be renamed and reordered.
 
 ## Rate limiter
 

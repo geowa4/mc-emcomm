@@ -4,8 +4,8 @@ title: Quickstart
 description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveView portal. Covers what the app is, the commands to run and test it, the non-negotiable rules, and a task-to-page routing map into the wiki.
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -25,12 +25,24 @@ sources:
     resource: repo://DEPLOY.md
   - id: openwiki-source-2a2101abb0d68047b8e73cb5
     resource: repo://deploy/do/deploy.sh
+  - id: openwiki-source-ba3e6289243cb705a2033dae
+    resource: repo://lib/mc_emcomm_web/live/admin_live/member_index.ex
+  - id: openwiki-source-c9827791916554caceac2b93
+    resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
+  - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
+    resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-787fce8939160df205e10e29
     resource: repo://lib/mc_emcomm_web/plugs/record_sighting.ex
   - id: openwiki-source-c440261b7012131fce595b92
     resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
     resource: repo://lib/mc_emcomm/application.ex
+  - id: openwiki-source-0cd7d01eecd5385fcd454e48
+    resource: repo://lib/mc_emcomm/mcp/tools/record_op_attendance.ex
+  - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
+    resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
+  - id: openwiki-source-5a0286e0f6077ec2d655fde6
+    resource: repo://lib/mc_emcomm/members/license_sync.ex
   - id: openwiki-source-47d02fca3524898d5aae2b3b
     resource: repo://LICENSE
   - id: openwiki-source-72b5d686f860ea86c8592080
@@ -45,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Quickstart
@@ -61,7 +73,7 @@ Three audiences use it, and the route tree in `lib/mc_emcomm_web/router.ex` is o
 | Public | `/`, `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations` | Group info and public operations; never member PII |
 | Member | `/app/*` | Profile, directory, operations with RSVPs, equipment inventory, live net logger |
 | Admin | `/admin/*` | Membership approval, catalogs, operations, inventory, documents |
-| Claude | `/mcp` plus `/oauth/*` | A hand-rolled MCP connector and OAuth 2.1 server acting as the signed-in member |
+| Claude | `/mcp` plus `/oauth/*` | A hand-rolled MCP connector and OAuth 2.1 server acting as the signed-in member; its tools cover nets, operations, membership and leadership positions, profiles and the directory, equipment and catalogs |
 
 Equipment QR codes open a sighting page (`/a/:public_id/s`) that requires login, records which account scanned it, and can turn a member's in-geofence scan into attendance automatically.
 
@@ -148,7 +160,9 @@ Most of these fail `mix precommit` when broken. A request does not override a MU
 | **Deploy to stage (DigitalOcean droplet, managed PostgreSQL, Spaces, Cloudflare Tunnel), or configure env vars** | [Deployment and Configuration](operations/deployment-and-configuration.md), [CI and Deployment Guards](operations/ci-and-deploy-pipeline.md) |
 | **Debug a net** (check-ins, PubSub, APRS) | [Net Logger](concepts/net-logger.md), [Running a Net](workflows/net-logging-and-aprs.md), [APRS-IS Integration](integrations/aprs-is.md) |
 | Run or correct a net from Claude (net control, check-out, editing check-ins, past nets) | [MCP Connector](integrations/mcp-connector.md#net-logger-tools), [Net Logger](concepts/net-logger.md) |
-| **Call-sign lookups** (callook.info, HamDB: profile, net page, registration hint) | [Call-Sign License Lookup](integrations/call-sign-lookup.md) |
+| **Call-sign lookups** (callook.info, HamDB: profile sync, net page, registration hint) | [Call-Sign License Lookup](integrations/call-sign-lookup.md) |
+| **Sync a profile with license records** (propose, then accept: `/app/profile`, `/admin/members`, and the MCP tools `propose_my_sync` / `accept_my_sync` and `propose_member_sync` / `accept_member_sync`) | [Call-Sign License Lookup](integrations/call-sign-lookup.md) |
+| **Record another member's attendance as an administrator** (the operation page, or `record_op_attendance`) | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
 | Debug a QR scan or attendance | [Geofencing and Sightings](concepts/geofencing-and-sightings.md), [QR Sighting Flow](workflows/qr-sighting-flow.md) |
 | Work on operations, RSVPs, locations | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
 | **GPX routes**: a `.gpx` operation attachment becoming map lines and waypoint suggestions, `list_op_routes`, `list_op_waypoints`, `import_op_waypoints` | [GPX Routes on Operations](concepts/gpx-routes.md), then [Storage and Uploads](architecture/storage-and-uploads.md) and [Maps and Client Hooks](architecture/maps-and-client-hooks.md) |

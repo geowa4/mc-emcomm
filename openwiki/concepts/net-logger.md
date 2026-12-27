@@ -4,8 +4,8 @@ title: Net Logger and APRS Check-ins
 description: How net sessions, check-ins with location snapshots and tactical call signs, net control, leave/return stints and "nearest to" ranking work in McEmcomm.Net, the PubSub contract (net_session:<id> and nets), the ActiveNet hook, and how the receive-only APRS-IS client, filter builder and packet parser turn position reports into check-ins.
 tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -15,6 +15,8 @@ sources:
     resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
   - id: openwiki-source-112ae89c7ab640ca9e77d8c0
     resource: repo://lib/mc_emcomm_web/live/net_live/show.ex
+  - id: openwiki-source-0f243c1a2a57ae93a8bc63fe
+    resource: repo://lib/mc_emcomm_web/live/operation_live/show.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
     resource: repo://lib/mc_emcomm/application.ex
   - id: openwiki-source-dcb2d23172e2ad04ac2afd2e
@@ -23,6 +25,8 @@ sources:
     resource: repo://lib/mc_emcomm/aprs/filter.ex
   - id: openwiki-source-2233ac1a8d3f46938774380f
     resource: repo://lib/mc_emcomm/aprs/packet.ex
+  - id: openwiki-source-2d4871b3fc9ae78c52999792
+    resource: repo://lib/mc_emcomm/mcp/tools/nearest_stations.ex
   - id: openwiki-source-68120bc981fe8db39036d319
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
@@ -37,7 +41,7 @@ sources:
     resource: repo://test/mc_emcomm/net_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Net Logger and APRS Check-ins
@@ -99,6 +103,9 @@ A tactical call sign (for example `SAG1`) is the name a station goes by on the n
 - It takes one net or a list, and a limit (default 10). Only open check-ins with a position are ranked, using PostGIS `ST_Distance` on geography (meters), ties broken by call sign.
 - A call sign with several open check-ins counts once, at its most recent. It returns `%{stations: [%{checkin, distance_m}], unlocated_count: n}`, where `unlocated_count` is the number of stations on the air with no position. An ended net has no open check-ins, so it has no nearest stations.
 - `Net.nearest_target/2` resolves a place from the same refs as check-in locations (`default:ID`, or `op:ID` of the net's own operation). Anything else, including `qth`, blank or another operation's location, is `:error`. `list_active_sessions_for_operation/1` lists nets on the air for an operation, newest first.
+- `Net.nearest_for_operation/3` takes that list and makes the choice shared by the operation page and the MCP nearest-stations tool: it ranks the nets' stations with `nearest_stations/3`, or, only when the list is empty, members by home location (`Members.nearest_members/2`). The key present in the result, `stations` or `members`, tells which. A net with no ranked stations does not trigger the fallback, and the net page never uses it.
+
+See [Tactical call signs and nearest stations](tactical-call-signs-and-nearest-stations.md) for the ranking detail.
 
 ## PubSub contract
 

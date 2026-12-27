@@ -4,8 +4,8 @@ title: Project Checks and Contract Tests
 description: The executable conventions of mc_emcomm - the seven Credo checks MC0001 to MC0007, the test/project consistency tests, and the schema, route, MCP tool and template contract tests. Covers what each one refuses, what to do when it fails, how to make an exception, and how to add a new check.
 tags: [testing, credo, conventions, contract-tests, licensing, agents-md, ci]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-27T15:13:20.131Z
 sources:
   - id: openwiki-source-48eda04c6ae615dddb2e46a3
     resource: repo://.claude/skills/write-migration/SKILL.md
@@ -19,6 +19,8 @@ sources:
     resource: repo://credo/safe_migration.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
+  - id: openwiki-source-c193d40a6466211099cf8338
+    resource: repo://SPEC.md
   - id: openwiki-source-e59349c9483699dbaa56c7a3
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-7b75db19abd4724f9368130e
@@ -27,6 +29,8 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tool_catalog_test.exs
   - id: openwiki-source-f067984a755eec8f8d1c18b2
     resource: repo://test/mc_emcomm/schema_contract_test.exs
+  - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
+    resource: repo://test/mc_emcomm/state_race_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
   - id: openwiki-source-fc90815399c0f83f610478c8
@@ -35,7 +39,7 @@ sources:
     resource: repo://test/project/pipeline_test.exs
   - id: openwiki-source-33d14ebf5ff23e2d6595cb42
     resource: repo://test/support/race_case.ex
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
 ---
 
 # Project Checks and Contract Tests
@@ -95,7 +99,7 @@ Details that matter when one fires:
 
 **`SafeMigration` is not complete.** It reads one migration's syntax, so it does not catch a new `null: false` column without a default, a unique index or `validate: false` constraint that refuses the old release's writes as soon as it exists, a new enum value, or an extension the stage role cannot create. The `write-migration` skill covers these.
 
-**Section citations.** Code and tests cite `SPEC.md` as §N. Sections keep their numbers and new ones go after §33; the docs test fails for a citation that names no section.
+**Section citations.** Code and tests cite `SPEC.md` as §N. Sections keep their numbers and new ones go at the end of the numbered sections. The last is now §34 (Call-sign lookup), so a new section goes after §34, before Appendix B. The introduction of [`SPEC.md`](../../SPEC.md#L7) still says "after §33", which predates §34; do not reuse that number. The docs test fails for a citation that names no section, but it does not check that sentence or detect a duplicated number.
 
 ## Contract tests
 
@@ -103,14 +107,30 @@ These read the running application or database, so they see what was built rathe
 
 - **`test/mc_emcomm/schema_contract_test.exs`** reads the foreign-key rules from PostgreSQL. Rows that record who did something refuse deletion, history keeps its row and forgets the link, and everything else is deleted with its parent. It also requires a GiST index on points searched by distance, and `redact: true` on every stored credential.
 - **`test/mc_emcomm_web/route_policy_test.exs`** walks the router. A route outside `/app`, `/admin` and `/dev` must be listed as open, for any account, or for machines, and each tier must have its pipeline, `live_session` and `on_mount` hook. Every `live_session` keeps `ActiveNet`. See [Permissions and Tiers](../concepts/permissions-and-tiers.md).
-- **`test/mc_emcomm/mcp/tool_catalog_test.exs`** holds each MCP tool's scope, role and effect (read, write, destructive). A new or changed tool fails until the table says so. See [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md).
+- **`test/mc_emcomm/mcp/tool_catalog_test.exs`** holds each MCP tool's scope, role and effect (read, write, destructive). A new or changed tool fails until the table says so. It also limits names to snake case of at most 30 characters, and requires a title, a description and `openWorldHint: false`. See [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md).
 - **`test/mc_emcomm_web/template_contract_test.exs`** reads the templates: an id that a template refers to exists, every form has an id, and every event a LiveView binds has a handler.
 
 When one of these fails after an intended change, decide whether the rule still holds, and then edit the list in the test. That edit is what a reviewer looks at.
 
 ## Races
 
-`test/support/race_case.ex` (`McEmcomm.RaceCase`) runs two operations on two real database connections in a fixed order, which the SQL sandbox cannot do because a test has one connection there. `state_race_test.exs` uses it for a check-in against the end of a net, a position assignment against a deactivation, one address claimed twice, one TOTP code used twice, and OAuth refresh against reuse and revocation. Its tests commit and then empty the tables, so they are never `async`, and two test runs must not share a database. `state_invariants_test.exs`, one for the contexts and one for the web layer, covers the sequential half: stale structs and pages left open.
+`test/support/race_case.ex` (`McEmcomm.RaceCase`) runs two operations on two real database connections in a fixed order, which the SQL sandbox cannot do because a test has one connection there. The second operation starts right after the first query of the first operation that matches a given pattern. If no query matches, the test fails and asks for the pattern to be updated.
+
+[`state_race_test.exs`](../../test/mc_emcomm/state_race_test.exs) uses it for these cases:
+
+| Area | What arrives together | What must hold |
+|---|---|---|
+| Nets | A check-in and the end of the net | No check-in is left open on the ended net |
+| Nets | Two ends of one net | One succeeds, the other gets an error |
+| Nets | Two check-ins with one tactical call sign | One open check-in holds it |
+| Positions | An assignment and a deactivation | The inactive member holds no position |
+| Email addresses | Confirming an additional address and registering with it | The address belongs to one account |
+| Two-factor | Two wrong authenticator codes | Both count as failures |
+| Two-factor | One valid code submitted twice | One session is opened |
+| OAuth | One refresh token used twice | One request gets 200, the other 400, and no token stays live |
+| OAuth | A rotation and a replay of the previous token | The replay is refused and no token stays live, including the pair being issued |
+
+Its tests commit and then empty the tables, so they are never `async`, and two test runs must not share a database. `state_invariants_test.exs`, one for the contexts and one for the web layer, covers the sequential half: stale structs and pages left open.
 
 ## Adding a check
 

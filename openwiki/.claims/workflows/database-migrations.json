@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0afdb7a3b6a4ec5fe9d87572e6dc3cb1ea22f048ff64c9b5d36b4c874b9b528d",
+  "pageVersion": "sha256:d7d3a19271fb379a979f55d7eb2391c8a52838352387a3fd9026a09c6a1a7a73",
   "claims": [
     {
       "id": "claim_df496557f2644b79bd3f1eaec06abb03",
@@ -99,7 +99,7 @@
       "statement": "The test alias runs ecto.create and ecto.migrate before tests, ecto.setup runs create/migrate/seeds, and McEmcomm.Release is excluded from coverage because it runs outside the SQL sandbox.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L173-L177",
+          "resource": "repo://mix.exs#L180-L184",
           "version": "repo-lines-v1:sha256:54f1a202e57cc330876a2b79d0ad003b3b0ba67f2a98fd8d2ecdf39f059f7369:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE1MjdkNDYwYjA2NzQ1NGY5NjFmOTY3MTg1NDM4NTU3ZmY0NmNjOTI1MDI1OWM0YzNjYzYzNjRlZDUzZjFmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRmNmNlYzhhMjgyMjIwYjE4ZmFkNzhjYzVjZjM3ZDE5ZDEzMzBlYTlmZDg1OTQ4ZjYxODFiMTc3ZDQ3MzU3MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2IyN2M3NDFlNDlmYzhmYTQwYThiMzcyMzIwMjM5NjBkNDM3ZGI3NTZmNTY0N2FhZDNhNWE3YTgzZjIwNGJjYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGMzNDYwYjU5YTRkOTExOTdlYzA1OTg3MGQ4ZjNiYzNmM2Q0ZDgwYWEwMTFjOTk1YzM1YzZjZDMzYTdlNTYwNyJ9"
         },
         {
@@ -117,7 +117,7 @@
           "version": "repo-lines-v1:sha256:8286daa726d22efd0843bd72e73ef98b961e7a9b0aa657512a2c8a4f24721df3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0OTBiYWYxYTgxMTBiMjVmMjE3NGQ0ZGIxNTA3YTk0ZGFjMTVhMzY0ZjlkYWU5NTM0ZjJkYTNlZWJmMjA1YWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxNzBhMjhlZWRmMWRiZDU2YmExZGZlNGIzMTVhYTYwMGVjZDg0OTdlNmU1MWQzYmUyYzRkMTM1NjVjMGFiNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1ZDg1ZmZhZDU0N2IyZTAyZGFmODQ2YWQ0MTBkNzRiOWM5YTJjZmVlMWZhNmZiYmUwYWQ5MjY4M2ZhYTcwZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://SPEC.md#L156-L158",
+          "resource": "repo://SPEC.md#L158-L160",
           "version": "repo-lines-v1:sha256:6a2ebeb20e9eaec0edee8def79319c59b0f962b5f0b3af7cf3fa4a66c5da7808:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTY0MDEyNDA1NWVlYTFlZjAwYzZmODUzMTVjNjNkYjljYjBkNDhlOGMwMDVkMTYzZjJiYTg1MjRmYjkwZjU1NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDRkZjBjZDJjNmU4NTAzZjY3NDE3ZDhhZDlkNjI0YjA1M2Q1M2ZmMjFmNzI5YTFlMmRjYTE2ZTAzZTBkY2M3YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZmMTRiMGQxZDNhZDFkNjcwNTFmMGViYjczNjA3YzI2ZGJjMWY1NzBhMTQ2ZmNlZjJmYzAyNDY3ZGQ5ZTg3YSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDRjNzczYTQwMzE4MGVhMDY0MTFjNTcxOGQyNWVhMDhiMjY3YzA5ZjhlNmZmMzBhYWIyMjk3ZTIzOWQ1ZGZmNSJ9"
         },
         {
@@ -173,10 +173,66 @@
           "version": "repo-lines-v1:sha256:380dc312a0ea2f1bc7650c23ef6549eaed263bff4fe852d2adebdb17f9a19f47:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwM2E0OWMxMDAwODUzZjZhZGZiNDI2NjRkNDY3NGZjNjI1OTFhYWMzMGM5MDZiYTgxZjU5N2EwMjE4MzlhZTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjMTljMjMyZDNmODZiNDhhZmJkY2FmZGI3MjVmMWQzMDAyYWM2NDhjZGQwZmRiNDk2MzE3Mjk2OTA2OWJhYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ded7cd9427574951b82deb6e6febd19a",
+      "statement": "Migration 20261227003000_create_users_two_factor_throttles is purely additive: it creates a new table that the old release never reads or writes, so it needs one deploy and leaves no later contracting step.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/write-migration/SKILL.md#L21-L23",
+          "version": "repo-lines-v1:sha256:d0c639e62dc8667122e494c90c455942d4ad9b17523e6c4eea79eb2ae362fe4f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTliMmIyNjJlOTFhYzM1MTQwMmM3NDQyMDgwNDJjOGE1YTRmNTE3ZDUxNWVkZGE0ZGMwMWRjYjhkYWE1NjA0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGExZGY4MGNmYTQzYzhlNjU5MzA1Yjc4NTU2N2M3YTI1Yjg5MDI4MTFhNGYwNmYzOTQyYWE4OWFiNTMyYzJjYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2EwZmI1YmFiNWUxMzEzZmYzMjgxOWM5NGE4Y2U4ZjcyZDM0NTkzYmM5YmJiY2JmYjE4YjU3MjUwN2I3MTE2ZSJ9"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261227003000_create_users_two_factor_throttles.exs#L4-L19",
+          "version": "repo-lines-v1:sha256:2c32d267a3e55f16d52ae3def944b55347b67644f1fa0ef0c8cd9c2717f5cd1e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0NWE5N2E4ZTczNjgwOWQ3Nzc1MjFjZjU1ZTNiN2RlYzk4OTNmYjJlOTNkZjJkNDgxNzg2NDE5NGM1MmU1MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkN2U4MWI2ZWJmOWQzMGZhNWQ1NWQ4NGQ2OGEyOTc2YTFlYjlkNGU3NWI5MjRlNWZmYjM1NDA1Y2M4Yjg5M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8de04cb7f71047ab92f0158cd77d57a8",
+      "statement": "The unique index on users_two_factor_throttles (user_id, primary_factor) is built non-concurrently inside the migration's transaction, which SafeMigration accepts because it exempts indexes on tables created in the same migration.",
+      "evidence": [
+        {
+          "resource": "repo://credo/safe_migration.ex#L96-L99",
+          "version": "repo-lines-v1:sha256:6611dc2a21388ad396d952d0fba6e2bc69cbfe386391e0a8572ace0a7c8c259c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmMyMzZhZmQ0ZDU3MDRjZmFhZDAwODhmNDVlNzIzNThhNmI3NThkMWZiN2E2MjI0YTA4MjU0NGI5MjY3ZTdjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY4MjlkOGM2NjVjZDM3NDdlYmM4MGJjYTA1MmIxZmU3MmE0MjE5YTI4MGE1ZDkzYWM3NzU4OWM2ZWIxMWU5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmFhZTgwZGE5NDg3ZWZkZTBiOGYzMzE5OTA0MjI4NjQ0NWIzODE4YmU3Y2NlNGY1ZDg3MzdlMDE3Y2U2NzdjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc4MWQzMmI0NzY4NTA0YTI2NGM4YjNmODkyMDY5YTM1Yzc4MTZkYzI3ODg4NWQ1NzE4ZDdkYmI2MDNhZDE5MyJ9"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261227003000_create_users_two_factor_throttles.exs#L9-L18",
+          "version": "repo-lines-v1:sha256:20b8cad24428128047c9480aa328f7a19970feb72f38d14d19c3339730b8a1a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyMmMxYzE2ZDZjMTY3OThlM2QyMmM0OTQ2MTJjM2E4MTRhZGJkOWQ5YmUzMGE5ZmI4Mzc4MDAwYmU0MmEyN2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5NWExODhhNWI2MTc1NDZkOGFjZTFlY2FiOTIzYmNiODBmZDEyZGMzYjVlYjhkZjJmN2VhMjYxYmQwMTMxMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjOTIzMDYwYTIzMzVmNTBjNTVkNTRjMjFlNDM5YmFkZjliYmUxMjJkN2MxMWQyNTMzZGE5ZTJkNGU2MDQ5ZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4NjQyZDA1ODI2YTE4NWZlMzUzYjEwYWQ5NDg5ODYzZjE5YmM2OWI2NThhZGExNjk1MzZjMjhjYzFlNjI2MmIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7ca4f691d9294a23bb616b9912b5ca15",
+      "statement": "The two-factor throttle migration adds a delete_all foreign key to the live users table and sets a 5-second lock_timeout, so a blocked migration fails instead of queueing other queries behind it.",
+      "evidence": [
+        {
+          "resource": "repo://.claude/skills/write-migration/SKILL.md#L62-L67",
+          "version": "repo-lines-v1:sha256:cbf9ce88b9343be9b0fb84bb40572b7306da717ddbabbb07a0933f9636d6be99:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTYxYTRmOWZhNDlmNjg4MGIxZDIxNTQ5NWU1ODU3MTU4NGU2MWQ2N2YxNzEyOTJkMzZjZDUzNjYyOWZkMzAxYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjhiODExNTRlMzg3NDEzZWFhNTYxMzRkNjUxMjBiY2UwZjUxN2JjZmIyOGM4OTU3ZDIxMzU3ZDlmMWUzMTdjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMThjYjZhNzgwMmVhYTUyNjFhNTU4NjRjZDFkMDIwMWUxNjVlZmUyMjQyMDc3ZWYxNjRjZWNiZmY1OGJiZGQ0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWZlYjEwZTRkZGNjMjc2YTBjYjgwNTlhODg4OGQyY2Y0YjEyZWM1YmU0MzZhMWU4NjlkZGE5MDFkNDQzZWNlMSJ9"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261227003000_create_users_two_factor_throttles.exs#L7-L10",
+          "version": "repo-lines-v1:sha256:2ba12a8d76913ef0faa0487ab73e29382c88c800796532037b162258526cc7d3:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjI3ODBhNjZmOWRhZTdkMmM1ZWRiZWVhODdhZmZlNjFlY2U3MzM0NDhmNzAxMTliZWRiMTFkZTcyNWI5ZDcyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODc1MTExZmRjZTc2ZDI2M2NkNjQ1N2FlYjAzMzc1ZTdhNDExMzJhN2I3ZjMzZjI5NTlkOGI2MDI1MWEwZTQyOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODViMjRmODZjYzY4MTNiMDhhNTY0Zjg0YWY2N2FiMTQ2NDgwMzlkZDlkNTQ4YTJhZTFkNzRkMDdmYTBmYWQ0ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjdiNzY1YzgzMjA5ZjMwZjQ0Y2QwZTA3MDNkNWVjYjJkZTA0N2EwMTdjMjM0Zjk5N2YzYzAxZjNhODA3NDlkNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_193737c6c18247fbb1f6886f155dfacb",
+      "statement": "users_two_factor_throttles counts an account's wrong authenticator codes, with one row per account and primary factor (password or magic link).",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/accounts/two_factor_throttle.ex#L2-L12",
+          "version": "repo-lines-v1:sha256:39e7d627f86b677a30d28a0af98f74f0d1eeab24fa9f9315e3d347d76874408d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YzVhY2VlNTc2OTllNTAwNzRiNTg5N2UyNDg1ZjE1YThjMTY0YWI3NWVjNmM1YmE1MzgwNDE2MzVhYmJlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhZDIwNjdhNmFmOGQ3Yjg2MGQ2MmNlY2YxNDUyNDI5N2RlZjUyZTNiNDE4MGFmNjk4NDFkMWNmMmY3NGM0NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhNjY2MmEzYTQ0NmU4MWE3OGJiYzVhZTMxZWQ3NTNiZTk5Nzg2Mjg3NzdhODdmMDhmODYyNTZjZDNkZjVkZjIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/accounts/two_factor_throttle.ex#L24-L31",
+          "version": "repo-lines-v1:sha256:e4aeab4e09eaf9af068aca389fc62349a4e8dea8ff1d89dec0c3c1c69f5e14b9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTBjMTc2ZTU2ZGFjYWRhMGIwZjBiOTYwNTgyYTc3NmQ3Mjc0MTBlNTkyMTEzNjJiYTRjZTc5OGJkMDU4NDdkNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWYxMThiMWI2NTFiOGQzMTM0NjRkMjhjYWQ0OTVmYjMzODMzZmY3YzgyOGRjYTQwZjE1ZjBhNGNhYTE2OWJiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2U3OTkxNWRkYThhMjM3NGQ4ZjcxMzQzZDc0YmNlYzE0MGY5NGI0ZGNkZTdjMTRjOTdkZjkxYTQ0YThjZTg2YiJ9"
+        }
+      ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-26T20:26:10.408Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-27T15:13:20.131Z"
   }
 }
