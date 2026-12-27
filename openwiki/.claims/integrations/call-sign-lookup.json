@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:e944d371deb6e9b8fff83496ab616a04b18d5982b3dbc8af29dc351fab1ebfb4",
+  "claims": [
+    {
+      "id": "claim_c291de2dd8774d3c88ce26d09130dd98",
+      "statement": "US call signs are looked up at callook.info, whose \"invalid\" is final; HamDB is asked only when callook.info cannot answer, and its \"not found\" then counts as could-not-check. Other call signs go to HamDB alone.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/callsigns.ex#L54-L65",
+          "version": "repo-lines-v1:sha256:7fec8cefe4959ddacc47f44b25ef2990b0acfa998c248a8bc4d16c58d8a3e624:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzMzBhOGQ1YzYzZjdmMzMxMDdmMDRmZDM1M2ExZTMwNTA2MmEzODk2ZWVlZWZkYmVjMGQ1NjNhYzZmYjllN2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3NDE0MWJjNGFjZjgyNjVlOWZlMzYxZmQ5NzgyNDVjZDdhMzNkMDAwNDZlMjk1YmU2MWZiZGJiM2FiZWE1ZWUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/callsigns.ex#L98-L126",
+          "version": "repo-lines-v1:sha256:ce6baee8c53b0153ecc2da31e4675f3213414de7233973d8ea7585e5f30a7492:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlNTgxN2MwNzE0ZWY2NDZlM2RhOWU2ODk3YTc5MTJmMmEyMDIxNzMwYjhkYmY2NzAwOTljYjAwOWI2NjIxYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2Nzg5MzljNDE2OWE0NDMyYjFlZGZkYjI4NmY0MzQ4NTI0YTA2NmE2MTc1MTJiYmU3OTc2YzA5OGUyYWZlOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcyMTcwZTcxMjA5YTQwMjc5NTUyNThjN2MwMmFmNTk4ODZmYjhlZTFiMTg5NGU0ODAwNTE1NWM3MmFkMjc0NWEifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/callsigns_test.exs#L34-L99",
+          "version": "repo-lines-v1:sha256:95e1d9f013c5f6eeb85c307b1d1c31a6a4f1dcf136ca773a7f85db5582f2237b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3YWZmMzk2MGYwMzliZmVlNmY4NTBlMGVmZmRkMjQ5ZWQxNDQwOGNmOGJlNjIxOWQ1OTZhODAxZTkyOTY1MWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhZjgwMDkwYzA0ZWM1MDg4NmFiMTJlNzIwNGRhNzIzNDcwOTE4NTMxODQyNjY2YzJmY2M3ZjVkZDM4MjQwYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFmOGNjNDAxZGJjODYwY2VmNGYxMWEwMjhhM2ExMGI2MDljODUyMDE5NDE3MTRmYjk5OTA0ZmI3ZjU4N2M0YzUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_848e6fdc86b24dc7be1733c547306dd2",
+      "statement": "Callsigns.identify/1 drops the address and coordinates before caching or returning a record, while lookup/1 returns the whole record uncached and serves only the member's own profile.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/callsigns.ex#L67-L89",
+          "version": "repo-lines-v1:sha256:ef9bffb38ae8d73543f03c66964342afef1cfd7f1d84272bfa3bde5d415defc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRhNzM3OWRlMTM1OWRiYjM4MjRkNDk5MDkzZDM4NWY1OGVhNzU3YjY3M2Q1OTUwMjk5ZWY4MDZkZTRhZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NmE0MjUyMWRhY2QyMTBkNDdkZTUyOWUxNmE3YjFiNGVmODY1Zjg0MDRmZDBiMmQ4ODg1NGNkMTg2MzYwZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmOWMxYTgxZWUyMzJhMzhhOTJkZTA1MDkwMTg4MTMxYmNjYTUzNjRlNDEzYWUwNDQ1NzRmMmVkM2Y0NGU4YjgifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L638-L650",
+          "version": "repo-lines-v1:sha256:966a40c023f015cf679c702119a7ddbf9ca6f52decc799510ccd025ec7869914:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTA3MmFhZDc5ODI1N2YwNDBkY2Q4NjJjMWRkMDM5MjdiNjlmZDIxNzY2MDBmODMwMzhhYmUwZTA3NDA5YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMmU4N2M5Njc0NTUyODUxZGNhMzMwOGVmZjQzNmFhY2NhYThjYzE0OTIxZGJmMDE0OWI0MGM2YTJlZDg0MzQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9dfa70e5a54e4dd7902a637395406b03",
+      "statement": "Answers are cached in memory for a day, or an hour for not-found answers and US records from HamDB; a failure to check is never cached.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/callsigns.ex#L76-L96",
+          "version": "repo-lines-v1:sha256:4458f1636cf1d4ec306edcb4517b223249ec767f186e959a1f994cd49e5564f1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NzU3NWRiMzFjMWZlOGZmZjVhNTE0NDgyNDdmOWRmNmViNmQyNjZkODQ3ZjNkNTRkNTk5OWI1NDdlYjZkNWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxY2YzYTk4YjA5NDAxNWUxYWEyNTRmMDk5ZDQwMjVhZWE1ZWUyNzlkMGY5MzQyNDBkOTI1ODg2OTRjOTdlOTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyOTdjNDQyYzBiZjUyMGVmZDNlMzEzNDNiNWMyODVhNmY5ZWFlNTkwOGM1NzNlMGJjYTY4ZTNjYTU3ZDI0NTUifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/callsigns/cache.ex#L2-L49",
+          "version": "repo-lines-v1:sha256:74d6bbabbca9dbf4fdc56b8a60f75848c08c1ca1fdf1ed3b32a7d3ce5b9f81b1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YzVhY2VlNTc2OTllNTAwNzRiNTg5N2UyNDg1ZjE1YThjMTY0YWI3NWVjNmM1YmE1MzgwNDE2MzVhYmJlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNiMTU4MmE1OWM4NDkxNDcyYTc5MjliMTc1MDI1YzgwZWYyYjI2ZWVhMDk2MmRiZjk4NDljMmMyMzY3Zjg5ZGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c58bbe27747a41748a496fd218df0287",
+      "statement": "Each request to a license service has a two-second deadline and no retry, sends only the normalized call sign plus an application name, and discards the failure reason.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/callsigns/http.ex#L10-L39",
+          "version": "repo-lines-v1:sha256:f63cdcb4098325029434eda8c3b76598d77914a58af7cc21b2acefb50c553895:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlMjExZjhiNzllNjEzYWYwMzUwYmI3YmNmMzUxNGNiZmZkZTMwYWU3MDQ4OTMzMzQwMDgwMTRiYzU5NDEzYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1MzFkNGQ2ZTRjZGUxYWIzOTc1NDc0YmE1OGZiNWFkY2EzNjJiMTQ3NDk3OWNlMzFjNDc0NTMwMjlhYmU4NDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_65afc634f8914d91a56de6cd87638c14",
+      "statement": "A malformed or missing field in a license answer becomes nil rather than an exception.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/callsigns/license.ex#L2-L73",
+          "version": "repo-lines-v1:sha256:171d1062f0b23a811361caea4cafd78c8eaee2057a7e6e9330216c855f65268b:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YzVhY2VlNTc2OTllNTAwNzRiNTg5N2UyNDg1ZjE1YThjMTY0YWI3NWVjNmM1YmE1MzgwNDE2MzVhYmJlODciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoxLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlNDkyOTNjYzBjNDMwNGM3Y2I1ODNlNzdjZGM4OTk2OWQ0NDJhNTA3ZjkxNWQ3NjEyNTlkZmIwNmFlN2IxMjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5ZmIyNTZhYjYyOTQ5NzM0OTQ2NDRlZjIxODdjZmFmNWRlY2I3ZTE3MWM3M2U2Njc1MGJiYjhmMjJjM2RlMDUifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/callsigns_test.exs#L108-L124",
+          "version": "repo-lines-v1:sha256:4a1b326a340495083c180ef259494d851e85e855c572b1193059e45213658b62:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZWIzMzFlZTczNjE5ZTUxMWIyZmM3Y2VkZjJjM2Q2NDhhZjI3ZGI0ZmY2ZjQyMWNlNWYyNTY2M2QzNjAxNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFhOTVmMWI4OTVmM2Y5MzNlYThkMzM5OGU5ZTc3OTE1MmE0ZWMxYzQ2Nzc2ZmI0NzJiMTk0MTM5MWY0ZTA0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3ODQzNTJmMmFiNTk4NGNjYWEwNDQ4MzQ4NTc2MWEyNWY5ODEyNjEyMjM2OWVmNmZkYjdhMWEwMTE0YjYyZDQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_21dbb10a9b3b4ce290a1177645e996aa",
+      "statement": "On the profile, a person's license fills name, class and address into the form for review without saving, and only use_license_point saves the estimated coordinates, taken from the lookup held in the socket rather than from the event.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L508-L549",
+          "version": "repo-lines-v1:sha256:4dd740c38f69caad59a44b126d1e070a1f8dea13af196066074b8f8cdc4b3b07:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZWE1MDcwZjhjOWU0MGNhMDUyMGYwMmQ0NDM2ODM2YWZlZWEzZGNkYTA1OWMzYzNkYTA5ZTc2NjA1MWY1YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliMmVmOTg4NmI2ZmNmNmNkZjM5NTc1ZTZhODM4YzdlMWMyYjE4MTZlOGI0N2MxNzBjNjhlNGY1Y2VmMjI0OGUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3bc83547e95c47b995a9d3480f7f0049",
+      "statement": "The public registration page says only whether a call sign is in license records or expired, never a name, and all visitors share 30 lookups a minute.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/user_live/registration.ex#L128-L161",
+          "version": "repo-lines-v1:sha256:294fab732aecf28d94a4726d24cc93568d4807d5f057b565a9ff947790a1c443:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlZGM3YjVkMTViZDRkOTQ0MzVmYjNhZDZhMDk5OTA5Y2U2MGQ0NjE2ZWNkNTUwZjljMGVkM2E1ZTkzMmZkZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhOTc0NzRmOWE4MjI4OTVjOTQzN2FmM2UzMWE4YjI0MjQ0Y2YzYzM5MTI5NmY0ZmI1MzBiNjU2ZDRiYzcxZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzM2M1NzcxZGRlOTBlNjhkZDlkMzczYTg3NGVmY2UzY2RjMTAyMmRjYWMwMjQ1YTBhYmQzNWE0Njc3ZTExOGYifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/user_live/registration.ex#L17-L20",
+          "version": "repo-lines-v1:sha256:1b78413876d9a1ffc12707bbcb96650d2a643f09b75560d06b762d8143552f37:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGUwMmJhZjZjNjcyYWEzNGU0ZmMzYmE3OTFmMjY3ZTE2YjhhOTBkZjVlZWNhNWY5OGI5ODAxNzkwMDRlNDIyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDE5MDI0ZWYxMGVhZDE3ODJjZjZhYTAxOTllOTk4MzdmMTZmZWNmOTQ0MDRhZWM2MDgyYzhlMjYzYTRkMmNlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg2MDdmNjU2YTllMWJiMjZmZmMzZjQ4ZDQ0MjFmMWZjMTRhNWRhZjEyNmI5MzE4YWZmZDQ5NDA4MjQxMzYyMyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_527b75c4cf57499f96fb823a70972bf2",
+      "statement": "SPEC.md requires that a lookup never delays or prevents a save, that not-found never rejects a check-in or registration, and that a guest's address and coordinates are never shown, stored or logged.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L597-L602",
+          "version": "repo-lines-v1:sha256:6571e27bda6aaffb034b4dbeeb6392f85ee51e008e7ea7c2e3db4b2ca57b0dd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDMwOTVjNDE4OWUyMjNhMzExNjUwNjJjOWE4MGViNzNiYjk2M2VhNDNiZDVjZTU4N2M1MmE1NWMzYjNhYmYxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM4YjQ4YWFlYzg0Yjk4OTE2ZWEyZjU2OTU3ZjNjZTYzZDc1Yzc5M2ZhMjcyNzEzYzYxZmY0YmJkNjc3ZTZkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBiZmVmZGZjNDZlZWI2YzFmNzE2ZmY0MjBhYjEyNmVkZWVjMjk2ZjAzYWRmYjdkMDhiMzdjY2M1MGRkMmQ2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWIwOTgyNWQxODY3YzBlMzM2MmFiMDNiN2M4YjQxMGFiMDE1ZGNhOWY2YTBlYjA3MGEwZTUzODk1ZWMzODhiNyJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-27T00:32:13.457Z"
+  }
+}

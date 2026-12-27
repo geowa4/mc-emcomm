@@ -4,8 +4,8 @@ title: Maps and Client-Side Hooks
 description: How Leaflet maps (static_map markers and GPX route lines, map_picker), MapHelpers payload and coordinate validation, JS and colocated LiveView hooks, the OSM tile and CSP policy, and keyboard/screen-reader coordinate-form equivalents fit together.
 tags: [maps, leaflet, liveview-hooks, accessibility, osm, csp, geolocation]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-01eba2bb730584b725b997f1
     resource: repo://assets/css/app.css
@@ -57,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Maps and Client-Side Hooks
@@ -175,7 +175,7 @@ Current pickers and their events:
 
 | Page | Map id | Click handling | Typed handling |
 |---|---|---|---|
-| Member profile (QTH) | `qth-map` | `point_selected` delegates to `set_qth_point`, which parses the point and saves it immediately via `save_qth_point/2` | `set_qth_point` |
+| Member profile (QTH) | `qth-map` | `point_selected` delegates to `set_qth_point`, which parses the point and saves it immediately via `save_qth_point/2`, keeping other unsaved form input. A looked-up license can supply the point too, through `use_license_point` (see [Call-Sign License Lookup](../integrations/call-sign-lookup.md)) | `set_qth_point` |
 | Admin operation locations | `location-map` | `point_selected` stores `pending_point` until "add location" | `set_point` |
 | Admin default locations | `default-location-map` | `point_selected` stores `pending_point` until the form is saved | `set_point` |
 | Net console "Nearest to" (only while "Point on map…" is chosen) | `nearest-map` | `point_selected` delegates to `nearest_set_point`, which parses the point and calls `set_nearest_point/2` immediately | `nearest_set_point` |

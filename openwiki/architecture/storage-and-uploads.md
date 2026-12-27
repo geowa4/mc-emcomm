@@ -5,7 +5,7 @@ description: How the app stores files in a private S3-compatible bucket (Digital
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-039ddad63cc27e3884da8d6f
     resource: repo://.claude/skills/provision-stage/scripts/set-bucket-cors.sh

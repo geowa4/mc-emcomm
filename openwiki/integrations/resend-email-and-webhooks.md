@@ -5,7 +5,7 @@ description: How McEmcomm sends mail through Swoosh and Resend (account and memb
 tags: [resend, swoosh, email, webhooks, svix, inbound, security]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
@@ -51,7 +51,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/webhook_controller_test.exs
   - id: openwiki-source-206473dedc03332cba902d8b
     resource: repo://test/support/resend_helpers.ex
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Resend Email and Inbound Webhooks
@@ -75,7 +75,7 @@ Two notifier modules build plain-text emails. Each has a private `deliver/3` tha
 
 | Notifier | Emails |
 | --- | --- |
-| `McEmcomm.Accounts.UserNotifier` | login (magic link), confirmation, update-email, additional-address confirmation, account-merge instructions |
+| `McEmcomm.Accounts.UserNotifier` | login (magic link), confirmation, update-email, additional-address confirmation, account-merge instructions, two-factor lock notice |
 | `McEmcomm.Members.MemberNotifier` | new-member notice to leadership, membership approved, admin invitation |
 
 Behaviours worth knowing before you change them:
@@ -84,6 +84,7 @@ Behaviours worth knowing before you change them:
 - Additional-address and merge emails go to the address being claimed, not to the user's primary address. `Accounts` chooses between them: no existing owner means additional-address instructions, and an owning account means merge instructions.
 - `MemberNotifier.deliver_new_member_notice/3` sends one message per recipient, so position holders' addresses are not exposed to each other. A failed delivery does not stop the others; it returns `{:error, [{recipient_user_id, reason}]}` listing every failure, and `Members` logs each one by user id.
 - `MemberNotifier` is called from inside the `McEmcomm.Accounts` and `McEmcomm.Members` contexts, where no web caller can pass a URL builder. It resolves links itself with verified routes (`~p"/users/log-in"`, `~p"/admin/members"`).
+- `UserNotifier.deliver_two_factor_locked/3` tells the primary address that wrong two-factor codes locked a login method. It says whether the password or a login link was used, what to do if that was not the member, and links to the login page without a token.
 - Invitation emails carry no login token. Login links expire within minutes, so the invitee requests a fresh link from the login page.
 
 ### Delivery timing and failure handling
@@ -92,6 +93,7 @@ Delivery timing differs between the two notifiers.
 
 - **Membership mail is asynchronous.** `Members` starts each delivery with `Task.Supervisor.start_child(McEmcomm.TaskSupervisor, ...)`. This covers `notify_new_member_registered/1`, the invitation notice, and the approval notice. The supervisor is started in `application.ex`. The comments state the intent: a mail outage must never fail a registration, invitation, or status transition that has already committed. Recipients are resolved synchronously. A missing member profile or an empty recipient list is a no-op returning `:ok`. Inside the task a delivery failure is logged through `Members`' `log_delivery_failure/3` (naming the user by id, never the address) rather than raised, so the task does not crash. It is not retried and the caller never sees it.
 - **Account mail returns its result to the caller.** The `Accounts` functions return the notifier's `{:ok, email} | {:error, term}`. In the login LiveView, `submit_magic` always shows the same neutral flash. On `{:error, reason}` it only logs with `Logger.error`, so a delivery failure cannot reveal whether an address is registered.
+- **The two-factor lock notice is the exception.** `Accounts` sends it under `McEmcomm.TaskSupervisor` after the count commits, once per streak of locks, and logs a failure by user id. A mail outage can therefore neither undo the lock nor hold up the login page.
 
 ## Inbound webhooks
 

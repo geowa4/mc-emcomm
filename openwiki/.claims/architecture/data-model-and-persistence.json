@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0ffd4e525a7e2bbe30ed33e7c0d95d26050bb0b9e758853a0957e9ad99c724f9",
+  "pageVersion": "sha256:40cc0b2bd06cb62062634fd8e335268ddcc1ce42eb639514cdd44c95310bdcfa",
   "claims": [
     {
       "id": "claim_95cd94b9c9a842549ffac30c32e79f16",
@@ -273,7 +273,7 @@
       "statement": "OAuth secrets are never cast or stored in clear: Client.registration_changeset casts only RFC 7591 metadata while client_id and hashed_secret are set by OAuth.Clients.register/1, and authorization codes and tokens are stored only as SHA-256 digests (hashed_code, hashed_token) and referenced by client_id string rather than foreign key.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/oauth/client.ex#L29-L58",
+          "resource": "repo://lib/mc_emcomm/oauth/client.ex#L35-L64",
           "version": "repo-lines-v1:sha256:e02a2f97e41ba5d2511f0fc2cc65326f3f11cea2d2dedb5892c9bb8ea45e976d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NDcyNjFhZjU0NDZjZDU0ODJmOTAwOGE1N2ZmYzMxYzA5YzE4MjNiY2U3YjgzZTM0NjNiOThjYzg1MThiYjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxNWE3Mjk4YTQ5YTg3N2RmMTNjMWM1M2Y4Y2FiMWUzMWMzZDNiZjIxMTY0OWUyMWNhYWUyOTFjMDQzZjA4NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE0MzJmZjk1NjM3ZDFiMjhjMjI1ZWQyMmMxYTMxYjM4ZTFlMDc4Njg4MjExZjI5ZjY1NDE3MGMyMDZmZWFlZjEifQ"
         },
         {
@@ -343,7 +343,7 @@
           "version": "repo-lines-v1:sha256:8a409edf0ef296ed8ea33c96aa787ec1b58a69aa9491c38fc9451623b952a794:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjEzMjBmY2Q3Yjk4ZjZjN2YxZWM3ZWIxOGVlN2E3MzhlMWY4OWY2ZmNkZjRjYzU5M2JiZDVhOGFhOTE3OWM2NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdlMjlhMzQ0NTI3ZDAxMDc0ZGYyMDllOGYwOTc0OTgwOTdjODcxNDcyNzYwMGViMzY1YmNlNGFhMWU3NDIwNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDcyNzJmZjgwNjJmOTdkNzg2MTM4ZGU0MWM3OGI2MWFhYTFhZDY2ZGY2ZjE2MjYzYmM4YzcxZjIyNDFkZGJlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2U1YzE2OTRlYzI2YzAwZTI3NWRkNzZlMjYyYjBiOGYzZTYyMDg1M2YzMWZmZTY3ZGFlMWM3M2YxNmNkZDE0OSJ9"
         },
         {
-          "resource": "repo://SPEC.md#L329-L329",
+          "resource": "repo://SPEC.md#L330-L330",
           "version": "repo-lines-v1:sha256:1d7afbf4d1519b0f09c48a57b14a5c21a1107371286afa7aefea4e532cfeb68b:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3YWZiZjRkMTUxOWIwZjA5YzQ4YTU3YjE0YTVjMjFhMTEwNzM3MTI4NmFmYTdhZWZlYTRlNTMyY2ZlYjY4YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ3YWZiZjRkMTUxOWIwZjA5YzQ4YTU3YjE0YTVjMjFhMTEwNzM3MTI4NmFmYTdhZWZlYTRlNTMyY2ZlYjY4YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWJjOTBlN2E0YjBjNTQwYzBmM2YwNmI2NzZmZDI2OGJlMjJmMjQ2MGIwYjJjMmZkOGI0MWJhYjMzYmY0NWFmNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVlM2U4YjE0ZGUzYzRhZTA3ZmI1YjdjMTMxYTJjMDgwZDg4N2M3OGEyNzY4ZTlkMDM4YjQxZTQyZTY1ZGNiNSJ9"
         },
         {
@@ -361,7 +361,7 @@
       "statement": "The positions table ships empty in production (admins manage it at /admin/positions) and dev seeds create the position catalog; sightings raw telemetry is nulled by Sighting.scrub_changeset/1 via the RetentionScrubber after MC_EMCOMM_SIGHTING_RAW_RETENTION_DAYS (default 90), stamping scrubbed_at.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L315-L317",
+          "resource": "repo://CONTRIBUTING.md#L316-L318",
           "version": "repo-lines-v1:sha256:4a4446f6944b1d672c5e0b0ea8d3ca082b7c7b0ba4283f11749fe867d75a6990:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTg3OGI2ZmMyNTQ4MGRmZTg3ZmI2ODU3Y2RmMjg4NWI5ODEwZTM0NTVhZjRhNTRhOGY4ZmJkNGQ1OTIyZTE2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJhNWU4YTdlZmE1ZDcxYjM1M2IwZDk1ZGIwMzcwNDg5NGIyZjU3ZDVjMGM4YjUxM2I5ODg3N2JlNzcwNWU5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWMxNTVhM2EzNDE4NWQ5ZGMyYjMwZjMwNGQ4YjhlMmQyODBiMjEzMTUyYjZmMjE1NzFhZGJlYjgyZjhjOTc4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTNkOGZiMTkyM2RiMjkzMTZkOTRjM2Y3YTMyMzQwNTU1NmIyM2IzOWRkNTdiOGE3N2EyZDllOWRhY2IwZjhkZCJ9"
         },
         {
@@ -543,10 +543,28 @@
           "version": "repo-lines-v1:sha256:54828506f92eec15340ccbbe9024e999b7bce7f4729d8b1780c307603c46d6da:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0YWQ2NWYyZWU2YjQ0ZWJjMmM0NDE0ZTRkN2Q5NTkwZTNiNTBkZWExNjY2MzNlZWQwMDIxNDgyNjIxMzIzMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNTExYmRiMGY1YjA3YTMyYmRjNWQ0ZjgzZjM0M2QyNWJkMzZlZDBmYTI4N2M1ZmI4Y2MzMmM4ODBiYWVkZTkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_3231e4a92b594d8180837546748ea2eb",
+      "statement": "users_two_factor_throttles holds at most one row per user and primary factor (password or magic_link) with a failure count and locked_until, is deleted with its user, and is read and written only while the user's row is locked.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L614-L680",
+          "version": "repo-lines-v1:sha256:414032726c5afe7bcf7a024ad31681cec3bf85bca5f474b981b1eb723272ec2f:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZWQyMWYxYzY2ZDRlZmVjODI5OGEyZDMwMjZlM2NkMDI2MTZlMmQ2ZDhkZjZiYjdlZmU2NmM0MTY4ZTc0YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjZmZGY1NTRkNjUyNzlhNDg4YjFiYjc0ZGM4YjE2YzZhYmZlNWE2OWNlZjBiMzE3OTI2MzkwMWZmNmZjZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2YjU1NWUzZWRiOThmNDBjNjkyMzc4MDZkYWI2MDVlYTRiMjhjMTMwZmE2M2MyMGVhZTE5ZTQ3OGQ5NDM4ZDcifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/accounts/two_factor_throttle.ex#L11-L31",
+          "version": "repo-lines-v1:sha256:a375f9cc3bfd6286ee38d6d0283502c391db31567120a7a2eecc6ceb884cead3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyODY3OTliOGQzMDk3M2JmNTc3Y2JiY2JhOWJmNzU3YThkZjFmNTQ4ZWQ1NzY5NWVjOGUwYWYwZDJkZDA0MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMmIyZjYzODZkZjgyY2NkY2QzMTRhMmVlMWI0MDdlM2Y0OTE2NzYwNzczZjlmNDE4MTM3NTYyYzIwNDVhZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNlNzk5MTVkZGE4YTIzNzRkOGY3MTM0M2Q3NGJjZWMxNDBmOTRiNGRjZGU3YzE0Yzk3ZGY5MWE0NGE4Y2U4NmIifQ"
+        },
+        {
+          "resource": "repo://priv/repo/migrations/20261227003000_create_users_two_factor_throttles.exs#L6-L20",
+          "version": "repo-lines-v1:sha256:7152d409bace39b4e3c154949b56ec0c30b94142f74ec77dae0b4dc84b90408c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZjljYmU4YmFjZDJhYjM1ZTNkMWIxMjJhNjhiMmMzNzI4MTc1ZDBhNzZiZmUzZWI1MGMxNWM3ZGQwYmRiYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxZTA3MWJiYTBkNjA4M2M5MWRiODZkMDBhZjcyNzg0YmUxNWRhMjIyZTdmYjNhYzM2MDg3MjgwYzhjZTNkNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-26T20:26:10.408Z"
+    "at": "2026-12-27T00:32:13.457Z"
   }
 }

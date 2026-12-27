@@ -5,7 +5,7 @@ description: How net sessions, check-ins with location snapshots and tactical ca
 tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -37,7 +37,7 @@ sources:
     resource: repo://test/mc_emcomm/net_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Net Logger and APRS Check-ins
@@ -199,7 +199,7 @@ A single GenServer started by `McEmcomm.Application` serves every active net. It
 ## LiveViews
 
 - **`NetLive.Console`** (`/app/net`) lists active and past nets and starts a session. The form takes a name (defaulting to the operator's local date, using the browser's `tz_offset_minutes` connect param), a required APRS keyword and an optional operation among those in progress. Non-approved members get a flash error. Changeset errors, such as a duplicate keyword, re-render the form.
-- **`NetLive.Show`** (`/app/net/:id`) is the live roster and map. It supports rename, keyword and operation editing, net control, check-in with an optional tactical call sign and a location choice, edit and "Leave", and ending the net. The roster shows the tactical call sign ahead of the call sign, an "APRS · station" badge for APRS-tracked rows, and the join, leave and duration for each stint. While the net is live, a "Nearest to" section lets the user pick a catalog location, an operation location or a point on a map and lists the nearest stations; the ranking is recomputed with the markers on every check-in, APRS position or operation change, and a place that no longer resolves clears the choice. It is hidden once the net ends. While a net is live, the map shows only open check-ins. After the net ends, it shows everyone who checked in with a location. Markers are de-duplicated by call sign and coordinates. Ids sent by the client go through `ParamHelpers.id/1`: a malformed id or a check-in not on this roster leaves edit and Leave doing nothing, and an operation or member that cannot be found is refused with a flash.
+- **`NetLive.Show`** (`/app/net/:id`) is the live roster and map. It supports rename, keyword and operation editing, net control, check-in with an optional tactical call sign and a location choice, edit and "Leave", and ending the net. The roster shows the tactical call sign ahead of the call sign, an "APRS · station" badge for APRS-tracked rows, and the join, leave and duration for each stint. While the net is live, a check-in that matches no member shows who holds its call sign in license records, looked up after the page has the check-in (see [Call-Sign License Lookup](../integrations/call-sign-lookup.md)); an ended net looks nothing up. Also while live, a "Nearest to" section lets the user pick a catalog location, an operation location or a point on a map and lists the nearest stations; the ranking is recomputed with the markers on every check-in, APRS position or operation change, and a place that no longer resolves clears the choice. It is hidden once the net ends. While a net is live, the map shows only open check-ins. After the net ends, it shows everyone who checked in with a location. Markers are de-duplicated by call sign and coordinates. Ids sent by the client go through `ParamHelpers.id/1`: a malformed id or a check-in not on this roster leaves edit and Leave doing nothing, and an operation or member that cannot be found is refused with a flash.
 
 Other entry points call the same context. The MCP connector covers what the net page does, for any approved member:
 

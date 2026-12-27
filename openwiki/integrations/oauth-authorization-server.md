@@ -5,7 +5,7 @@ description: The hand-rolled OAuth 2.1 authorization server built into the app f
 tags: [oauth, mcp, authorization-server, pkce, security, tokens, liveview]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -23,6 +23,8 @@ sources:
     resource: repo://lib/mc_emcomm/oauth/authorization_codes.ex
   - id: openwiki-source-4ca3b258c00b743788b7e078
     resource: repo://lib/mc_emcomm/oauth/authorization_request.ex
+  - id: openwiki-source-4389b0276ab9349b3bd84fd6
+    resource: repo://lib/mc_emcomm/oauth/client_metadata.ex
   - id: openwiki-source-b48491ba41ae1923e496adb5
     resource: repo://lib/mc_emcomm/oauth/client.ex
   - id: openwiki-source-66e49369d62075f903918c80
@@ -41,6 +43,8 @@ sources:
     resource: repo://lib/mc_emcomm/retention_scrubber.ex
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
+  - id: openwiki-source-28a8f464dc1353a791e37cbf
+    resource: repo://test/mc_emcomm/oauth/client_metadata_test.exs
   - id: openwiki-source-b2f38f22ca81bbf4165446ae
     resource: repo://test/mc_emcomm/oauth/tokens_test.exs
   - id: openwiki-source-5138e7e978c50138b44e7375
@@ -49,12 +53,12 @@ sources:
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # OAuth 2.1 Authorization Server
 
-The app embeds a minimal OAuth 2.1 authorization server whose only purpose is to let MCP clients (Claude hosted connectors, Claude Code, MCP Inspector) obtain bearer tokens for the `/mcp` endpoint described in [MCP Connector](mcp-connector.md). It is hand-rolled in the `McEmcomm.OAuth` namespace rather than built on an OAuth library. It implements only the subset MCP clients use: authorization code with PKCE (S256 only), resource indicators (RFC 8707), dynamic client registration (RFC 7591), token revocation (RFC 7009), and the RFC 8414 / RFC 9728 metadata documents. The end-to-end user journey is in [MCP Authorization Flow](../workflows/mcp-authorization-flow.md); general hardening context is in [Security Hardening](../concepts/security-hardening.md).
+The app embeds a minimal OAuth 2.1 authorization server whose only purpose is to let MCP clients (Claude hosted connectors, Claude Code, MCP Inspector) obtain bearer tokens for the `/mcp` endpoint described in [MCP Connector](mcp-connector.md). It is hand-rolled in the `McEmcomm.OAuth` namespace rather than built on an OAuth library. It implements only the subset MCP clients use: authorization code with PKCE (S256 only), resource indicators (RFC 8707), dynamic client registration (RFC 7591), client ID metadata documents, token revocation (RFC 7009), and the RFC 8414 / RFC 9728 metadata documents. The end-to-end user journey is in [MCP Authorization Flow](../workflows/mcp-authorization-flow.md); general hardening context is in [Security Hardening](../concepts/security-hardening.md).
 
 ## Layout and entry points
 
@@ -64,7 +68,8 @@ The app embeds a minimal OAuth 2.1 authorization server whose only purpose is to
 | Machine-facing endpoints | `McEmcommWeb.OAuthController` | JSON only: metadata, register, token, revoke, CORS preflight |
 | Browser-facing consent | `McEmcommWeb.OAuthLive.Consent` | LiveView at `GET /oauth/authorize` |
 | Authorize query validation | `McEmcomm.OAuth.AuthorizationRequest` | Splits fatal from redirectable errors |
-| Clients | `McEmcomm.OAuth.Clients` / `Client` | Dynamic clients plus an optional static client |
+| Clients | `McEmcomm.OAuth.Clients` / `Client` | Dynamic clients, metadata document clients, and an optional static client |
+| Client metadata documents | `McEmcomm.OAuth.ClientMetadata` (`.HTTP`, `.Address`) | Which URLs are fetched, how, and which documents are accepted |
 | Codes | `McEmcomm.OAuth.AuthorizationCodes` | Issue and single-use redeem |
 | Tokens | `McEmcomm.OAuth.Tokens` / `Token` | Issue, verify, refresh, revoke |
 | Scopes | `McEmcomm.OAuth.Scopes` | Three scopes intersected with the live role |
@@ -96,7 +101,7 @@ The redirect URI allowlist and allowed browser origins (Claude's hosted callback
 `McEmcomm.OAuth` builds both documents and the controller serves them with `Cache-Control: public, max-age=300`.
 
 - The RFC 9728 protected resource metadata names `resource` (the MCP URL), the single authorization server (the issuer), the supported scopes, and `bearer_methods_supported: ["header"]`.
-- The RFC 8414 authorization server metadata advertises the `/oauth/authorize`, `/oauth/token`, `/oauth/register`, and `/oauth/revoke` endpoints. It supports only `response_types: ["code"]` and `response_modes: ["query"]`, grant types `authorization_code` and `refresh_token`, and `code_challenge_methods_supported: ["S256"]`. Token and revocation endpoint auth methods are `none`, `client_secret_post`, and `client_secret_basic`. It also sets `authorization_response_iss_parameter_supported: true`, and the redirects carry `iss` (RFC 9207).
+- The RFC 8414 authorization server metadata advertises the `/oauth/authorize`, `/oauth/token`, `/oauth/register`, and `/oauth/revoke` endpoints. It supports only `response_types: ["code"]` and `response_modes: ["query"]`, grant types `authorization_code` and `refresh_token`, and `code_challenge_methods_supported: ["S256"]`. Token and revocation endpoint auth methods are `none`, `client_secret_post`, and `client_secret_basic`. It also sets `authorization_response_iss_parameter_supported: true`, and the redirects carry `iss` (RFC 9207), and `client_id_metadata_document_supported: true`.
 
 `MCPAuth` (see [MCP Connector](mcp-connector.md)) points unauthenticated callers at the protected resource metadata URL through the `resource_metadata` parameter of its `WWW-Authenticate` challenge, which is how clients find this server.
 
@@ -111,6 +116,13 @@ The redirect URI allowlist and allowed browser origins (Claude's hosted callback
 
 A **static client** can be configured from the environment for Claude's "Advanced settings" path. It has no database row (`id: nil`), is checked before the table in `Clients.fetch/1`, uses `client_secret_post` when a secret is configured (otherwise `none`), and may be sent to anything the registration allowlist accepts.
 
+A **metadata document client** needs no registration and no row: its `client_id` is the `https` URL of a JSON document describing it (`ClientMetadata`, SPEC.md §28).
+
+- **URL:** `https` on port 443, a host name rather than an address, a path other than `/` without dot segments, no userinfo, query or fragment, at most 255 bytes.
+- **Document:** its `client_id` equals the URL exactly, it has a `client_name` of at most 160 characters, it is public (`none` or no auth method, no `client_secret`), and at least one of its `redirect_uris` passes the allowlist below. Others it lists are ignored.
+- **When it is read:** only by the consent screen, through `Clients.resolve/1`, on every view and with no cache, at most 20 times a minute per account. `Clients.fetch/1`, which the token and revocation endpoints use, makes no request: it takes such a `client_id` as a public client, and the code or token presented is bound to the URL.
+- **How it is fetched:** `ClientMetadata.HTTP` refuses a host with any address that is not public unicast, and connects to the address it checked. [Security Hardening](../concepts/security-hardening.md) lists the limits.
+
 `authenticate_client` in the controller accepts HTTP Basic credentials first, then `client_id` / `client_secret` form fields. `Clients.authenticate/2` requires that a public client present no secret and that a confidential client present the matching one, compared with `Plug.Crypto.secure_compare` on the digests. Any failure is a **401 `invalid_client`**, always 401, so a Claude connection whose dynamic client has disappeared re-registers instead of retrying forever.
 
 ## Redirect URI and origin policy
@@ -123,7 +135,7 @@ A **static client** can be configured from the environment for Claude's "Advance
 
 `AuthorizationRequest.validate/1` runs in the LiveView `mount/3` before anything renders. Failures fall into two classes, following OAuth 2.1 §4.1.2.1:
 
-1. **Fatal** (`:invalid_client` or `:invalid_redirect_uri`). The user sees "Authorization request refused" and is never redirected to an unverified address.
+1. **Fatal** (`:invalid_client`, `:invalid_client_metadata`, `:invalid_redirect_uri`, or `:rate_limited` when an account has had too many metadata documents read). The user sees "Authorization request refused" and is never redirected to an unverified address.
 2. **Redirectable.** The browser is redirected to the already-verified redirect URI with `error`, `error_description`, `state`, and `iss`. The checks are `response_type=code`, `code_challenge_method=S256`, a well-formed 43-character URL-safe challenge, and `resource` equal to `OAuth.resource_url()` exactly (otherwise `invalid_target`). Unknown scopes give `invalid_scope`.
 
 PKCE enforcement is strict in both directions. `PKCE.valid_method?/1` accepts only `S256` (the comments note that `plain` would let anyone who saw the request redeem the code). `PKCE.verify/2` also requires the verifier to match `^[A-Za-z0-9\-._~]{43,128}$` and compares the challenge in constant time.
@@ -148,7 +160,7 @@ sequenceDiagram
 
 Caption: authorization code flow with PKCE from the consent screen through code redemption at the token endpoint.
 
-The consent page shows the client name (falling back to "an application"), the signed-in user's email, the scopes that will be granted with their descriptions, and any withheld scopes (labelled "administrators only" or "approved members only"). It also shows the host the browser will be sent to, with an extra warning when the redirect is loopback. If the role permits no scopes, only Deny is offered. An `approve` event with an empty grant is treated as a denial.
+The consent page shows the client name (falling back to "an application"), the host that publishes a metadata document client (`#consent-client-host`, because the name is whatever the document says), the signed-in user's email, the scopes that will be granted with their descriptions, and any withheld scopes (labelled "administrators only" or "approved members only"). It also shows the host the browser will be sent to, with an extra warning when the redirect is loopback. If the role permits no scopes, only Deny is offered. An `approve` event with an empty grant is treated as a denial.
 
 On approve, the LiveView calls `AuthorizationCodes.issue/2`. Every field of the code (user, client, redirect URI, PKCE challenge, resource, granted scopes) comes from the validated request and the live session, never from client-submitted event params. The browser is redirected with `code`, `state`, and `iss`. Deny redirects with `access_denied`. Both paths emit telemetry on `[:mc_emcomm, :mcp, :oauth]` with `operation: :authorize`.
 

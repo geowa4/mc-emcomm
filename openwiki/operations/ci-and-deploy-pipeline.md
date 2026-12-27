@@ -5,7 +5,7 @@ description: How the GitHub Actions CI workflow (test and dialyzer jobs), the re
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -45,7 +45,7 @@ sources:
     resource: repo://tools/openwiki/package-lock.json
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # CI and Deployment Guards
@@ -102,8 +102,9 @@ A separate job runs in `MIX_ENV=dev`. It caches `deps`, `_build` and `priv/plts`
 
 - `dev/` tooling (`Mix.Podman`, `Mix.Tasks.Podman.*`, `Mix.Tasks.Dev.Server`). These need a real podman.
 - The release-time migrator `McEmcomm.Release`, which runs outside the SQL sandbox.
-- Test scaffolding from `test/support` (cases, fixtures, helpers, `McEmcomm.StorageMock`).
+- Test scaffolding from `test/support` (cases, fixtures, helpers, `McEmcomm.StorageMock`, `McEmcomm.CallsignMock`).
 - `McEmcomm.Storage.S3`, which makes real network calls. Tests stub `McEmcomm.Storage.Client` instead (see [Storage and Uploads](../architecture/storage-and-uploads.md)).
+- `McEmcomm.Callsigns.HTTP`, for the same reason. Tests stub `McEmcomm.Callsigns.Client`.
 - `McEmcomm.PostgrexTypes`, which is generated boilerplate.
 
 If you add a module that tests cannot reach, add it to this list with a reason. Do not lower the threshold.

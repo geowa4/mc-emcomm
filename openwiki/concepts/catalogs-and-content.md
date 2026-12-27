@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex

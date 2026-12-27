@@ -5,7 +5,7 @@ description: End-to-end trace of how a visitor registers, confirms their email t
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T17:20:22.910Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -47,7 +47,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-a181d4cb6e2d594e0edc387f
     resource: repo://test/mc_emcomm/account_merge_test.exs
-generated: { by: "claude-code", at: "2026-12-24T17:20:22.910Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Workflow: Registration to Approved Member
@@ -103,7 +103,7 @@ The diagram shows the self-registration path from signup through first `/app` ac
 
 ## 1. Registration
 
-`McEmcommWeb.UserLive.Registration` (`/users/register`) collects email, full name, and an optional call sign. It validates with a schemaless changeset (email and name required, email must look like `x@y` with no spaces). Already-signed-in visitors are redirected away on mount.
+`McEmcommWeb.UserLive.Registration` (`/users/register`) collects email, full name, and an optional call sign. It validates with a schemaless changeset (email and name required, email must look like `x@y` with no spaces). Already-signed-in visitors are redirected away on mount. When the call sign field is left, a hint (`#registration-callsign-hint`) says whether it is in license records or has expired. It names nobody, never blocks the form, and says nothing when the records could not be checked (see [Call-Sign License Lookup](../integrations/call-sign-lookup.md)).
 
 On `save`, `register/1` first validates every field and looks the email up, so the response does not reveal whether an address already has an account. For a new address it runs an `Ecto.Multi` that inserts the `User` (email only, no password) and then a `Member` through `Member.registration_changeset/2` in one transaction. The member's `status` defaults to `:pending` (`Member.statuses` are `pending approved rejected inactive`). A failure in either insert rolls both back and the form re-renders with errors. A call sign another member already holds is dropped rather than reported. An address that already has an account gets no new rows; its holder is only sent a login link.
 

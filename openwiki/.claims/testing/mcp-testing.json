@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d529652ff3142139a7f611d50cf832371cd41ef6a27b743940fe956617bdb882",
+  "pageVersion": "sha256:6d27ae1bc6f421c5e436fb2d398dabf2012bf7ac1b88a5beffd6dffc6bac4fee",
   "claims": [
     {
       "id": "claim_51a88862fda94535b3fa065b989d0c98",
@@ -19,8 +19,8 @@
           "version": "repo-lines-v1:sha256:5d21ab1ea9a4f33198ecccfe40bcdfc7fa26f908711f68ac4eef68904a8b96a8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMTQ1MTEzZTJmYjQwMDMzMmQwYTRmMDNjYTA3ZTg1YTZjM2JmMWIzNDgyOTVhNTdjMmI0ZjY4MDdiMjljZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZmYmNmYWRjMTMzNDAxYWQwNjliYjE4ZGYwNmUzNGI1ZGQxYzRlMTMxNmI5MWJhMmI5MDFmYWVmOGQ5NWVjNzkifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/live/oauth_live/consent_test.exs#L1-L15",
-          "version": "repo-lines-v1:sha256:0383c640898699e1539349d38b3464101c4ce458b1bd53dfbe0d74f84e5769b0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MTE0YjFjOGZiMWFiZmIxNDgyNTllMmNlNmIzNmE0N2U0OGVkYzJjZDA3ZTc3ZjJkNGVjNDEzZDFmOGU4N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyYTEyZTM5NjFiZGQ3YWVlYWIyMzM3MTBhMGQ4NzY4Mzg0YmQ1ODI1ODkwYmRmY2MyNjUzYWZlMjY2MzM5N2UifQ"
+          "resource": "repo://test/mc_emcomm_web/live/oauth_live/consent_test.exs#L1-L85",
+          "version": "repo-lines-v1:sha256:ce94274178b20fc65044502149baebce9ee947e2c0ec45a7435e576576baa6ef:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3MTE0YjFjOGZiMWFiZmIxNDgyNTllMmNlNmIzNmE0N2U0OGVkYzJjZDA3ZTc3ZjJkNGVjNDEzZDFmOGU4N2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIyYTEyZTM5NjFiZGQ3YWVlYWIyMzM3MTBhMGQ4NzY4Mzg0YmQ1ODI1ODkwYmRmY2MyNjUzYWZlMjY2MzM5N2UifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L1-L15",
@@ -53,7 +53,7 @@
       "statement": "Test configuration sets the always-on connector's resource_url to http://localhost:4002/mcp, a 900s access token TTL, 60s auth code TTL, a static client, and a rate_limit of 100000 so normal suites never hit the limiter; suites that change :mcp config or touch the shared ETS limiter are async: false and restore config in on_exit.",
       "evidence": [
         {
-          "resource": "repo://config/test.exs#L78-L92",
+          "resource": "repo://config/test.exs#L84-L98",
           "version": "repo-lines-v1:sha256:0820849d1933ef5efba815eb730377ac6cca1b3e6378cf5a15d0676473bdf910:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiYjZjNjE1NGQyY2E5N2NkMWJkNDY0MmM5YjMyNTJlNjBmZTAzODRjNWNlNGZkMTZmYWI5OGU0YzEwZWYxMGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNWI1NGRjNzlmYWY1ZTc2OGEzMjZjMGUxMGQ1YTZjNjc3ZmM4NTg4NmNiMDk4NDY2NDU1MjhmZGY1OTk1NjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0MDdhZGUwMzJlYzhjMWJlMzUyODM1MjAyNTJhMjYwNGFjNGM4ZDU2ZmNlYWI4MmFlZmUzNDY2MTQ3MWM3NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -81,8 +81,8 @@
       "statement": "The transport tests assert CORS and origin behaviour: an unknown Origin on /mcp is 403 with no CORS header, while claude.ai and loopback origins are served with an echoed Access-Control-Allow-Origin and OPTIONS preflight returns 204.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L40-L65",
-          "version": "repo-lines-v1:sha256:a39394461a6e29399b2b92c89aeedd8182394bbbb89bd7279aa088dd763e65ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNDAxZWRjNzI0ODkxNTZhZTg1MTdiMzhkNDlkNzU4MDA0NTA2ZjY1NzdjNzc1YjAxNWY3YjM3NWFjOTlkMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2ODA3ODE4MmIzNjU0NWIwZDEzODJmMzYwZWI4M2JiYWZiZmViNmJjZmY4ZjQwYTkzZGZhNmMxYzQ0OTdhZjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3ZDA5ODEwN2FhMjk4YmVmY2ViYjM2MGM0ZjY0MzI3NmIyNjk4Y2E5NDI1N2YwMDgzNTY1MGMzYzQzM2Q4NjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNjI2NWIzNDI2MmY5MWVlODI3OTdhNzVjMzA1YTczY2MyOTAwNjI5OWZiNTRkOTZlYmQ1ZWVjZGQxMjZjOWQifQ"
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L51-L70",
+          "version": "repo-lines-v1:sha256:107508529c5b51ec859eaf9e5b9d74c0614db3ae75d16998415bd6a7943676c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmMDNiZDdmYTU1ZDU3ZTBiNmE1MTRmZjlhMjhkMDlkOWNmZjk0YzkwYjg1ODQxMDJiNDM3OTdlNTk3Yjg5Y2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMwNTdiZDZlYzI2OTUyNTU4NzIwYTg1NjE3NzY0NmFiYTcxODAzN2IyOTdhMWE5ZWU0ZTNlMzBhMWU2ZjYzYmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjZTc1N2JjYjdjMTBiMDFkY2EzMGVjMzEyNDc4MGUyZDQwNTgwNjQwZGY3NzExYTk5MDNjZGJhMzNkZDFlOTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0OTcyMDE2ZGNjMzEyNDExOTkwMDM3YzA2NTc1NzliZTAyZTUzOWRmMGQ4MjQ3NzRmNzBjY2MzZTA4NzRlM2MifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/mcp/transport_test.exs#L212-L238",
@@ -113,7 +113,7 @@
           "version": "repo-file-v1:sha256:cc1928a9c7388f864bbd51539d2675292108b56f34f3136697ce0e2172376ef3"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L108-L225",
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L109-L226",
           "version": "repo-lines-v1:sha256:edd5f2c848762a92821731e51c7e04cac1143fa854cd06596ca28927b77c9838:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZDExOTU4YjRkZWYzYzZkMzczZDFmM2ZjZTk4NWQ2YTJlYzI1OGM5ZWIxZWQwN2RlODcwYTUyOTg4MWYwOWUwIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI5Y2MxNzhiZDg0ZWMxOTQ1MWFhMzQ0NjBiZDdhOTUyYzJlZjY5ZTg4OTM1MDE3YzQzZjNiYjRmMjE1OTA0MmY2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZGFiYTdjYzBlNGI3ZDJhNGJlYjVkYzEyOWNmNDdkYTdmZjJiYmFlYmY1OGY5NzNhNGRhZTQxZTRlNzIwMDVlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2M2RkMjkzZTkzMGVkZjFmM2E1Mjk3MjJhNTFlNDMyMmNjODBiY2JmNjAyNDQ1YzFhNGJiZGZkZjg5NmQ5MzkwIn0"
         }
       ]
@@ -127,7 +127,7 @@
           "version": "repo-lines-v1:sha256:948128a9656ab9af3b06d1ea545a5ad66993279a1365813f82a3eb32d1fe936a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3Nzk4MTFjNWZiZTI1YzNkNGU1ZjNkMWZkMzVhYjlkYTZiY2Y4YTY4YzVlZGY5ZDZiYTk3ZjY4Njg2YzM5NjgwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2ZWQ3NDhmMDljNDJmZGU5MmE1YzE1YWMwOWMyZDlkM2FjNDA4ODc4ZTUwYzJhYWI4NzdkZjU4ZjNjZTA1NzhlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MSwiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1In0"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L227-L325",
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L228-L326",
           "version": "repo-lines-v1:sha256:cfd3688d593de162f9ccafb125652e27bce0c6791c01fab1f125e48d192da849:eyJzZWxlY3RlZExpbmVDb3VudCI6OTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NWZlNmI4Mzg5Y2ZjMDQ4MjQ4Mzk0YzMyMWM2OGIxNmI4MGY5ZDk1ODJiYzIyM2JhNjZlYmExMjk0MTkxYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyMjNiOGJiNzRiNWRlN2JjYjVhMDI2MDE3M2M1YjQ4MmMzMDAzNTdmN2YxNzJjNGY4ZjkyYzBkODhmYmM2ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -137,7 +137,7 @@
       "statement": "Consent screen tests assert that approving redirects with state and iss and mints a code bound to the original PKCE verifier and only the granted scopes, denial stores no code, pending members cannot approve, unknown clients or unregistered redirect URIs are dead-end error pages rather than redirects, and plain PKCE, foreign resource, wrong response_type and unknown scopes are redirected back as invalid_request, invalid_target, unsupported_response_type and invalid_scope.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm_web/live/oauth_live/consent_test.exs#L38-L154",
+          "resource": "repo://test/mc_emcomm_web/live/oauth_live/consent_test.exs#L108-L224",
           "version": "repo-lines-v1:sha256:76c015de7df3a69088961fe2894d2d7fb080abfb8e3462560656634e8f9c633f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2NzVjZjcxM2VkYjI5NDE4NTNmMDkzOTRkMjY5Y2RmZjZiOTAwYzQxMTk0M2M4N2FmYmY3Yjg4NmRhNDIzMTM0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIyNzM2ZGI3ZTJlNTM1MWNkZGY3ZmU5OTcxMGNlOGY0NzQ0ZmRhNzJhNjMyNTM2ODIyNTk5OTFiMWQ3OGFmYzFiIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
@@ -313,10 +313,28 @@
           "version": "repo-lines-v1:sha256:6dc5ed1ebc425220d073daa2f4907a5bac3474a50a6fd58dd7fae1f5b1e7270a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWYyNTVlYWMzM2UxMjdiZGZiMzJhZTVkOWFiMDk5OGMzMWM5NmVjMmVkODc4YmQ1ZjY1Y2IyOTU0NDgzYjg1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTFkYzYyNDc4NDk3NGVjMWQ0NzczMmU4OTg4OWU5YzBlMmM1NzhmNzc0ZDMyYzI0N2ZjZjg1ZmFhZjg4MGZjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
         }
       ]
+    },
+    {
+      "id": "claim_ffc05b659e8e4103bc236fe66331a240",
+      "statement": "Client metadata document tests stub the fetch with ClientMetadataMock for URL and document rules, and run the real fetcher against a loopback server for address checks, redirects, size and deadline.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm/oauth/client_metadata_http_test.exs#L1-L135",
+          "version": "repo-lines-v1:sha256:554c8245b977387a059e680387fc5f35eba40e7b8328cc52ac61b58fade68338:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI1ZGZkNTEyMjE5YmIwMWI2YzkzZTM2YjUxZWZkMDZlOGJkYWMzYzk0YTg3NTAyOTFhYTI2ZmY0ZjI0ZDEwZGUyIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/oauth/client_metadata_test.exs#L1-L111",
+          "version": "repo-lines-v1:sha256:38b25d52b0266457b0f830cb258f27ae024040e347d027752240e5a268adf01b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmYjgzZmI1NjJmZDRhODcwMjRhYWYyZjgzZjY0MDQwNmY5NDUwYTEwNmU0OThjMzcwMWUwYTIxMzQ4ZjE5NDRjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://test/support/mocks.ex#L6-L8",
+          "version": "repo-lines-v1:sha256:69960b05fd8edb5eabdf3e40ee226a5bd34b1e4b361d11f2bc26db028b21748c:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU5NWE5ZDc2ZGRlMDhjYTcwYTRmZTFjMzQ2NDY4MGM3ZTAxN2FhOGJjMTlkYTNkMGU3MDkxZGRmY2UyOGIxZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFjZjNhNzE4OGQ1YWM0NTg4N2ZlNjMwY2ZlNWQ5NzQ5MDM0YjQwYWEwNDdlYmE4OTM1ZWE2ZWYxMmIyODEzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTg1MjFkODEzOTBlNGMxNmMzNmExMDQ0NDU1Y2JmMTJhYTFlODJiMmI0MTI3MDU0MzI4YWI0M2VlMDhjOTY2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-26T20:26:10.408Z"
+    "at": "2026-12-27T00:32:13.457Z"
   }
 }

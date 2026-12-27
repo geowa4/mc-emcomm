@@ -5,7 +5,7 @@ description: Step-by-step flow of running a net in the app, from starting a sess
 tags: [workflow, net-logger, aprs, liveview, check-ins]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-115ebdcb14c413bd2ee3071c
     resource: repo://lib/mc_emcomm_web/live/net_live/console.ex
@@ -39,7 +39,7 @@ sources:
     resource: repo://lib/mc_emcomm/net/net_session.ex
   - id: openwiki-source-771f97fd17492c9073b2c29c
     resource: repo://test/mc_emcomm/mcp/net_checkin_tools_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 
@@ -160,7 +160,7 @@ Two topics, both on `McEmcomm.PubSub`:
 | `net_session:<id>` | `Net.subscribe/1` | `{:checkin_added, c}`, `{:checkin_updated, c}`, `{:session_updated, s}`, `{:session_renamed, s}`, `{:session_ended, s}` | `NetLive.Show.handle_info/2` |
 | `nets` | `Net.subscribe_nets/0` | `{:nets_changed, reason}` where reason is `:session_started`, `:session_ended`, `:keyword`, `:operation`, `:checkin`, `:aprs_checkin` | `Aprs.Client` |
 
-`NetLive.Show` subscribes only when the socket is connected. Handlers append or replace the check-in in `@session.checkins` and recompute map markers (`assign_markers/1`): live nets show only open check-ins; ended nets show all; markers are de-duplicated by call sign and coordinates, titled with the tactical call sign when the station has one, and joined by a "Nearest to" marker when a place is chosen. Because the originating LiveView also receives its own broadcast, the `check_in` and `check_out` handlers do not update the roster assigns directly. Session-level actions (net control, keyword, operation, end) also assign the returned session in the initiating view, while other viewers refresh through the broadcast (e.g. `end_session` reloads the session locally and others get `:session_ended`).
+`NetLive.Show` subscribes only when the socket is connected. Handlers append or replace the check-in in `@session.checkins` and recompute map markers (`assign_markers/1`): live nets show only open check-ins; ended nets show all; markers are de-duplicated by call sign and coordinates, titled with the tactical call sign when the station has one, and joined by a "Nearest to" marker when a place is chosen. While the net is live, a new or changed check-in that matches no member also starts a license lookup in the background (`identify_guests/2`, see [Call-Sign License Lookup](../integrations/call-sign-lookup.md)); the roster never waits for it. Because the originating LiveView also receives its own broadcast, the `check_in` and `check_out` handlers do not update the roster assigns directly. Session-level actions (net control, keyword, operation, end) also assign the returned session in the initiating view, while other viewers refresh through the broadcast (e.g. `end_session` reloads the session locally and others get `:session_ended`).
 
 ## 7. APRS filter refresh
 

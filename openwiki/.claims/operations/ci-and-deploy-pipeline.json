@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:39deafde2da492284ad637f224411d715dd68ca8ddca53b7b05e9c14c13737bd",
+  "pageVersion": "sha256:6a6783930f6489dfb68da5d7511f24655936acf98036e4e1220de2556176c30e",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
@@ -21,18 +21,18 @@
           "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmQyZWI2OGM3NDM3OTYyZTU0NjQxOTE3MzQ1OTFhOGM5ZmJiMGRiMDM2ZDkxNDNhN2ZlNjExZTdlNTBkNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://mix.exs#L281-L290",
+          "resource": "repo://mix.exs#L288-L297",
           "version": "repo-lines-v1:sha256:0c077fe0ecfdef3709302b35799af678a78f3251dd15d12c2f367dd3fe5c8e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2M2NlMGNiYzUzZjQwNjczOTExNjkzZjJkZTUwMTM3NzE2NWNhOGM3Y2QwMTQzZjNlMDRmNjE3MzQ3M2E0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNmFmYzlhN2VjNTc1MWU0MjNjNWJiZjI5NGM3MTUzZGM0MGQ3MTc2ZDUwYzk4ODZjNTk0N2RiODQ5MjAwMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGRhZTBmM2MzNzMzNzAwZGRhZTlkMjg5ZjdkNDM1MmY0MmQ0MjA1Njc4OTMyYzkzOGI2OWJkNWNjZGFmZDkifQ"
         }
       ]
     },
     {
       "id": "claim_f14b8842dfe24e668f97712f3d7260b4",
-      "statement": "Test coverage is enforced by a 90% summary threshold in mix.exs test_coverage/0, with ignore_modules excluding podman dev tooling, the release migrator, test support scaffolding, the real S3 client, and generated Postgrex types so the percentage reflects product code.",
+      "statement": "Test coverage is enforced by a 90% summary threshold in mix.exs test_coverage/0, with ignore_modules excluding podman dev tooling, the release migrator, test support scaffolding, the real S3 and call-sign HTTP clients, and generated Postgrex types so the percentage reflects product code.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L43-L72",
-          "version": "repo-lines-v1:sha256:c2e647d4dd53e86f4810e3bd10009593c212ddf621b743d077c0cf36afbf00a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2NzIyMzljZGU4YzZhN2IzOTY2ODlhNTkxMzhlNWRlYTQ3MWZjMmFiMWE1ZGRkZDY5ZGRlYWJhNWQyNzhhM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2ZlZDMyYzEwM2QzMTU3YmFjY2MxMmFjZjQwNzllMTQzM2EyOTI4MmQ0MTM1NTI5YTY2MDNjNjQxOWIwMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YTViZTM2Mjc1NDhmZGNkYjRhNmQ4NjM5N2U3ZTdlNTU3ZmYzMmUwMGEwZDgxZDU5MGYwYWE1N2ZmMjgyN2MifQ"
+          "resource": "repo://mix.exs#L44-L76",
+          "version": "repo-lines-v1:sha256:c97e6fccfe7ee9f8527d5c90bf163a1cf26c59266f9d70997941618c155dd305:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZTI2YjJhN2VlNGQxODcxZjZlZDJkNTY1MTMwYmI1MTkyMDE0ODNlNTQ3MWE5OGQ1NzcyNTc1MzY4ZGNlODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU5ZWY3NTM0Nzk1ZDMxYzczNmQ3NWQ2MTFlMTEzOGVhOTc0NTMwMWYzMjQwYjk0NTczYmE4YzUyYjkyNzY4ZjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE4YTViZTM2Mjc1NDhmZGNkYjRhNmQ4NjM5N2U3ZTdlNTU3ZmYzMmUwMGEwZDgxZDU5MGYwYWE1N2ZmMjgyN2MifQ"
         }
       ]
     },
@@ -41,11 +41,11 @@
       "statement": "`mix precommit` is the five-step subset (format check, unlock check, compile warnings-as-errors, credo --strict, test), while `mix prepush.ci` mirrors all CI steps including audit, sobelow, the bridge check, coverage, and dialyzer run in a MIX_ENV=dev subshell; these aliases run in the :test env, and pipeline_test.exs fails when a CI mix step is missing from prepush.ci.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L188-L216",
+          "resource": "repo://mix.exs#L195-L223",
           "version": "repo-lines-v1:sha256:880c4f1de8b766640e1236cd6267b41b2eb476576ba54f156fdbafa203a9a76c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0MjIzOWIxYmQ4MmI4NWVkNTBjMThhYmU2YjhlOTk3ODc1NWRhYzZmZDgwNDA5MjRjOGE4ODBjNTJmMDY1ZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZGE0NDUxNzgwNzI2MWFjZjg2NzRhOWExOWU0MTZjNTBjNTMwMTMzMDkxM2UzNTQ2MzMwMmRjYzEyYmFlYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwNmFmYzlhN2VjNTc1MWU0MjNjNWJiZjI5NGM3MTUzZGM0MGQ3MTc2ZDUwYzk4ODZjNTk0N2RiODQ5MjAwMDkifQ"
         },
         {
-          "resource": "repo://mix.exs#L257-L266",
+          "resource": "repo://mix.exs#L264-L273",
           "version": "repo-lines-v1:sha256:21dad3c64aced94a556d3897dc08ee7261332d772be651555ad6916c9231b2fe:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhZjYwMTk5OTk5ODlkYzRkZTYxYWFhYWJkNzc0MDdhNDMzOTIzYTgyNmQ3ZjdlZTZkMjNmOWRkM2EyYTY2YmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ0ZTc2ODE2MDE1YjA0NWFkMWU4MDE0ZjE5MDczYzNhNDA2MmNkOWI4ZjNmMTNlNzc5YTBiNzU0ZGI2OGE5YzYifQ"
         },
         {
@@ -63,7 +63,7 @@
       "statement": "`mix prepush` re-execs `prepush.ci` in a shell with `ulimit -n 10240` when the open-files soft limit is below 10,240 (macOS default 256 causes :emfile), and re-execs prepush.ci rather than prepush to avoid recursion when the hard cap blocks the raise.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L220-L247",
+          "resource": "repo://mix.exs#L227-L254",
           "version": "repo-lines-v1:sha256:2636e20ae66f921d0eeaf7abb89551041d147b27603bc4676eebe1fbc60c12c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxMmYzMGVkMDkwMDkwYjI3MDUxZTUzMWM2YjQyY2UwMzY3ZjU2NmM1OGMxZjU0YmY5MzU3YTk1NzA5ZDc1MDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNmFmYzlhN2VjNTc1MWU0MjNjNWJiZjI5NGM3MTUzZGM0MGQ3MTc2ZDUwYzk4ODZjNTk0N2RiODQ5MjAwMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2YTVmZTRiYTMzZjg0NzFkMzM3NTgxN2YzOWMxMTE4YmY1MmE2OWY3NjlmMGQ3ZGYyODc5ZjlmMWNlMTBjZDIifQ"
         }
       ]
@@ -87,7 +87,7 @@
       "statement": "The `audit` alias runs hex.audit and deps.audit with no advisories acknowledged; acknowledging one would mean adding --ignore-advisory-ids with a reviewed justification to the alias.",
       "evidence": [
         {
-          "resource": "repo://mix.exs#L184-L187",
+          "resource": "repo://mix.exs#L191-L194",
           "version": "repo-lines-v1:sha256:bb65350d8f92a08624297400b6f6e9578766cb030311f9048e3d3fabaea89325:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTdlZWU5ODVhN2RhMDhlZjBhMTA5YjYzMWRkZjM3MmQ1OTA2ZmM1NzRiYjFkNDVhNjQ1ZDM3ZjNhZjdjMGRiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY5YTI2ODNmNDY1YzE5Zjk1MjU4MGRkYjU2ZTc4Mjg1NTMwYTU0MTBiNzc5NGE2MTI3MDIzYmM2Zjk5NzRiZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBhMjM3YjkwYTI2OGNkOGE1NTk4YzNlMWQ0YzRjZGJmNWU0NWUxZDhlY2M3YmE3YzFkMzQ0ZGRjNzdmNTM3OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc3N2E3OWIxYmU0MjMyYzA5YjllMjQ0Y2RhMzNmMDdkNDgzYWE1OGQyNTcxYWNkYzY5ZDNkZTA0YTE2YjY2YyJ9"
         }
       ]
@@ -171,7 +171,7 @@
           "version": "repo-lines-v1:sha256:336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM2Y2M0ZmJmMTliZWFhZGE3Y2NmOTk4NjQxNGZhOTE4NTFhOGQ3YTA3ZGZiM2NjYmU4MDBhNjllZWQwYWI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzM2Y2M0ZmJmMTliZWFhZGE3Y2NmOTk4NjQxNGZhOTE4NTFhOGQ3YTA3ZGZiM2NjYmU4MDBhNjllZWQwYWI0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://mix.exs#L249-L255",
+          "resource": "repo://mix.exs#L256-L262",
           "version": "repo-lines-v1:sha256:54e154f21e917fab96162bdb32bab7cc51b40b977f98dbb37a27bc75cab6048f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWZiZDJiYTUwMzUyMWMyYmI5ODUyYzJlZmNjNGZiZjI2ZjA5YjA5ZDI0YmJiOWU5MGNiMzdmYTkyNGVlOGI0OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE0NjFjZTRjMjBmYWE0Y2VmN2Y0ZTk2MmQyYjc3MWU5OTEzMmRiM2I2NjYzMjU5YTAyNDBiNjBhMGFhOTNlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDkyZGMwZjNhMzVkN2RlZDBlODEwODUwZjg0M2ViZTlkOGEzZmIwZTQ1N2MwNjZlNjhhODdjNzcxZjM2N2Y5NyJ9"
         }
       ]
@@ -351,6 +351,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-26T20:26:10.408Z"
+    "at": "2026-12-27T00:32:13.457Z"
   }
 }

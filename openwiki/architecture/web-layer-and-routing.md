@@ -4,8 +4,8 @@ title: Web Layer, Router Pipelines and live_sessions
 description: How the Phoenix endpoint, router pipelines (browser, mcp_api, mcp_auth, resend_webhook, sighting), live_sessions with on_mount hooks, CSP/no-store plugs, layouts and client JS hooks compose into the request path of McEmcommWeb.
 tags: [web, router, pipelines, live_session, on_mount, csp, plugs, layouts, liveview]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-ab078b5237705217b2fcc1d5
     resource: repo://assets/js/app.js
@@ -55,7 +55,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live_session_auth_test.exs
   - id: openwiki-source-1e58d24aacb4bc9700c42ff0
     resource: repo://test/mc_emcomm_web/plugs/record_sighting_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Web Layer, Router Pipelines and live_sessions
@@ -153,7 +153,7 @@ Notes:
 - **A page left open.** Both `MemberAuth` hooks also attach a `:recheck_tier` hook on `:handle_event`. Before every event it reads the user, profile and positions again (`Scope.refresh/1`) and applies the same tier test, so someone deactivated or demoted while a page is open is flashed the error and redirected instead of having the event handled.
 - **Route policy test.** `test/mc_emcomm_web/route_policy_test.exs` fails for a route outside `/app` and `/admin` until it is listed there as open, and checks each tier's pipeline, `live_session` and hooks. See [Project Checks](../testing/project-checks.md).
 - **LiveDashboard** exposes process state, ETS and the application environment (API key, webhook secret, DB URL), so it needs `require_admin_user` in every environment; registration is open to the public, and LiveView in another live_session always costs a full HTTP request, making this pipeline the only way in.
-- **Remember-me and sessions** (in `UserAuth`): a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, `live_socket_id` broadcasts to disconnect sockets on logout, and a parked `:pending_two_factor` session entry (10-minute window, 5 attempts) between a successful primary factor and the TOTP challenge. `on_mount :require_sudo_mode` is the re-authentication gate: `UserLive.Settings` and `UserLive.TwoFactor` declare it themselves with `on_mount {McEmcommWeb.UserAuth, :require_sudo_mode}`, in addition to the live_session's hooks. It halts with the flash "You must re-authenticate to access this page." and a redirect to `/users/log-in` unless `Accounts.sudo_mode?(user, -10)` holds. The settings event handlers re-assert `Accounts.sudo_mode?(user)` before sensitive changes.
+- **Remember-me and sessions** (in `UserAuth`): a 14-day signed remember-me cookie, session-token reissue after 7 days, session renewal on login, `live_socket_id` broadcasts to disconnect sockets on logout, and a parked `:pending_two_factor` session entry (10-minute window, 5 attempts) between a successful primary factor and the TOTP challenge. Wrong authenticator codes are also counted per account, in the database (see [Membership and Accounts](../concepts/membership-and-accounts.md)). `on_mount :require_sudo_mode` is the re-authentication gate: `UserLive.Settings` and `UserLive.TwoFactor` declare it themselves with `on_mount {McEmcommWeb.UserAuth, :require_sudo_mode}`, in addition to the live_session's hooks. It halts with the flash "You must re-authenticate to access this page." and a redirect to `/users/log-in` unless `Accounts.sudo_mode?(user, -10)` holds. The settings event handlers re-assert `Accounts.sudo_mode?(user)` before sensitive changes.
 
 ## The ActiveNet hook
 

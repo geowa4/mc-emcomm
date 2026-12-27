@@ -5,7 +5,7 @@ description: How member PII and sighting telemetry (recorded against the authent
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -27,6 +27,10 @@ sources:
     resource: repo://lib/mc_emcomm/accounts/user.ex
   - id: openwiki-source-8db048b7a0a03f19039a1932
     resource: repo://lib/mc_emcomm/application.ex
+  - id: openwiki-source-dc6ffb9a29278302503f1e9e
+    resource: repo://lib/mc_emcomm/callsigns.ex
+  - id: openwiki-source-c296ba4ab60abd0a31a037ca
+    resource: repo://lib/mc_emcomm/callsigns/http.ex
   - id: openwiki-source-d633b8aae5bda6a6bd226f73
     resource: repo://lib/mc_emcomm/mcp/tools/get_asset.ex
   - id: openwiki-source-68120bc981fe8db39036d319
@@ -53,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm/schema_contract_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Privacy and Retention
@@ -170,6 +174,10 @@ The LiveView test [`test/mc_emcomm_web/live/app_live/directory_test.exs`](../../
 - **Scrubber log line** contains only the cutoff timestamp.
 - **Webhook data minimization.** Inbound Resend events persist only the `svix-id` and event type in `webhook_events`; email metadata is never stored.
 - **Response caching.** HTML responses are `cache-control: no-store` (see [Security Hardening and Invariants](../concepts/security-hardening.md)), so PII pages are not retained by caches.
+
+## What leaves for third parties
+
+A call sign that is looked up is sent to callook.info or HamDB, and nothing else about a person is (SPEC.md §20, §34). A guest's address and coordinates from a license record are never shown, stored or logged: `Callsigns.identify/1` drops both before anything is kept, and its cache is in memory only. A member's own lookup shows them their address, and saves nothing until they ask. See [Call-Sign License Lookup](../integrations/call-sign-lookup.md).
 
 ## Backups and copies
 

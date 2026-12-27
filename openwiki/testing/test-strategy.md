@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -97,7 +97,7 @@ sources:
     resource: repo://test/support/race_case.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 
@@ -111,7 +111,7 @@ The suite is plain ExUnit on Phoenix 1.8 and LiveView, run against a real PostGI
 | --- | --- |
 | ExUnit, `Ecto.Adapters.SQL.Sandbox` | Test runner and per-test database isolation |
 | `Phoenix.LiveViewTest`, `PhoenixTest`, `LazyHTML` | LiveView driving, endpoint-level flows, and parsed-HTML queries (`lazy_html` and `phoenix_test` are `:test`-only deps) |
-| Mox | Storage behaviour mock only |
+| Mox | Stand-ins for the three behaviours that would leave the machine: storage, call-sign lookups, client metadata documents |
 | Swoosh `Test` adapter | Captures mail instead of sending it |
 | `stream_data` | Declared as a dev/test dependency; no test currently uses it |
 
@@ -127,6 +127,7 @@ Useful commands (from `CONTRIBUTING.md`): `mix test path/to/test.exs:42` for one
 - **Endpoint.** `server: false`; `PhoenixTest` is pointed at `McEmcommWeb.Endpoint` and drives it directly.
 - **Mailer.** `Swoosh.Adapters.Test`, with the Swoosh API client disabled.
 - **Storage.** `:storage_client` is `McEmcomm.StorageMock` and `s3_bucket` is `"mc-emcomm-test"`, so no code reaches a real bucket.
+- **Other outside services.** `:callsign_client` is `McEmcomm.CallsignMock` and `:client_metadata_fetcher` is `McEmcomm.ClientMetadataMock`, so no test reaches callook.info, HamDB or a client's URL.
 - **Background processes switched off.** `:start_retention_scrubber`, `:start_health_probe` and `:start_aprs_client` are all `false`. The comments in the config give the reasons. The health probe's boot-time query races the sandbox mode flip. The APRS-IS client would open a real socket and query outside the sandbox. The sighting scrub is exercised directly through `McEmcomm.Sightings.scrub_before/1`. Tests for the scrubber, the probe and the APRS client start their own supervised instance; the scrubber's `:tasks` option lets a test pass tasks that fail.
 - **Metrics port** is `0`, so the OS picks a free port.
 - **MCP** (always on, as in every environment) gets a very large `rate_limit` (100,000) so the suite never trips the limiter. `McEmcommWeb.Plugs.MCPRateLimitTest` lowers it itself.
@@ -146,7 +147,7 @@ Useful commands (from `CONTRIBUTING.md`): `mix test path/to/test.exs:42` for one
 
 - `register_and_log_in_user/1` (a `setup` callback): creates a user, builds a `Scope`, and logs in. It honours a `:token_authenticated_at` tag, which tests use for sudo-mode freshness.
 - `log_in_user/3`: generates a real session token and puts it in the test session.
-- `put_pending_two_factor/3`: parks a half-finished 2FA login in the session via `UserAuth.build_pending_two_factor/3`, with `:at` and `:attempts` overrides to simulate expiry and lockout.
+- `put_pending_two_factor/3`: parks a half-finished 2FA login in the session via `UserAuth.build_pending_two_factor/4`, with `:at` and `:attempts` overrides to simulate expiry and lockout, and `:primary_factor` (`:password` unless given).
 - `assert_logged_in_menu/2`: fetches `/` and proves the signed-in navigation shows, so a login is verified by a subsequent request and not just a redirect.
 
 ## Fixtures
@@ -161,7 +162,9 @@ Fixtures call the real context functions, never raw inserts, so they exercise pr
 - Position names and sort orders are unique in the database, and a sandbox holds a value until its test ends, so async tests sharing one can deadlock. `position_fixture/1` starts its default `sort_order` at 1,000 and above. A module that sets either value, or reorders positions (which writes 1..n), declares `group: :positions` on its case template (`members_test.exs`, `member_index_test.exs`, `position_index_test.exs` and `about_test.exs` do).
 - `McEmcomm.OAuthFixtures`, `McEmcommWeb.MCPHelpers` and `McEmcomm.ResendHelpers` cover the OAuth, MCP request-building and webhook-signing needs. See [MCP Testing](mcp-testing.md) for the first two.
 
-## Mox for storage, and only storage
+## Mox for what leaves the machine
+
+`test/support/mocks.ex` defines three mocks. `McEmcomm.CallsignMock` (`Callsigns.Client`) and `McEmcomm.ClientMetadataMock` (`OAuth.ClientMetadata.Fetcher`) each have one callback, `fetch`; `McEmcomm.CallsignFixtures` has answers shaped like the two license services', about fictional licensees. The rest of this section is about storage.
 
 `test/support/mocks.ex` defines `McEmcomm.StorageMock` with `Mox.defmock(..., for: McEmcomm.Storage.Client)`. The behaviour has five callbacks: `presign_upload/2`, `presign_download_url/1`, `get_object/1` (returns `{:ok, binary}` or `{:error, term}`), `delete_object/1` and `copy_object/2`. `McEmcomm.Storage` is a thin facade that resolves its client on every call with `Application.get_env(:mc_emcomm, :storage_client, McEmcomm.Storage.S3)`, so the test config swaps in the mock and call sites need no changes. The mock is defined in `test/support`, not `test_helper.exs`, so it exists at compile time for `compile --warnings-as-errors`.
 
@@ -194,7 +197,7 @@ To add a new GPX case, prefer an inline string for a one-off edge, and add a fil
 
 Error branches are covered with purpose-built stand-ins, not mocks:
 
-- `McEmcomm.FailingMailAdapter` is a Swoosh adapter whose `deliver/2` returns `{:error, {400, %{"message" => "API key is invalid", ...}}}`, the shape the Resend adapter produces. Tests swap it into `McEmcomm.Mailer` config with `Application.put_env` and restore it in `on_exit`. `UserLive.MailFailureTest` does this and asserts that registration keeps the account, that magic-link login keeps its neutral flash, and that an email change reports failure. It also uses `capture_log` to check the logged cause. The user fixture sends mail, so it must be created *before* the swap.
+- `McEmcomm.FailingMailAdapter` is a Swoosh adapter whose `deliver/2` returns `{:error, {400, %{"message" => "API key is invalid", ...}}}`, the shape the Resend adapter produces. Tests swap it into `McEmcomm.Mailer` config with `Application.put_env` and restore it in `on_exit`. `UserLive.MailFailureTest` does this and asserts that registration keeps the account, that magic-link login keeps its neutral flash, that an email change reports failure, and that a two-factor lock holds, a recovery code still logs in, and the log names the user by id only. It also uses `capture_log` to check the logged cause. The user fixtures send mail, so they must be created *before* the swap.
 - `McEmcommWeb.FailingBodyAdapter` implements only `read_req_body/2` and returns `{:error, :timeout}`. Swap it into a `Plug.Test` conn's `adapter` to hit the body-read error branch of readers such as the raw-body cache.
 - `McEmcomm.Aprs.ClientTest` opens a real `:gen_tcp` listener on an ephemeral port, starts the client under `start_supervised!` pointed at it, and plays the APRS-IS server by hand (login line, `# logresp`, garbage, packets). It asserts the exact filter strings the client sends and the `{:checkin_added, ...}` PubSub message.
 - `Health.ProbeFailureTest` deliberately runs in async (private sandbox) mode and uses `spawn/1`, not `Task`, so the sandbox allowance is not inherited. It proves `Probe.check/0` returns `false` rather than crashing when the repo is unreachable.
@@ -266,8 +269,8 @@ Geography columns (member QTH points, operation locations, sighting points, net 
 
 - Developer tooling that needs a real podman (`Mix.Podman`, `Mix.Tasks.Podman.*`, `Mix.Tasks.Dev.Server`).
 - The release-time migrator `McEmcomm.Release`, which runs outside the sandbox.
-- Test scaffolding compiled from `test/support`: the case templates, fixtures, `ResendHelpers`, `FailingBodyAdapter`, `MCPHelpers` and `StorageMock`.
-- The real S3 client `McEmcomm.Storage.S3` and the generated `McEmcomm.PostgrexTypes`.
+- Test scaffolding compiled from `test/support`: the case templates, fixtures, `ResendHelpers`, `FailingBodyAdapter`, `MCPHelpers`, `StorageMock` and `CallsignMock`.
+- The real S3 client `McEmcomm.Storage.S3`, the real call-sign client `McEmcomm.Callsigns.HTTP`, and the generated `McEmcomm.PostgrexTypes`.
 
 Note that `FailingMailAdapter` is not in this list. If you add a new support module, check whether it needs excluding. `mix prepush` is the full local mirror of CI (audits, formatting, `compile --warnings-as-errors`, `credo --strict`, sobelow, the bridge check, `test --cover`, dialyzer in dev).
 

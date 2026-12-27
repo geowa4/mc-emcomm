@@ -4,8 +4,8 @@ title: Membership, Accounts, Two-Factor and Account Merge
 description: How McEmcomm models users versus members, the audited membership state machine, leadership positions, registration and invitation, magic-link/password/TOTP login, sudo mode, multiple emails with account merge, the member directory, and why members are deactivated rather than deleted.
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-25T15:35:07.851Z
+  - by: openwiki/0.10.1
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -37,6 +37,8 @@ sources:
     resource: repo://lib/mc_emcomm/accounts/recovery_code.ex
   - id: openwiki-source-96fbceb5bf2216a96b872a24
     resource: repo://lib/mc_emcomm/accounts/scope.ex
+  - id: openwiki-source-fb5a211c908f2ebf90f34035
+    resource: repo://lib/mc_emcomm/accounts/two_factor_throttle.ex
   - id: openwiki-source-22d9619dbd9ffbc1d1e28f1a
     resource: repo://lib/mc_emcomm/accounts/user_email.ex
   - id: openwiki-source-4550d620752485f245caab64
@@ -53,13 +55,15 @@ sources:
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
+  - id: openwiki-source-8526813f2b1e26f7dcab1d68
+    resource: repo://test/mc_emcomm_web/controllers/user_session_controller_test.exs
   - id: openwiki-source-a181d4cb6e2d594e0edc387f
     resource: repo://test/mc_emcomm/account_merge_test.exs
   - id: openwiki-source-8552b20f6d4a78456ea108f5
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-25T15:35:07.851Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -110,7 +114,7 @@ Positions (`positions`: `name`, unique `sort_order`, `grants_admin`, `notify_on_
 
 ## Registration and invitation
 
-**Self-registration** (`UserLive.Registration`): a schemaless form (email, name, optional call sign). Every field is validated before the email is looked up, so the answer is the same whether or not the address already has an account. A new address inserts the `users` row and a `pending` `members` row in one `Multi` (`Member.registration_changeset/2`; call signs are trimmed, uppercased, max 16). A call sign another member already holds is dropped rather than reported, for the same reason. An address that already has an account gets no new rows: its holder is only sent a login link. After a new account commits:
+**Self-registration** (`UserLive.Registration`): a schemaless form (email, name, optional call sign). Every field is validated before the email is looked up, so the answer is the same whether or not the address already has an account. A new address inserts the `users` row and a `pending` `members` row in one `Multi` (`Member.registration_changeset/2`; call signs are trimmed, uppercased, max 16). A call sign another member already holds is dropped rather than reported, for the same reason. While the form is filled in, a hint says whether the call sign is in license records; it never blocks registration (see [Call-Sign License Lookup](../integrations/call-sign-lookup.md)). An address that already has an account gets no new rows: its holder is only sent a login link. After a new account commits:
 
 1. `Members.notify_new_member_registered/1` emails each approved holder of a `notify_on_new_member` position, once each even with several flagged positions, with separate messages so addresses are not exposed to each other. Recipients are resolved synchronously, delivery runs under `McEmcomm.TaskSupervisor`, and an empty recipient list is a no-op. Leadership hears about every signup, including ones that never confirm their email.
 2. `Accounts.deliver_login_instructions/3` sends the confirmation magic link. For an unconfirmed user `UserNotifier` sends the confirmation variant. If delivery fails the account still exists and the flash tells the user to request a login link later (the LiveView must not crash on a mail outage).
@@ -125,18 +129,18 @@ The invitee still has to prove mailbox ownership via a login link before a sessi
 
 ## Login, sessions and sudo mode
 
-Both login methods post to `UserSessionController.create/2` and converge on `complete_login/5`:
+Both login methods post to `UserSessionController.create/2` and converge on `complete_login/6`, which also carries how the login began (`:password` or `:magic_link`):
 
 - **Magic link**: `Accounts.deliver_login_instructions/3` stores a hashed `login` token (SHA-256 of 32 random bytes; the raw token is only in the email) valid 15 minutes. `UserLive.Login` always answers with the same neutral flash and only sends mail if `Accounts.get_user_by_email/1` finds a user; delivery errors are only logged. The link opens `UserLive.Confirmation`, which posts the token back to the controller. `login_user_by_magic_link/1` covers three cases: confirmed user (token deleted, logged in); unconfirmed user without password (confirmed, **all** tokens deleted including sessions); unconfirmed user *with* a password raises, to prevent session fixation. The token must be sent to the user's current primary or an additional address (`sent_to` check), and deactivated users never match.
 - **Email + password**: `get_user_by_email_and_password/2` (Argon2, with `no_user_verify` timing equalisation). Failure gives the same "Invalid email or password" flash for unknown and wrong-password alike. Passwords are 12-72 characters.
 - **Lookup**: `Accounts.get_user_by_email/1` is the single way to resolve an email to a user. It matches the primary address or any `users_emails` row and excludes deactivated accounts; login, password login, add-email flow, merge locking, and release tooling all use it, so an additional address behaves exactly like the primary one for authentication.
-- **Sessions**: `UserAuth.log_in_user/3` renews the session (fixation protection), inserts a `session` token (valid 14 days, reissued after 7), and optionally writes a signed, `Secure`-in-HTTPS remember-me cookie. Changing the password deletes every token for the user and disconnects their LiveViews. On the settings page a magic-link-only account sees "Set Password" with no current-password field; once a password exists the form asks for the current one and only verifies it on submit (per-keystroke validation checks shape only, to avoid Argon2 work).
+- **Sessions**: `UserAuth.log_in_user/3` renews the session (fixation protection), inserts a `session` token (valid 14 days, reissued after 7), and optionally writes a signed, `Secure`-in-HTTPS remember-me cookie. Changing the password deletes every token for the user, disconnects their LiveViews, and clears the count of wrong two-factor codes that followed the old password. On the settings page a magic-link-only account sees "Set Password" with no current-password field; once a password exists the form asks for the current one and only verifies it on submit (per-keystroke validation checks shape only, to avoid Argon2 work).
 
 **Sudo mode.** `Accounts.sudo_mode?/2` is true when `authenticated_at` (carried on the session token) is within a window; default 20 minutes. The `:require_sudo_mode` hook on `UserLive.Settings` and `UserLive.TwoFactor` uses 10 minutes to mount the page, and each sensitive event handler (email change, add/remove/make-primary email, password, TOTP enroll/disable/regenerate) re-asserts `true = Accounts.sudo_mode?(user)` with the 20-minute default. Re-authentication goes through the normal login page, which is read-only for the current email while logged in. `UserLive.EmailClaim` is deliberately not behind sudo mode, because the link only works from the account that requested it and asking for the link was already sudo-gated; it lands on settings only if the user is still within 10 minutes, else on `/`.
 
 ## Two-factor authentication (TOTP)
 
-Enrollment (`UserLive.TwoFactor`, sudo-gated): `generate_totp_secret/0` (NimbleTOTP) is held only in the LiveView until the user confirms a code with `enable_totp/3`. That call persists the secret, sets `totp_confirmed_at`, sets `totp_last_used_at` to now so the enrollment code cannot be replayed at login, and replaces the recovery codes with a new batch of eight. Only SHA-256 hashes are stored (`RecoveryCode`); plaintext is shown once, format `xxxx-xxxx-xxxx-xxxx`. `disable_totp/1` clears the secret and deletes all recovery codes; `regenerate_recovery_codes/1` requires TOTP to be on. There is deliberately no `cast` path for any TOTP field.
+Enrollment (`UserLive.TwoFactor`, sudo-gated): `generate_totp_secret/0` (NimbleTOTP) is held only in the LiveView until the user confirms a code with `enable_totp/3`. That call persists the secret, sets `totp_confirmed_at`, sets `totp_last_used_at` to now so the enrollment code cannot be replayed at login, and replaces the recovery codes with a new batch of eight. Only SHA-256 hashes are stored (`RecoveryCode`); plaintext is shown once, format `xxxx-xxxx-xxxx-xxxx`. `disable_totp/1` clears the secret and deletes all recovery codes; turning TOTP on or off also clears both throttle counts; `regenerate_recovery_codes/1` requires TOTP to be on. There is deliberately no `cast` path for any TOTP field.
 
 Login challenge flow:
 
@@ -154,11 +158,13 @@ sequenceDiagram
     B->>CH: enter code, phx-trigger-action
     CH->>SC: POST /users/two-factor
     SC->>UA: fetch_pending_two_factor
-    SC->>AC: verify_two_factor
+    SC->>AC: verify_two_factor with the primary factor
     alt valid
         SC->>UA: clear pending, log_in_user
+    else login method locked
+        SC-->>B: back to the challenge, login still parked
     else invalid
-        SC->>UA: fail_pending_two_factor, retry or lock
+        SC->>UA: fail_pending_two_factor, retry or discard
     end
 ```
 
@@ -166,10 +172,17 @@ Caption: a TOTP user's primary factor only parks the login; the session is minte
 
 Invariants:
 
-- **TOTP is verified in exactly one place**: `UserSessionController.verify_two_factor/2` (route `POST /users/two-factor`). The challenge LiveView only collects the code and posts it, because a LiveView cannot set cookies. Nothing else should call `Accounts.verify_two_factor/2` or mint a session for a TOTP user.
-- The parked login (`:pending_two_factor` in the signed, not encrypted, session cookie) holds only user id, remember-me, flash text, timestamp, and an attempt counter. It expires after 10 minutes and locks after 5 failures (`{:locked, conn}` discards it and bounces to the login page). The counter is per cookie, not per user, and network rate limiting is out of scope here.
-- `Accounts.verify_two_factor/2` treats exactly six digits as TOTP and anything else as a recovery code. A TOTP code is accepted at most once: `NimbleTOTP.valid?` is called with `since: totp_last_used_at`, which is then updated, with the user's row locked in between so two requests cannot both spend it. A recovery code is spent with a single `update_all ... where used_at is nil`, so concurrent requests cannot both succeed; input is case- and dash-insensitive. A recovery-code login reports the remaining count.
+- **TOTP is verified in exactly one place**: `UserSessionController.verify_two_factor/2` (route `POST /users/two-factor`). The challenge LiveView only collects the code and posts it, because a LiveView cannot set cookies. Nothing else should call `Accounts.verify_two_factor/3` or mint a session for a TOTP user.
+- The parked login (`:pending_two_factor` in the signed, not encrypted, session cookie) holds only user id, remember-me, flash text, how the login began, a timestamp, and an attempt counter. It expires after 10 minutes and is discarded after 5 failures (`{:locked, conn}` bounces to the login page). That counter bounds one parked login; the limit that holds across cookies is the per-account lock below.
+- `Accounts.verify_two_factor/3` treats exactly six digits as TOTP and anything else as a recovery code. A TOTP code is accepted at most once: `NimbleTOTP.valid?` is called with `since: totp_last_used_at`, which is then updated, with the user's row locked in between so two requests cannot both spend it. A recovery code is spent with a single `update_all ... where used_at is nil`, so concurrent requests cannot both succeed; input is case- and dash-insensitive. A recovery-code login reports the remaining count.
 - The password-change re-login uses `:skip_two_factor` (user is already authenticated and in sudo mode); every other `create/2` path uses `:require_two_factor`.
+- **Per-account lock** (`Accounts.verify_totp/3`, `Accounts.TwoFactorThrottle`, SPEC.md §9.3). Wrong authenticator codes are counted in `users_two_factor_throttles`, one row per account and primary factor.
+  - The fifth wrong code in a row locks that login method for 15 minutes. Each wrong code after a lock expires doubles the next one, up to 24 hours.
+  - During a lock every authenticator code is refused unchecked, and refusals do not extend it. The login stays parked, so a recovery code still finishes it: recovery codes are 80-bit random values, and neither count nor wait.
+  - Password and magic-link logins are counted apart, so somebody who knows only the password cannot keep the member out of the magic link.
+  - The count is made under the lock on the user's row, so parallel guesses are each counted. A wrong code must *commit*: `verify_totp/3` returns the outcome as a value from its transaction, because an error would roll the count back.
+  - A right code clears the count of its own login method only.
+  - The code that starts a streak emails the account once (`UserNotifier.deliver_two_factor_locked/3`), under `McEmcomm.TaskSupervisor`. Wrong passwords are neither counted nor mailed about.
 - The pending-login challenge does not renew the session, so a sudo re-authentication keeps the user logged in and preserves `:user_return_to`.
 
 ## Multiple emails and account merge
@@ -222,8 +235,8 @@ The schema still defines what a direct row delete would do, and `test/mc_emcomm/
 - Admin flag: `User.admin_changeset/1` has no cast path; it is set via `Accounts.promote_to_admin/1` (used by `McEmcomm.Release` tooling and by merge inheritance).
 - To add a membership state or edge, change `@legal_transitions`, the status enum on `Member`, reason rules in `MembershipAudit`, and the admin UI/MCP tools together; transition bypasses (like merge) must write audit rows themselves.
 - Mail goes through `McEmcomm.Mailer` with `:mail_from`; membership mail is in `MemberNotifier`, account mail in `UserNotifier`. Both resolve links via verified routes.
-- Token lifetimes live in `UserToken` (login 15 min, session 14 days, email change 7 days, add-email 24 hours); 2FA challenge limits are constants in `UserAuth`.
+- Token lifetimes live in `UserToken` (login 15 min, session 14 days, email change 7 days, add-email 24 hours); limits of one parked 2FA login are constants in `UserAuth`, and those of the per-account lock in `TwoFactorThrottle`.
 
 ## Tests worth reading
 
-`test/mc_emcomm/members_test.exs` and `members/directory_test.exs` (transitions, positions, directory), `state_invariants_test.exs` and `state_race_test.exs` (stale structs and simultaneous requests), `member_foreign_keys_test.exs`, `account_merge_test.exs` (plan, 2FA refusal, re-pointing, deactivation), `accounts_emails_test.exs`, `mc_emcomm_web/controllers/user_session_controller_test.exs` (parked login, lockout, recovery codes), `user_live/email_claim_test.exs`, `two_factor_test.exs`, and `two_factor_challenge_test.exs`.
+`test/mc_emcomm/members_test.exs` and `members/directory_test.exs` (transitions, positions, directory), `state_invariants_test.exs` and `state_race_test.exs` (stale structs and simultaneous requests, parallel wrong codes included), `accounts_test.exs` ("two-factor lock"), `member_foreign_keys_test.exs`, `account_merge_test.exs` (plan, 2FA refusal, re-pointing, deactivation), `accounts_emails_test.exs`, `mc_emcomm_web/controllers/user_session_controller_test.exs` (parked login, lockout within and across sessions, recovery codes), `user_live/email_claim_test.exs`, `two_factor_test.exs`, and `two_factor_challenge_test.exs`.

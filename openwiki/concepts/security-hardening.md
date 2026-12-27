@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-92bbb210272340ef4bcd4e16
     resource: repo://.claude/skills/rotate-stage-secrets/scripts/rotate.sh
@@ -53,6 +53,10 @@ sources:
     resource: repo://lib/mc_emcomm_web/router.ex
   - id: openwiki-source-c29de7890a9b5fbf025b0ac4
     resource: repo://lib/mc_emcomm_web/user_auth.ex
+  - id: openwiki-source-1502ae130f926567dea71dbd
+    resource: repo://lib/mc_emcomm/oauth/client_metadata/address.ex
+  - id: openwiki-source-25f42e13281012b464052142
+    resource: repo://lib/mc_emcomm/oauth/client_metadata/http.ex
   - id: openwiki-source-ed000add9b11fc12a00da059
     resource: repo://lib/mc_emcomm/sightings.ex
   - id: openwiki-source-9b18d8cf170ebb0edfb9d94f
@@ -71,7 +75,7 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Security Hardening and Invariants
@@ -139,7 +143,7 @@ Admin member/operation/position pages, the directory pagination, the member and 
 These are the rules not to weaken (`SPEC.md` §24, §27 and §29):
 
 - Magic-link and password login are both first-class; **login is required at confirmation** as a pre-stuffing defense.
-- Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use, and a TOTP code is spent once even by two simultaneous logins (the user's row is locked). Login-challenge codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation (`UserLive.TwoFactor`, via `Accounts.enable_totp/3`). The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Operator reset is `McEmcomm.Release.disable_totp/1`.
+- Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use, and a TOTP code is spent once even by two simultaneous logins (the user's row is locked). Login-challenge codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation (`UserLive.TwoFactor`, via `Accounts.enable_totp/3`). The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Wrong authenticator codes are also counted per account and login method in the database: the fifth locks that method, for 15 minutes at first and up to a day, while the other method and recovery codes keep working (see [Membership and Accounts](membership-and-accounts.md)). Operator reset is `McEmcomm.Release.disable_totp/1`.
 - Multiple emails: look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: …)`, which the Credo check `McEmcomm.Credo.UserEmailLookup` (`MC0002`) refuses. When claiming an address another account holds, that account is merged (`McEmcomm.AccountMerge`). Do not weaken: the emailed link works only from the session of the requesting account; the add-email form answers identically whether or not the address is taken; and an account with 2FA enabled is never absorbed.
 - One address, one account: whoever stores an address takes a lock on it and checks the other table first (`Accounts.EmailClaim`).
 - Authorization: a member or admin page that is already open is checked again before every event (`MemberAuth`), members-only resources are hidden from anonymous visitors, and MCP tools re-check `McEmcomm.Accounts.Scope` on every call (see [Permissions and Tiers](permissions-and-tiers.md)).
@@ -147,6 +151,8 @@ These are the rules not to weaken (`SPEC.md` §24, §27 and §29):
 ## MCP and OAuth secrets
 
 The MCP server and OAuth 2.1 server are hand-rolled; do not add an MCP/OAuth framework (`test/project/dependencies_test.exs` refuses the known ones). Never log or return a token, authorization code, client secret or PKCE verifier; these are stored SHA-256-hashed only. The raw session token (`users_tokens.token`) and a sighting's `session_token` are stored as they are and are `redact: true`, so `inspect` and crash reports do not print them; `schema_contract_test.exs` fails for a credential field that is not redacted. The server speaks only MCP revision 2026-07-28 (stateless; no legacy fallback). See [MCP Connector](../integrations/mcp-connector.md).
+
+A client ID metadata document is the one URL a client can have the server fetch. `OAuth.ClientMetadata.HTTP` guards against server-side request forgery: it resolves the host itself, refuses it if any address is not public unicast (`ClientMetadata.Address`), connects to the address it checked with TLS verified against the host name, follows no redirect, takes only JSON of at most 5 KB, and gives the whole exchange five seconds. Only the consent screen reads documents, at most 20 a minute per account. See [OAuth Authorization Server](../integrations/oauth-authorization-server.md).
 
 ## Manual webhook signature verification
 
@@ -207,7 +213,7 @@ Where a check exists it is named; the rest is `SPEC.md` policy.
 2. Keep login required at magic-link confirmation (pre-stuffing defense).
 3. Keep webhook signature verification manual; do not add `svix` (`dependencies_test.exs`).
 4. Never put programmatically set fields (e.g. `user_id`) in `cast/3` (`MC0003`).
-5. Verify TOTP codes and mint 2FA sessions only in `UserSessionController.verify_two_factor/2`; keep recovery codes hashed and single-use; keep `:pending_two_factor` free of secrets.
+5. Verify TOTP codes and mint 2FA sessions only in `UserSessionController.verify_two_factor/2`; keep recovery codes hashed and single-use; keep `:pending_two_factor` free of secrets; keep the per-account lock apart for each login method, with recovery codes outside it.
 6. Look users up via `Accounts.get_user_by_email/1` (`MC0002`); keep the email-claim link session-bound, the add-email response enumeration-safe, and never absorb a 2FA-enabled account.
 7. Do not add an MCP/OAuth framework or a legacy MCP fallback; never log or return tokens, codes, client secrets or PKCE verifiers (stored SHA-256-hashed only); tools re-check `Accounts.Scope` and do not query the database themselves (`MC0001`). Never add a setting that turns the connector off.
 8. Keep `/mcp`, `/oauth/{token,register,revoke}` and `.well-known` in `:mcp_api` (sessionless); only the consent screen uses `:browser` (`route_policy_test.exs`).

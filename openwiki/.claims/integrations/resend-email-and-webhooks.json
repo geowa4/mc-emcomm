@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f58b2f5564ba67964526abcd438a2ed25024725a3c1234c1e171bceb183a560c",
+  "pageVersion": "sha256:dff14e93af7c68c01df663012db117f29b769aa66fdcbd4e20119b86482957cb",
   "claims": [
     {
       "id": "claim_613eca36dfdf4c12b6713dce953bccd5",
@@ -37,12 +37,12 @@
       "statement": "UserNotifier and MemberNotifier each build plain-text Swoosh emails from the configured :mail_from sender and return {:ok, email} or the mailer's error; UserNotifier.deliver_login_instructions sends confirmation instructions to unconfirmed users and a magic link otherwise, while additional-address and merge emails go to the claimed address.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/accounts.ex#L220-L230",
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L231-L241",
           "version": "repo-lines-v1:sha256:c65b4098606c2662e0215746ed465d0441543b5eaded2e2417f3e5c085a9528c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzNGJmYWIwYjIyNWQ5MTQzNjU2MTIwMTNkNmYzZmYxOWJhMzIyNzhhYTRiY2M1MzExYjgwMGMzM2Q5NGM3ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI5Y2ZhNTYzMzU4NzgxMDgxZThmNGJkYjcxODFjMjMzYjVmMTE5NTYyOWE4ODgxYzE2NWU0ZTM3Njc4MWQzNGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3ZTY3ZWQ2MDVjZDViMTNhMWQxOWFhMTIxMWY3MTkyZTI2NmM4MjM0MmUwNGViYmUzNjU5MTZlNzE4NDBlODkifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/accounts/user_notifier.ex",
-          "version": "repo-file-v1:sha256:37dcbf9ee895429d0be4f145ad2bd2827ef460c342ad75f40d1f4d65b4d03788"
+          "version": "repo-file-v1:sha256:8daee1e57b88fc17f4e98e14dc1b14c6bfd287cb9840c7e961dfac19baa5f3e1"
         }
       ]
     },
@@ -69,11 +69,11 @@
           "version": "repo-lines-v1:sha256:c4e5dfa60740add5213e5ccb99fadbb7c1d54e4971ae6b1b81783d7bb0c13172:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZGM0OGUwODkxYTMxYmUyYzM4ZGJjNjU3OGExZTg0Mzk4ZmY1ZTZiMTdhNTg2ZTkzZWI1Y2JiYTEyODEyMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYyZDViNjBjZmIzZTJjYWUyNzI5ODgzYjViMThlY2Q4YTQ1NGU2N2MxMmEzZDEwYmU3NWNkZTkxZmVhNTFiYzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMzAwNTBkMjhiN2MzOWJjYjQxOWY1OTM3ZjIzODcxYjk3MTI3ZTc2ZjVjYWQ1NjIzMzNkMzIwNWJkZjJkNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE2ZGIwMGNiYzEzODRlYmFkOGNlYmQ5MjM0OWU2NTJjZGE5YjZkNmU5OWEzNjc1Y2IyY2UzNTZiYmZlMjM0NzIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L662-L684",
+          "resource": "repo://lib/mc_emcomm/members.ex#L665-L687",
           "version": "repo-lines-v1:sha256:691ae67883cf4048be16a5cdeeacff48236f5f3dd01f042b8558b9bc529e0d07:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NTYzOTZlMmNmY2FhNGI4M2MyYTA3NjQxMzUxMWY2Y2ViNWE1ZmMyOGIwNTBhNzE1N2UwMzdiZjkwNWM3MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ODFjYmM0MzY4ODE0NTgwZDBhNTlhNDQ2ZDUzZjg0NTA1NzhlZGUxOTg2MDc3NTU4YWZjOTkxYzkyZjM2ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZmRmODQzNmU3MzZhNDEwNjQyMTJjOTFiNzFjZDUxNDYyOTU2OWRkMjgyYmJmNzNiMjY3MjYyZTA1NzEyNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjYjRiYmNiMmQyMTU3ZGQwODNiNjY3Yzk3OTJhZTZlODJhYzRhZDhlNTQwNjczY2YyMDJiOTBiYjE1OTIzYTQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L723-L739",
+          "resource": "repo://lib/mc_emcomm/members.ex#L726-L742",
           "version": "repo-lines-v1:sha256:122a9c0f3aa91c0e869133a626cbe27fc6594a26e5c04cd6086cde77c55cddac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZjVhM2UzM2FjZGIyMDc3Njk4YzY2MWQ2MmEyMDM1NDI4OThlZmFmYjRlODg2MWZmYzIzNGNjZDQwNTUxYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwYTI4NjMzMTA5ZDNkNjhmZmNmMmUxN2RlY2NmNjkwNDM0NjNkMmQzM2UwOTdhNWU0NTUxYzUxMTJjMzhmM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzYzc4N2ZjZGI1NTYwNTY5YjMyYzAwNmQ5OTI0MDIzNTg2ZTdiMmEzYjdhNjdjMDM4YTViZDA3ZmRhNzU2NTMifQ"
         },
         {
@@ -87,7 +87,7 @@
       "statement": "Account emails are delivered synchronously and return results to the caller; the login LiveView shows a neutral flash and only logs delivery errors so failure cannot reveal whether an address is registered.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/accounts.ex#L488-L496",
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L506-L514",
           "version": "repo-lines-v1:sha256:d84cc41980a035a6467aaf5e9dfccc0f065dd28e2273b45a8bc7bd2d3aa59746:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGRjZDkwODQ2MmU2MzE0ZDc3ZTVhNDI3ZTUyNmRhMDI5ZDU2MTk1OGM4NGNkYTMzYmE5MGQzZDhhNjkyNmM4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjY3OGI5MDZjNjBmMjUzOWE1OThhMjUwNWJjNTc3YzdlZTFiNjM4YjIzNTcxZDBmNmJiZTIwMmFlZDZlYzg1YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTc4YWRiNGVkMGE0YzQxYzc4OTk3ZDQ1ZDY2ZTQ2YzViM2ZjNWQ5NDVlNzdmZDJiZjEzNmU4ZTU0ZTA2ZmJiOSJ9"
         },
         {
@@ -115,7 +115,7 @@
       "statement": "VerifyResendSignature manually implements Svix verification (no svix dependency, by design): requires svix-id, svix-timestamp and svix-signature headers, timestamp within 300 seconds either direction, HMAC-SHA256 over id.timestamp.body using the base64-decoded whsec_-stripped secret, constant-time comparison against any v1-tagged space-separated signature, and any failure yields 401 invalid signature and halts.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L148-L163",
+          "resource": "repo://CONTRIBUTING.md#L153-L168",
           "version": "repo-lines-v1:sha256:5c559e03e4fcc6bb9402681b0e971430e7d9d38c8fef99bc56c87bdfeba428d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYzVmMGRlYWYwNGU3MjdiODUwZjMxZDg1ZjRlYzQxOGQ5ZDM1ZGVmYTZlOTA3NzM1N2ZhNGYyM2NmZmJkNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MGQ1MjFmZDFjZmYzNzE2N2JiMzg4NmQwYmIxNGU5MTc2Mzg5OGI0ZDIxZWNkYjRlODU0MGQ1N2YxZmNhNmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODNmYTVhMGEyOGMxZTliMTE4ZDczNTdmZTY4MzlkNGJjZGY2ZWJjZTI5ODc2MjVjNDE2NmQ0MDMwY2I5YzEifQ"
         },
         {
@@ -165,7 +165,7 @@
       "statement": "Only svix_id and event_type (plus inserted timestamp) are persisted for inbound webhooks; email metadata is never stored, and Inbound.handle_event/1 is currently a no-op extension point for future processing such as Receiving API fetches.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L148-L163",
+          "resource": "repo://CONTRIBUTING.md#L153-L168",
           "version": "repo-lines-v1:sha256:5c559e03e4fcc6bb9402681b0e971430e7d9d38c8fef99bc56c87bdfeba428d3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwYTBjNjNjOWRjZTdiYTg0MjVlZGIxMzc0ZTEzMGZhYjkwZWMxM2UwODFlNmVkM2ZkYTEwOTM0Zjg5OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYzVmMGRlYWYwNGU3MjdiODUwZjMxZDg1ZjRlYzQxOGQ5ZDM1ZGVmYTZlOTA3NzM1N2ZhNGYyM2NmZmJkNTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU4MGQ1MjFmZDFjZmYzNzE2N2JiMzg4NmQwYmIxNGU5MTc2Mzg5OGI0ZDIxZWNkYjRlODU0MGQ1N2YxZmNhNmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk5ODNmYTVhMGEyOGMxZTliMTE4ZDczNTdmZTY4MzlkNGJjZGY2ZWJjZTI5ODc2MjVjNDE2NmQ0MDMwY2I5YzEifQ"
         },
         {
@@ -195,10 +195,28 @@
           "version": "repo-file-v1:sha256:6c0fafbbcc5bf9764dfd26a9554d78361cb0792afc50ae26542de7d09cf9d6ad"
         }
       ]
+    },
+    {
+      "id": "claim_0d80f25dbd2a4836b20c7bbb0e89716f",
+      "statement": "The two-factor lock notice goes to the account's primary address once per streak of locks, says whether a password or a login link was used, carries no login token, and is sent under McEmcomm.TaskSupervisor after the count commits, with a failure logged by user id.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L614-L635",
+          "version": "repo-lines-v1:sha256:e6f05d22d89537ae04b9d0c87beb0a0e37dd55b727871d1190d68286c78113c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmZWQyMWYxYzY2ZDRlZmVjODI5OGEyZDMwMjZlM2NkMDI2MTZlMmQ2ZDhkZjZiYjdlZmU2NmM0MTY4ZTc0YTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMjZmZGY1NTRkNjUyNzlhNDg4YjFiYjc0ZGM4YjE2YzZhYmZlNWE2OWNlZjBiMzE3OTI2MzkwMWZmNmZjZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5MTA3NWZhYzYzZjBiOGY4NTZmY2EzOGQ2OTJhZGM3MTNlZTViZDE4YWQ2ZjAyMjg5ZDViYjQ2ZTA1OTcwN2QifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L681-L696",
+          "version": "repo-lines-v1:sha256:484147f39e38dc2d407b651991b02f8b9812ced66d1a4aa2ef61af134852ee1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MzdlMzZkMWQ3OWZiMWQxMzM5MjNlZjc5M2Q3NmQ0NGMzZjBlYjBkOTc4M2RmMzQxNDRjNTk1MWQ0Nzc0MzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlYzlhNDNmZTY1NGViMjkyNTljYWQ2OTNiODE1M2Y4NzgzN2I3Yzk5MDBhOGM4OGVlYjU4NTcyOGI3MTI4OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmZjhhZjUwYjQyZjAzZThhZTRkYmNjYzlmYWMwZDI1ZTZiNWI2OWJiNTIzOWViNzMzY2I4YWIwMjg2NmE5NzQifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/accounts/user_notifier.ex#L102-L157",
+          "version": "repo-lines-v1:sha256:b0bd348ddd2f8cba230d5d2d20cbc592bc318e8ee35a33811c2fe95be5923c07:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiZWRjYmJkMDYzNmI5NjY3NWFiMTFkYTFlYmRmZjUwMzRlYTIzYjYzMDk4NTdiNWVkMDAzN2UxODgzNGZlNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMWZlMWI4ZTdjZjgxODg5YzNiODU1YjI1YjdiMDczODQ0OTUzMDdjMjIyY2QxZDgwODBlNWFjMDM3Y2ExOTYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-24T17:20:22.910Z"
+    "at": "2026-12-27T00:32:13.457Z"
   }
 }

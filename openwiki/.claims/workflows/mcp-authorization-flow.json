@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6ad6335d239c5c8c4164a08cfaded39634e7d97bcbd426cc2ad628016105cb9f",
+  "pageVersion": "sha256:a0a8e1ea937cc60d04f4d169089056f0cba1580f31fa8402de1bb3857a24c550",
   "claims": [
     {
       "id": "claim_5a5db770663b45cd8798ee83b85a2db1",
@@ -35,7 +35,7 @@
       "statement": "Dynamic client registration (POST /oauth/register) discards client-supplied client_id/client_secret, applies defaults (client_secret_basic, authorization_code and refresh_token grants), generates the client_id, returns a confidential client's secret exactly once while storing only its SHA-256 digest, and gives public clients (auth method none) no secret; invalid redirect URIs yield invalid_redirect_uri and other metadata errors invalid_client_metadata with HTTP 400.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L15-L55",
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L17-L57",
           "version": "repo-lines-v1:sha256:e1afbcb6f9d7bcd654509ab1840832f7368395438ea1f1df555cb472e2274f07:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyNTA0ZmQwNTY4NWQxNGUwMTZjNmExZDU5OTIwOGMwOGJiM2VkNmJkYzYxNzY5MTgxOTI1YzUwZDM5NTk1YzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZjhiOGIyYzkzODYyYWRlMzU0Y2EwYzk2ZjkwMDhlZGQ4ZDJiMDg3NjRhNmQxZmQ2OTU0MGY4ZDkyZDc2ODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxMGM1MzQ1N2I3NjE3Y2M5YjM0Y2U3YjM1YWZjMTJjMDFkODYwYmZiMTI5MDljMDljMTQwNDVjNzkzZDA3ZTcifQ"
         },
         {
@@ -43,7 +43,7 @@
           "version": "repo-lines-v1:sha256:709e0ed75eae52056b6a0963cd9d733a9cfac4b9928b03ea8096e6e4262ce8a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2OTU5NGVhOWVjNzliYjU3OWNmMjc2MmRiZmU4MzI0NDI0YjI5YWExNWFiN2VlOTliM2Y0NTYwOWVlZmU3MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YjY4ZGI0MGU1ZDViOTExZjIzNmFhNmRkMGEwZjQ4MTE1OTJmNDNkNzg2NWQzZTE3Njg3NjEzYmE1ZmM1MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3MWRlNTNlNTFjOWM1MjdiZjQxMDQwYmY0NDk1ZTIxNTA2YTgzZjEzOWUzNTIyMjc1YzE5MzBmODc1YTYyYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxMmU1NzAwYWQ0YThjY2FiNTcxMGVmOTI1OGVkZjdmYmVkNjFhY2I0ZGVkOTBkYTFmNDQ5ZDdhMTIzN2Y0ZDUifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L74-L125",
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L75-L126",
           "version": "repo-lines-v1:sha256:9a57d567e7f1f3f98d572d040810d4b97fc15688f4af1716851ee8715b561532:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5ZDZmMmU1ODcxODliOGE5YTJmYTQ1OTcyMmVkYzM3MGY5NjJjYzQ5MDc0YjQxOTRmMGIyNDZmNGE0NGRlMmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5MWVjNjg2YjkzYmYwYmVmYTBmNjgxNmQwMDJjYzY2OGJkNTU3MGJkMGM2ZDBmNmFkZWRiNjg3NjQyNDkwZGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4ZTI2NWIzNWVhMDViZTczZGU4ZjFiZGRmMGViYjQzZmE2MWYwNjdiY2RkMGU3OWVjNjNjNWIzODlkNDhjNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3Y2M3YzhmNTczNmEyMTRlMjIwM2VlOGZiMTA5MzUwZTQ1ZDgzMGMxYzIzNzg0MzFmMzdhMTBhODgzZjcwMzYifQ"
         }
       ]
@@ -53,26 +53,26 @@
       "statement": "Redirect URIs may be registered only if on the configured allowlist (Claude callbacks) or an http loopback URI with no fragment; at authorization time a presented URI must equal a registered one exactly, except a registered loopback URI matches any port while host, path and query must still match. An optional static client from environment config is looked up before the registered-client table.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/oauth.ex#L86-L131",
-          "version": "repo-lines-v1:sha256:b7f6f2bb144816d9fff655e9dc8e0cf74624f2a5f38cca503b1a8bf55e45b027:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNzI3YTc5NTE3ZDVkY2E5ODg0NjJhNzY4YTFjYjlkZGUyZTNiYWJjZTU5OTY4NDlhMjYzODhkMmRiZTIxMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNDhmYWEwODJkYzEyNjEwYmE3ZWU5ZmIyMjY4ZDQ3MmQyMWJlNjg1MjBjYTBiMzhmMTM3Njk4YTZiNTM2MjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjE5ZDkyYzY2NjEwODUyYjg2OWVkMGZiOWI5NWNkNzkxMWFlNWUyY2MyYTkyODNlMTc4ZjMxZDUxODVkM2UifQ"
+          "resource": "repo://lib/mc_emcomm/oauth.ex#L91-L139",
+          "version": "repo-lines-v1:sha256:8ea1144010bbf29e0d3b9fb1f85a3b1ad8a5268581305444d65e831e0cd1b030:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMTZjNDVkYjk4ZDkwZWRlMmNkODAyODFkOWUwMmE1MWIzNjY1NjI4OTU3YWVkMjYyNDVjYzVmZTllZTVjMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlZjc1MzE3ZDM0NzcxNzg4OThiOTdlNDNmZDUwOTFjMjkxOTA3MjIwMmE1MGViMmI1OTUxODM3NGU5NzZhMGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI1ZmE4MjUwMzFjN2RiNGZjYmQwOTU4NmNlYjIwY2JmMTIzODFhZjYxYjQxY2IzNDIyYjM4MmNhMTI5YzFlNmQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L57-L125",
-          "version": "repo-lines-v1:sha256:98c0a4103f8c8ed05634cf076abb6bd425d99e9cd2a5299278a152dea36a14b6:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmYjE2YTIyODcxODAyYzAwMmVlNTQ4NWVlNjBjZWJmYmZlMGRkM2M0OWRlNjQ0ZTcxZjEyNTAwODUxYzZhYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMTZjY2NhYjNmM2IyNTZiNGJjY2EzMzM0ZDViY2M4NmZiN2U5N2QzYzE2Njk5NjQxNGI4ODI5ODBmNDlkZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkNjg3ODA4OWVmM2Q2NmUzMjAyNGY5YTk0YjljM2ViZjEyZTg2ZmM0YjNkMzJjMTc4MzAwNzljYjhhYjMzZjIifQ"
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L58-L132",
+          "version": "repo-lines-v1:sha256:0f79df2c5885cf6f4d6149d3453eb863d8aecb68a27b2b7d03cbcaee453398d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZDgwOGFjOTdlYzBiMTZjN2E3ZGM4MDFlY2VlYTEwYmE0MTJjNGM1N2ZiNjM5OGFkOTY0NTAwMDg5NmEzNzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZjgzOWVkMmQxMzY4MTY5NzYxMDcxYzIxZDk1NmQ5ZDExODkzODEzNjA1ZDc5MGE5NTI3ZWVkMDEyNDJkMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMzRmOTFkYWUyNmQyNzM4Y2Q5N2Y5NzhjZmMxNDRlMDllZDI1MTMzNjY4ODBjZmExYzM4YmJiNTBmMjM1ODkifQ"
         }
       ]
     },
     {
       "id": "claim_5571ff0ff3e94d9389c3e60cc198f52f",
-      "statement": "AuthorizationRequest.validate separates fatal errors (unknown client_id or unregistered redirect_uri, which render an error page and never redirect) from redirectable OAuth errors (non-code response_type, non-S256 or malformed PKCE challenge, resource not equal to the configured resource URL as invalid_target, unknown scope), which are returned to the verified redirect URI with state and the RFC 9207 iss parameter.",
+      "statement": "AuthorizationRequest.validate separates fatal errors (unknown client_id, unacceptable metadata document or unregistered redirect_uri, which render an error page and never redirect) from redirectable OAuth errors (non-code response_type, non-S256 or malformed PKCE challenge, resource not equal to the configured resource URL as invalid_target, unknown scope), which are returned to the verified redirect URI with state and the RFC 9207 iss parameter.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/oauth/authorization_request.ex#L1-L141",
-          "version": "repo-lines-v1:sha256:189ec13d3c5b9c2308deba3183e288165cac257286ebb7b54f1cd6f9272c6ec5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYjZlNDlmMzk1NDI5NjQxYzYxZDllYmJmMzg0ZTZkNzk1NGRmNGY3MDdhZGYyN2Y3YzYyMTZmYzlkNzJhNDFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://lib/mc_emcomm/oauth/authorization_request.ex#L1-L150",
+          "version": "repo-lines-v1:sha256:c1fa50c818b24bc05ac8e4560c3c6e2cd6dd7acd3e34edcde1aea52c1406b0f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJjYjZlNDlmMzk1NDI5NjQxYzYxZDllYmJmMzg0ZTZkNzk1NGRmNGY3MDdhZGYyN2Y3YzYyMTZmYzlkNzJhNDFlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L26-L56",
-          "version": "repo-lines-v1:sha256:273f618f06209e2dae493912d4cb78e5383f741d08c4801ad7903b33e6c2c432:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1ODc3YWNkNTFhN2YyNWMxMzEwMmNiOWNhNThkOTYwZDUyZWJlMWEyMTkzNTFkZjhmZWU4NjVjYzdlNDI3MTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmMTFkOWE3NGVkZjJmYzJmMTg4ZmQ1ZThjNzk0ZmY1ZTE1ZGIwYmNkZmI4YTIyM2YwOTFjZGI2NDc3NTUzOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YjFlMDVkZjBiMDBkMjRjMWEwNzcwOWE4OWEwMGZiMjVhOWQ3MWNkNDc0ODhlOWRhYmVkZTIyZTlhYjQzZjkifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L29-L83",
+          "version": "repo-lines-v1:sha256:e1d286f1c88c32c6a9b13b794faa42d53ce9697cd00ce765b308031dc04fe1cc:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmYWQ2MGRhODYwNWE0MDhiZDgwNGI4NjY4YzEzN2M0YTkwN2JmZmFmNDgwYmQ2ZTkyNTA4ZWQ3ZDdkNGM0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVlNzViNGM1OTQ0OWJiNmNkNDc5OTg2M2M3NWVhYTk5ZDYzOTZkNGIzN2Y0NDJjZGM3M2FmZTZkMTA1MmNjMWQifQ"
         }
       ]
     },
@@ -85,12 +85,12 @@
           "version": "repo-lines-v1:sha256:33386b6e255e1f2a281a628c3edc9b69d0ffc2f1a67bbe36a81d38a4cfd4b458:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjViYTU2ZWM5ODUzN2U2MjcyOTczNDliY2IyZGFiMTBmMTU1ZjQwMDFjNzY0YzI2N2Y3MmY2ODE0NTlkOWY5N2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1OGQ4NDVhMGIzMTY4NDhkMzc4YjJjYWFhMzYyNjI0NDUwMjM0NDM4YzNhNzc3MWFiMzZlYTUzYzlhOTllZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkYmY0ZmVkNDljYzNkYzFlZjJjYzRiYmJjY2I4Y2FiMjgzNDlkNWMzZmM5MDRjYjYyZDUzNDU4MGVmMWE1MDkifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L1-L24",
-          "version": "repo-lines-v1:sha256:3a21604790bf7143b7ba877ad1a9b414a2fe1af0804843e9412e3b3a263930d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlODg0MzkzMTJmMzkxNGY3ODQ1YjVkMTBlZWIwMWRmNTViMmNmMGZkNTIxYmFlYWIzZWFlMWJiZDc2NzMxODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYzY3OGUwOTg2OTUxNmUyMzcwYzc1MjI5YWY5MWI3ZjBhOWFiM2Y3YTM3NGY0YmE3ZWQyYTU0ZDFlZjI0ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU1YThhZTUyMGI1NGZhZTU3ODdjZThhZTcyY2M0MmM0MDkzYTgxZjhjMTA0YmZmYmYxNDU2MTY0NjM5ZDNjMjcifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L1-L58",
+          "version": "repo-lines-v1:sha256:c708e53b5248469a439fbb1c64bcdf7f6b4b3cdc2a1c4ecfad9241927d46218d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlODg0MzkzMTJmMzkxNGY3ODQ1YjVkMTBlZWIwMWRmNTViMmNmMGZkNTIxYmFlYWIzZWFlMWJiZDc2NzMxODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNjODdiMjUyZWU5NTM5MzM2ZDNiNjJiZjI0OTA0YThhNWEwMmZiYzI3NzVmYjM0Y2M2YjI3NGQ0YjFmZWQxYTgifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L146-L186",
-          "version": "repo-lines-v1:sha256:b07c8aff1e2dbee63e4fc4a5398c0331d43d6da9d91100bbe36aa584c4405a20:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwMGNmZjFlODZkNjVmNDNmODk1OGFjY2M0ZmYwMWQ1ZTNiNDU3NTZhNTRmYThiOTEzNzZmYjkyMDRhOGNkMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUyMjg5MmJhOGZkYmU0ODdlOTMwNmYzMWUwYTUxOGUwMWY2ZDBlMDlkODYwNjJkOTc1Zjc5MGRhYjM5Y2ZiMTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1ODlhMGU3NWRlZDllM2E2ZGU1NTE3NmY1OGMzMWVjMzYwMTc3ZjYzYTI0YTk1MTExZmY2ZTQ4NTBjZDk4YjgifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/oauth_live/consent.ex#L163-L199",
+          "version": "repo-lines-v1:sha256:24efc626ff9d1f4bbd689d63046e375bd3ae6916bd65d46b1839876b92734f52:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZDFkMGQ1MTYwMGVmMjRiMWNmNWI2MDU1MmYzZjllNzM4M2U1OWFlMjdlNTJlZWVkNGM5MGNjNWQwNGIwZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZmE1YjkxODU2MDU5ZTZlYjY5MGNlYjlmYjJiY2Q4NTZkNDk0ZWQ1ZGRhYTEyYzY0NmVkZGUxNGEzNWZlN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZGQwYjk2ZjY1NzY4MGM3M2JkYTM5OGI5MzgxYjVlMWViZGE5ZGIxNmI4MTE2MWExNzg5ZTFmOTIwYWJlMDcifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm_web/router.ex#L207-L219",
@@ -117,7 +117,7 @@
       "statement": "The token endpoint authenticates the client via HTTP Basic or form fields (public clients must send no secret, confidential clients a matching one compared on digests); any unknown or failing client is 401 invalid_client so a Claude connection whose registration vanished re-registers.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L77-L100",
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L101-L124",
           "version": "repo-lines-v1:sha256:7f329faaf472d1dbf972fc1368a714454befe472804cee426b63df05359f8c9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0NTAyYjIwMTI0ZjU3MTVkNTZmMmM2YmRiNjdjZGNlOWM0OGNkMDIyZGRkZDY1M2Y4Mzg5OGZhYjBlMzNiYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5ZDYwY2I3YjVkNTJkYmFlNjlkMzExN2VlYWQ4NDg4NTliMTZlOGNmMzQ2YTdiNmU0NjBmMjI4YWYzMmRkMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4MDM3YTYxMWQzYWFlOGQ3NGEwMjdhY2M3NGIyZDU3MzhhYzI4ZjEwOTFkZGZhNDQ3MjI1NDliNTk3NTRiYWQifQ"
         },
         {
@@ -129,7 +129,7 @@
           "version": "repo-lines-v1:sha256:17c6976815aea3042f48b6ed144b68391dd67eccc326ea2b73ab41b4825b11f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmYWI0OTVjMzlhYmJmODBhYTlhMzZhYWE1M2ViZjAwNjNkMjRjN2QxNTEyOTFlN2Q0OWJiYzJhZjg3ZTBkNzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhYWZkNTIyNjZmMjNiMzQ1ZjExNDA0M2E1MzRmYjQ4NmZmMGZjZThjMGQwMzIyNDZlMTg5YmE3MzZiN2Y0NmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NzIxYTBiNTRlZjA1ZjM3YmJiZmNlZDhiNDI3MWM0MTZjZWIyZDcyNmJmMmMzYTdlYjY2YzY3ZDA3ZTdiZjMifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L186-L218",
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L187-L219",
           "version": "repo-lines-v1:sha256:fd691ab19696348e309aa71c4fd8b3ff3a54bb4e96f0bdc54015896ebf8418e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzMGJkN2E5ZDZjMzVkMjI2Y2M0ZmZlZTVkMThiOTVjMWEwNzBmMDRhZWZmNjc2YTY0ZTgzZWZjZTQyMzM2ZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmYzBiNjc0M2FlYzQ3ZDZlYjEzMDE2MTM4NTJhZjQ4NjQ1NmVhZmZiY2QwMjAxYmMwMWI5MmI0ODJkYThhMjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwOWMxOGY4Njg2MDRhMDA3ZmJiYjBjZjdmYjcxY2IxZDkxM2RmMWUyNzE5MjQyZjAzZjcxZjNlMDNkZTcxOTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2ZjE3OTU1ZjZkZjlkOWU1OTU3OTc5MzUzYzVkNjEwZGQ3MGUwMDhjMzEwYTE3ZmRkY2QyZmE4NGViYThhNzgifQ"
         }
       ]
@@ -147,7 +147,7 @@
           "version": "repo-lines-v1:sha256:a4e502ebbc59b36aca795be6b5d0f7a7d0724e933b213b82e4351c31060d2d4f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhMWI1NDVjOGVjMzg3YzliYWVmMDNhYjgyODk4MDRlMzBhZjE5NmRiMjg4MWU4MTgwZTY3NTdhZjRjYzEyNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L158-L176",
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L159-L177",
           "version": "repo-lines-v1:sha256:ef66dee4cf2537268357cef1fb7349ae5fadcb2baa304ca796cd1ddeac2daee6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhM2MzNjBhZTBkNzYxNTA0NTg5YWZlYjcyYzNiYWE5YjJhOTdmYWJkZmNiNDNkN2YxM2Y5NjRlN2JiZmEzMTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNzI1MmUwZDZjZGJjYjA1MGU0MDBiOGVkZGI2NjQyYjdkMDMxYzkwZTViNjlkZjQ0OWI4MzdhYzkwOWZlNWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMWQ5MDcxNzQ2ZWUwM2I4Mjg2NTRhZTNkYWZjM2M3ZTY2NmU3MTQzMjdlYjg0YmM0M2U4NDllMTg3YzhkMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4NWUzZmM4ZDVkYjFjNDI4Nzk2YTdkMjIwZGYzMTkwNGIzMTk5N2M1Y2MxODI1NGY4ZWFiOThjNTkzMmViZTkifQ"
         }
       ]
@@ -169,7 +169,7 @@
           "version": "repo-lines-v1:sha256:c0bce3578e1571c3833f8d33bda99b29f07ee212267f256bb42a83a071a7a962:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZTNjZDUzNWZiZDAzMmU5M2JiZDNhOTNhYzg4NjRiMDVkNGVkOGRiMDM5M2I4ZDNjZThmY2U3NWI0NzFjOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY5ZmE5Nzg2MGQzMmIzYWRkMDE0M2E4MjI1NTRhNjNlOTJmNDg0YWVmOTA4ZjA2ZTY2NTQ1ZDQyYjI3Y2M1ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmZjdkYjQwMTE5ODM1NzkzNzM1YzBkY2QzNDRkMDM0ZWQ0NzRlM2MyMDcyMTBiYTI3YWZmNTMwNjkyMTUyNzIifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L128-L158",
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L129-L159",
           "version": "repo-lines-v1:sha256:06bb2b5576e63b650d24274216b54c8c42df1364baf86365f1fcdbdad8b5a9d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMDI1OTA1NTQ2ZmUyMzczZTkyNTVmOGE0N2ZhOTc0NWJhZWM5YmNlMWNkNWRjZjA5OWQ0OTJmMTdkOTk1ODkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhM2MzNjBhZTBkNzYxNTA0NTg5YWZlYjcyYzNiYWE5YjJhOTdmYWJkZmNiNDNkN2YxM2Y5NjRlN2JiZmEzMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0NTVmYzNiNWY0NWU0MTU1MzMzYTZjOTAwYmQ1ODM4MGVkOWUyMGUyYTg1MTdjZmQ2MGVlNDllODRjYzQ3NjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5MGVjY2UyNjBiMDk0Y2M5ZTNmN2JmODgyZWI0OWFmYmUyYjM2YTVkMTAyMDJmNDlmZGViZjM0NzgwNTdjNmQifQ"
         }
       ]
@@ -187,7 +187,7 @@
           "version": "repo-lines-v1:sha256:060bdafcaccab260126dcec4a4c1fccc8d65a1e14e547ea3fe2f9c08d5552863:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlNWQwY2MzMWQyYmE5NWU0ODU5ZjBjYWEyMThlMDM5NDNlOWZhZmE4MWEzMzc0Njg5OGUxMzY4ZTM1YTI2YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmZDJmYzg1MDM5NzFjZjFjNDJiNmI0OTQxMTlhMWE0MzU1ZTI3NjdkYTFiN2E5YmI1NmRlMDFiOWI5ZWJlZTgifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L238-L265",
+          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L239-L266",
           "version": "repo-lines-v1:sha256:d45d958bc4614474c4adb48db552a5bbd8c848c9953c412df941a362dedd26e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkN2MwNWZhMTc1ZWQ1NWZhM2RjZWYwYzZiOWYwYThlODI3YmE0MWUzZGY5MzgyYzY4ZDkwOTNiNTYxMDAyYmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNhYWQ4NDllYzQ5NDIzY2IwNjUyYmM5MjhlZmRhYTYyOTliY2VlMjk2YmIyNDA0MjI4MmQ1MjA2YjhkMjQ0ODEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFkNTQ5NjYzOTg3YjlkZjRhNjJmMDRjMzRiODU0N2UxYzNiMDc0YjI4MmMyNDI1N2E1NjU2Y2NkY2NjZjVlMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYifQ"
         }
       ]
@@ -197,8 +197,8 @@
       "statement": "RFC 7009 revocation at /oauth/revoke always answers 200 to an authenticated client: revoking a refresh token takes its whole family, revoking an access token only itself, and unknown or other-client tokens are ignored. The hourly RetentionScrubber deletes tokens and codes that expired more than a day ago.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L459-L459",
-          "version": "repo-lines-v1:sha256:c67df403c8f888652a6d55e91cc4bacb6e40b96b5a78b1ceb061914016033ea7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3ZGY0MDNjOGY4ODg2NTJhNmQ1NWU5MWNjNGJhY2I2ZTQwYjk2YjVhNzhiMWNlYjA2MTkxNDAxNjAzM2VhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY3ZGY0MDNjOGY4ODg2NTJhNmQ1NWU5MWNjNGJhY2I2ZTQwYjk2YjVhNzhiMWNlYjA2MTkxNDAxNjAzM2VhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBhNGU2NmExMTJkZTY3ZDZmNzc2NWU2ZGM5N2UzM2VkY2JhMTFlODJhYzk4MDk0YTMyMTg5OTAwY2M2ZDBlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjBhODg3NWQzMWEwNDdmMDg0NWNkZjAyNjdkZWRkOTMwYTc1YTlhOWU5OTcxNmIxMjQ2NzgwMjcxMTJkMTI3ZSJ9"
+          "resource": "repo://SPEC.md#L460-L460",
+          "version": "repo-lines-v1:sha256:5b95b0522318e4d963da8c4197c8fa3954deb45035dc7f007db92d643ffcb74d:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI5NWIwNTIyMzE4ZTRkOTYzZGE4YzQxOTdjOGZhMzk1NGRlYjQ1MDM1ZGM3ZjAwN2RiOTJkNjQzZmZjYjc0ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI5NWIwNTIyMzE4ZTRkOTYzZGE4YzQxOTdjOGZhMzk1NGRlYjQ1MDM1ZGM3ZjAwN2RiOTJkNjQzZmZjYjc0ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDBhNGU2NmExMTJkZTY3ZDZmNzc2NWU2ZGM5N2UzM2VkY2JhMTFlODJhYzk4MDk0YTMyMTg5OTAwY2M2ZDBlMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzBjNGJlNGM1NzI1YzAxNGIwNDgzYjBhNWQ0Mjc1NjA3NTU4NDMxYTdkMmEzMDg4NTMyZDUzYzI5MjQwMmJiOCJ9"
         },
         {
           "resource": "repo://lib/mc_emcomm/oauth/authorization_codes.ex#L93-L104",
@@ -219,10 +219,6 @@
         {
           "resource": "repo://lib/mc_emcomm_web/controllers/oauth_controller.ex#L132-L148",
           "version": "repo-lines-v1:sha256:fedc56b488cc4656d109b472b20e992e882a68f041d39f5047055775ed72a432:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlZDBlNzNhMTkxMDBjZTg1OTM5MDkzYzRlMzkyNTgzYWNhNjI1OWI5MTUwMjdmOTZjMzEzNzYyZmE3MTYwOGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiMWM3NWQ4YWYyMGM2M2ZjNGViMzBiMzE0ODQ2NDdiNThlNWVlMGQyOTQ1ZjIwMjY0NzNlZDZhNzA2MTEwZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU1NWY3MGY1Yjc0M2VjNTE0ZDc4YjY5ZTYyZTFkYWVlNTRjOTg0MTM4YmNlMjE0MDUzZGQ1OWIxNDY4MjcwMjYifQ"
-        },
-        {
-          "resource": "repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs#L267-L290",
-          "version": "repo-lines-v1:sha256:0b90bc1794fdb75f3d06a248161cb2150135ca0c18ad1f24d7f1f11217832a75:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBjMzE2MThhOTc4NWE1YmUwYzM0MzY2YTRlYTQ3OWUzYTllYzQ1ZmI1MTZiMDVkYjVkOTY0MDFkNzc2YTVmY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0NzdiZjQwMTAyNjYyMzMwM2NjZDAzMjRhYmY5OTRlNmM4NjAxZTFkNmJhYmNkNmI2Nzg1YzNjNTcyZmJmYTQifQ"
         }
       ]
     },
@@ -297,10 +293,24 @@
           "version": "repo-lines-v1:sha256:a4e322b02ceebc3e1e84ed1772ca1a7a475949f23a7f360ac162b654ae471ae4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzEzMjkwMGE1MmUyYTExZTZiMTdkNWViZDI0NjQ3MDA2MWY4NTExNjNkY2FmNmE2ZWRlOGVlNzc2ZWUwOWI5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkzZDc5M2RlZmM1OWExOWEyMTViM2VhY2E1YWU2ZjAxZmMzMjk1MzBmNzFkOWE3YTcwMjZjM2JhYTA5NzQwMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjZmYzg5YzI3MzQ1ZDNlNDIyYTM4MDUyODQ4OGQwNDEyN2Q1YjNiMjI0MzJhZDY4NzhlOThkMjgxMmE4NmNjOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmE4MGJiNDQ2YjM5MzM5NWNiZTI1YjE0NjEzYmFhNGNlMGZlNzRkY2I3MThmZDU1MzIwZTFmNGViNzNjNDFhOCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_718d09a529604d11b2dc19209f99acaf",
+      "statement": "A client identified by a metadata document URL skips registration: the consent screen reads the document, and the token and revocation endpoints treat the client as public without fetching it.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/authorization_request.ex#L56-L68",
+          "version": "repo-lines-v1:sha256:967844db58482d5e92e18e0743da6bba22076e2465fcab282889ddbc1cf05729:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3Mzk2OWZiMWU3ZGQ5ZDA5NzYxZTc0MzIxY2M0YzAxYjA4ZDdkYzgxZWExOGE5NWQ0MDZmODdmMGI0OTBiZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxZWQ2ZTA0NjY1ZmY4YzY0YTgzYTZiMjg4OTI2YmRkOWJiZDAyMDE2Y2RmZWIxYTJmZTE3YjgxYTQxZTNlOTAifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/oauth/clients.ex#L58-L89",
+          "version": "repo-lines-v1:sha256:3d83714b349500efc6e90ffdcf319194a10a409722a7b2b2bfdc7a99afffebe7:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZjgzOWVkMmQxMzY4MTY5NzYxMDcxYzIxZDk1NmQ5ZDExODkzODEzNjA1ZDc5MGE5NTI3ZWVkMDEyNDJkMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZmRiY2M5NWVmZTFmMDEwZDI1NzEyNDMwOTNkMzBiYzk2OWU2ZDY2OWY5ZWI3MGY1YmNhZTEzZjMzMWI2YWMifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-26T20:26:10.408Z"
+    "at": "2026-12-27T00:32:13.457Z"
   }
 }

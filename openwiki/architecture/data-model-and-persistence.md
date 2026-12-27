@@ -5,7 +5,7 @@ description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto sch
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -27,8 +27,12 @@ sources:
     resource: repo://deploy/do/provision.sh
   - id: openwiki-source-4f255826505d5fae0dd240c4
     resource: repo://lib/mc_emcomm/account_merge.ex
+  - id: openwiki-source-2eace9aea7c1cbc13e165d8f
+    resource: repo://lib/mc_emcomm/accounts.ex
   - id: openwiki-source-d4540d564faa5548676b6803
     resource: repo://lib/mc_emcomm/accounts/email_claim.ex
+  - id: openwiki-source-fb5a211c908f2ebf90f34035
+    resource: repo://lib/mc_emcomm/accounts/two_factor_throttle.ex
   - id: openwiki-source-4550d620752485f245caab64
     resource: repo://lib/mc_emcomm/accounts/user_token.ex
   - id: openwiki-source-416a374992ad94204d3db054
@@ -71,13 +75,15 @@ sources:
     resource: repo://priv/repo/migrations/20260831000000_create_initial_schema.exs
   - id: openwiki-source-8a8eff638772f2eec5d657cf
     resource: repo://priv/repo/migrations/20261226190100_widen_operation_rsvp_note.exs
+  - id: openwiki-source-d7d713f858e304405e83399d
+    resource: repo://priv/repo/migrations/20261227003000_create_users_two_factor_throttles.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-8552b20f6d4a78456ea108f5
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-f067984a755eec8f8d1c18b2
     resource: repo://test/mc_emcomm/schema_contract_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Data Model and Persistence
@@ -102,7 +108,7 @@ Each context module under `lib/mc_emcomm/` owns its schemas and is the only plac
 
 | Context | Tables | Notes |
 |---|---|---|
-| `Accounts` | `users`, `users_tokens`, `users_recovery_codes`, `users_emails` | `email` is `citext`. `users` holds the admin flag, TOTP columns, and merge markers. |
+| `Accounts` | `users`, `users_tokens`, `users_recovery_codes`, `users_two_factor_throttles`, `users_emails` | `email` is `citext`. `users` holds the admin flag, TOTP columns, and merge markers. A throttle row counts wrong authenticator codes, one per account and login method (password or magic link); it is read and written only under the lock on its `users` row. |
 | `Members` | `members`, `positions`, `member_positions`, `membership_audit` | Leadership is relational; there is no `members.role` column. |
 | `Capabilities`, `Courses`, `Certifications` | `capabilities`/`member_capabilities`, `courses`/`member_courses`, `certifications`/`member_certifications` | Admin catalogs plus per-member join rows with a unique `(member_id, catalog_id)`. |
 | `Assets` | `assets` | `public_id` is a unique `char(6)` Crockford code. |

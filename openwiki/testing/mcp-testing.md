@@ -5,7 +5,7 @@ description: How the MCP connector and its OAuth server are tested - the layered
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -43,6 +43,10 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-57b44b74e11b427f671cd4e9
     resource: repo://test/mc_emcomm/oauth/authorization_codes_test.exs
+  - id: openwiki-source-881d20ad2d79d40955236740
+    resource: repo://test/mc_emcomm/oauth/client_metadata_http_test.exs
+  - id: openwiki-source-28a8f464dc1353a791e37cbf
+    resource: repo://test/mc_emcomm/oauth/client_metadata_test.exs
   - id: openwiki-source-467f19e9a5c47c97ea0527c8
     resource: repo://test/mc_emcomm/oauth/pkce_test.exs
   - id: openwiki-source-b2f38f22ca81bbf4165446ae
@@ -55,7 +59,9 @@ sources:
     resource: repo://test/support/fixtures/oauth_fixtures.ex
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+  - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
+    resource: repo://test/support/mocks.ex
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -130,7 +136,8 @@ The transport suite is async and gives every test a member with a valid access t
 - `authorization_codes_test.exs`: codes are stored hashed (`OAuth.hash/1`) together with user, client, redirect URI, resource and scopes, and expire in about 60 s. Redemption works exactly once and fails with `{:error, :invalid_grant}` for a wrong verifier, an inexact redirect URI (a trailing slash is enough), another client, a mismatched resource, an expired or unknown code. An *omitted* resource is allowed; a mismatched one is not.
 - `oauth_controller_test.exs` repeats the important cases through `POST /oauth/token`: a public client redeems with PKCE and receives an audience-bound pair (expires_in 900, `Cache-Control: no-store`, `Pragma: no-cache`); wrong verifier, reused code, or inexact redirect URI is 400 `invalid_grant`; an unknown client is 401 `invalid_client` so the client re-registers; a confidential client must send its secret via post or HTTP Basic; the static configured client works with `client_secret_post`; unsupported and missing `grant_type` give `unsupported_grant_type` and `invalid_request`.
 - Registration (RFC 7591) tests cover the public client response (no secret), a confidential registration returning the secret once with `client_secret_expires_at` 0, redirect URIs outside the allowlist refused as `invalid_redirect_uri`, and unsupported auth methods as `invalid_client_metadata`. Discovery tests assert the metadata documents, S256-only challenge methods, and CORS header behaviour.
-- `consent_test.exs` drives the LiveView at `/oauth/authorize`: anonymous visitors are redirected to log in with the full query string preserved in `:user_return_to`; an approved member sees granted scopes (`#consent-granted`) and withheld ones (`#consent-withheld`) and the redirect host; approving redirects with `state` and `iss`, and the resulting code redeems with the original verifier and carries only the granted scopes; denying yields `access_denied` and stores no code; a pending member sees no approve button; admins get every scope; an unknown client or unregistered redirect URI is a dead-end error page and never a redirect, while plain PKCE, a missing challenge, a foreign `resource`, a wrong `response_type` and unknown scopes are redirected back as `invalid_request`, `invalid_target`, `unsupported_response_type` and `invalid_scope` with `state` and `iss`.
+- `client_metadata_test.exs` covers which URLs and documents are accepted, with `McEmcomm.ClientMetadataMock` for the fetch, and that `Clients.fetch/1` reads nothing. `client_metadata_http_test.exs` runs the real fetcher against a server on loopback: the checked address is the one connected to, no redirect is followed, size and time are capped, and any address that is not public is refused.
+- `consent_test.exs` drives the LiveView at `/oauth/authorize`: anonymous visitors are redirected to log in with the full query string preserved in `:user_return_to`; an approved member sees granted scopes (`#consent-granted`) and withheld ones (`#consent-withheld`) and the redirect host; approving redirects with `state` and `iss`, and the resulting code redeems with the original verifier and carries only the granted scopes; denying yields `access_denied` and stores no code; a pending member sees no approve button; admins get every scope; a metadata document client is named with its publishing host, and is refused with an error page when its document is unacceptable; an unknown client or unregistered redirect URI is a dead-end error page and never a redirect, while plain PKCE, a missing challenge, a foreign `resource`, a wrong `response_type` and unknown scopes are redirected back as `invalid_request`, `invalid_target`, `unsupported_response_type` and `invalid_scope` with `state` and `iss`.
 
 ### Token lifecycle (`tokens_test.exs`)
 

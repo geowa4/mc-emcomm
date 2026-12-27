@@ -5,7 +5,7 @@ description: End-to-end trace of how an MCP client such as Claude discovers the 
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-27T00:32:13.457Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -45,7 +45,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -71,9 +71,11 @@ sequenceDiagram
     O-->>C: resource and authorization_servers
     C->>O: GET /.well-known/oauth-authorization-server
     O-->>C: endpoints, S256, grant types
-    C->>O: POST /oauth/register (redirect_uris)
-    O->>DB: insert client (secret stored as digest)
-    O-->>C: 201 client_id
+    opt client without a metadata document URL
+        C->>O: POST /oauth/register (redirect_uris)
+        O->>DB: insert client (secret stored as digest)
+        O-->>C: 201 client_id
+    end
     C->>B: open /oauth/authorize with PKCE challenge and resource
     B->>L: GET /oauth/authorize (login first if anonymous)
     L->>L: validate request, intersect scopes with live role
@@ -98,11 +100,13 @@ Caption: the full discovery, registration, consent, token, first-call, and refre
 
 The client has only the connector URL, which must equal `MC_EMCOMM_MCP_RESOURCE_URL`. `POST /mcp` runs through the `:mcp_auth` pipeline, `McEmcommWeb.Plugs.MCPAuth` and then a per-token rate limiter. With no `Authorization` header (or a malformed or unknown bearer token) the plug halts with 401 and a `WWW-Authenticate: Bearer resource_metadata="<issuer>/.well-known/oauth-protected-resource"` challenge. An invalid token adds `error="invalid_token"`. The body never reveals whether the token ever existed, and the response is `Cache-Control: no-store`.
 
-The client then fetches the RFC 9728 protected resource document, served at both `/.well-known/oauth-protected-resource` and the `/mcp`-suffixed path because clients probe both. It names the `resource` and the `authorization_servers` (the issuer). From there it fetches the RFC 8414 document at `/.well-known/oauth-authorization-server`, which lists the authorize, token, register, and revoke endpoints and advertises `S256` as the only PKCE method, the `authorization_code` and `refresh_token` grants, and `authorization_response_iss_parameter_supported`. Both documents are public JSON with `Cache-Control: public, max-age=300`. CORS preflights (`OPTIONS`) for these routes are answered 204 by `OAuthController.preflight`, with the headers supplied by `MCPCors` (browser-based clients like the Inspector depend on this).
+The client then fetches the RFC 9728 protected resource document, served at both `/.well-known/oauth-protected-resource` and the `/mcp`-suffixed path because clients probe both. It names the `resource` and the `authorization_servers` (the issuer). From there it fetches the RFC 8414 document at `/.well-known/oauth-authorization-server`, which lists the authorize, token, register, and revoke endpoints and advertises `S256` as the only PKCE method, the `authorization_code` and `refresh_token` grants, `authorization_response_iss_parameter_supported`, and `client_id_metadata_document_supported`. Both documents are public JSON with `Cache-Control: public, max-age=300`. CORS preflights (`OPTIONS`) for these routes are answered 204 by `OAuthController.preflight`, with the headers supplied by `MCPCors` (browser-based clients like the Inspector depend on this).
 
-## 2. Dynamic client registration
+## 2. Identifying the client
 
-The client posts RFC 7591 metadata to `POST /oauth/register`. `OAuthController.register` drops any client-supplied `client_id` or `client_secret`, then calls `Clients.register/1`, which applies defaults (`client_secret_basic`, grant types `authorization_code` and `refresh_token`, response type `code`) and validates the redirect URIs against the allowlist: the configured Claude callback URLs, or an `http` loopback URI (`127.0.0.1`, `localhost`, `::1`) on any port with no fragment. The server generates the `client_id`. For a confidential client it also generates a secret, returns it once with `client_secret_expires_at: 0`, and stores only its SHA-256 digest. A public client (`token_endpoint_auth_method: "none"`) gets no secret and relies on PKCE alone. Success is `201` with `no-store`.
+A client that publishes a metadata document uses that document's `https` URL as its `client_id` and skips registration; Claude's hosted connector does this. The server reads the document only when the consent screen opens, and the token and revocation endpoints take such a client as public without fetching anything. [OAuth Authorization Server](../integrations/oauth-authorization-server.md) has the rules for the URL and the document.
+
+Any other client registers dynamically. It posts RFC 7591 metadata to `POST /oauth/register`. `OAuthController.register` drops any client-supplied `client_id` or `client_secret`, then calls `Clients.register/1`, which applies defaults (`client_secret_basic`, grant types `authorization_code` and `refresh_token`, response type `code`) and validates the redirect URIs against the allowlist: the configured Claude callback URLs, or an `http` loopback URI (`127.0.0.1`, `localhost`, `::1`) on any port with no fragment. The server generates the `client_id`. For a confidential client it also generates a secret, returns it once with `client_secret_expires_at: 0`, and stores only its SHA-256 digest. A public client (`token_endpoint_auth_method: "none"`) gets no secret and relies on PKCE alone. Success is `201` with `no-store`.
 
 Failures are `400`: a bad or missing `redirect_uris` set is `invalid_redirect_uri`, any other metadata problem (for example `private_key_jwt`) is `invalid_client_metadata`. An optional static client from `MC_EMCOMM_MCP_STATIC_CLIENT_ID`/`_SECRET` bypasses registration and is looked up before the table, for Claude's Advanced settings path.
 
@@ -112,12 +116,12 @@ The client sends the user's browser to `GET /oauth/authorize` with `client_id`, 
 
 `OAuthLive.Consent.mount/3` calls `AuthorizationRequest.validate/1`, which separates two failure classes on purpose:
 
-- **Fatal** (unknown `client_id`, unregistered `redirect_uri`): an error page is rendered and the user is never redirected to the unverified address.
+- **Fatal** (unknown `client_id`, a metadata document that cannot be read or is not acceptable, unregistered `redirect_uri`, or more than 20 document reads a minute by one account): an error page is rendered and the user is never redirected to the unverified address.
 - **Redirectable** (not `response_type=code`, `plain` or missing PKCE challenge as `invalid_request`, `resource` not equal to `MC_EMCOMM_MCP_RESOURCE_URL` as `invalid_target`, unknown scope as `invalid_scope`): the browser is redirected to the verified `redirect_uri` with `error`, `error_description`, `state`, and the RFC 9207 `iss`.
 
 The redirect URI must match a registered one exactly, except that a registered loopback URI matches any port (host, path, and query must still match).
 
-If validation passes, the screen shows the client name, the redirect host (with a warning if it is loopback), the scopes that will be granted, and any requested scopes withheld because of the account's tier. Granted scopes are `Scopes.effective/2`: the requested set (empty means all) intersected with what the user's live role permits. Approved members get `emcomm:member` and `emcomm:operations`, admins also `emcomm:membership`, and everyone else gets nothing. With nothing grantable, only Deny is offered (a forged `approve` event is treated as deny).
+If validation passes, the screen shows the client name, the host publishing its metadata document if it has one, the redirect host (with a warning if it is loopback), the scopes that will be granted, and any requested scopes withheld because of the account's tier. Granted scopes are `Scopes.effective/2`: the requested set (empty means all) intersected with what the user's live role permits. Approved members get `emcomm:member` and `emcomm:operations`, admins also `emcomm:membership`, and everyone else gets nothing. With nothing grantable, only Deny is offered (a forged `approve` event is treated as deny).
 
 **Approve** calls `AuthorizationCodes.issue/2`, storing a digest of a random code, bound to user, client, `redirect_uri`, PKCE challenge, `resource`, and the granted scopes, expiring after `MC_EMCOMM_MCP_AUTH_CODE_TTL` (60 s). The browser is redirected to the client with `code`, `state`, and `iss`. **Deny** redirects with `access_denied`. Both emit an `[:mc_emcomm, :mcp, :oauth]` telemetry event with `operation: :authorize`.
 
@@ -159,7 +163,7 @@ Each tool declares one scope. The registry's list groups them: net logger, profi
 - Authorization codes and tokens are single-purpose and digest-stored; raw values are never logged.
 - Audience binding is exact: the `resource` in the authorization request, the code, the token, and `OAuth.resource_url()` must all agree.
 - Scopes are never wider than the live role. They are re-checked at issuance, at every refresh, and on every tool call.
-- Only a bad client or redirect URI ever blocks the redirect; everything else is an OAuth error to a verified URI.
+- Only a bad client, its metadata document or a bad redirect URI ever blocks the redirect; everything else is an OAuth error to a verified URI.
 - Token and revocation endpoints fail closed with uniform errors (`invalid_client` as 401, `invalid_grant` without saying which check failed).
 
 ## Trying it locally
