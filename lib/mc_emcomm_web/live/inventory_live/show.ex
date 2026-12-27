@@ -121,25 +121,41 @@ defmodule McEmcommWeb.InventoryLive.Show do
       <h2 class="text-lg font-semibold mt-6">
         {if @admin?, do: "Sighting log", else: "Recent activity"}
       </h2>
-      <.table :if={@sightings != []} id="sightings" rows={@sightings}>
-        <%!-- First, so who had the asset shows without scrolling the table sideways. --%>
-        <:col :let={s} :if={@admin?} label="Seen by">{seen_by(s)}</:col>
-        <:col :let={s} label="Email">{email(s)}</:col>
-        <:col :let={s} label="Call sign">{call_sign(s)}</:col>
-        <:col :let={s} label="Submitted">
-          {s.submitted_at && Calendar.strftime(s.submitted_at, "%Y-%m-%d %H:%M")}
+      <.table :if={@sightings != []} id="sightings" rows={@sightings} stacked>
+        <%!-- Related fields share a cell so that all of them fit a desktop window. --%>
+        <:col :let={s} label="Submitter">
+          <div class="wrap-anywhere lg:min-w-64">{email(s)}</div>
+          <div>{call_sign(s)}</div>
         </:col>
-        <:col :let={s} label="Note">{s.note}</:col>
+        <:col :let={s} label="When">
+          <dl class="whitespace-nowrap">
+            <div :if={s.submitted_at}>
+              <dt class="text-xs text-base-content/60">Submitted</dt>
+              <dd>{timestamp(s.submitted_at)}</dd>
+            </div>
+            <div :if={@admin?}>
+              <dt class="text-xs text-base-content/60">Visited</dt>
+              <dd>{timestamp(s.visited_at)}</dd>
+            </div>
+          </dl>
+        </:col>
+        <:col :let={s} label="Note">
+          <div class="wrap-anywhere">{s.note}</div>
+        </:col>
         <:col :let={s} label="Verified">{s.verified}</:col>
-        <:col :let={s} :if={@admin?} label="Visited">
-          {Calendar.strftime(s.visited_at, "%Y-%m-%d %H:%M")}
+        <:col :let={s} :if={@admin?} label="Seen by">
+          <div class="wrap-anywhere">{seen_by(s)}</div>
+          <div :if={s.remote_ip} class="text-xs text-base-content/60 wrap-anywhere">
+            IP {s.remote_ip}
+          </div>
         </:col>
-        <:col :let={s} :if={@admin?} label="IP">{s.remote_ip}</:col>
       </.table>
       <p :if={@sightings == []} class="text-base-content/60">No sightings recorded yet.</p>
     </Layouts.app>
     """
   end
+
+  defp timestamp(at), do: Calendar.strftime(at, "%Y-%m-%d %H:%M")
 
   # The admin log names everyone. Member-view rows already carry an email and
   # call sign only for an approved member.

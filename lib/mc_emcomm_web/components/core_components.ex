@@ -441,6 +441,10 @@ defmodule McEmcommWeb.CoreComponents do
     default: &Function.identity/1,
     doc: "the function for mapping each row before calling the :col and :action slots"
 
+  attr :stacked, :boolean,
+    default: false,
+    doc: "below `sm`, show each row as a block of labelled fields instead of scrolling sideways"
+
   slot :col, required: true do
     attr :label, :string
   end
@@ -456,7 +460,7 @@ defmodule McEmcommWeb.CoreComponents do
     ~H"""
     <div class="overflow-x-auto">
       <table class="table table-zebra">
-        <thead>
+        <thead class={@stacked && "max-sm:sr-only"}>
           <tr>
             <th :for={col <- @col} scope="col">{col[:label]}</th>
             <th :if={@action != []} scope="col">
@@ -465,11 +469,20 @@ defmodule McEmcommWeb.CoreComponents do
           </tr>
         </thead>
         <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
-          <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
+          <tr
+            :for={row <- @rows}
+            id={@row_id && @row_id.(row)}
+            class={@stacked && "max-sm:block max-sm:py-2"}
+          >
             <td
               :for={col <- @col}
               phx-click={@row_click && @row_click.(row)}
-              class={@row_click && "hover:cursor-pointer"}
+              data-label={@stacked && col[:label]}
+              class={[
+                @row_click && "hover:cursor-pointer",
+                @stacked &&
+                  "max-sm:block max-sm:py-1 max-sm:before:block max-sm:before:font-semibold max-sm:before:content-[attr(data-label)]"
+              ]}
             >
               {render_slot(col, @row_item.(row))}
             </td>

@@ -92,13 +92,14 @@ defmodule McEmcommWeb.InventoryLive.ShowTest do
     {:ok, lv, html} =
       conn |> log_in_user(scope.user) |> live(~p"/app/inventory/#{asset.public_id}")
 
-    assert has_element?(lv, "table thead th:first-child", "Seen by")
     assert html =~ "Sighting log"
     assert html =~ "Sighting map"
     assert html =~ "W2SEE"
     assert html =~ "203.0.113.5"
     # Who was logged in for the scan.
     assert html =~ submitter.user.email
+    # Each field is labelled for the stacked layout on narrow screens.
+    assert has_element?(lv, "#sightings td[data-label='Seen by']", "203.0.113.5")
   end
 
   test "the map filter defaults to the last seen date and supports last-N modes", %{
