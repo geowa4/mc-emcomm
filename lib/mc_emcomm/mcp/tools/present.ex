@@ -65,12 +65,27 @@ defmodule McEmcomm.MCP.Tools.Present do
 
   @doc "A station ranked by `McEmcomm.Net.nearest_stations/3`."
   def nearest_station(%{checkin: %NetCheckin{} = checkin, distance_m: distance_m}) do
-    checkin
-    |> checkin()
-    |> Map.merge(%{
+    checkin |> checkin() |> Map.merge(distances(distance_m))
+  end
+
+  @doc """
+  A member ranked by `McEmcomm.Members.nearest_members/2`, with the name the
+  operation plans for them (`%{member_id => tactical call sign}`), if any.
+  """
+  def nearest_member(%{member: %Member{} = member, distance_m: distance_m}, tactical_call_signs) do
+    Map.merge(distances(distance_m), %{
+      "id" => member.id,
+      "name" => member.name,
+      "call_sign" => member.call_sign,
+      "tactical_call_sign" => tactical_call_signs[member.id]
+    })
+  end
+
+  defp distances(distance_m) do
+    %{
       "distance_m" => Float.round(distance_m / 1, 1),
       "distance_mi" => Float.round(distance_m / 1609.344, 1)
-    })
+    }
   end
 
   defp member_name(%Member{name: name}), do: name

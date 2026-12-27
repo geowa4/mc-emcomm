@@ -1,7 +1,6 @@
 defmodule McEmcommWeb.OperationLive.Show do
   use McEmcommWeb, :live_view
 
-  alias McEmcomm.Members
   alias McEmcomm.Net
   alias McEmcomm.Operations
   alias McEmcomm.Operations.OperationRsvp
@@ -71,13 +70,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         assign(socket, nearest: nil, nearest_location_id: nil)
 
       location ->
-        nearest =
-          case nets do
-            # No net on the air: fall back to members' home locations (§32).
-            [] -> Members.nearest_members(location.point)
-            nets -> Net.nearest_stations(nets, location.point)
-          end
-
+        nearest = Net.nearest_for_operation(nets, location.point)
         assign(socket, nearest: Map.put(nearest, :name, location.name))
     end
   end

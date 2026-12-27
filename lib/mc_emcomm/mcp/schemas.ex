@@ -155,7 +155,28 @@ defmodule McEmcomm.MCP.Schemas do
   def nearest_station do
     checkin = checkin()
 
-    distances = %{
+    %{
+      checkin
+      | "properties" => Map.merge(checkin["properties"], distances()),
+        "required" => checkin["required"] ++ ~w(distance_m distance_mi)
+    }
+  end
+
+  @doc "A member ranked by home location by `nearest_stations` (§32)."
+  def nearest_member do
+    %{
+      "id" => id("Member id."),
+      "name" => string("Member name."),
+      "call_sign" => nullable_string("Call sign."),
+      "tactical_call_sign" =>
+        nullable_string("Name the operation plans for this member; null when it plans none.")
+    }
+    |> Map.merge(distances())
+    |> object(~w(id name call_sign tactical_call_sign distance_m distance_mi))
+  end
+
+  defp distances do
+    %{
       "distance_m" => %{
         "type" => "number",
         "minimum" => 0,
@@ -166,12 +187,6 @@ defmodule McEmcomm.MCP.Schemas do
         "minimum" => 0,
         "description" => "The same distance in statute miles, to one decimal place."
       }
-    }
-
-    %{
-      checkin
-      | "properties" => Map.merge(checkin["properties"], distances),
-        "required" => checkin["required"] ++ ~w(distance_m distance_mi)
     }
   end
 

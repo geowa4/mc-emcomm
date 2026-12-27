@@ -14,6 +14,7 @@ defmodule McEmcomm.Net do
 
   alias McEmcomm.Locations
   alias McEmcomm.Locations.DefaultLocation
+  alias McEmcomm.Members
   alias McEmcomm.Members.Member
   alias McEmcomm.Net.NetCheckin
   alias McEmcomm.Net.NetSession
@@ -603,6 +604,19 @@ defmodule McEmcomm.Net do
 
     %{stations: stations, unlocated_count: Repo.one(unlocated)}
   end
+
+  @doc """
+  Who is nearest to `point` for an operation whose nets on the air are
+  `sessions` (`list_active_sessions_for_operation/1`): their stations
+  (`nearest_stations/3`), or, only when there is no such net, the members by
+  home location (`McEmcomm.Members.nearest_members/2`). The key present,
+  `stations` or `members`, tells which.
+  """
+  @spec nearest_for_operation([NetSession.t()], Geo.Point.t(), pos_integer()) :: map()
+  def nearest_for_operation(sessions, point, limit \\ @nearest_default_limit)
+
+  def nearest_for_operation([], point, limit), do: Members.nearest_members(point, limit)
+  def nearest_for_operation(sessions, point, limit), do: nearest_stations(sessions, point, limit)
 
   ## APRS positions
 

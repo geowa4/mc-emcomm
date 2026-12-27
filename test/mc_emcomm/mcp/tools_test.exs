@@ -299,6 +299,9 @@ defmodule McEmcomm.MCP.ToolsTest do
           "default_location_id" => near.id
         })
 
+      assert %{"ranked_by" => "stations_on_air", "members" => []} = result
+      assert result["net"]["id"] == net["id"]
+      assert ids(result["nets"]) == [net["id"]]
       assert result["target"]["name"] == "Near Post"
       assert result["unlocated_count"] == 1
 
@@ -354,6 +357,126 @@ defmodule McEmcomm.MCP.ToolsTest do
 
       assert error!(ctx, "nearest_stations", Map.put(args, "default_location_id", location.id)) =~
                "has ended"
+    end
+
+    test "nearest_stations falls back to home locations for an operation with no net (§32)", %{
+      member: caller,
+      member_ctx: ctx
+    } do
+      operation = McEmcommFixtures.operation_fixture()
+      [location | _] = operation.locations
+      args = %{"operation_id" => operation.id, "location_id" => location.id}
+
+      far = member_at(McEmcommFixtures.member_fixture(%{name: "Far"}), 43.4)
+      near = member_at(McEmcommFixtures.member_fixture(%{name: "Near"}), 43.16)
+      _pending = member_at(McEmcommFixtures.pending_member_fixture(), 43.16)
+      {:ok, _} = Operations.set_tactical_call_sign(operation, near.id, "SAG1")
+
+      # A net on the air that is not this operation's does not count.
+      other = call!(ctx, "start_net", %{"aprs_keyword" => "OTHERX"})
+
+      result = call!(ctx, "nearest_stations", args)
+
+      assert %{"ranked_by" => "home_locations", "net" => nil, "nets" => [], "stations" => []} =
+               result
+
+      assert result["target"]["name"] == location.name
+      # The caller has set no home location.
+      assert is_nil(caller.qth_point)
+      assert result["unlocated_count"] == 1
+
+      assert [first, second] = result["members"]
+      assert %{"id" => id, "name" => "Near", "tactical_call_sign" => "SAG1"} = first
+      assert id == near.id
+      assert second["id"] == far.id
+      assert second["tactical_call_sign"] == nil
+      assert first["distance_m"] < second["distance_m"]
+
+      assert Enum.sort(Map.keys(first)) ==
+               ~w(call_sign distance_m distance_mi id name tactical_call_sign)
+
+      assert [%{"name" => "Near"}] =
+               call!(ctx, "nearest_stations", Map.put(args, "limit", 1))["members"]
+
+      assert Net.get_session!(other["id"]).ended_at == nil
+    end
+
+    test "nearest_stations ranks every net on the air for an operation, never homes (§32)", %{
+      member_ctx: ctx
+    } do
+      operation = McEmcommFixtures.operation_fixture()
+      [location | _] = operation.locations
+      args = %{"operation_id" => operation.id, "location_id" => location.id}
+      member_at(McEmcommFixtures.member_fixture(%{name: "At Home"}), 43.16)
+
+      nets =
+        for {keyword, call_sign} <- [{"MULTIA", "W2AAA"}, {"MULTIB", "W2BBB"}] do
+          net =
+            call!(ctx, "start_net", %{
+              "aprs_keyword" => keyword,
+              "operation_id" => operation.id
+            })
+
+          {:ok, _} =
+            Net.check_in(Net.get_session!(net["id"]), %{
+              "call_sign" => call_sign,
+              "location_ref" => "op:#{location.id}"
+            })
+
+          net
+        end
+
+      result = call!(ctx, "nearest_stations", args)
+
+      assert %{"ranked_by" => "stations_on_air", "net" => nil, "members" => []} = result
+      assert ids(result["nets"]) == ids(nets)
+      assert Enum.map(result["stations"], & &1["call_sign"]) == ["W2AAA", "W2BBB"]
+
+      for net <- nets, do: call!(ctx, "end_net", %{"net_id" => net["id"]})
+
+      assert %{"ranked_by" => "home_locations", "members" => [%{"name" => "At Home"}]} =
+               call!(ctx, "nearest_stations", args)
+    end
+
+    test "nearest_stations for an operation takes only that operation's locations (§32)", %{
+      member_ctx: ctx
+    } do
+      operation = McEmcommFixtures.operation_fixture()
+      [location | _] = operation.locations
+      [foreign | _] = McEmcommFixtures.operation_fixture().locations
+      catalog = McEmcommFixtures.default_location_fixture()
+      net = call!(ctx, "start_net", %{"aprs_keyword" => "BOTHX"})
+      args = %{"operation_id" => operation.id}
+      placed = Map.put(args, "location_id", location.id)
+
+      assert error!(ctx, "nearest_stations", %{"location_id" => location.id}) =~
+               "exactly one of net_id or operation_id"
+
+      assert error!(ctx, "nearest_stations", Map.put(placed, "net_id", net["id"])) =~
+               "exactly one of net_id or operation_id"
+
+      assert error!(ctx, "nearest_stations", Map.put(args, "location_id", foreign.id)) =~
+               "not found"
+
+      assert error!(ctx, "nearest_stations", %{placed | "operation_id" => 999_999}) =~ "not found"
+
+      for refused <- [
+            args,
+            Map.put(args, "default_location_id", catalog.id),
+            Map.put(args, "point", %{"lat" => 43.3, "lng" => -77.6}),
+            Map.put(placed, "default_location_id", catalog.id)
+          ] do
+        assert error!(ctx, "nearest_stations", refused) =~ "name the place with location_id"
+      end
+    end
+
+    defp ids(records), do: records |> Enum.map(& &1["id"]) |> Enum.sort()
+
+    defp member_at(member, lat) do
+      {:ok, member} =
+        Members.update_profile(member, %{qth_point: McEmcommFixtures.geo_point(-77.6088, lat)})
+
+      member
     end
 
     test "an admin without a member profile can read nets but not run them", %{admin_ctx: ctx} do
