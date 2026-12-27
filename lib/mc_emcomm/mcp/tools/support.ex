@@ -111,6 +111,9 @@ defmodule McEmcomm.MCP.Tools.Support do
 
   def format_error(:not_approved), do: "Only approved members may do that."
 
+  def format_error(:position_held),
+    do: "A member holds that position; vacate it first with vacate_position."
+
   def format_error(:operation_ended),
     do: "RSVPs closed when the operation ended; mark attendance instead if you were there."
 

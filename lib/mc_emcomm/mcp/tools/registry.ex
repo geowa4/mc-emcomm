@@ -65,6 +65,8 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.UpdatePosition,
     Tools.AssignPosition,
     Tools.VacatePosition,
+    Tools.ReorderPositions,
+    Tools.DeletePosition,
     # Profile and member directory (emcomm:member)
     Tools.GetMyProfile,
     Tools.UpdateMyProfile,
