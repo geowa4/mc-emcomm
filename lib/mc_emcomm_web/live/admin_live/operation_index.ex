@@ -9,6 +9,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
   alias McEmcomm.Storage
   alias McEmcomm.TacticalCallSign
   alias McEmcommWeb.MapHelpers
+  alias McEmcommWeb.MemberHelpers
   alias McEmcommWeb.ParamHelpers
 
   @impl true
@@ -430,7 +431,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
               value={@tactical_member_id}
               label="Member"
               prompt="Choose a member"
-              options={Enum.map(@members, &{member_label(&1), &1.id})}
+              options={MemberHelpers.options(@members)}
               required
             />
             <.input
@@ -453,7 +454,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
               class="list-row items-center"
             >
               <div class="flex-1">
-                <strong>{t.tactical_call_sign}</strong> &middot; {member_label(t.member)}
+                <strong>{t.tactical_call_sign}</strong> &middot; {MemberHelpers.label(t.member)}
               </div>
               <button
                 id={"remove-tactical-#{t.id}"}
@@ -928,11 +929,6 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
   defp tactical_form do
     to_form(Operations.change_tactical_call_sign(%OperationTacticalCallSign{}))
   end
-
-  defp member_label(%{call_sign: call_sign, name: name}) when call_sign not in [nil, ""],
-    do: "#{name} (#{call_sign})"
-
-  defp member_label(%{name: name}), do: name
 
   defp pending_point({lat, lng}), do: MapHelpers.point(lat, lng)
   defp pending_point(nil), do: nil

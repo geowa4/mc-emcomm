@@ -1,18 +1,22 @@
 defmodule McEmcommWeb.OperationLive.Show do
   use McEmcommWeb, :live_view
 
+  alias McEmcomm.Accounts.Scope
+  alias McEmcomm.Members
   alias McEmcomm.Net
   alias McEmcomm.Operations
   alias McEmcomm.Operations.OperationRsvp
   alias McEmcomm.Storage
   alias McEmcommWeb.ActiveNet
   alias McEmcommWeb.MapHelpers
+  alias McEmcommWeb.MemberHelpers
   alias McEmcommWeb.ParamHelpers
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
     operation = Operations.get_operation!(id)
     member = socket.assigns.current_scope.member
+    admin? = Scope.admin?(socket.assigns.current_scope)
 
     {:ok,
      socket
@@ -20,6 +24,8 @@ defmodule McEmcommWeb.OperationLive.Show do
        page_title: operation.title,
        operation: operation,
        member: member,
+       admin?: admin?,
+       members: if(admin?, do: Members.list_members(status: :approved), else: []),
        markers_json: markers_json(operation),
        routes_json: MapHelpers.routes_json(operation.routes),
        tile_url: MapHelpers.tile_url(),
@@ -307,7 +313,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         :if={@operation.attendance != []}
         class="list bg-base-100 rounded-box border border-base-300"
       >
-        <li :for={a <- @operation.attendance} class="list-row">
+        <li :for={a <- @operation.attendance} id={"attendance-#{a.id}"} class="list-row">
           {a.member.name} <span :if={a.member.call_sign}>({a.member.call_sign})</span>
           <span class="badge badge-sm badge-ghost ml-2">{a.source}</span>
         </li>
@@ -315,6 +321,26 @@ defmodule McEmcommWeb.OperationLive.Show do
       <p :if={@operation.attendance == []} class="text-base-content/60">
         No recorded attendance yet.
       </p>
+      <.form
+        :if={@admin? && Operations.started?(@operation)}
+        for={%{}}
+        id="attendance-form"
+        phx-submit="record_attendance"
+        class="flex flex-wrap gap-2 items-end mt-2"
+        aria-label="Record a member's attendance"
+      >
+        <.input
+          type="select"
+          id="attendance-member"
+          name="member_id"
+          value={nil}
+          label="Member who attended"
+          prompt="Choose a member"
+          options={MemberHelpers.options(unrecorded(@members, @operation))}
+          required
+        />
+        <.button class="btn btn-secondary mb-3">Record attendance</.button>
+      </.form>
 
       <.link navigate={~p"/app/operations"} class="link mt-4 inline-block">&larr; Back to operations</.link>
     </Layouts.app>
@@ -354,19 +380,29 @@ defmodule McEmcommWeb.OperationLive.Show do
   def handle_event("mark_attendance", _params, socket) do
     member = socket.assigns.member
 
-    case Operations.record_attendance(socket.assigns.operation.id, member.id, :manual) do
-      {:ok, _} ->
+    {:noreply,
+     put_recorded(
+       socket,
+       Operations.record_attendance(socket.assigns.operation.id, member.id, :manual)
+     )}
+  end
+
+  # Any member can send this event, so the form being hidden is not the gate.
+  def handle_event("record_attendance", params, %{assigns: %{admin?: true}} = socket) do
+    %{operation: operation, members: members} = socket.assigns
+
+    case ParamHelpers.known_id(members, params["member_id"]) do
+      nil ->
+        {:noreply, put_flash(socket, :error, "Choose a member.")}
+
+      member_id ->
         {:noreply,
-         socket
-         |> put_flash(:info, "Attendance recorded.")
-         |> assign_operation(Operations.get_operation!(socket.assigns.operation.id))}
-
-      {:error, :not_started} ->
-        {:noreply, put_flash(socket, :error, "That operation hasn't started yet.")}
-
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, "Could not record attendance.")}
+         put_recorded(socket, Operations.record_attendance(operation.id, member_id, :admin))}
     end
+  end
+
+  def handle_event("record_attendance", _params, socket) do
+    {:noreply, put_flash(socket, :error, "Only administrators can record another member.")}
   end
 
   def handle_event("download_attachment", %{"id" => id}, socket) do
@@ -392,6 +428,26 @@ defmodule McEmcommWeb.OperationLive.Show do
   def handle_info({event, _payload}, socket)
       when event in [:session_ended, :session_updated, :session_renamed] do
     {:noreply, socket}
+  end
+
+  defp put_recorded(socket, {:ok, _attendance}) do
+    socket
+    |> put_flash(:info, "Attendance recorded.")
+    |> assign_operation(Operations.get_operation!(socket.assigns.operation.id))
+  end
+
+  defp put_recorded(socket, {:error, :not_started}),
+    do: put_flash(socket, :error, "That operation hasn't started yet.")
+
+  defp put_recorded(socket, {:error, :not_approved}),
+    do: put_flash(socket, :error, "Only an approved member's attendance can be recorded.")
+
+  defp put_recorded(socket, {:error, _changeset}),
+    do: put_flash(socket, :error, "Could not record attendance.")
+
+  defp unrecorded(members, operation) do
+    recorded = MapSet.new(operation.attendance, & &1.member_id)
+    Enum.reject(members, &(&1.id in recorded))
   end
 
   defp rsvp_options, do: @response_options

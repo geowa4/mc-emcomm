@@ -595,4 +595,53 @@ defmodule McEmcomm.OperationsTest do
       assert %{tactical_call_sign: [_too_long]} = errors_on(changeset)
     end
   end
+
+  describe "record_attendance/4 by an administrator" do
+    setup do
+      %{member: McEmcommFixtures.member_fixture(), now: DateTime.utc_now()}
+    end
+
+    test "records an approved member, also after the operation ended", %{member: member, now: now} do
+      ended =
+        McEmcommFixtures.operation_fixture(%{
+          "starts_at" => DateTime.add(now, -7200, :second),
+          "ends_at" => DateTime.add(now, -3600, :second)
+        })
+
+      assert {:ok, _} = Operations.record_attendance(ended.id, member.id, :admin)
+      assert [%{source: :admin, member_id: id}] = Operations.list_attendance(ended.id)
+      assert id == member.id
+    end
+
+    test "keeps the record a member already has", %{member: member} do
+      operation = McEmcommFixtures.operation_fixture()
+      {:ok, first} = Operations.record_attendance(operation.id, member.id, :manual)
+
+      assert {:ok, _} = Operations.record_attendance(operation.id, member.id, :admin)
+      assert [kept] = Operations.list_attendance(operation.id)
+      assert {kept.id, kept.source} == {first.id, :manual}
+    end
+
+    test "is refused for anyone but an approved member" do
+      operation = McEmcommFixtures.operation_fixture()
+      pending = McEmcommFixtures.pending_member_fixture()
+
+      for id <- [pending.id, 0] do
+        assert {:error, :not_approved} = Operations.record_attendance(operation.id, id, :admin)
+      end
+
+      assert Operations.list_attendance(operation.id) == []
+    end
+
+    test "is refused before the operation starts", %{member: member, now: now} do
+      upcoming =
+        McEmcommFixtures.operation_fixture(%{
+          "starts_at" => DateTime.add(now, 3600, :second),
+          "ends_at" => DateTime.add(now, 7200, :second)
+        })
+
+      assert {:error, :not_started} =
+               Operations.record_attendance(upcoming.id, member.id, :admin)
+    end
+  end
 end

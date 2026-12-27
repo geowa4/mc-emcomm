@@ -25,7 +25,7 @@ defmodule McEmcomm.OAuth.Scopes do
     @operations =>
       "Read operations and their locations, attachments, RSVPs, and attendance, " <>
         "RSVP, and mark your own attendance. Administrators may also create and " <>
-        "edit operations.",
+        "edit operations and record other members' attendance.",
     @membership =>
       "Administration: approve and manage members, assign leadership positions, and " <>
         "maintain the catalogs of equipment, capabilities, courses, certifications, and locations."

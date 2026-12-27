@@ -331,4 +331,71 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
       refute has_element?(lv, "#tactical-call-signs")
     end
   end
+
+  describe "recording another member's attendance" do
+    setup %{conn: conn} do
+      %{
+        admin_conn: log_in_user(conn, McEmcommFixtures.admin_scope_fixture().user),
+        member: McEmcommFixtures.member_fixture(%{name: "Blake Brown", call_sign: "W2BBB"}),
+        operation: McEmcommFixtures.operation_fixture()
+      }
+    end
+
+    test "an administrator records a member once", ctx do
+      %{member: member, operation: operation} = ctx
+      {:ok, lv, _html} = live(ctx.admin_conn, ~p"/app/operations/#{operation.id}")
+      option = "#attendance-member option[value='#{member.id}']"
+      assert has_element?(lv, option, "Blake Brown (W2BBB)")
+
+      lv |> form("#attendance-form", %{member_id: member.id}) |> render_submit()
+
+      assert [attendance] = Operations.list_attendance(operation.id)
+      assert {attendance.member_id, attendance.source} == {member.id, :admin}
+      assert has_element?(lv, "#attendance-#{attendance.id}", "admin")
+      refute has_element?(lv, option)
+    end
+
+    test "a member is not offered it and cannot send it", %{conn: conn} = ctx do
+      {:ok, lv, _html} =
+        conn
+        |> log_in_user(McEmcommFixtures.member_fixture().user)
+        |> live(~p"/app/operations/#{ctx.operation.id}")
+
+      refute has_element?(lv, "#attendance-form")
+      render_click(lv, "record_attendance", %{"member_id" => ctx.member.id})
+      assert Operations.list_attendance(ctx.operation.id) == []
+    end
+
+    test "is refused before the operation starts", ctx do
+      now = DateTime.utc_now()
+
+      upcoming =
+        McEmcommFixtures.operation_fixture(%{
+          "starts_at" => DateTime.add(now, 3600, :second),
+          "ends_at" => DateTime.add(now, 7200, :second)
+        })
+
+      {:ok, lv, _html} = live(ctx.admin_conn, ~p"/app/operations/#{upcoming.id}")
+
+      refute has_element?(lv, "#attendance-form")
+      render_click(lv, "record_attendance", %{"member_id" => ctx.member.id})
+      assert Operations.list_attendance(upcoming.id) == []
+    end
+
+    test "a missing, junk, or unapproved member is declined", ctx do
+      pending = McEmcommFixtures.pending_member_fixture()
+      {:ok, lv, _html} = live(ctx.admin_conn, ~p"/app/operations/#{ctx.operation.id}")
+
+      for params <- [
+            %{},
+            %{"member_id" => ""},
+            %{"member_id" => "x"},
+            %{"member_id" => pending.id}
+          ] do
+        assert render_click(lv, "record_attendance", params) =~ "Choose a member."
+      end
+
+      assert Operations.list_attendance(ctx.operation.id) == []
+    end
+  end
 end

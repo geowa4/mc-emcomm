@@ -22,7 +22,7 @@ defmodule McEmcomm.MCP.ToolCatalogTest do
     {"emcomm:operations", :admin} =>
       {~w(list_op_waypoints),
        ~w(create_op copy_op update_op add_op_location update_op_location set_op_tactical_call_sign
-          import_op_waypoints), ~w(delete_op remove_op_location)},
+          import_op_waypoints record_op_attendance), ~w(delete_op remove_op_location)},
     {"emcomm:membership", :admin} =>
       {~w(list_pending_members get_member list_positions propose_member_sync),
        ~w(invite_member approve_member create_asset update_asset create_catalog_item

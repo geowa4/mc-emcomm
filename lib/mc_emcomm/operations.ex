@@ -12,6 +12,8 @@ defmodule McEmcomm.Operations do
   import Ecto.Query, warn: false
 
   alias McEmcomm.Gpx
+  alias McEmcomm.Members
+  alias McEmcomm.Members.Member
   alias McEmcomm.Operations.Operation
   alias McEmcomm.Operations.OperationAttachment
   alias McEmcomm.Operations.OperationAttendance
@@ -488,17 +490,29 @@ defmodule McEmcomm.Operations do
   Records attendance if one doesn't already exist for this operation/member
   pair. Refuses with `{:error, :not_started}` before the operation's window
   opens; it stays open afterwards, for whoever records theirs late.
+
+  Source `:admin` is an administrator recording somebody else, and is refused
+  with `{:error, :not_approved}` unless that member is approved. The other
+  sources record the person acting, whose approval the caller has checked.
   """
   @spec record_attendance(integer(), integer(), atom(), keyword()) ::
-          {:ok, OperationAttendance.t()} | {:error, Ecto.Changeset.t() | :not_started}
+          {:ok, OperationAttendance.t()}
+          | {:error, Ecto.Changeset.t() | :not_started | :not_approved}
   def record_attendance(operation_id, member_id, source, opts \\ []) do
     upcoming =
       from o in Operation, where: o.id == ^operation_id and o.starts_at > ^DateTime.utc_now()
 
-    if Repo.exists?(upcoming),
-      do: {:error, :not_started},
-      else: insert_attendance(operation_id, member_id, source, opts)
+    cond do
+      Repo.exists?(upcoming) -> {:error, :not_started}
+      not attendable?(source, member_id) -> {:error, :not_approved}
+      true -> insert_attendance(operation_id, member_id, source, opts)
+    end
   end
+
+  defp attendable?(:admin, member_id),
+    do: match?(%Member{status: :approved}, Members.get_member(member_id))
+
+  defp attendable?(_source, _member_id), do: true
 
   defp insert_attendance(operation_id, member_id, source, opts) do
     attrs = %{

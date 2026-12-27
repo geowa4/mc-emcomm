@@ -53,6 +53,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.ListOpRoutes,
     Tools.GetOpAttachmentUrl,
     Tools.MarkOpAttendance,
+    Tools.RecordOpAttendance,
     Tools.SetOpTacticalCallSign,
     # Membership (emcomm:membership)
     Tools.ListPendingMembers,
