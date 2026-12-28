@@ -42,6 +42,15 @@ ensure_var RESEND_WEBHOOK_SECRET whsec_placeholder
 ensure_var MAIL_FROM noreply@example.invalid
 chmod 0600 "$ENV_FILE"
 
+# The Erlang cookie. Erlang reads it from here (see cookie_from_home in mix.exs)
+# and refuses a file that others can read. To rotate it, delete the file and
+# deploy, or replace it and restart the app.
+COOKIE_FILE=/root/.erlang.cookie
+if [ ! -s "$COOKIE_FILE" ]; then
+  (umask 077 && openssl rand -hex 32 | tr -d '\n' > "$COOKIE_FILE")
+fi
+chmod 0400 "$COOKIE_FILE"
+
 set -a
 # shellcheck source=/dev/null
 . "$ENV_FILE"

@@ -98,6 +98,11 @@ overwrites a value, except `GIT_SHA`. On a new droplet that leaves placeholders
 for `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` and `MAIL_FROM` unless
 `provision.sh` was given them; replace them by hand (see Resend).
 
+It also creates the Erlang cookie, `/root/.erlang.cookie`, if there is none. The
+release reads it from that file, so `bin/mc_emcomm` must run as root with
+`HOME=/root`. `mix release` removes the cookie argument from the start script,
+because `ps` and `systemctl status` would show it.
+
 ### Systemd units
 
 | Unit | Source | Purpose |

@@ -280,9 +280,38 @@ defmodule McEmcomm.MixProject do
         applications: [
           opentelemetry_exporter: :permanent,
           opentelemetry: :temporary
-        ]
+        ],
+        steps: [:assemble, &cookie_from_home/1]
       ]
     ]
+  end
+
+  # The generated bin/mc_emcomm passes the Erlang cookie as an argument, where
+  # `ps` and `systemctl status` show it. Without the argument, Erlang reads
+  # ~/.erlang.cookie, which deploy/do/deploy.sh creates. The world-readable
+  # releases/COOKIE is then unused, so it is deleted.
+  defp cookie_from_home(release) do
+    script = Path.join([release.path, "bin", to_string(release.name)])
+    File.write!(script, script |> File.read!() |> remove_cookie_argument())
+    File.rm!(Path.join([release.path, "releases", "COOKIE"]))
+    release
+  end
+
+  @doc false
+  def remove_cookie_argument(script) do
+    stripped =
+      script
+      |> String.replace(~r/^(RELEASE_COOKIE=.*|export RELEASE_COOKIE)\n/m, "")
+      |> String.replace(~s( --cookie "$RELEASE_COOKIE"), "")
+
+    if stripped == script or stripped =~ ~r/cookie/i do
+      Mix.raise(
+        "the release start script handles the Erlang cookie in a new way; " <>
+          "update remove_cookie_argument/1 in mix.exs so that it stays off the command line"
+      )
+    end
+
+    stripped
   end
 
   # Dialyzer runs as a dedicated CI job and in `mix prepush` (not in

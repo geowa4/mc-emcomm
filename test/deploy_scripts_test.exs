@@ -34,6 +34,38 @@ defmodule McEmcomm.DeployScriptsTest do
     assert script =~ "CREATE EXTENSION IF NOT EXISTS postgis"
   end
 
+  describe "the Erlang cookie" do
+    test "is removed from the release start script's arguments" do
+      script = """
+      RELEASE_COOKIE="${RELEASE_COOKIE:-"$(cat "$RELEASE_ROOT/releases/COOKIE")"}"
+      export RELEASE_COOKIE
+      exec "$REL_VSN_DIR/elixir" \\
+           --hidden --cookie "$RELEASE_COOKIE" \\
+           --rpc-eval "$RELEASE_NODE" "$1"
+      """
+
+      assert McEmcomm.MixProject.remove_cookie_argument(script) == """
+             exec "$REL_VSN_DIR/elixir" \\
+                  --hidden \\
+                  --rpc-eval "$RELEASE_NODE" "$1"
+             """
+    end
+
+    test "fails the build when the start script changes shape" do
+      for script <- ["exec elixir\n", ~s(exec elixir -setcookie "$RELEASE_COOKIE"\n)] do
+        assert_raise Mix.Error, ~r/Erlang cookie/, fn ->
+          McEmcomm.MixProject.remove_cookie_argument(script)
+        end
+      end
+    end
+
+    test "is created by deploy.sh for root only" do
+      script = File.read!("deploy/do/deploy.sh")
+      assert script =~ "COOKIE_FILE=/root/.erlang.cookie"
+      assert script =~ ~s(chmod 0400 "$COOKIE_FILE")
+    end
+  end
+
   describe "provision.sh against stubbed doctl, aws, and ssh" do
     @describetag :tmp_dir
 
