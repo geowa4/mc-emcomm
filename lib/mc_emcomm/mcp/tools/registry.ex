@@ -193,6 +193,13 @@ defmodule McEmcomm.MCP.Tools.Registry do
         if Scope.approved_member?(scope) or Scope.admin?(scope),
           do: :ok,
           else: {:error, "This tool requires an approved member account."}
+
+      :pending ->
+        if Scope.profile_holder?(scope) or Scope.admin?(scope),
+          do: :ok,
+          else:
+            {:error,
+             "This tool requires an approved member account, or one waiting for approval."}
     end
   end
 

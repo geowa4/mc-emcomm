@@ -15,6 +15,7 @@ defmodule McEmcommWeb.OAuthLive.Consent do
   """
   use McEmcommWeb, :live_view
 
+  alias McEmcomm.Accounts.Scope
   alias McEmcomm.MCP.RateLimiter
   alias McEmcomm.OAuth
   alias McEmcomm.OAuth.AuthorizationCodes
@@ -112,6 +113,15 @@ defmodule McEmcommWeb.OAuthLive.Consent do
             </li>
           </ul>
         </section>
+
+        <p
+          :if={@granted != [] and Scope.pending_member?(@current_scope)}
+          id="consent-pending"
+          class="alert alert-info"
+        >
+          Your membership is waiting for approval. Until an administrator approves you, this
+          application can only view and edit your own profile.
+        </p>
 
         <section :if={@withheld != []} id="consent-withheld" aria-labelledby="consent-withheld-title">
           <h2 id="consent-withheld-title" class="font-semibold">Not available to your account</h2>

@@ -112,7 +112,6 @@ defmodule McEmcommWeb.Router do
     live_session :member,
       on_mount: [{McEmcommWeb.MemberAuth, :require_member}, McEmcommWeb.ActiveNet] do
       live "/", AppLive.Dashboard, :show
-      live "/profile", AppLive.Profile, :show
       live "/directory", AppLive.Directory, :index
       live "/operations", OperationLive.Index, :index
       live "/operations/:id", OperationLive.Show, :show
@@ -120,6 +119,12 @@ defmodule McEmcommWeb.Router do
       live "/inventory/:public_id", InventoryLive.Show, :show
       live "/net", NetLive.Console, :index
       live "/net/:id", NetLive.Show, :show
+    end
+
+    # A member's own profile, open to pending members as well.
+    live_session :profile,
+      on_mount: [{McEmcommWeb.MemberAuth, :require_profile}, McEmcommWeb.ActiveNet] do
+      live "/profile", AppLive.Profile, :show
     end
   end
 

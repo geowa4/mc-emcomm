@@ -7,7 +7,9 @@ defmodule McEmcomm.OAuth.Scopes do
   hold it at all. A token never carries a scope the user's live role does
   not permit: `effective/2` intersects the requested set with
   `permitted_for/1` at issuance and again on every refresh, and each
-  `tools/call` re-checks the live role on top of the scope.
+  `tools/call` re-checks the live role on top of the scope. That check is
+  what limits a pending member, who may hold the member scope, to the tools
+  for their own profile.
   """
 
   alias McEmcomm.Accounts.Scope
@@ -49,15 +51,16 @@ defmodule McEmcomm.OAuth.Scopes do
 
   @doc """
   The scopes a user's live role may hold: approved members and admins get
-  member and operations, admins additionally get membership. Anyone else —
-  pending, rejected, or inactive members and users with no profile — gets
-  nothing.
+  member and operations, admins additionally get membership. A pending member
+  gets member, for their own profile. Anyone else — rejected or inactive
+  members and users with no profile — gets nothing.
   """
   @spec permitted_for(Scope.t() | nil) :: [String.t()]
   def permitted_for(%Scope{} = scope) do
     cond do
       Scope.admin?(scope) -> @all
       Scope.approved_member?(scope) -> [@member, @operations]
+      Scope.pending_member?(scope) -> [@member]
       true -> []
     end
   end

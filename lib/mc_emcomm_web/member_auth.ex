@@ -1,14 +1,15 @@
 defmodule McEmcommWeb.MemberAuth do
   @moduledoc """
-  LiveView `on_mount` hooks for the `:member` and `:admin` tiers (spec §3).
+  LiveView `on_mount` hooks for the `:member`, `:profile`, and `:admin` tiers
+  (spec §3).
 
-  Both hooks first mount `current_scope` exactly as
+  Each hook first mounts `current_scope` exactly as
   `McEmcommWeb.UserAuth.on_mount(:require_authenticated, ...)` does, then
-  layer on the membership/admin check. Enforcing this in `on_mount` (rather
+  layers on the membership/admin check. Enforcing this in `on_mount` (rather
   than only hiding UI) is what makes `/app/*` and `/admin/*` actually
   unreachable for the wrong tier, not merely unlinked.
 
-  A page can stay open long after it was mounted, so both hooks also check
+  A page can stay open long after it was mounted, so the hooks also check
   the tier again, against the database, before every event it handles.
   """
 
@@ -49,6 +50,22 @@ defmodule McEmcommWeb.MemberAuth do
         require_tier(
           socket,
           &(Scope.approved_member?(&1) or Scope.admin?(&1)),
+          "You must be an approved member to access this page."
+        )
+
+      halt ->
+        halt
+    end
+  end
+
+  # The member's own profile, which they may fill in while they wait for
+  # approval. Nothing else under `/app` is open to a pending member.
+  def on_mount(:require_profile, params, session, socket) do
+    case McEmcommWeb.UserAuth.on_mount(:require_authenticated, params, session, socket) do
+      {:cont, socket} ->
+        require_tier(
+          socket,
+          &(Scope.profile_holder?(&1) or Scope.admin?(&1)),
           "You must be an approved member to access this page."
         )
 

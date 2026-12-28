@@ -267,7 +267,8 @@ defmodule McEmcomm.MCP.Protocol do
     "Monroe County ARES/RACES member portal. Tools act as the signed-in member and are " <>
       "limited to what that member may do on the website: any approved member can run nets " <>
       "and read operations, equipment, catalogs, and the member directory; administrators " <>
-      "can also manage members, leadership positions, operations, and catalogs. " <>
+      "can also manage members, leadership positions, operations, and catalogs. A member " <>
+      "waiting for approval can only read and update their own profile. " <>
       "Ids returned by list tools are the ids other tools expect."
   end
 

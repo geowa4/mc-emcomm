@@ -16,9 +16,18 @@ defmodule McEmcomm.OAuth.ScopesTest do
       assert Scopes.permitted_for(McEmcommFixtures.admin_scope_fixture()) == Scopes.all()
     end
 
-    test "a pending member, a user without a profile, and nobody get nothing" do
+    test "a pending member may hold member only, for their own profile" do
       pending = McEmcommFixtures.pending_member_fixture()
-      assert Scopes.permitted_for(Scope.for_user(pending.user)) == []
+      assert Scopes.permitted_for(Scope.for_user(pending.user)) == ["emcomm:member"]
+    end
+
+    test "a rejected or inactive member, a user without a profile, and nobody get nothing" do
+      for status <- [:rejected, :inactive] do
+        member = McEmcommFixtures.member_fixture()
+        scope = Scope.for_user(member.user)
+        assert Scopes.permitted_for(put_in(scope.member.status, status)) == []
+      end
+
       assert Scopes.permitted_for(McEmcomm.AccountsFixtures.user_scope_fixture()) == []
       assert Scopes.permitted_for(nil) == []
     end

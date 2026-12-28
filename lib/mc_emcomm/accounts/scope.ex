@@ -70,6 +70,18 @@ defmodule McEmcomm.Accounts.Scope do
   def approved_member?(%__MODULE__{member: %Member{status: :approved}}), do: true
   def approved_member?(_scope), do: false
 
+  @doc "True when the scope's user is a member still waiting for approval."
+  @spec pending_member?(t() | nil) :: boolean()
+  def pending_member?(%__MODULE__{member: %Member{status: :pending}}), do: true
+  def pending_member?(_scope), do: false
+
+  @doc """
+  True when the scope's user may view and edit their own member profile: an
+  approved member, or one still waiting for approval (spec §3).
+  """
+  @spec profile_holder?(t() | nil) :: boolean()
+  def profile_holder?(scope), do: approved_member?(scope) or pending_member?(scope)
+
   @doc """
   True when the scope's user has the admin flag, or is an approved member
   holding a leadership position that grants admin.

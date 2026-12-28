@@ -22,7 +22,7 @@ defmodule McEmcommWeb.AppLive.Profile do
         assign_profile(socket, member)
       else
         socket
-        |> put_flash(:error, "Only approved members have a profile.")
+        |> put_flash(:error, "Your account has no member profile.")
         |> push_navigate(to: ~p"/app")
       end
 
@@ -91,6 +91,15 @@ defmodule McEmcommWeb.AppLive.Profile do
     <Layouts.app flash={@flash} current_scope={@current_scope} active_net={@active_net}>
       <.header>My Profile</.header>
 
+      <p
+        :if={Scope.pending_member?(@current_scope)}
+        id="profile-pending"
+        class="alert alert-info mb-4"
+      >
+        Your membership is waiting for approval. You can fill in your profile now; the rest of the
+        member portal opens once an administrator approves you.
+      </p>
+
       <.form for={@form} id="profile-form" phx-change="validate" phx-submit="save" class="max-w-lg">
         <.input field={@form[:name]} label="Full name" required />
         <.input field={@form[:call_sign]} label="Call sign" />
@@ -120,7 +129,13 @@ defmodule McEmcommWeb.AppLive.Profile do
         <.button phx-disable-with="Saving..." class="btn btn-primary mt-4">Save profile</.button>
       </.form>
 
-      <section id="license-sync" class="max-w-lg" aria-labelledby="license-sync-heading">
+      <%!-- §34: a pending member must not be given the licensee's address. --%>
+      <section
+        :if={Scope.approved_member?(@current_scope)}
+        id="license-sync"
+        class="max-w-lg"
+        aria-labelledby="license-sync-heading"
+      >
         <h2 id="license-sync-heading" class="text-lg font-semibold mt-8">Sync from license</h2>
         <p id="license-sync-help" class="text-sm text-base-content/60 mb-2">
           Compares your saved profile with your license record. Only your call sign is sent, to

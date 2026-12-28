@@ -51,6 +51,37 @@ defmodule McEmcommWeb.LiveSessionAuthTest do
     end
   end
 
+  describe ":profile live_session (McEmcommWeb.MemberAuth :require_profile)" do
+    test "redirects an anonymous visitor to log in" do
+      assert {:error, {:redirect, %{to: "/users/log-in"}}} = live(build_conn(), ~p"/app/profile")
+    end
+
+    test "allows a pending member and an approved one" do
+      for member <- [McEmcommFixtures.pending_member_fixture(), McEmcommFixtures.member_fixture()] do
+        conn = log_in_user(build_conn(), member.user)
+        assert {:ok, _view, _html} = live(conn, ~p"/app/profile")
+      end
+    end
+
+    test "redirects a rejected or inactive member and a user with no member profile" do
+      admin = McEmcommFixtures.admin_scope_fixture().user
+      rejected = McEmcommFixtures.pending_member_fixture()
+      inactive = McEmcommFixtures.member_fixture()
+      {:ok, _} = McEmcomm.Members.transition_status(rejected, :rejected, admin, "No")
+      {:ok, _} = McEmcomm.Members.transition_status(inactive, :inactive, admin, "Left")
+
+      for user <- [rejected.user, inactive.user, McEmcomm.AccountsFixtures.user_fixture()] do
+        conn = log_in_user(build_conn(), user)
+        assert {:error, {:redirect, %{to: "/"}}} = live(conn, ~p"/app/profile")
+      end
+    end
+
+    test "sends an admin without a member profile back to the portal" do
+      conn = log_in_user(build_conn(), McEmcommFixtures.admin_scope_fixture().user)
+      assert {:error, {:live_redirect, %{to: "/app"}}} = live(conn, ~p"/app/profile")
+    end
+  end
+
   describe ":admin live_session (McEmcommWeb.MemberAuth :require_admin)" do
     test "redirects an anonymous visitor to log in" do
       conn = build_conn()

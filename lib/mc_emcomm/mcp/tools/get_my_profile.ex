@@ -19,7 +19,8 @@ defmodule McEmcomm.MCP.Tools.GetMyProfile do
   @impl true
   def description,
     do:
-      "Returns the signed-in member's own profile, training records, positions, and admin status."
+      "Returns the signed-in member's own profile, training records, positions, membership " <>
+        "status, and admin status. Also works while the membership is waiting for approval."
 
   @impl true
   def input_schema, do: Schemas.no_arguments()
@@ -30,7 +31,7 @@ defmodule McEmcomm.MCP.Tools.GetMyProfile do
   @impl true
   def required_scope, do: Scopes.member()
   @impl true
-  def required_role, do: :member
+  def required_role, do: :pending
 
   @impl true
   def run(_args, context) do

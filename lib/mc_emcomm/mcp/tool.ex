@@ -25,7 +25,11 @@ defmodule McEmcomm.MCP.Tool do
   @callback output_schema() :: map()
   @callback annotations() :: map()
   @callback required_scope() :: String.t()
-  @callback required_role() :: :member | :admin
+  @doc """
+  The lowest tier that may call the tool: `:pending` admits a member still
+  waiting for approval as well, and is only for the caller's own profile.
+  """
+  @callback required_role() :: :pending | :member | :admin
   @callback run(args :: map(), Context.t()) :: result()
 
   @doc false

@@ -355,10 +355,17 @@ defmodule McEmcommWeb.MCP.TransportTest do
       assert call_tool(conn, token, "list_pending_members") |> tool_error() =~ "administrator"
     end
 
-    test "a pending member's token has no scopes and every tool tells them why", %{conn: conn} do
+    test "a pending member's token reaches their profile, and other tools say why not",
+         %{conn: conn} do
       pending = McEmcommFixtures.pending_member_fixture()
-      token = OAuthFixtures.access_token_fixture(pending.user, scopes: [])
+      token = OAuthFixtures.access_token_fixture(pending.user)
+
+      assert %{"result" => %{"isError" => false}} =
+               conn |> call_tool(token, "get_my_profile") |> json_response(200)
+
       assert call_tool(conn, token, "list_active_nets") |> tool_error() =~ "approved member"
+      # Not a step-up: consenting again would not help until they are approved.
+      assert call_tool(conn, token, "list_ops") |> tool_error() =~ "approved member"
     end
 
     test "invalid arguments are a tool error naming the field", %{conn: conn, token: token} do

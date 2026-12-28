@@ -156,7 +156,7 @@ defmodule McEmcommWeb.Layouts do
                   <.link id="nav-admin" href={~p"/admin"}>Admin</.link>
                 </li>
                 <li class="divider my-1" aria-hidden="true"></li>
-                <li :if={Scope.approved_member?(@current_scope)}>
+                <li :if={Scope.profile_holder?(@current_scope)}>
                   <.link id="user-menu-profile" href={~p"/app/profile"}>My Profile</.link>
                 </li>
                 <li>
@@ -199,7 +199,7 @@ defmodule McEmcommWeb.Layouts do
               <a id="mobile-nav-admin" href={~p"/admin"}>Admin</a>
             </li>
             <li class="divider my-1" aria-hidden="true"></li>
-            <li :if={Scope.approved_member?(@current_scope)}>
+            <li :if={Scope.profile_holder?(@current_scope)}>
               <.link id="mobile-menu-profile" href={~p"/app/profile"}>My Profile</.link>
             </li>
             <li :if={@current_scope && @current_scope.user}>

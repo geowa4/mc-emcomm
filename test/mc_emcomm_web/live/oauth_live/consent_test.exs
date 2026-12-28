@@ -161,9 +161,21 @@ defmodule McEmcommWeb.OAuthLive.ConsentTest do
     assert McEmcomm.Repo.all(McEmcomm.OAuth.AuthorizationCode) == []
   end
 
-  test "a pending member cannot approve anything", ctx do
+  test "a pending member can approve access to their own profile", ctx do
     pending = McEmcommFixtures.pending_member_fixture()
     conn = log_in_user(ctx.conn, pending.user)
+    {:ok, view, _html} = live(conn, authorize_path(ctx.client, ctx.pkce))
+
+    assert has_element?(view, "#consent-pending", "only view and edit your own profile")
+    assert has_element?(view, "#consent-granted", "emcomm:member")
+    assert has_element?(view, "#consent-withheld", "emcomm:operations")
+
+    view |> element("#consent-approve") |> render_click()
+    assert [%{scopes: ["emcomm:member"]}] = McEmcomm.Repo.all(McEmcomm.OAuth.AuthorizationCode)
+  end
+
+  test "an account without a member profile cannot approve anything", ctx do
+    conn = log_in_user(ctx.conn, McEmcomm.AccountsFixtures.user_fixture())
     {:ok, view, _html} = live(conn, authorize_path(ctx.client, ctx.pkce))
     assert has_element?(view, "#consent-no-access")
     refute has_element?(view, "#consent-approve")

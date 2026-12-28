@@ -194,7 +194,8 @@ its client ID metadata document URL (other clients may register dynamically
 instead), and opens the site's login and consent screen; the scopes
 granted are the ones the account's tier permits (approved members get
 `emcomm:member` and `emcomm:operations`; administrators also get
-`emcomm:membership`). **Advanced settings** in the same dialog accept a
+`emcomm:membership`; a member waiting for approval gets `emcomm:member`, which
+until then reaches only their own profile). **Advanced settings** in the same dialog accept a
 pre-registered OAuth client id and secret instead of dynamic registration;
 set those from `MC_EMCOMM_MCP_STATIC_CLIENT_ID` / `_SECRET`. Claude Code:
 
@@ -213,7 +214,8 @@ which the authorization server accepts on any port.
   per token (`MC_EMCOMM_MCP_RATE_LIMIT`, per minute); 429 carries `Retry-After`.
 - Tools mirror the web UI: any approved member runs nets and reads
   operations, equipment, and catalogs; writes to operations, membership,
-  leadership positions, and catalogs need an administrator. A position that
+  leadership positions, and catalogs need an administrator; a member waiting
+  for approval reads and updates only their own profile. A position that
   grants administrator access is assigned only in the browser. Denials are ordinary tool results with
   `isError: true` so the model can explain them; a token missing a scope the
   account could hold is a 403 `insufficient_scope` step-up instead.

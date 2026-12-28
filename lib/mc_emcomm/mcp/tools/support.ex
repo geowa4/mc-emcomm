@@ -17,7 +17,7 @@ defmodule McEmcomm.MCP.Tools.Support do
 
   @doc """
   The caller's approved member profile, or an actionable error. Net logging,
-  attendance, and the profile tools need a member record, which an admin
+  attendance, and license sync need a member record, which an admin
   account without one does not have (mirrors the web UI's refusals).
   """
   @spec approved_member(Context.t()) :: {:ok, Member.t()} | {:error, String.t()}
@@ -29,6 +29,16 @@ defmodule McEmcomm.MCP.Tools.Support do
       {:error,
        "This action needs an approved member profile. Your account is signed in but has no " <>
          "approved membership; an administrator can approve it at /admin/members."}
+
+  @doc """
+  The caller's own profile for editing, which a member still waiting for
+  approval may do too (SPEC.md §3), or an actionable error.
+  """
+  @spec own_profile(Context.t()) :: {:ok, Member.t()} | {:error, String.t()}
+  def own_profile(%Context{scope: %Scope{member: %Member{status: :pending} = member}}),
+    do: {:ok, member}
+
+  def own_profile(context), do: approved_member(context)
 
   @doc "Looks a record up with a non-raising getter, answering `not found` uniformly."
   @spec fetch(term(), (integer() -> struct() | nil), String.t()) ::

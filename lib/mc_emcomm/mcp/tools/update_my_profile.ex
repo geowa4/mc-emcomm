@@ -17,7 +17,8 @@ defmodule McEmcomm.MCP.Tools.UpdateMyProfile do
     do:
       "Updates the signed-in member's own profile: name, call sign, license class, home " <>
         "address and location, and emergency contact (name and phone go together). Only " <>
-        "the fields given change; positions and admin status are not editable here."
+        "the fields given change; positions and admin status are not editable here. Also " <>
+        "works while the membership is waiting for approval."
 
   @impl true
   def input_schema do
@@ -43,11 +44,11 @@ defmodule McEmcomm.MCP.Tools.UpdateMyProfile do
   @impl true
   def required_scope, do: Scopes.member()
   @impl true
-  def required_role, do: :member
+  def required_role, do: :pending
 
   @impl true
   def run(args, context) do
-    with {:ok, member} <- approved_member(context),
+    with {:ok, member} <- own_profile(context),
          attrs = attrs(args),
          {:ok, updated} <- Members.update_profile(member, attrs) do
       {:ok, GetMyProfile.profile(Members.get_member(updated.id), context.scope)}

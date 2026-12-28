@@ -94,6 +94,12 @@ defmodule McEmcommWeb.RoutePolicyTest do
     end
   end
 
+  # Pending members too (SPEC §3), and only here.
+  defp tier("/app/profile"),
+    do:
+      {:profile, {McEmcommWeb.MemberAuth, :require_profile},
+       [:browser, :require_authenticated_user]}
+
   defp tier("/app" <> _),
     do:
       {:member, {McEmcommWeb.MemberAuth, :require_member},

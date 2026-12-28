@@ -1030,6 +1030,33 @@ defmodule McEmcomm.MCP.ToolsTest do
       assert error!(ctx, "update_my_profile", %{"bogus" => 1}) =~ "not a recognized property"
     end
 
+    test "a pending member reads and updates their own profile and stays pending" do
+      pending = McEmcommFixtures.pending_member_fixture()
+      ctx = context(pending.user)
+
+      assert %{"status" => "pending"} = call!(ctx, "get_my_profile")
+
+      updated =
+        call!(ctx, "update_my_profile", %{"name" => "New Name", "call_sign" => "w2pnd"})
+
+      assert %{"name" => "New Name", "call_sign" => "W2PND", "status" => "pending"} = updated
+      assert %{status: :pending, call_sign: "W2PND"} = Members.get_member!(pending.id)
+    end
+
+    test "a rejected or deactivated member can neither read nor update theirs", %{admin: admin} do
+      rejected = McEmcommFixtures.pending_member_fixture()
+      inactive = McEmcommFixtures.member_fixture()
+      {:ok, _} = Members.transition_status(rejected, :rejected, admin, "No")
+      {:ok, _} = Members.transition_status(inactive, :inactive, admin, "Left")
+
+      for member <- [rejected, inactive] do
+        ctx = context(member.user, Scopes.all())
+        assert error!(ctx, "get_my_profile") =~ "waiting for approval"
+        assert error!(ctx, "update_my_profile", %{"name" => "X"}) =~ "waiting for approval"
+        assert Members.get_member!(member.id).name == member.name
+      end
+    end
+
     test "an admin without a profile is told to register one", %{admin_ctx: ctx} do
       assert error!(ctx, "get_my_profile") =~ "no member profile"
     end
@@ -1178,9 +1205,20 @@ defmodule McEmcomm.MCP.ToolsTest do
       assert {:ok, %{"isError" => false}} = Registry.call("list_active_nets", %{}, narrow)
     end
 
-    test "every tool denies a pending member and an unknown tool is a protocol error" do
+    test "every tool but their own profile denies a pending member" do
       pending = McEmcommFixtures.pending_member_fixture()
       ctx = context(pending.user, Scopes.all())
+
+      for tool <- Registry.all(), tool.required_role() != :pending do
+        {:ok, %{"isError" => true, "content" => [%{"text" => text}]}} =
+          Registry.call(tool.name(), %{}, ctx)
+
+        assert text =~ "approved member" or text =~ "administrator", tool.name()
+      end
+    end
+
+    test "every tool denies an account without a membership" do
+      ctx = context(McEmcomm.AccountsFixtures.user_fixture(), Scopes.all())
 
       for tool <- Registry.all() do
         {:ok, %{"isError" => true, "content" => [%{"text" => text}]}} =
@@ -1188,7 +1226,9 @@ defmodule McEmcomm.MCP.ToolsTest do
 
         assert text =~ "approved member" or text =~ "administrator", tool.name()
       end
+    end
 
+    test "an unknown tool is a protocol error", %{member_ctx: ctx} do
       assert Registry.call("nope", %{}, ctx) == {:error, :unknown_tool}
     end
 
@@ -1206,7 +1246,7 @@ defmodule McEmcomm.MCP.ToolsTest do
     test "every tool's declared scope is one the server issues and names are within limits" do
       for tool <- Registry.all() do
         assert tool.required_scope() in Scopes.all()
-        assert tool.required_role() in [:member, :admin]
+        assert tool.required_role() in [:pending, :member, :admin]
         assert String.length(tool.name()) <= 30
       end
 

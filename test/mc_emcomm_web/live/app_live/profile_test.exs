@@ -340,6 +340,46 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
     refute html =~ "Certification error"
   end
 
+  describe "a pending member" do
+    setup %{conn: conn} do
+      member = McEmcommFixtures.pending_member_fixture(%{call_sign: "W2PND"})
+      capability = McEmcommFixtures.capability_fixture(%{name: "HF voice"})
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/profile")
+      %{lv: lv, member: member, capability: capability}
+    end
+
+    test "updates their profile and stays pending", ctx do
+      %{lv: lv, member: member, capability: capability} = ctx
+      assert has_element?(lv, "#profile-pending", "waiting for approval")
+      assert has_element?(lv, "#user-menu-profile")
+      assert has_element?(lv, "#mobile-menu-profile")
+
+      lv |> form("#profile-form", member: %{name: "New Name"}) |> render_submit()
+      lv |> element("#capability-#{capability.id}") |> render_click()
+
+      assert %{name: "New Name", status: :pending} = Members.get_member!(member.id)
+      assert [_] = Capabilities.list_member_capabilities(member.id)
+    end
+
+    # SPEC §34: they must not be given the licensee's address. No lookup is
+    # expected on the mock, so one would fail the test.
+    test "is not offered license sync, and forcing it looks nothing up", %{lv: lv} do
+      refute has_element?(lv, "#license-sync")
+      render_click(lv, "sync_license")
+      refute render_async(lv) =~ "Proposed changes"
+    end
+
+    test "rejected while the page is open, saves nothing more", %{lv: lv, member: member} do
+      admin = McEmcommFixtures.admin_scope_fixture().user
+      {:ok, _} = Members.transition_status(member, :rejected, admin, "No")
+
+      result = lv |> form("#profile-form", member: %{name: "New Name"}) |> render_submit()
+
+      assert {:error, {:redirect, %{to: "/"}}} = result
+      assert Members.get_member!(member.id).name == member.name
+    end
+  end
+
   describe "sync from license" do
     setup %{conn: conn} do
       member = McEmcommFixtures.member_fixture(%{call_sign: "W9PAA"})

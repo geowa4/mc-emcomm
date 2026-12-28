@@ -103,8 +103,11 @@ defmodule McEmcommWeb.PublicLive.Training do
         foundation for emergency communications work.
       </p>
       <p :if={@current_scope}>
-        Approved members can record completed courses and certifications, with evidence
-        uploads, from their <.link navigate={~p"/app/profile"} class="link link-primary">profile</.link>.
+        Members, including those waiting for approval, can record completed courses and
+        certifications, with evidence uploads, from their <.link
+          navigate={~p"/app/profile"}
+          class="link link-primary"
+        >profile</.link>.
       </p>
       <p class="text-base-content/60">
         For questions about training requirements or to share your completed certifications

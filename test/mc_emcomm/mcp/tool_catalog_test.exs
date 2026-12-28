@@ -9,11 +9,11 @@ defmodule McEmcomm.MCP.ToolCatalogTest do
 
   # {scope, role} => {reads, writes, destructive writes}
   @catalog %{
+    {"emcomm:member", :pending} => {~w(get_my_profile), ~w(update_my_profile), []},
     {"emcomm:member", :member} =>
-      {~w(list_active_nets list_net_checkins nearest_stations get_my_profile search_members
+      {~w(list_active_nets list_net_checkins nearest_stations search_members
           list_assets get_asset list_catalog list_locations list_documents list_past_nets
-          propose_my_sync),
-       ~w(start_net add_checkin set_net_tactical_call_sign update_my_profile edit_checkin
+          propose_my_sync), ~w(start_net add_checkin set_net_tactical_call_sign edit_checkin
           rename_net set_net_aprs_keyword set_net_operation),
        ~w(end_net check_out_station assign_net_control vacate_net_control accept_my_sync)},
     {"emcomm:operations", :member} =>
