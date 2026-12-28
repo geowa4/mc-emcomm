@@ -4,8 +4,8 @@ title: Observability and Health
 description: How McEmcomm exposes liveness/readiness/version endpoints, the cached database Health.Probe, Prometheus metrics via PromEx on a private listener, Telemetry metrics, OpenTelemetry tracing, JSON logs, the MCP telemetry plugin, and the dev/admin diagnostic tools.
 tags: [observability, health, prometheus, promex, telemetry, opentelemetry, logging, mcp, operations]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T18:47:51.315Z
 sources:
   - id: openwiki-source-e861243df8e6d1148ae35cb0
     resource: repo://.claude/skills/deploy-stage/SKILL.md
@@ -49,7 +49,7 @@ sources:
     resource: repo://lib/mc_emcomm/prom_ex/mcp_plugin.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:47:51.315Z" }
 ---
 
 # Observability and Health
@@ -128,7 +128,7 @@ Histogram buckets are 10, 50, 100, 250, 500, 1000, 2500, 5000 ms. `user_id` is i
 - **Setup:** `McEmcomm.Application.start/2` calls `setup_opentelemetry/0` before the supervision tree starts, so the first request is traced: `OpentelemetryPhoenix.setup(adapter: :bandit, liveview: true)`, `OpentelemetryBandit.setup()`, and `OpentelemetryEcto.setup([:mc_emcomm, :repo])`.
 - **Exporter selection:** `config/config.exs` sets `traces_exporter: :none`. In prod, `config/runtime.exs` switches to `:otlp` only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (the exporter reads `_ENDPOINT`/`_HEADERS`/`_PROTOCOL` itself), so a deployment without a collector stays quiet.
 - **Resource:** `service.name = "mc_emcomm"`, `service.version = GIT_SHA`.
-- **Releases:** in `mix.exs`, `opentelemetry_exporter` is `:permanent` and `opentelemetry` is `:temporary`, so the exporter outlives the SDK and can flush on shutdown.
+- **Releases:** in `mix.exs`, `opentelemetry_exporter` is `:permanent` and `opentelemetry` is `:temporary`. The exporter is listed first so that it starts before the SDK and outlives it on shutdown; keep that order.
 - **MCP spans:** `MCP.Transport.trace/4` extracts `traceparent`/`tracestate`/`baggage` from the request's `_meta`, parenting an `mcp.<method>` span on it (falling back to the Bandit request span). Attributes include `mcp.method.name`, `mcp.protocol.version`, `mcp.client.name`/`version`, `enduser.id`, and `mcp.tool.name` for tool calls.
 
 ## JSON logs and trace correlation

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1ef08cb7b7e311e695f2c9c9ddc8081a79201ca779c27583470fcf275067e47a",
+  "pageVersion": "sha256:14dc53f30a19ec3fcb4a549091b02ab4ecc5bea2395a3a480eeb2b7ce41619ee",
   "claims": [
     {
       "id": "claim_daa77bb65c5e4f76a7c5c8e9ce3bf775",
@@ -120,7 +120,7 @@
       "evidence": [
         {
           "resource": "repo://test/mc_emcomm/mcp/tool_catalog_test.exs#L10-L48",
-          "version": "repo-lines-v1:sha256:b70f0e8d5d8201201eb79f34ddeb68e9b661528c4cdcd7f46c28c332760243e1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjdjYTJmZjAzZTViOTk2OGE2ZjEyNjVlZmEyYTJkZDFkMjlhZDAzNjZmNTg4OTg2MjFiZTI2YWQ4NTg5MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNGIxZTU3ZDBhZjA5ODgwMzY2ZjY5ZWI1Y2YyMDIyNWVhN2RkNjYzYzkxNTU0MWNlYzg1YjI4YTY4OGNkMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0N2RlNGQ1ZjUyMzA0OTRhYWY0M2M4MDZmOWQyNWMxMzBlOGM4YThhYTYzMzkwN2ZmNGE0MDE2ZTc5MmI3YmEifQ"
+          "version": "repo-lines-v1:sha256:1264db6bb08c94865d53afc53b4c485b7864a052434c92dd79ca1dc46103b674:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjdjYTJmZjAzZTViOTk2OGE2ZjEyNjVlZmEyYTJkZDFkMjlhZDAzNjZmNTg4OTg2MjFiZTI2YWQ4NTg5MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNGIxZTU3ZDBhZjA5ODgwMzY2ZjY5ZWI1Y2YyMDIyNWVhN2RkNjYzYzkxNTU0MWNlYzg1YjI4YTY4OGNkMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM0N2RlNGQ1ZjUyMzA0OTRhYWY0M2M4MDZmOWQyNWMxMzBlOGM4YThhYTYzMzkwN2ZmNGE0MDE2ZTc5MmI3YmEifQ"
         },
         {
           "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L51-L60",
@@ -171,15 +171,15 @@
       "statement": "SPEC.md sections keep their numbers because code and tests cite them; its introduction still says new sections go after §33, but §34 (Call-sign lookup) is already the last numbered section, so the next one goes after §34.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L572-L572",
+          "resource": "repo://SPEC.md#L576-L576",
           "version": "repo-lines-v1:sha256:866b59af2f047994687eaf91ded1d168e32351f794f28e918b84978659bb71a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODY2YjU5YWYyZjA0Nzk5NDY4N2VhZjkxZGVkMWQxNjhlMzIzNTFmNzk0ZjI4ZTkxOGI4NDk3ODY1OWJiNzFhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODY2YjU5YWYyZjA0Nzk5NDY4N2VhZjkxZGVkMWQxNjhlMzIzNTFmNzk0ZjI4ZTkxOGI4NDk3ODY1OWJiNzFhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTI0MWMwOWRkNjc3MzYwYTUwOGQxYjczYzEwMDBhMTE2ODg1ZmIyNTQ2Mjk3YTBlYTc4ZDRmZGIwOTYzNzY1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmI5NWFlNTg5YTFkZTk0ODNjZThjYWM0ODAyZmRkZGEzOWEzNTE5YTkyZGI2NTVkNWI0MDcwYmU4NDZhMmM3OSJ9"
         },
         {
-          "resource": "repo://SPEC.md#L596-L596",
+          "resource": "repo://SPEC.md#L600-L600",
           "version": "repo-lines-v1:sha256:8917b38af09f7f6cdd9ea9ee7ed174816c534fb650eb264319572431bf25b592:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODkxN2IzOGFmMDlmN2Y2Y2RkOWVhOWVlN2VkMTc0ODE2YzUzNGZiNjUwZWIyNjQzMTk1NzI0MzFiZjI1YjU5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODkxN2IzOGFmMDlmN2Y2Y2RkOWVhOWVlN2VkMTc0ODE2YzUzNGZiNjUwZWIyNjQzMTk1NzI0MzFiZjI1YjU5MiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGIwNTg0ZjhiZWMxMTBkYTU5ZTAyZGUyYTRkMzAwMWQ2ODg3NDcwMzQwNTM1YWFmNWI5Y2VmYTQ4YTI0OTY4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTFmMDY4NDJmZDlhNzgxYmEyYTg1ODBkZWM5NGNjOTZjYzYzYTE5Zjc2OTRlMmJhNDljMWFiMGZlYTllM2Y1NSJ9"
         },
         {
-          "resource": "repo://SPEC.md#L622-L622",
+          "resource": "repo://SPEC.md#L626-L626",
           "version": "repo-lines-v1:sha256:1ab44399784c34a2788f9e193b290db3928d17c826c78acaf72d3b5474620174:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFiNDQzOTk3ODRjMzRhMjc4OGY5ZTE5M2IyOTBkYjM5MjhkMTdjODI2Yzc4YWNhZjcyZDNiNTQ3NDYyMDE3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWFiNDQzOTk3ODRjMzRhMjc4OGY5ZTE5M2IyOTBkYjM5MjhkMTdjODI2Yzc4YWNhZjcyZDNiNTQ3NDYyMDE3NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2FiNmQ3ZDI4NDQwOWE3MjE3MWQxYzQxN2NkMzc0YmU0NTVmYmI1ZTAyMzA5OTdjMjMyNDZiMzYxMzc5ZjQ5MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTM5ZTEwMjZiYmE2YTQyZDcyYWM1ODRiMTQzOGZjNjhlY2FlMDUwZTgyYjk0MGE2ZWM3ZjlkMzVhZDc2N2QwNiJ9"
         },
         {
@@ -251,10 +251,56 @@
           "version": "repo-lines-v1:sha256:1aebeb491fed10a7e18a5f78af17c3eaaf25bdf6322e75b28b45eacba680d75c:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRjNzliYjkxNmFhN2I0YzA0MjRkMzYxNDBmNGY3Y2E5NzQzOTM4Yzg2OGMzNjA0ZjI3NjNkZjhjMTkwMDdhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGY5NTE1NjFlZGZiYzllOGE4N2QzOWFjNTVmNmI1MDQzNmJiMzQ3ZmJlYWQxYTZkMzlmNTRkMWYxNmJkZTVlOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTU1OGIwZTNkMGY3OWJlNjIyOWM5NDk1NTg3MjQ1N2U2NTVmMTlhMWFmZTY3MWFhNTA5MThlZTI2YWUxYjRhYiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_4ac64dde4dd94d0a86d3cc33ac332837",
+      "statement": "tool_catalog_test.exs places only get_my_profile and update_my_profile in the :pending role, the lowest tier, which also admits members waiting for approval and is reserved for the caller's own profile; all other MCP tools require :member or :admin.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tool.ex#L28-L32",
+          "version": "repo-lines-v1:sha256:1759788e1e528f42fa2f600356a8fe2df551cbd2ea482f35b561661eb1862e44:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODhkMTA1MjI3NWQ5MWU0ZTZhYzcwYzEwZTRjNjkwZThiMDUzNTk2ZjA3ZTliNzQ0NzdlYzZhNjlmMGNmOTM2ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmM4MzYyY2VhNWQ1MzVmZmQzMmM4NWFlNzQ4Njk2ZTc5ODU2OTY1MjFiMmMzNDg3ZDZjNzBlOTBjY2FlNzk5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWU4MzU0Y2IxMWY0YzIwMmJkNTQ1MGI3YzkwMGMyMDA3NWQwMGM4YjlmNTM3NDNmYWI0N2RhY2ZlMDg0ZGIyMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFkY2NhZmMwNDFhNDg3NTk0OTU2Y2M5NDgxMDg4ZjQyYTVlMDE4NDIwMGJkM2UwMTFiMzE3YmNlN2NiNjI3ZiJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/registry.ex#L187-L204",
+          "version": "repo-lines-v1:sha256:7eb413c05b364d50f6bc7934a03806db9225b3e75dd7851c36951495acbc7038:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OGNkYTUzYmM4ZGVjZjE4YzBjMjk2ZDlhODUzYTRlNTE2NGFkYjZkMzg3MWZhY2Y4OWE1ZDhhYTA5NmY1MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1YjA3ZDYwZDEzMDBkMzFkMzBjNGJiNjkyYWY2YzA2MDQxOGFlZTA0NTNkMGIyYWYwZmIzNzdmZTk2OTNkYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNTQ2MTc0ODFiYmFmYTc1NWNlMmFkYTRkM2I3OTYwYWU2NmVhY2UzNjlkZTYyOTllM2JiNmMxZTU1MjZiNmMifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm/mcp/tool_catalog_test.exs#L10-L32",
+          "version": "repo-lines-v1:sha256:6a78a7233c0a4c9567e83d391dfb0b1ebc372f383e04f6b26e9ab72d7efb49f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxYjdjYTJmZjAzZTViOTk2OGE2ZjEyNjVlZmEyYTJkZDFkMjlhZDAzNjZmNTg4OTg2MjFiZTI2YWQ4NTg5MDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkNGIxZTU3ZDBhZjA5ODgwMzY2ZjY5ZWI1Y2YyMDIyNWVhN2RkNjYzYzkxNTU0MWNlYzg1YjI4YTY4OGNkMzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZTNmZjFhMzcxNDgyMWYxZWU5NWZmNzVmZDE0NzE3YTBjMjUyYzgxZmU4Y2YzOWEyYjFjMWJkZGE1NjZlOTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_3899f911d25345b4957a7844bf69a700",
+      "statement": "route_policy_test.exs treats /app/profile as its own tier with the :profile live_session and the :require_profile hook because pending members may reach it, while every other /app path must use the :member live_session and :require_member.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L62-L74",
+          "version": "repo-lines-v1:sha256:36e2c290a666cf2aaf4a15e720dfec9a36f5cf1d734a5abbce2c61e370414fa1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNGJhMGM0ZTQxM2IzNGRiM2FlNmYzOTU0ZWRkYTE5NzUwOTc5NTU4NDljNDY5YjUzYzYyYjJkNmQwOWQwMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZDI0Mjg4Njg1NmQ3YTdlMDk1OWFiYjllMjlmZjRiOWFkYTEzNTFmZTQwZGFhMTU4MjdjMmU3OTc5NWI2MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkYmU0OGE4OWY5ZDU0ZTY4MWIyODhmZTkzN2YzMmI3MDIxYmM5ZjAwMzI5NjU3YjY3MzhmMDdjOGJhNjBmYjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4OGMwYjVmNThmZDkyMTY3YTI1MWU1Y2MzOGUxYzViMzAwZDQyNDVhODc2NjFlNGVmYmQyNzRlYTBmNDA0MWMifQ"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L96-L106",
+          "version": "repo-lines-v1:sha256:ea23b55bcc092fbc0c1e8fac50034730bf73c549e983b97ca7515046f36a8a56:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzNzk3NzkyOTY3NGE5MWE1ZmE0NGFkOTg1YzZjN2IyZDg3NGQzY2NhYzY5ZjJjMWI4NzliMDRkMmY5YmYxYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY3Y2EwZjE1YTAxODJlYTNlZmJkODkzYzA5ZWExYWVkY2Y5NDFlZjMwZjQ5ZTEyMmExOTg3MWJmZDM3OTUzNmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIzMWJkMDlhNTgwZTU1YWRiOTZiYWI2OTg4NzNhYzc4OWZmMzVmMjMzN2Q4YzQ1NDVkMjU0YzU0ZDdkZDVjMTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cd30b2aac2774c0abba5f732bfca03dd",
+      "statement": "route_policy_test.exs requires that listed machine endpoints do not use the :browser pipeline and that every live_session except LiveDashboard's has the ActiveNet hook.",
+      "evidence": [
+        {
+          "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L23-L26",
+          "version": "repo-lines-v1:sha256:3ad409fb17b007092b91268976d1fadf8e8b30749f37cdcdbe9b15627c48c3da:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTlkZGY1ZDc5ZTJhZmU3N2UzNDQ1NmIwNmM4NmIzMTk1ZjA1ZDQ5YTU4NzdjYzU4OGYwZTBhN2U0NzlmMWI3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjM2YmMxMTQ3ZmFkMmVjNjY2YzdkMGIyZDRhM2Q2YjI5ZjEzYThjMzUzYTA0NjQ0YmRmZGEzNzQwZTk4MDc0OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTZlYThiN2RiNjE5MTlmMjI2Njg3M2FmNGYxNGI0ZTc3MGNmYzgxZGJhMTg1OGZkZjFiMGFhZWY1ODRkZGJmNCJ9"
+        },
+        {
+          "resource": "repo://test/mc_emcomm_web/route_policy_test.exs#L83-L98",
+          "version": "repo-lines-v1:sha256:3495ac88075e4f79586d30c7b51a2bf35052b43128cb5df7880d783ef4f529c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiYTJlM2Q4NDM0NTk1ZDcxZmQ0NTlhYmZkOWY0ZDk2ZDJmNmYyYTk1ZjMyNGNkMjEzMTU4ZjZkYjI2NzdjNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyMzVhNjdlZjhhODE4NmNkMGZjNzhlM2FmYTM0MzYzYjQxMTYxMzY5NDY5MzhlYWZkNjIzYThmZGZhYTZiNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiNTQwNDA4MTU5OTNkNDQwMGUyZjhkMWI4NmE0ZWIyYjI1NzQxMTcyODE3OGQyZTM0ZGE3ZWU4OWQ0OTg1ZDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmN2JiOWE2OTlmY2NkNTIwMzVlNGI5NDZmYjg1MzRhNjZjZTdjYjdiZjM5YjY5MWUxOTE4YjI0NWNjMmEwZmYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-27T15:13:20.131Z"
+    "at": "2026-12-28T18:47:51.315Z"
   }
 }

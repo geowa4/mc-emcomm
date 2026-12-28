@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6a6783930f6489dfb68da5d7511f24655936acf98036e4e1220de2556176c30e",
+  "pageVersion": "sha256:cbb04d35b7de02101c0672f8b4f76566523a7f9996de77b5a6dc69ab4cbcdf7f",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
@@ -18,11 +18,11 @@
       "evidence": [
         {
           "resource": "repo://.github/workflows/ci.yml#L56-L75",
-          "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiYmQyZWI2OGM3NDM3OTYyZTU0NjQxOTE3MzQ1OTFhOGM5ZmJiMGRiMDM2ZDkxNDNhN2ZlNjExZTdlNTBkNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ZTM5ZGEzZWQxOGQyNWViMWVjMjg1YmI4NTNiYTc4Yzg0ZGFlYWY2OWQzYzM2ZTc5MDNlYTM3MDEwNDYyZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://mix.exs#L288-L297",
-          "version": "repo-lines-v1:sha256:0c077fe0ecfdef3709302b35799af678a78f3251dd15d12c2f367dd3fe5c8e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2M2NlMGNiYzUzZjQwNjczOTExNjkzZjJkZTUwMTM3NzE2NWNhOGM3Y2QwMTQzZjNlMDRmNjE3MzQ3M2E0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwNmFmYzlhN2VjNTc1MWU0MjNjNWJiZjI5NGM3MTUzZGM0MGQ3MTc2ZDUwYzk4ODZjNTk0N2RiODQ5MjAwMDkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1OGRhZTBmM2MzNzMzNzAwZGRhZTlkMjg5ZjdkNDM1MmY0MmQ0MjA1Njc4OTMyYzkzOGI2OWJkNWNjZGFmZDkifQ"
+          "resource": "repo://mix.exs#L317-L326",
+          "version": "repo-lines-v1:sha256:0c077fe0ecfdef3709302b35799af678a78f3251dd15d12c2f367dd3fe5c8e7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2M2NlMGNiYzUzZjQwNjczOTExNjkzZjJkZTUwMTM3NzE2NWNhOGM3Y2QwMTQzZjNlMDRmNjE3MzQ3M2E0NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczNDBiZTkwYTk3MDA0ZjQzMTNjMjg5OGE1MjcxMzczZmRjNWMyMzA1ODBmYzA5MjkxZWNiMDBhOTE0NjQwOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
     },
@@ -271,12 +271,12 @@
       "statement": "test/deploy_scripts_test.exs lints the DigitalOcean deploy scripts: exactly four executable scripts that pass bash -n (and shellcheck when installed), provision.sh sizing and extensions, and systemd units reading the root env files with no local postgresql dependency.",
       "evidence": [
         {
-          "resource": "repo://test/deploy_scripts_test.exs#L125-L133",
+          "resource": "repo://test/deploy_scripts_test.exs#L157-L165",
           "version": "repo-lines-v1:sha256:9ef8b4d7b16ea4ef888d1ac95161cb138a9c3dbc31e84f1e71d86380101c1544:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDAyMmNhYTNiYTVhMTU1NjliMWY4YjBhOTBiNjQ5YTY0N2E5ZWE0YjMzZjNlZWRhYjc0OWEzZTQzNDA4YjYyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTlmYTViOTE4NTYwNTllNmViNjkwY2ViOWZiMmJjZDg1NmQ0OTRlZDVkZGFhMTJjNjQ2ZWRkZTE0YTM1ZmU3YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
         },
         {
           "resource": "repo://test/deploy_scripts_test.exs#L5-L35",
-          "version": "repo-lines-v1:sha256:2444e457f07fabadd6b68375289efb645d3be1b3e2528317d450e4ae7420e579:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZmVkMzU0MDMyOWEyY2Q5MTFlZjYxOTA5ZjM0MTBlYzMzNDc0ZDg5OThlMWZjZmUxMmVmOTljM2ZmMmRiODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ODY1OTRiNjQ0NDEzNGEyYzEyMGFmODljZDkyMjYwZTA4NmI0YTQyMTBmZjlhNWNiYTZlZDU1MTJjNWE1NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3MDEyZTRhMjFlMmFjYmI2MWNjOWRlYWI2NGZhNDZmOGUzNjg3NjdmODU0MzMwZGY2ZDNlMjczNThmMmNjNjYifQ"
+          "version": "repo-lines-v1:sha256:2444e457f07fabadd6b68375289efb645d3be1b3e2528317d450e4ae7420e579:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZmVkMzU0MDMyOWEyY2Q5MTFlZjYxOTA5ZjM0MTBlYzMzNDc0ZDg5OThlMWZjZmUxMmVmOTljM2ZmMmRiODYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM1ODY1OTRiNjQ0NDEzNGEyYzEyMGFmODljZDkyMjYwZTA4NmI0YTQyMTBmZjlhNWNiYTZlZDU1MTJjNWE1NWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYyNTM5MjQ1ZTE0MGVmNjg4MDkyZjQ4ODljNWI2OGVlNjZlYjMyOWJmYmM3YzNjZmRiYzY3OWU3YWFmOGQxYzEifQ"
         }
       ]
     },
@@ -343,14 +343,60 @@
       "statement": "test/deploy_scripts_test.exs also runs provision.sh against stub doctl, aws and ssh commands, asserting that an existing firewall is attached to the droplet, that temporary and unused Spaces keys are deleted on failure, and that no secret reaches the output or a command argument.",
       "evidence": [
         {
-          "resource": "repo://test/deploy_scripts_test.exs#L37-L123",
-          "version": "repo-lines-v1:sha256:2549af55e2f71c9ca58dabc2bdbf3d6673fa8a871bb701dce3d80ece7561464f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NDVmZTY2MjcwMTk4NTNlNDNhNjI4OTA0NWJkYTQ3MTYwOGYwZTE2NDJmMzM2YTMyYmQ2OGE1YzNmN2ZlYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5M2U5MTQ0YWJlY2Y0OTMxYTk2NmM0MjQxMGZkZDNkOTk3MDZhOWFhZjJmYjA4Y2YzMDczMmRhOWQ0OTVkOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhZDI5MzgxMzJjMDA0Mzc5YTYxNjRhY2NiNTI1MTk3MDcwMTQ5NWY4NjBlYmU0YTAwOWFhNzA5NmQ1NmRiZjIifQ"
+          "resource": "repo://test/deploy_scripts_test.exs#L69-L155",
+          "version": "repo-lines-v1:sha256:2549af55e2f71c9ca58dabc2bdbf3d6673fa8a871bb701dce3d80ece7561464f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1NDVmZTY2MjcwMTk4NTNlNDNhNjI4OTA0NWJkYTQ3MTYwOGYwZTE2NDJmMzM2YTMyYmQ2OGE1YzNmN2ZlYzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhZDI5MzgxMzJjMDA0Mzc5YTYxNjRhY2NiNTI1MTk3MDcwMTQ5NWY4NjBlYmU0YTAwOWFhNzA5NmQ1NmRiZjIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0f6d60205b294522b8ba44b4d8de2167",
+      "statement": "The mix release step cookie_from_home/1 removes the Erlang cookie argument from the generated bin/mc_emcomm, where ps and systemctl status would show it, and deletes releases/COOKIE; Erlang then reads /root/.erlang.cookie, which deploy.sh creates with a random value when missing or empty and sets to mode 0400.",
+      "evidence": [
+        {
+          "resource": "repo://deploy/do/deploy.sh#L45-L52",
+          "version": "repo-lines-v1:sha256:608e578dba9afd2978e2b0b48462774d1df2cdc0329530ff333712c92bdca51e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNjNTRlMzQyNmE4ZGY5MmFkZTdjOTExNDQwNjJlMTY1MGE1YzMzNzNiZWVkOGUwNGUwYThhZmQ2ODllYTUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODMxODU4NTI4ODFjY2MwYTZiYWUwMGNjMmZhN2E3Mjk1ZDg3NzQxZDcwYTQ1NjAzODYxMTFiZDNhMmRmNGEwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg0ZjFiMjJlODU0MTIyOGJjMzhkZjM2NDNmNjU1ZmVkZGUyODNmZDJkMDY2MTBkOTJiYjQ3NTVlNmZkNzc1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGZhYWY5OGZlM2U5M2ZmYTY3MTk3MmZmYjNjNGFjZDhmYmMwZjU0ZjEzZWE2NzJhNzg4YTJiMzEwYzRhZGUyMCJ9"
+        },
+        {
+          "resource": "repo://mix.exs#L277-L298",
+          "version": "repo-lines-v1:sha256:93cab4eef4ab4eb292def5343baae5e62df9d7bd3d5f4e54ff143dc1eaeddfc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNzRkNWZiNGY4NjlmNzZlMzY4MThlYzdjNzlkMzhmOTFhMTY1MmM2MTAwMDJlM2M0Y2Q5ZjQzM2EzOTgwNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ0ZTc2ODE2MDE1YjA0NWFkMWU4MDE0ZjE5MDczYzNhNDA2MmNkOWI4ZjNmMTNlNzc5YTBiNzU0ZGI2OGE5YzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE2OTlkNDc2YTdlN2U1NzlmZTdkYjEyOGRhZjQ4YTE0YmI0ZjMwMTg1Y2FhOTAzNGJmMGQ1ZTE3ZGZkMmFiZjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2963bafa1dad40f4bfbd9edccdda36ac",
+      "statement": "remove_cookie_argument/1 raises Mix.Error, failing mix release, when the start script has nothing to remove or still mentions a cookie after the removal, so a changed script template cannot silently expose the cookie.",
+      "evidence": [
+        {
+          "resource": "repo://mix.exs#L300-L315",
+          "version": "repo-lines-v1:sha256:522c6e29258c37dc68b842e5486ddd6596b70a3b1f34a5d10db82b9d1c20c3cd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NzU2NzEwMzI5ODY0OWUzNWYzOTc5YmU1NjVlMWQzNWU3MjgxNmNkNDQ1MjhlZWMzM2JjMjE5MDcxYTRkZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2MGFhZWZkMDdlYjcxMGE5ODhiNjA4YjNmOTA0NGNiNjQ1MDE5ZjY3ZGJlODczYzMwMTlmNWRlYmI0NDBiY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3OWY3YThjMjA5MGM3MzU4NjA2OTk3ZWMwMGQ2MDkwZTUwOWI3NmRjMGQ4MmIyOTdmYWE3ZmFkYjk5Mjk3OWUifQ"
+        },
+        {
+          "resource": "repo://test/deploy_scripts_test.exs#L54-L60",
+          "version": "repo-lines-v1:sha256:2e22aa67d4d36c307de0b3dd2ffa93c8a7b965ecdeb4cdd72e1b7bba3c6ff473:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzg1N2MyM2U1YTNiYTU3MjUyMDkxZDFhYTAzZTJkMzYwYTEwNGIyNzRhNGQ3Yzk4M2UyNGI5NThkZDMwZTY3MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTRkMzg5N2EwZjlkNjljOWRiODFiYzk3NzQxNWU0MGI3MjJhNWQ0NGRkZTViZDhmNzI2NDUxYmFlZDI0OGE0MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQ1MmM2OTk5NDk3YTgxODZmOWFiZjRkZjcyM2ZlNzk5ZTZmNGE2NzQ3YWZmOWMxZTUwZmIyYzM4NDNkZDQ3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTA1OWQ0ZjJiMDE3ZjM4NDcyODgyODQ3MWNiODBjYzBjNDVkZDNkODQwMmRkZmYyOWRhNGJkNDc5YzMyMTljMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6a69c3725874481ab02b48e7c3cf73d7",
+      "statement": "The Erlang cookie tests run remove_cookie_argument/1 on fixed sample scripts and match the cookie path and chmod 0400 in deploy.sh's text; they do not build a release or run deploy.sh, and no CI step builds a release, so a changed real start script first fails when the droplet builds the release.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L28-L75",
+          "version": "repo-lines-v1:sha256:c9e0d533773097e8685caf9b963714721a66f8e6eaf9d9145d8d9e3e317eb57c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZGY3Yjg3YjhmZThhZmNkMGJjNDJjOWEwNmIxZWIxYjZlODFmOGFhNDcyN2ZjMWEwMTA2N2FkM2E0OTBiMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://deploy/do/deploy.sh#L63-L69",
+          "version": "repo-lines-v1:sha256:4e5c619d18856c1ed007aaed987587eb81afb71e9b36b4e6f543a21cbb25da77:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODJlMDk0YmZiNDhmZmYxOTQwYzkyNThhMTJlZTczZDMxZGRjY2E1NjgzNWZkNTY0MGU5ZWQyMzliNjRiYjgyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Y0NTAxNWY4OGE0NDUyODhlN2FjZjM3YzE0YjVjZTlkNjczOTViOWI5OWVlNDFmMDA4NDU5YTIwNTUyMTY4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWJjMjJkMjliZTBmMzQwMzQ1MWNjYmJjZDc2MDA4NDFlYTI5Mjk1ZDgzNGE2MzQ5NGIyYTRjMmE5NjExMjM3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFmYTUxYTAyNDMzMTZmNjhlNTdmZTI0MGE1MWJiNmJjNjlhZDlkNzQxODI0MTNmNGMwMWNmMTcyNTMwNDk5MCJ9"
+        },
+        {
+          "resource": "repo://test/deploy_scripts_test.exs#L37-L67",
+          "version": "repo-lines-v1:sha256:7c2a7f46f390a1852efb67c5ca2412fa97313858c7a2361e3a845e7c3611f504:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNjFhN2QxOTM2NDYwN2UyZjk4MWE5MDhhZWNiYjg3Mzg2NDI2MDNhMjA1ODExYWUzZDkwYjExMDQ5N2NjNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE5M2U5MTQ0YWJlY2Y0OTMxYTk2NmM0MjQxMGZkZDNkOTk3MDZhOWFhZjJmYjA4Y2YzMDczMmRhOWQ0OTVkOTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc3MDEyZTRhMjFlMmFjYmI2MWNjOWRlYWI2NGZhNDZmOGUzNjg3NjdmODU0MzMwZGY2ZDNlMjczNThmMmNjNjYifQ"
         }
       ]
     }
   ],
   "verification": {
-    "by": "openwiki/0.10.1",
-    "at": "2026-12-27T00:32:13.457Z"
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-28T18:47:51.315Z"
   }
 }

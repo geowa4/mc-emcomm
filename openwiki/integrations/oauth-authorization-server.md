@@ -4,8 +4,8 @@ title: OAuth 2.1 Authorization Server
 description: The hand-rolled OAuth 2.1 authorization server built into the app for the MCP connector. It covers discovery documents, dynamic client registration, redirect URI rules, S256-only PKCE, the consent LiveView, code and token lifecycle, refresh rotation with reuse detection, scope and role intersection, and hashed storage.
 tags: [oauth, mcp, authorization-server, pkce, security, tokens, liveview]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T18:47:51.315Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs
@@ -43,8 +43,12 @@ sources:
     resource: repo://lib/mc_emcomm/retention_scrubber.ex
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
+  - id: openwiki-source-e557dd9a2a53554609fdb62f
+    resource: repo://test/mc_emcomm_web/live/oauth_live/consent_test.exs
   - id: openwiki-source-28a8f464dc1353a791e37cbf
     resource: repo://test/mc_emcomm/oauth/client_metadata_test.exs
+  - id: openwiki-source-4b3d1b4cf7f81b5e98ee528b
+    resource: repo://test/mc_emcomm/oauth/scopes_test.exs
   - id: openwiki-source-b2f38f22ca81bbf4165446ae
     resource: repo://test/mc_emcomm/oauth/tokens_test.exs
   - id: openwiki-source-5138e7e978c50138b44e7375
@@ -53,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm/retention_scrubber_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:47:51.315Z" }
 ---
 
 # OAuth 2.1 Authorization Server
@@ -160,7 +164,7 @@ sequenceDiagram
 
 Caption: authorization code flow with PKCE from the consent screen through code redemption at the token endpoint.
 
-The consent page shows the client name (falling back to "an application"), the host that publishes a metadata document client (`#consent-client-host`, because the name is whatever the document says), the signed-in user's email, the scopes that will be granted with their descriptions, and any withheld scopes (labelled "administrators only" or "approved members only"). It also shows the host the browser will be sent to, with an extra warning when the redirect is loopback. If the role permits no scopes, only Deny is offered. An `approve` event with an empty grant is treated as a denial.
+The consent page shows the client name (falling back to "an application"), the host that publishes a metadata document client (`#consent-client-host`, because the name is whatever the document says), the signed-in user's email, the scopes that will be granted with their descriptions, and any withheld scopes (labelled "administrators only" or "approved members only"). It also shows the host the browser will be sent to, with an extra warning when the redirect is loopback. A pending member can approve a request that includes `emcomm:member` or names no scopes, and sees a `#consent-pending` notice that until an administrator approves them the application can only view and edit their own profile. If the granted set is empty, as it always is for a rejected or inactive member or a user with no profile, the page shows `#consent-no-access` and offers only Deny. An `approve` event with an empty grant is treated as a denial.
 
 On approve, the LiveView calls `AuthorizationCodes.issue/2`. Every field of the code (user, client, redirect URI, PKCE challenge, resource, granted scopes) comes from the validated request and the live session, never from client-submitted event params. The browser is redirected with `code`, `state`, and `iss`. Deny redirects with `access_denied`. Both paths emit telemetry on `[:mc_emcomm, :mcp, :oauth]` with `operation: :authorize`.
 
@@ -170,9 +174,10 @@ Three scopes exist: `emcomm:member`, `emcomm:operations`, and `emcomm:membership
 
 - all three scopes for an admin
 - `member` and `operations` for an approved member
-- nothing for pending, rejected, or inactive members, and for users with no profile
+- `member` only for a pending member, for their own profile
+- nothing for rejected or inactive members, and for users with no profile
 
-`Scopes.effective/2` filters the requested set (in canonical order) by the permitted set. An empty request means everything the role permits. The intersection is applied at consent time and again on every refresh, using the user's live role. A downgrade therefore narrows existing grants at the next rotation. If it leaves no scopes, the whole token family is revoked. The `/mcp` `tools/call` path additionally re-checks the live role, as noted in the `Scopes` moduledoc. `Scopes.parse/1` treats a blank `scope` as "no preference" and rejects unknown scope names.
+`Scopes.effective/2` filters the requested set (in canonical order) by the permitted set. An empty request means everything the role permits. The intersection is applied at consent time and again on every refresh, using the user's live role. A downgrade therefore narrows existing grants at the next rotation. If it leaves no scopes, the whole token family is revoked. The `/mcp` `tools/call` path additionally re-checks the live role, as noted in the `Scopes` moduledoc. That check, not the scope, is what limits a pending member's token to the tools for their own profile. `Scopes.parse/1` treats a blank `scope` as "no preference" and rejects unknown scope names.
 
 ## Authorization code lifecycle
 

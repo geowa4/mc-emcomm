@@ -5,7 +5,7 @@ description: The executable conventions of mc_emcomm - the seven Credo checks MC
 tags: [testing, credo, conventions, contract-tests, licensing, agents-md, ci]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T15:13:20.131Z
+    at: 2026-12-28T18:47:51.315Z
 sources:
   - id: openwiki-source-48eda04c6ae615dddb2e46a3
     resource: repo://.claude/skills/write-migration/SKILL.md
@@ -17,6 +17,10 @@ sources:
     resource: repo://credo/cast_programmatic_field.ex
   - id: openwiki-source-e25c4cd9f03179288b97c35b
     resource: repo://credo/safe_migration.ex
+  - id: openwiki-source-ed0dcab007a2a1161210d5b8
+    resource: repo://lib/mc_emcomm/mcp/tool.ex
+  - id: openwiki-source-f0afe76aa9dbdb89f1e3f95f
+    resource: repo://lib/mc_emcomm/mcp/tools/registry.ex
   - id: openwiki-source-19fbc20699a8fb92055ed928
     resource: repo://mix.exs
   - id: openwiki-source-c193d40a6466211099cf8338
@@ -39,7 +43,7 @@ sources:
     resource: repo://test/project/pipeline_test.exs
   - id: openwiki-source-33d14ebf5ff23e2d6595cb42
     resource: repo://test/support/race_case.ex
-generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:47:51.315Z" }
 ---
 
 # Project Checks and Contract Tests
@@ -106,8 +110,8 @@ Details that matter when one fires:
 These read the running application or database, so they see what was built rather than what was written:
 
 - **`test/mc_emcomm/schema_contract_test.exs`** reads the foreign-key rules from PostgreSQL. Rows that record who did something refuse deletion, history keeps its row and forgets the link, and everything else is deleted with its parent. It also requires a GiST index on points searched by distance, and `redact: true` on every stored credential.
-- **`test/mc_emcomm_web/route_policy_test.exs`** walks the router. A route outside `/app`, `/admin` and `/dev` must be listed as open, for any account, or for machines, and each tier must have its pipeline, `live_session` and `on_mount` hook. Every `live_session` keeps `ActiveNet`. See [Permissions and Tiers](../concepts/permissions-and-tiers.md).
-- **`test/mc_emcomm/mcp/tool_catalog_test.exs`** holds each MCP tool's scope, role and effect (read, write, destructive). A new or changed tool fails until the table says so. It also limits names to snake case of at most 30 characters, and requires a title, a description and `openWorldHint: false`. See [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md).
+- **`test/mc_emcomm_web/route_policy_test.exs`** walks the router. A route outside `/app`, `/admin` and `/dev` must be listed as open, for any logged-in account, or for machines, and each tier must have its pipeline, `live_session` and `on_mount` hook. `/app/profile` is a tier of its own (`:profile`, with `:require_profile`), because pending members may open it; every other `/app` path must use `:require_member`. Machine endpoints must not go through the `:browser` pipeline. Every `live_session` except LiveDashboard's keeps `ActiveNet`. See [Permissions and Tiers](../concepts/permissions-and-tiers.md).
+- **`test/mc_emcomm/mcp/tool_catalog_test.exs`** holds each MCP tool's scope, role and effect (read, write, destructive). The role is the lowest tier that may call the tool: `:pending`, `:member` or `:admin`. Only `get_my_profile` and `update_my_profile` are in the pending tier, which also admits members waiting for approval and is reserved for the caller's own profile. A new tool, or one whose scope, role or effect changes, fails until the table says so. The test also limits names to snake case of at most 30 characters, and requires a title, a description and `openWorldHint: false`. See [Adding an MCP Tool](../workflows/adding-an-mcp-tool.md).
 - **`test/mc_emcomm_web/template_contract_test.exs`** reads the templates: an id that a template refers to exists, every form has an id, and every event a LiveView binds has a handler.
 
 When one of these fails after an intended change, decide whether the rule still holds, and then edit the list in the test. That edit is what a reviewer looks at.

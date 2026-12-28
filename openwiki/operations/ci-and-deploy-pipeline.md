@@ -4,8 +4,8 @@ title: CI and Deployment Guards
 description: How the GitHub Actions CI workflow (test and dialyzer jobs), the repository lint that forbids any automatic deploy workflow (stage deploys are manual), the scheduled OpenWiki update workflow that commits regenerated docs and a static docs/ export straight to trunk through a Workload Identity Federation proxy for the Claude API and then asks GitHub Pages to rebuild, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
-  - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+  - by: openwiki/0.11.0
+    at: 2026-12-28T18:47:51.315Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -29,6 +29,8 @@ sources:
     resource: repo://CONTRIBUTING.md
   - id: openwiki-source-1a6effb048d19cdd34576d31
     resource: repo://DEPLOY.md
+  - id: openwiki-source-2a2101abb0d68047b8e73cb5
+    resource: repo://deploy/do/deploy.sh
   - id: openwiki-source-fec038be5687f8d413b3fa2f
     resource: repo://deploy/do/git-push.sh
   - id: openwiki-source-72b5d686f860ea86c8592080
@@ -45,7 +47,7 @@ sources:
     resource: repo://tools/openwiki/package-lock.json
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:47:51.315Z" }
 ---
 
 # CI and Deployment Guards
@@ -54,7 +56,7 @@ The pipeline has these layers, plus an independent documentation workflow:
 
 1. **`.github/workflows/ci.yml`**: the authoritative gate, with a `test` job and a `dialyzer` job.
 2. **`mix precommit` / `mix prepush`** (defined in `mix.exs`): local mirrors of CI, wired to optional git hooks in `.githooks/`.
-3. **No deploy workflow.** The former Fly.io `deploy.yml` was removed. Stage deploys to the DigitalOcean droplet are manual (an operator runs `deploy/do/git-push.sh`), `test/deploy_workflow_test.exs` fails CI if a deploy workflow gains an automatic trigger, and `test/deploy_scripts_test.exs` lints the `deploy/do` scripts. See [Deployment and Configuration](deployment-and-configuration.md).
+3. **No deploy workflow.** The former Fly.io `deploy.yml` was removed. Stage deploys to the DigitalOcean droplet are manual (an operator runs `deploy/do/git-push.sh`), `test/deploy_workflow_test.exs` fails CI if a deploy workflow gains an automatic trigger, and `test/deploy_scripts_test.exs` lints the `deploy/do` scripts and checks the code that keeps the Erlang cookie off the command line. See [Deployment and Configuration](deployment-and-configuration.md).
 4. **`.github/workflows/openwiki-update.yml`**: a scheduled workflow (a `check` job gates an `update` job) that regenerates the `openwiki/` docs with the CLI pinned in `tools/openwiki` (through the `openwiki:update` and `openwiki:export` mise tasks), exports them as a static site into `docs/`, pushes both directly to `trunk` and requests a GitHub Pages rebuild. See [OpenWiki update workflow](#openwiki-update-workflow-openwiki-updateyml).
 
 For runtime configuration and the stage host, see [Deployment and Configuration](deployment-and-configuration.md). For the test suite itself, see [Test Strategy](../testing/test-strategy.md). For a contributor-facing "what to run before a change" list, see [Change Checklist](../workflows/change-checklist.md).
@@ -151,6 +153,18 @@ The earlier checks for Fly tokens in workflow files were dropped together with t
 
 A second repository lint covers the manual deployment itself. It asserts that `deploy/do/` holds exactly `bootstrap.sh`, `deploy.sh`, `git-push.sh` and `provision.sh`, all executable; that each parses with `bash -n`; that they are `shellcheck` clean when `shellcheck` is installed (skipped otherwise); that `provision.sh` still sizes the droplet `s-1vcpu-1gb`, the database `db-s-1vcpu-1gb` with 10240 MiB, and enables `citext` and `postgis`; and that the app unit reads `/etc/mc-emcomm/app.env` without depending on a local `postgresql.service` while the tunnel unit reads `/etc/cloudflared/stage.env` and runs `cloudflared tunnel --no-autoupdate run`.
 
+### Erlang cookie and release start script
+
+The generated `bin/mc_emcomm` would pass the Erlang cookie as a `--cookie` argument, where `ps` and `systemctl status` show it. The `cookie_from_home/1` release step in `mix.exs` therefore rewrites the script with `remove_cookie_argument/1` and deletes the then unused, world-readable `releases/COOKIE`. Erlang reads `/root/.erlang.cookie` instead, which `deploy/do/deploy.sh` creates with a random value when it is missing or empty. Three tests cover this:
+
+- `remove_cookie_argument/1` drops the `RELEASE_COOKIE` assignment, its `export` and the `--cookie` argument from a sample start script, and leaves the other arguments alone.
+- The same function raises `Mix.Error` when the script has nothing to remove or still mentions a cookie afterwards. A changed start script template thus fails `mix release` instead of exposing the cookie again.
+- `deploy.sh` still contains the `/root/.erlang.cookie` path and `chmod 0400` on it, because Erlang refuses a cookie file that others can read.
+
+The first two tests run the function on sample strings and the third only matches text in `deploy.sh`. No test builds a release or runs `deploy.sh`, so the `releases/COOKIE` deletion is not covered.
+
+### Provisioning against stubs
+
 The same file also **runs** `provision.sh`, with stub `doctl`, `aws` and `ssh` commands first on `PATH` that record every call, so nothing real is touched. Four cases pin what a rerun or a failure must do:
 
 - an existing `NAME-fw` firewall is attached to the droplet and not created again;
@@ -200,6 +214,7 @@ Because the export, push and Pages steps require a successful `openwiki` outcome
 - **Merged to trunk but stage did not change.** Expected: nothing deploys automatically. Push the commit to the droplet with `deploy/do/git-push.sh HOST` (see [Deployment and Configuration](deployment-and-configuration.md)).
 - **The deploy push succeeded but stage still runs the old commit.** `git push` exits 0 even when the deploy failed, because the `post-receive` hook runs after the push was accepted. Compare `/healthz/version` with the pushed commit and read the push output for the error.
 - **`McEmcomm.DeployWorkflowTest` fails.** A `deploy*.yml` workflow gained a `push`, `workflow_run` or `schedule` trigger. Remove it; deploys stay manual.
+- **`mix release` fails with "the release start script handles the Erlang cookie in a new way".** The generated start script changed shape, for example after an Elixir upgrade. Update `remove_cookie_argument/1` in `mix.exs` and its sample script in `test/deploy_scripts_test.exs`. The test uses a fixed sample and CI builds no release, so this first appears when the droplet builds one.
 - **CI passes locally but fails remotely.** The likely cause is that you ran only `precommit`, which skips audit, sobelow, the bridge check, coverage and dialyzer. (`pipeline_test.exs` keeps `prepush.ci` from drifting from `ci.yml`.)
 - **CI-only failures after dependency changes.** Run `mix deps.unlock --unused` for lock cleanup, and read the message of `test/project/dependencies_test.exs` when a package or its license is refused.
 - **OpenWiki run red or no docs commit.** If the proxy step fails, check that the four `ANTHROPIC_*` repository variables are set and match a federation rule in the Claude Console (there is no `ANTHROPIC_API_KEY` secret to check). A failed generation pushes nothing, so rerun the workflow. A rejected `git push` means `trunk` advanced during generation; rerun rather than force-push. "No OpenWiki changes" in the log is a normal success. If the `update` job shows as skipped, the `check` job found no changes outside `openwiki/` and `docs/` since the commit recorded in `openwiki/.last-update.json`; this is also normal. If the site looks stale after a green run, check that GitHub Pages is enabled (otherwise the rebuild step is skipped) and rerun, since the rebuild request is made even when nothing was pushed.
