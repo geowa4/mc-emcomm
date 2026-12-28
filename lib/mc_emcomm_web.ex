@@ -20,6 +20,11 @@ defmodule McEmcommWeb do
   def static_paths,
     do: ~w(assets fonts images favicon.ico apple-touch-icon.png site.webmanifest)
 
+  @doc "How the digested names of the files at the root of `priv/static` begin."
+  def static_root_file_prefixes do
+    for path <- static_paths(), Path.extname(path) != "", do: Path.rootname(path) <> "-"
+  end
+
   def router do
     quote do
       use Phoenix.Router, helpers: false

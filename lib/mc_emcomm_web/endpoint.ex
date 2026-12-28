@@ -32,6 +32,9 @@ defmodule McEmcommWeb.Endpoint do
     from: :mc_emcomm,
     gzip: not code_reloading?,
     only: McEmcommWeb.static_paths(),
+    # `phx.digest` renames root files, such as favicon.ico to favicon-<hash>.ico,
+    # which `only` does not match.
+    only_matching: McEmcommWeb.static_root_file_prefixes(),
     raise_on_missing_only: code_reloading?
 
   # Tidewave exposes a dev-only MCP server at /tidewave/mcp for coding agents.
