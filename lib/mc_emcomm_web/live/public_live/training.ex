@@ -89,7 +89,12 @@ defmodule McEmcommWeb.PublicLive.Training do
           Skywarn training.
         </li>
         <li>
-          <a class="link" href="https://www.auxcommusa.org/training" target="_blank" rel="noopener">
+          <a
+            class="link"
+            href="https://www.cisa.gov/safecom/auxiliary-emergency-communications-overview"
+            target="_blank"
+            rel="noopener"
+          >
             AuxComm Training <.new_tab_note />
           </a>
           — auxiliary communications training program for emergency communicators.
