@@ -19,6 +19,21 @@ defmodule McEmcommWeb.OperationLive.PublicShowTest do
     assert html =~ "Come one come all"
   end
 
+  test "links everyone to the member view, by way of login when needed", %{conn: conn} do
+    operation = McEmcommFixtures.operation_fixture(%{"visibility" => "public"})
+    member_path = ~p"/app/operations/#{operation.id}"
+    %{conn: member_conn} = register_and_log_in_user(%{conn: conn})
+
+    for conn <- [conn, member_conn] do
+      {:ok, lv, _html} = live(conn, ~p"/operations/#{operation.id}")
+      assert has_element?(lv, "#member-view-link[href='#{member_path}']", "Member View")
+    end
+
+    conn = get(conn, member_path)
+    assert redirected_to(conn) == ~p"/users/log-in"
+    assert get_session(conn, :user_return_to) == member_path
+  end
+
   test "routes stay members-only: the public page draws no map and lists no routes (§31)",
        %{conn: conn} do
     operation = McEmcommFixtures.operation_fixture(%{"visibility" => "public"})

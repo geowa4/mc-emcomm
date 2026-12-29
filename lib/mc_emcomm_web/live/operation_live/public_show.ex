@@ -61,6 +61,15 @@ defmodule McEmcommWeb.OperationLive.PublicShow do
             "%I:%M %p"
           )}
         </:subtitle>
+        <:actions>
+          <.link
+            id="member-view-link"
+            navigate={~p"/app/operations/#{@operation.id}"}
+            class="btn btn-primary btn-sm"
+          >
+            Member View
+          </.link>
+        </:actions>
       </.header>
 
       <p :if={@operation.description}>{@operation.description}</p>
