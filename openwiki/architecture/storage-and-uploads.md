@@ -5,7 +5,7 @@ description: How the app stores files in a private S3-compatible bucket (Digital
 tags: [storage, spaces, s3, cors, uploads, liveview, presigned-urls, gpx, csp, mox]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-27T15:13:20.131Z
+    at: 2026-12-29T16:20:34.874Z
 sources:
   - id: openwiki-source-039ddad63cc27e3884da8d6f
     resource: repo://.claude/skills/provision-stage/scripts/set-bucket-cors.sh
@@ -67,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm/operations_test.exs
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
+generated: { by: "openwiki/0.11.0", at: "2026-12-29T16:20:34.874Z" }
 ---
 
 # File Storage and Uploads
@@ -150,7 +150,9 @@ Interpolating an id from an event into an atom is a hazard, since atoms are not 
 - `id/1` coerces an event param to an integer or `nil`. It never raises, unlike `String.to_integer/1`, and an integer too wide for a `bigint` id is `nil` too, because Postgrex would raise on it.
 - `known_id(records, param)` additionally returns the id only if one of `records` (the courses or certifications the socket already assigned and rendered) carries it.
 
-`save_course`, `save_certification`, and the `validate_*` handlers call `known_id/2` against `socket.assigns.courses` or `.certifications` and ignore the event on `nil`. The upload names are only built from an id that passed this check, so the event payload cannot create atoms without bound. The upload configs themselves are registered in `mount/3` for the active courses and certifications at that moment.
+`save_course`, `save_certification`, the `validate_*` handlers, `edit_course` and `cancel_course_edit` call `known_id/2` against `socket.assigns.courses` or `.certifications` and ignore the event on `nil`. The upload names are only built from an id that passed this check, so the event payload cannot create atoms without bound. The upload configs themselves are registered in `mount/3` for the active courses and certifications at that moment.
+
+A course that already has evidence on file shows a link to that file instead of its upload form. **Update** (`edit_course`) reopens the form so the member can replace the file. **Cancel** (`cancel_course_edit`) cancels any chosen but unsaved entry and drops the typed date, so the form reopens clean; a successful save also closes it. Certification rows always show their form, and the profile offers no link to a saved task book or certificate.
 
 ## Admin operation attachments
 
@@ -198,6 +200,7 @@ Failure semantics: the attachment row is created *before* the GPX is read, so an
 
 - Public resources page: members-only documents are refused unless the viewer can download, and then `presign_download_url(document.key)` is used.
 - Operation page: `download_attachment` resolves the attachment from the already loaded operation (`ParamHelpers.id/1`) before presigning, so only attachments of that operation are reachable.
+- Member profile: `view_course_evidence` looks the course up among the member's own records before presigning `evidence_key`, so no one else's file is reachable. An unknown course or a record without evidence gets an error flash instead.
 - MCP tool `get_op_attachment_url` (member role, operations scope) finds the attachment within the operation and returns the presigned URL together with `Storage.download_url_ttl_seconds/0` as `expires_in_seconds`.
 - Inventory and sighting pages: `image_url` is presigned for `asset.image_key`.
 
