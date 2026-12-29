@@ -511,7 +511,7 @@ defmodule McEmcomm.AccountMerge do
 
   defp describe_fields(member, [:license_class]) do
     if member.license_class do
-      member.license_class |> to_string() |> String.replace("_", " ") |> String.capitalize()
+      Member.license_class_label(member.license_class)
     end
   end
 

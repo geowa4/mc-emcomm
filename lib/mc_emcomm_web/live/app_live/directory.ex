@@ -8,6 +8,7 @@ defmodule McEmcommWeb.AppLive.Directory do
   use McEmcommWeb, :live_view
 
   alias McEmcomm.Members
+  alias McEmcomm.Members.Member
   alias McEmcommWeb.MapHelpers
   alias McEmcommWeb.ParamHelpers
 
@@ -140,7 +141,7 @@ defmodule McEmcommWeb.AppLive.Directory do
             <a href={"mailto:#{m.user.email}"} class="link link-hover">{m.user.email}</a>
           </:col>
           <:col :let={{_id, m}} label="License class">
-            {m.license_class && Phoenix.Naming.humanize(m.license_class)}
+            {m.license_class && Member.license_class_label(m.license_class)}
           </:col>
           <:col :let={{_id, m}} label="Positions">
             {Enum.map_join(m.positions, ", ", & &1.name)}

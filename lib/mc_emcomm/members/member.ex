@@ -8,6 +8,11 @@ defmodule McEmcomm.Members.Member do
   @statuses ~w(pending approved rejected inactive)a
 
   def license_classes, do: @license_classes
+
+  @doc "A license class as people read it, e.g. \"Amateur Extra\"."
+  def license_class_label(class) when class in @license_classes,
+    do: class |> Atom.to_string() |> String.split("_") |> Enum.map_join(" ", &String.capitalize/1)
+
   def statuses, do: @statuses
 
   schema "members" do

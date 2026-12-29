@@ -528,7 +528,7 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
 
       # The form shows what was synced and keeps what was not yet saved.
       assert has_element?(lv, "#profile-form option[value='amateur_extra'][selected]")
-      assert has_element?(lv, "#profile-form input[value='Pat']")
+      assert has_element?(lv, "#emergency-contact input[value='Pat']")
     end
 
     test "saves the location when it is ticked", %{lv: lv, member: member} do

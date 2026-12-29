@@ -83,32 +83,36 @@ defmodule McEmcommWeb.MapComponents do
     <form
       id={"#{@id}-coordinates"}
       phx-submit={@on_submit}
-      class="mt-2 flex flex-wrap gap-2 items-end"
+      class="mt-2 flex gap-2 items-end"
       aria-label={"#{@label}: coordinates"}
     >
-      <.input
-        type="number"
-        id={"#{@id}-lat"}
-        name="lat"
-        label="Latitude"
-        value={MapHelpers.lat(@point)}
-        step="any"
-        min="-90"
-        max="90"
-        required
-      />
-      <.input
-        type="number"
-        id={"#{@id}-lng"}
-        name="lng"
-        label="Longitude"
-        value={MapHelpers.lng(@point)}
-        step="any"
-        min="-180"
-        max="180"
-        required
-      />
-      <button type="submit" class="btn btn-secondary btn-sm mb-3">Set point</button>
+      <div class="flex-1 min-w-0">
+        <.input
+          type="number"
+          id={"#{@id}-lat"}
+          name="lat"
+          label="Latitude"
+          value={MapHelpers.lat(@point)}
+          step="any"
+          min="-90"
+          max="90"
+          required
+        />
+      </div>
+      <div class="flex-1 min-w-0">
+        <.input
+          type="number"
+          id={"#{@id}-lng"}
+          name="lng"
+          label="Longitude"
+          value={MapHelpers.lng(@point)}
+          step="any"
+          min="-180"
+          max="180"
+          required
+        />
+      </div>
+      <button type="submit" class="btn btn-secondary mb-3">Drop pin</button>
     </form>
     """
   end

@@ -21,6 +21,7 @@ defmodule McEmcommWeb.LicenseSyncComponents do
 
   alias McEmcomm.Callsigns.License
   alias McEmcomm.Members.LicenseSync
+  alias McEmcomm.Members.Member
   alias McEmcommWeb.MapHelpers
 
   @doc "Looks the member up; `finish/2` takes the answer."
@@ -226,7 +227,7 @@ defmodule McEmcommWeb.LicenseSyncComponents do
   defp label(:qth_point), do: "QTH location"
 
   defp value(blank) when blank in [nil, ""], do: "Not set"
-  defp value(class) when is_atom(class), do: Phoenix.Naming.humanize(class)
+  defp value(class) when is_atom(class), do: Member.license_class_label(class)
 
   defp value(%Geo.Point{} = point),
     do: "#{degrees(MapHelpers.lat(point))}, #{degrees(MapHelpers.lng(point))}"

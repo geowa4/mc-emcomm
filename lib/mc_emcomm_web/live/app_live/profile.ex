@@ -103,43 +103,14 @@ defmodule McEmcommWeb.AppLive.Profile do
         member portal opens once an administrator approves you.
       </p>
 
-      <.form for={@form} id="profile-form" phx-change="validate" phx-submit="save" class="max-w-lg">
-        <.input field={@form[:name]} label="Full name" required />
-        <.input field={@form[:call_sign]} label="Call sign" />
-        <.input
-          field={@form[:license_class]}
-          type="select"
-          label="License class"
-          prompt="Select one"
-          options={Enum.map(Member.license_classes(), &{Phoenix.Naming.humanize(&1), &1})}
-        />
-        <.input field={@form[:qth_address]} label="QTH address" />
-
-        <fieldset id="emergency-contact" class="mt-6">
-          <legend class="text-lg font-semibold">Emergency contact</legend>
-          <p class="text-sm text-base-content/60">
-            Optional. Who should we reach if something happens to you during a deployment?
-          </p>
-          <.input field={@form[:emergency_contact_name]} label="Contact name" />
-          <.input field={@form[:emergency_contact_phone]} type="tel" label="Contact phone" />
-          <.input
-            field={@form[:emergency_contact_relation]}
-            label="Relation to you"
-            placeholder="Spouse, parent, neighbor…"
-          />
-        </fieldset>
-
-        <.button phx-disable-with="Saving..." class="btn btn-primary mt-4">Save profile</.button>
-      </.form>
-
       <%!-- §34: a pending member must not be given the licensee's address. --%>
       <section
         :if={Scope.approved_member?(@current_scope)}
         id="license-sync"
-        class="max-w-lg"
+        class="max-w-lg mb-8"
         aria-labelledby="license-sync-heading"
       >
-        <h2 id="license-sync-heading" class="text-lg font-semibold mt-8">Sync from license</h2>
+        <h2 id="license-sync-heading" class="text-lg font-semibold">Sync from license</h2>
         <p id="license-sync-help" class="text-sm text-base-content/60 mb-2">
           Compares your saved profile with your license record. Only your call sign is sent, to
           callook.info or HamDB, and nothing changes until you accept it.
@@ -156,6 +127,19 @@ defmodule McEmcommWeb.AppLive.Profile do
         <LicenseSyncComponents.review sync={@sync} return_focus="license-sync-button" />
       </section>
 
+      <.form for={@form} id="profile-form" phx-change="validate" phx-submit="save" class="max-w-lg">
+        <.input field={@form[:name]} label="Full name" required />
+        <.input field={@form[:call_sign]} label="Call sign" />
+        <.input
+          field={@form[:license_class]}
+          type="select"
+          label="License class"
+          prompt="Select one"
+          options={Enum.map(Member.license_classes(), &{Member.license_class_label(&1), &1})}
+        />
+        <.input field={@form[:qth_address]} label="QTH address" />
+      </.form>
+
       <section id="qth-location" class="max-w-lg" aria-labelledby="qth-location-heading">
         <h2 id="qth-location-heading" class="text-lg font-semibold mt-8">QTH location</h2>
         <.map_picker
@@ -167,6 +151,34 @@ defmodule McEmcommWeb.AppLive.Profile do
           instructions="Click the map to drop a pin, or enter the coordinates below. Either saves right away."
         />
       </section>
+
+      <%!-- Part of #profile-form through the `form` attribute: the map's
+            coordinate form sits between them, and forms cannot nest. --%>
+      <div class="max-w-lg">
+        <fieldset id="emergency-contact" class="mt-8">
+          <legend class="text-lg font-semibold">Emergency contact</legend>
+          <p class="text-sm text-base-content/60">
+            Optional. Who should we reach if something happens to you during a deployment?
+          </p>
+          <.input form="profile-form" field={@form[:emergency_contact_name]} label="Contact name" />
+          <.input
+            form="profile-form"
+            field={@form[:emergency_contact_phone]}
+            type="tel"
+            label="Contact phone"
+          />
+          <.input
+            form="profile-form"
+            field={@form[:emergency_contact_relation]}
+            label="Relation to you"
+            placeholder="Spouse, parent, neighbor…"
+          />
+        </fieldset>
+
+        <.button form="profile-form" phx-disable-with="Saving..." class="btn btn-primary mt-4">
+          Save profile
+        </.button>
+      </div>
 
       <section id="capabilities-section" aria-labelledby="capabilities-heading">
         <h2 id="capabilities-heading" class="text-lg font-semibold mt-8">Capabilities</h2>
