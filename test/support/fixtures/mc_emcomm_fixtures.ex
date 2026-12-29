@@ -205,6 +205,27 @@ defmodule McEmcomm.McEmcommFixtures do
     )
   end
 
+  @doc "A 2 m repeater unless overridden."
+  def frequency_fixture(attrs \\ %{}) do
+    {:ok, frequency} =
+      %{
+        band: :"2m",
+        channel_name: "Repeater #{System.unique_integer([:positive])}",
+        configuration: "Repeater",
+        rx_frequency: "146.94",
+        rx_width: :W,
+        tx_frequency: "146.34",
+        tx_width: :W,
+        tx_tone: "110.9",
+        mode: :A,
+        remarks: "Linked"
+      }
+      |> Map.merge(attrs)
+      |> McEmcomm.Frequencies.create_frequency()
+
+    frequency
+  end
+
   def default_location_fixture(attrs \\ %{}) do
     {:ok, location} =
       Locations.create_default_location(

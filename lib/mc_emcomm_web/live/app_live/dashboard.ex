@@ -38,6 +38,16 @@ defmodule McEmcommWeb.AppLive.Dashboard do
             <p>Locations, attachments, and attendance.</p>
           </div>
         </.link>
+        <.link
+          id="dashboard-frequencies"
+          navigate={~p"/app/frequencies"}
+          class="card bg-base-100 shadow-sm border border-base-300"
+        >
+          <div class="card-body">
+            <h2 class="card-title">Frequencies</h2>
+            <p>The channels we can use, by band, to print as an ICS 217A.</p>
+          </div>
+        </.link>
         <.link navigate={~p"/app/inventory"} class="card bg-base-100 shadow-sm border border-base-300">
           <div class="card-body">
             <h2 class="card-title">Inventory</h2>

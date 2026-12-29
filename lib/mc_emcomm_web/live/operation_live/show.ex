@@ -123,6 +123,14 @@ defmodule McEmcommWeb.OperationLive.Show do
           >
             Admin View
           </.link>
+          <.link
+            :if={@operation.radio_plan}
+            id="radio-plan-link"
+            navigate={~p"/app/operations/#{@operation.id}/ics-205"}
+            class="btn btn-outline btn-sm"
+          >
+            ICS 205
+          </.link>
           <.button
             :if={@member && @member.status == :approved && Operations.started?(@operation)}
             phx-click="mark_attendance"

@@ -9,6 +9,7 @@ alias McEmcomm.Capabilities
 alias McEmcomm.Courses
 alias McEmcomm.Certifications
 alias McEmcomm.Assets
+alias McEmcomm.Frequencies
 alias McEmcomm.Locations
 alias McEmcomm.Operations
 
@@ -347,6 +348,89 @@ for {name, {lng, lat}, position} <- default_location_specs do
         point: %Geo.Point{coordinates: {lng, lat}, srid: 4326},
         position: position
       })
+  end
+end
+
+# ## Frequencies (§35)
+#
+# The repeaters are fictional. The weather, GMRS, and simplex calling channels
+# are the public ones.
+
+frequency_specs = [
+  %{
+    band: "40m",
+    channel_name: "HF Net",
+    configuration: "Simplex",
+    rx_frequency: "7.2450",
+    tx_frequency: "7.2450",
+    mode: "A",
+    remarks: "LSB, daytime"
+  },
+  %{
+    band: "2m",
+    channel_name: "Example Primary",
+    configuration: "Repeater",
+    eligible_users: "ARES/RACES",
+    rx_frequency: "145.1900",
+    rx_width: "W",
+    tx_frequency: "144.5900",
+    tx_width: "W",
+    tx_tone: "100.0",
+    mode: "A",
+    remarks: "Fictional countywide repeater"
+  },
+  %{
+    band: "2m",
+    channel_name: "2 m Calling",
+    configuration: "Simplex",
+    rx_frequency: "146.5200",
+    rx_width: "W",
+    tx_frequency: "146.5200",
+    tx_width: "W",
+    mode: "A"
+  },
+  %{
+    band: "70cm",
+    channel_name: "Example UHF",
+    configuration: "Repeater",
+    eligible_users: "ARES/RACES",
+    rx_frequency: "443.1000",
+    rx_width: "W",
+    tx_frequency: "448.1000",
+    tx_width: "W",
+    tx_tone: "100.0",
+    mode: "M",
+    remarks: "Fictional FM and digital repeater"
+  },
+  %{
+    band: "33cm",
+    channel_name: "Meshtastic LongFast",
+    configuration: "Mesh",
+    rx_frequency: "906.8750",
+    tx_frequency: "906.8750",
+    mode: "D",
+    remarks: "250 kHz LoRa, default US slot"
+  },
+  %{
+    band: "gmrs_frs",
+    channel_name: "GMRS/FRS 1",
+    configuration: "Simplex",
+    rx_frequency: "462.5625",
+    tx_frequency: "462.5625",
+    mode: "A"
+  },
+  %{
+    band: "noaa",
+    channel_name: "NOAA WX2",
+    configuration: "Receive only",
+    rx_frequency: "162.4000",
+    mode: "A"
+  }
+]
+
+if Frequencies.list_frequencies() == [] do
+  for attrs <- frequency_specs do
+    {:ok, _} = Frequencies.create_frequency(attrs)
   end
 end
 

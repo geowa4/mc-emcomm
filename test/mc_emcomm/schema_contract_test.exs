@@ -12,7 +12,8 @@ defmodule McEmcomm.SchemaContractTest do
   # Deleting the parent keeps the row and forgets the link.
   @forget ~w(certifications.prerequisite_course_id net_checkins.member_id
              net_sessions.net_control_member_id net_sessions.operation_id
-             operation_attendance.sighting_id sightings.member_id sightings.operation_id
+             operation_attendance.sighting_id operation_radio_plan_channels.frequency_id
+             sightings.member_id sightings.operation_id
              sightings.operation_location_id sightings.user_id users.merged_into_id)
 
   @searched_points ~w(members.qth_point operation_locations.point sightings.point)

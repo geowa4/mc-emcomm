@@ -164,3 +164,207 @@ summary.list-none::-webkit-details-marker {
     box-shadow: 0 0 0.5rem 0.25rem color-mix(in oklab, var(--color-green-500) 60%, transparent);
   }
 }
+
+/* The ICS 217A and ICS 205 (FrequencyComponents): paper forms, so they are
+   black on white in either theme and sized in points. */
+.ics-form {
+  overflow-x: auto;
+  background: white;
+  color: black;
+  color-scheme: light;
+  font: 8pt/1.25 Arial, Helvetica, sans-serif;
+}
+
+.ics-print-only {
+  display: none;
+}
+
+.ics-sheet {
+  min-width: 50rem;
+  padding: 0.5rem;
+}
+
+.ics-form table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border: 1.5pt solid black;
+}
+
+.ics-form :is(th, td) {
+  border: 0.75pt solid black;
+  padding: 1.5pt 3pt;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.ics-form th {
+  font-weight: normal;
+}
+
+.ics-form tr {
+  break-inside: avoid;
+}
+
+.ics-form thead {
+  display: table-header-group;
+}
+
+.ics-form tbody td:last-child,
+.ics-form .ics-heading td,
+.ics-form th.ics-block-title {
+  text-align: left;
+}
+
+.ics-form .ics-heading td {
+  height: 36pt;
+  vertical-align: top;
+}
+
+.ics-form th.ics-title,
+.ics-form th.ics-block-title {
+  font-weight: bold;
+}
+
+.ics-form th.ics-title {
+  font-size: 11pt;
+}
+
+.ics-form .ics-rule td {
+  height: 9pt;
+  padding: 0;
+  background: #c0c0c0;
+  print-color-adjust: exact;
+}
+
+.ics-217 tbody td {
+  height: 21pt;
+}
+
+.ics-note {
+  margin-top: 4pt;
+  font-weight: bold;
+}
+
+.ics-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4pt;
+}
+
+.ics-205-title {
+  margin-bottom: 3pt;
+  text-align: center;
+  font-size: 12pt;
+  font-weight: bold;
+}
+
+.ics-205-top {
+  display: grid;
+  grid-template-columns: 32% 34% 34%;
+  border: 1.5pt solid black;
+  border-bottom: 0;
+}
+
+.ics-205-top > div {
+  min-height: 38pt;
+  padding: 2pt 4pt;
+}
+
+.ics-205-top > div + div {
+  border-left: 1.5pt solid black;
+}
+
+.ics-205-period {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.ics-205 tbody td {
+  height: 27pt;
+}
+
+.ics-205-bottom {
+  break-inside: avoid;
+  border: 1.5pt solid black;
+  border-top: 0;
+}
+
+.ics-205-instructions {
+  min-height: 72pt;
+  padding: 2pt 4pt;
+}
+
+.ics-205-instructions p {
+  white-space: pre-line;
+}
+
+.ics-205-prepared,
+.ics-205-footer {
+  display: grid;
+  gap: 8pt;
+  padding: 3pt 4pt;
+  border-top: 1.5pt solid black;
+}
+
+.ics-205-prepared {
+  grid-template-columns: auto 1fr 1fr;
+}
+
+.ics-205-footer {
+  grid-template-columns: 1fr 1fr 3fr;
+}
+
+.ics-line {
+  display: flex;
+  gap: 4pt;
+}
+
+.ics-line span {
+  flex: 1;
+  border-bottom: 0.75pt solid black;
+}
+
+/* A page that holds an ICS form prints only the form, on landscape Letter.
+   Every other page prints as it always has. */
+@page ics {
+  size: letter landscape;
+  margin: 0.4in;
+}
+
+@media print {
+  html:has(.ics-form),
+  body:has(.ics-form) {
+    background: white;
+  }
+
+  body:has(.ics-form) {
+    page: ics;
+  }
+
+  body:has(.ics-form) :is(header, footer, .skip-link, #flash-group, #main-content > div > :not(.ics-form)) {
+    display: none;
+  }
+
+  body:has(.ics-form) :is(#main-content, #main-content > div) {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ics-form,
+  .ics-print-only {
+    display: block;
+    overflow: visible;
+    margin: 0;
+  }
+
+  .ics-sheet {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .ics-sheet + .ics-sheet {
+    break-before: page;
+  }
+}

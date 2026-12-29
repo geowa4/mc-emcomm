@@ -5,10 +5,11 @@ defmodule McEmcommWeb.NetLive.Console do
 
   alias McEmcomm.Net
   alias McEmcomm.Operations
+  alias McEmcommWeb.ClientTime
 
   @impl true
   def mount(_params, _session, socket) do
-    tz_offset = client_tz_offset(socket)
+    tz_offset = ClientTime.tz_offset(socket)
 
     {:ok,
      assign(socket,
@@ -114,23 +115,12 @@ defmodule McEmcommWeb.NetLive.Console do
     end
   end
 
-  # Minutes east of UTC, reported by the browser at socket connect so the
-  # default name reflects the operator's local date, not UTC's.
-  defp client_tz_offset(socket) do
-    case get_connect_params(socket) do
-      %{"tz_offset_minutes" => offset} when is_integer(offset) and offset in -840..840 -> offset
-      _ -> 0
-    end
-  end
-
   defp operation_option_label(operation) do
     "#{operation.title} — #{Calendar.strftime(operation.starts_at, "%Y-%m-%d")}"
   end
 
+  # The operator's local date, not UTC's.
   defp default_net_name(tz_offset) do
-    DateTime.utc_now()
-    |> DateTime.add(tz_offset, :minute)
-    |> DateTime.to_date()
-    |> Date.to_string()
+    tz_offset |> ClientTime.now() |> DateTime.to_date() |> Date.to_string()
   end
 end

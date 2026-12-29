@@ -115,6 +115,8 @@ defmodule McEmcommWeb.Router do
       live "/directory", AppLive.Directory, :index
       live "/operations", OperationLive.Index, :index
       live "/operations/:id", OperationLive.Show, :show
+      live "/operations/:id/ics-205", OperationLive.RadioPlan, :show
+      live "/frequencies", AppLive.Frequencies, :index
       live "/inventory", InventoryLive.Index, :index
       live "/inventory/:public_id", InventoryLive.Show, :show
       live "/net", NetLive.Console, :index
@@ -142,6 +144,8 @@ defmodule McEmcommWeb.Router do
       live "/operations/new", AdminLive.OperationIndex, :new
       live "/operations/:id/edit", AdminLive.OperationIndex, :edit
       live "/operations/:id/copy", AdminLive.OperationIndex, :copy
+      live "/operations/:id/ics-205", AdminLive.RadioPlan, :edit
+      live "/frequencies", AdminLive.FrequencyIndex, :index
       live "/inventory", AdminLive.InventoryIndex, :index
       live "/capabilities", AdminLive.CapabilityIndex, :index
       live "/locations", AdminLive.DefaultLocationIndex, :index

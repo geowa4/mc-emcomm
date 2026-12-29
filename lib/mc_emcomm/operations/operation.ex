@@ -28,6 +28,8 @@ defmodule McEmcomm.Operations.Operation do
     has_many :tactical_call_signs, McEmcomm.Operations.OperationTacticalCallSign,
       preload_order: [asc: :tactical_call_sign]
 
+    has_one :radio_plan, McEmcomm.Operations.RadioPlan
+
     timestamps(type: :utc_datetime)
   end
 

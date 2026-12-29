@@ -1,7 +1,7 @@
 defmodule McEmcomm.Operations do
   @moduledoc """
   Operations, their named geofenced locations, attachments, GPX routes (§31),
-  RSVPs, and attendance. An RSVP is a member's intent to attend, recorded before the
+  RSVPs, attendance, and radio plans (§35). An RSVP is a member's intent to attend, recorded before the
   operation ends; attendance is who actually showed up, RSVP or not.
 
   Geofence matching (§10 of the spec) queries `operation_locations` joined to
@@ -11,6 +11,8 @@ defmodule McEmcomm.Operations do
 
   import Ecto.Query, warn: false
 
+  alias McEmcomm.Frequencies
+  alias McEmcomm.Frequencies.Frequency
   alias McEmcomm.Gpx
   alias McEmcomm.Members
   alias McEmcomm.Members.Member
@@ -21,6 +23,8 @@ defmodule McEmcomm.Operations do
   alias McEmcomm.Operations.OperationRoute
   alias McEmcomm.Operations.OperationRsvp
   alias McEmcomm.Operations.OperationTacticalCallSign
+  alias McEmcomm.Operations.RadioPlan
+  alias McEmcomm.Operations.RadioPlanChannel
   alias McEmcomm.Repo
   alias McEmcomm.Storage
   alias McEmcomm.TacticalCallSign
@@ -71,7 +75,8 @@ defmodule McEmcomm.Operations do
     :routes,
     attendance: :member,
     rsvps: :member,
-    tactical_call_signs: :member
+    tactical_call_signs: :member,
+    radio_plan: :channels
   ]
 
   def get_operation!(id) do
@@ -672,6 +677,155 @@ defmodule McEmcomm.Operations do
           returning: true
         )
     end
+  end
+
+  ## Radio plan, the ICS 205 (§35)
+
+  @doc "The operation's radio plan with its channels in order, or `nil`."
+  @spec get_radio_plan(integer()) :: RadioPlan.t() | nil
+  def get_radio_plan(operation_id) do
+    RadioPlan |> Repo.get_by(operation_id: operation_id) |> Repo.preload(:channels)
+  end
+
+  @doc "A plan not yet saved, for the operation's own window and without channels."
+  @spec new_radio_plan(Operation.t()) :: RadioPlan.t()
+  def new_radio_plan(%Operation{} = operation) do
+    %RadioPlan{
+      operation_id: operation.id,
+      period_from: operation.starts_at,
+      period_to: operation.ends_at,
+      channels: []
+    }
+  end
+
+  def change_radio_plan(%RadioPlan{} = plan, attrs \\ %{}), do: RadioPlan.changeset(plan, attrs)
+
+  @doc "Saves the plan's details, creating the plan when the operation has none."
+  @spec save_radio_plan(Operation.t(), map()) ::
+          {:ok, RadioPlan.t()} | {:error, Ecto.Changeset.t()}
+  def save_radio_plan(%Operation{} = operation, attrs) do
+    changeset = RadioPlan.changeset(new_radio_plan(operation), attrs)
+
+    # Checked first, so that a refused save leaves no empty plan behind.
+    if changeset.valid? do
+      operation |> ensure_radio_plan(%{}) |> RadioPlan.changeset(attrs) |> Repo.update()
+    else
+      Ecto.Changeset.apply_action(changeset, :update)
+    end
+  end
+
+  # Two administrators may start the plan at once; both get the same one.
+  defp ensure_radio_plan(operation, defaults) do
+    operation
+    |> new_radio_plan()
+    |> RadioPlan.changeset(defaults)
+    |> Repo.insert!(on_conflict: :nothing, conflict_target: :operation_id)
+
+    get_radio_plan(operation.id)
+  end
+
+  @doc """
+  Adds the frequencies to the end of the operation's plan, in the order of the
+  frequency list, copying their details. Those already on the plan and unknown
+  ids are skipped. `defaults` fills in the plan's details if this creates it.
+  Returns how many were added.
+  """
+  @spec add_radio_plan_channels(Operation.t(), [integer()], map()) :: {:ok, non_neg_integer()}
+  def add_radio_plan_channels(%Operation{} = operation, frequency_ids, defaults \\ %{}) do
+    case Repo.all(from f in Frequency, where: f.id in ^frequency_ids) do
+      [] ->
+        {:ok, 0}
+
+      frequencies ->
+        Repo.transaction(fn ->
+          operation
+          |> ensure_radio_plan(defaults)
+          |> lock_radio_plan()
+          |> append_channels(frequencies)
+        end)
+    end
+  end
+
+  defp append_channels(plan, frequencies) do
+    present = MapSet.new(plan.channels, & &1.frequency_id)
+
+    frequencies
+    |> Enum.reject(&(&1.id in present))
+    |> Frequencies.sort()
+    |> Enum.with_index(next_channel_position(plan.channels))
+    |> Enum.map(fn {frequency, position} ->
+      Repo.insert!(plan_channel(plan, frequency, position))
+    end)
+    |> length()
+  end
+
+  defp plan_channel(plan, frequency, position) do
+    struct!(
+      %RadioPlanChannel{radio_plan_id: plan.id, frequency_id: frequency.id, position: position},
+      Map.take(frequency, Frequency.channel_fields())
+    )
+  end
+
+  defp next_channel_position([]), do: 1
+  defp next_channel_position(channels), do: List.last(channels).position + 1
+
+  # Adding and moving read the positions before writing them.
+  defp lock_radio_plan(%RadioPlan{id: id}) do
+    RadioPlan
+    |> where([p], p.id == ^id)
+    |> lock("FOR UPDATE")
+    |> Repo.one!()
+    |> Repo.preload(:channels)
+  end
+
+  def change_radio_plan_channel(%RadioPlanChannel{} = channel, attrs \\ %{}) do
+    RadioPlanChannel.changeset(channel, attrs)
+  end
+
+  @doc "Updates what is decided for the operation. The copied details do not change."
+  @spec update_radio_plan_channel(RadioPlanChannel.t(), map()) ::
+          {:ok, RadioPlanChannel.t()} | {:error, Ecto.Changeset.t()}
+  def update_radio_plan_channel(%RadioPlanChannel{} = channel, attrs) do
+    channel
+    |> RadioPlanChannel.changeset(attrs)
+    |> Repo.update(
+      stale_error_field: :channel_name,
+      stale_error_message: "is no longer on the plan"
+    )
+  end
+
+  @doc "Takes the channel off the plan. One already removed is not an error."
+  def remove_radio_plan_channel(%RadioPlanChannel{} = channel),
+    do: Repo.delete(channel, allow_stale: true)
+
+  @doc "Moves the channel one place `:up` or `:down`. At the end of the list it stays put."
+  @spec move_radio_plan_channel(RadioPlan.t(), integer(), :up | :down) :: :ok
+  def move_radio_plan_channel(%RadioPlan{} = plan, channel_id, direction) do
+    {:ok, :ok} =
+      Repo.transaction(fn ->
+        ids = plan |> lock_radio_plan() |> Map.fetch!(:channels) |> Enum.map(& &1.id)
+        index = Enum.find_index(ids, &(&1 == channel_id))
+        target = index && if(direction == :up, do: index - 1, else: index + 1)
+
+        if index && target in 0..(length(ids) - 1) do
+          ids
+          |> List.delete_at(index)
+          |> List.insert_at(target, channel_id)
+          |> renumber_channels()
+        else
+          :ok
+        end
+      end)
+
+    :ok
+  end
+
+  defp renumber_channels(ids) do
+    ids
+    |> Enum.with_index(1)
+    |> Enum.each(fn {id, position} ->
+      Repo.update_all(from(c in RadioPlanChannel, where: c.id == ^id), set: [position: position])
+    end)
   end
 
   ## Geofence matching (§10)

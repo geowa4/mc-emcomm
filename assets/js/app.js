@@ -88,6 +88,9 @@ const closeDropdownsOutside = e => {
 document.addEventListener("click", closeDropdownsOutside)
 document.addEventListener("focusin", closeDropdownsOutside)
 
+// The print buttons on the ICS forms. The CSP forbids inline handlers.
+window.addEventListener("mc:print", () => window.print())
+
 // connect if there are any LiveViews on the page
 liveSocket.connect()
 

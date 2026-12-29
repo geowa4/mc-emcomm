@@ -54,6 +54,9 @@ Three tiers exist on a single account: public (anonymous); member (authenticated
 | Nearest stations to a place: the net page, the operation page, and the MCP tool (§32) | No | Yes | Yes |
 | Own profile, capabilities, courses, certifications, emergency contact `/app/profile` — a pending member too | No | Yes (own) | Yes (own) |
 | Member directory: approved members' name, call sign, email, license class, positions, and home location, with a map `/app/directory` (§30) | No | Yes | Yes |
+| Frequency list, filtered by band and printed as an ICS 217A `/app/frequencies` (§35) | No | Yes | Yes |
+| Operation radio plan, the ICS 205: view and print `/app/operations/:id/ics-205` (§35) | No | Yes | Yes |
+| Frequency list and radio plan editing `/admin/frequencies`, `/admin/operations/:id/ics-205` | No | No | Yes |
 | Catalog CRUD (capabilities, courses, certifications, default locations, documents) | No | No | Yes |
 | Membership approvals & audit; view emergency contacts | No | No | Yes |
 | Sync an approved member's profile from license records (§34) | No | Own | Yes |
@@ -188,6 +191,18 @@ A line drawn on an operation's map, read from a GPX attachment (§31). `length_m
 ### 7.31 `operation_tactical_call_signs`
 
 The tactical call sign planned for a member on an operation (§33): one per member, naming one member. In an account merge where both profiles have one, the survivor's stands (§29).
+
+### 7.32 `frequencies`
+
+The rows of the ICS 217A (§35), in MHz to four decimals. `band` is a key from `McEmcomm.Frequencies.Band`; a key in use MUST NOT be renamed or removed.
+
+### 7.33 `operation_radio_plans`
+
+An operation's ICS 205 (§35): at most one per operation, deleted with it.
+
+### 7.34 `operation_radio_plan_channels`
+
+A channel on a radio plan. Its details are a copy of the frequency taken when it was added; `frequency_id` only marks which frequencies are on the plan, and is cleared when one is deleted.
 
 ## 8. Routes & live_sessions
 
@@ -622,6 +637,28 @@ Call signs are typed by hand, so the app checks them against license records: it
 **Net page.** While the net is on the air, under the call sign of each check-in that matches no member, `#checkin-license-<check-in id>` names the licensee, or says "Not in license records" or "License not checked". It is looked up after the page has the check-in, however it was made (the form, the connector, or APRS); a failure to check is retried when that check-in changes. Nothing is stored on the check-in, and an ended net looks nothing up and shows none of this. The MCP tools do not return licensee names.
 
 **Registration.** The page is public, so it only says whether the call sign is in license records or has expired, never a name, and nothing about who has an account (§9.2). It says nothing when it could not check, and all visitors together get 30 lookups a minute.
+
+## 35. Frequencies and radio plans (ICS 217A and ICS 205)
+
+Administrators keep one list of the frequencies the group can use, and build each operation's radio plan from it. The list prints as an ICS 217A (Communications Resource Availability Worksheet) and the plan as an ICS 205 (Incident Radio Communications Plan). Both are for members: nothing of either MUST appear on a public page.
+
+**Frequencies** (`/admin/frequencies`, `#frequency-form`). Receive and transmit are given as a member's radio is programmed.
+
+- A frequency with more than four decimals MUST be refused, not rounded: a rounded one is another channel.
+- The receive frequency MUST lie in its band. It MAY be blank only under Other, for a trunked talkgroup. The transmit frequency MAY be blank (receive only) or in another band.
+- The N or W is optional, because neither describes mesh or HF signals.
+- `McEmcomm.Frequencies.Band` is the only list of bands, so adding one is one line. Other is for what has no band yet.
+
+**The 217A page** (`/app/frequencies`). A checkbox per band (`#frequency-bands`) with Select all and Select none; every band is ticked at first, and the choice lives in the URL. Printing MUST cover exactly the frequencies shown.
+
+**Radio plan** (`/admin/operations/:id/ics-205`). One per operation, created by the first save or the first channel added, never by opening the page. The period starts as the operation's window, and the preparer and the time prepared as the administrator and their clock (`#radio-plan-form`).
+
+- Adding frequencies (`#radio-plan-picker`) copies their details, and the remarks as a starting point. Changing or deleting a frequency afterwards MUST NOT change a plan. To pick up a correction, the channel is removed and added again.
+- Zone group, channel number, function, assignment, and remarks belong to the plan; editing them MUST NOT change the frequency list. They save when the field is left, announced in `#radio-plan-status`.
+- Channels are reordered with Move up and Move down (`#move-channel-up-<id>`, `#move-channel-down-<id>`), and focus follows as in §23.
+- The member's operation page links to the plan (`#radio-plan-link`) once there is one. Copying an operation does not copy its plan.
+
+**Printing.** The forms are HTML with a print stylesheet; a PDF is the browser's own "Save as PDF". A page holding a form prints only the form, on landscape Letter in black on white, whatever the theme. The signature and the IAP page number are left blank for ink. Times are printed as they were entered, without a zone.
 
 ## Appendix B — Facts confirmed outside the code
 

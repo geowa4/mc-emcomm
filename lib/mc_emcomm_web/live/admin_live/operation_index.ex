@@ -94,6 +94,14 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           </.link>
           <.link
             :if={@live_action == :edit}
+            id="radio-plan-link"
+            navigate={~p"/admin/operations/#{@operation.id}/ics-205"}
+            class="btn btn-secondary"
+          >
+            ICS 205
+          </.link>
+          <.link
+            :if={@live_action == :edit}
             id="copy-operation"
             navigate={~p"/admin/operations/#{@operation.id}/copy"}
             class="btn btn-secondary"

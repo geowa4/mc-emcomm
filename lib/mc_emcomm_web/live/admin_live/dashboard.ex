@@ -43,6 +43,16 @@ defmodule McEmcommWeb.AdminLive.Dashboard do
           </div>
         </.link>
         <.link
+          id="dashboard-frequencies"
+          navigate={~p"/admin/frequencies"}
+          class="card bg-base-100 shadow-sm border border-base-300"
+        >
+          <div class="card-body">
+            <h2 class="card-title">Frequencies</h2>
+            <p>The ICS 217A list that radio plans draw from.</p>
+          </div>
+        </.link>
+        <.link
           navigate={~p"/admin/inventory"}
           class="card bg-base-100 shadow-sm border border-base-300"
         >
