@@ -7,6 +7,7 @@ defmodule McEmcomm.Accounts do
 
   require Logger
 
+  alias McEmcomm.OAuth
   alias McEmcomm.Repo
 
   alias McEmcomm.Accounts.{
@@ -124,6 +125,29 @@ defmodule McEmcomm.Accounts do
     user
     |> User.admin_changeset()
     |> Repo.update()
+  end
+
+  @doc """
+  Replaces a user's primary address without the emailed proof that
+  `update_user_email/2` needs. Which accounts this is allowed for is decided
+  by `McEmcomm.Members.correct_account/3`; call it from there, in a transaction.
+
+  Everything that let someone in through the old address ends: the password,
+  sessions, emailed links, and connector grants. The new address has to be
+  confirmed through a login link. Returns the deleted tokens so that the
+  caller can disconnect their LiveViews.
+  """
+  @spec replace_unproven_email(User.t(), String.t()) ::
+          {:ok, {User.t(), [UserToken.t()]}} | {:error, Ecto.Changeset.t()}
+  def replace_unproven_email(%User{} = user, email) do
+    with {:ok, {user, expired_tokens}} <-
+           user |> User.corrected_email_changeset(email) |> update_user_and_delete_all_tokens() do
+      for schema <- [OAuth.Token, OAuth.AuthorizationCode] do
+        Repo.delete_all(from r in schema, where: r.user_id == ^user.id)
+      end
+
+      {:ok, {user, expired_tokens}}
+    end
   end
 
   ## Settings

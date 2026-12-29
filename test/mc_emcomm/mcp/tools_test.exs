@@ -969,6 +969,31 @@ defmodule McEmcomm.MCP.ToolsTest do
       assert approved["call_sign"] == "W2PEND"
     end
 
+    test "admins correct the email and call sign of an account not in use", ctx do
+      pending = McEmcommFixtures.pending_member_fixture(%{call_sign: "W2TYPO"})
+      args = %{"member_id" => pending.id, "email" => "right@example.com", "call_sign" => "w2ok"}
+
+      assert error!(ctx.member_ctx, "correct_member_account", args) =~ "administrator"
+
+      assert %{"email" => "right@example.com", "call_sign" => "W2OK", "status" => "pending"} =
+               call!(ctx.admin_ctx, "correct_member_account", args)
+
+      assert %{"email" => "right@example.com", "call_sign" => nil} =
+               call!(ctx.admin_ctx, "correct_member_account", %{
+                 "member_id" => pending.id,
+                 "call_sign" => ""
+               })
+
+      assert error!(ctx.admin_ctx, "correct_member_account", %{"member_id" => pending.id}) =~
+               "Send the email"
+
+      assert error!(ctx.admin_ctx, "correct_member_account", %{
+               args
+               | "member_id" => ctx.member.id
+             }) =~
+               "cannot be corrected"
+    end
+
     test "the admin view carries the emergency contact and home location", ctx do
       {:ok, member} =
         Members.update_profile(ctx.member, %{

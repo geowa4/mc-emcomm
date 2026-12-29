@@ -188,6 +188,18 @@ defmodule McEmcomm.Accounts.User do
   end
 
   @doc """
+  Replaces the primary address on an administrator's word
+  (`McEmcomm.Members.correct_account/3`). Nobody has shown they can read mail
+  at the new address, so the account goes back to unconfirmed, and the
+  password goes too: whoever reads mail at the old address may have set it.
+  """
+  def corrected_email_changeset(user, email) when is_binary(email) do
+    user
+    |> email_changeset(%{email: email})
+    |> change(confirmed_at: nil, hashed_password: nil)
+  end
+
+  @doc """
   Shuts the account down after it was merged into `survivor`
   (`McEmcomm.AccountMerge`). The row stays so audit rows keep resolving, but
   nothing can log in to it: the password and admin flag are dropped and the

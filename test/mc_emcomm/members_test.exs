@@ -1,6 +1,7 @@
 defmodule McEmcomm.MembersTest do
   use McEmcomm.DataCase, async: true, group: :positions
 
+  alias McEmcomm.Accounts
   alias McEmcomm.AccountsFixtures
   alias McEmcomm.McEmcommFixtures
   alias McEmcomm.Members
@@ -191,6 +192,123 @@ defmodule McEmcomm.MembersTest do
 
       assert "has already been taken" in errors_on(changeset).call_sign
       assert is_nil(McEmcomm.Accounts.get_user_by_email("invitee@example.com"))
+    end
+  end
+
+  describe "correct_account/3" do
+    setup do
+      %{actor: McEmcommFixtures.admin_scope_fixture().user}
+    end
+
+    test "corrects both fields, ends old access, and audits it", %{actor: actor} do
+      member = McEmcommFixtures.member_fixture(%{call_sign: "W2OLD"})
+      user = member.user_id |> Accounts.get_user!() |> AccountsFixtures.set_password()
+      {:ok, member} = Members.transition_status(member, :inactive, actor, "Wrong email")
+      session = Accounts.generate_user_session_token(user)
+
+      assert {:ok, %{member: corrected, expired_tokens: [%{token: ^session}]}} =
+               Members.correct_account(
+                 member,
+                 %{"email" => "right@example.com", "call_sign" => " w2new "},
+                 actor
+               )
+
+      assert %{status: :inactive, call_sign: "W2NEW"} = corrected
+      assert Accounts.get_user_by_session_token(session) == nil
+      assert Accounts.get_user_by_email(user.email) == nil
+
+      assert %{confirmed_at: nil, hashed_password: nil} =
+               updated = Accounts.get_user_by_email("right@example.com")
+
+      assert updated.id == user.id
+
+      assert [%{from_status: "inactive", to_status: "inactive", reason: reason}] =
+               member.id
+               |> Members.list_audit_for_member()
+               |> Enum.filter(&(&1.from_status == &1.to_status))
+
+      assert reason ==
+               "Corrected email from #{user.email} to right@example.com; " <>
+                 "call sign from W2OLD to W2NEW"
+
+      # The member gets in through a link sent to the new address.
+      assert {:ok, {%{confirmed_at: %DateTime{}}, _}} =
+               updated |> AccountsFixtures.login_token() |> Accounts.login_user_by_magic_link()
+    end
+
+    test "a call sign alone leaves the login untouched, and a blank one clears it", ctx do
+      member = McEmcommFixtures.pending_member_fixture(%{call_sign: "W2OLD"})
+      before = Accounts.get_user!(member.user_id)
+
+      assert {:ok, %{member: %{call_sign: nil}, expired_tokens: []}} =
+               Members.correct_account(member, %{"call_sign" => ""}, ctx.actor)
+
+      assert Accounts.get_user!(member.user_id) == before
+    end
+
+    test "writes nothing when nothing changes", %{actor: actor} do
+      member = McEmcommFixtures.pending_member_fixture()
+      assert {:ok, _} = Members.correct_account(member, %{}, actor)
+      assert Members.list_audit_for_member(member.id) == []
+    end
+
+    test "a taken email or call sign is refused and nothing is saved", %{actor: actor} do
+      other = McEmcommFixtures.member_fixture(%{call_sign: "W2TAKEN"})
+      other_user = Accounts.get_user!(other.user_id)
+      member = McEmcommFixtures.pending_member_fixture(%{call_sign: "W2OLD"})
+
+      assert {:error, changeset} =
+               Members.correct_account(
+                 member,
+                 %{"email" => other_user.email, "call_sign" => "W2NEW"},
+                 actor
+               )
+
+      assert %{email: ["has already been taken" | _]} = errors_on(changeset)
+
+      assert {:error, changeset} =
+               Members.correct_account(
+                 member,
+                 %{"email" => "right@example.com", "call_sign" => "w2taken"},
+                 actor
+               )
+
+      assert %{call_sign: ["has already been taken"]} = errors_on(changeset)
+      assert Members.get_member!(member.id).call_sign == "W2OLD"
+      assert Accounts.get_user_by_email("right@example.com") == nil
+    end
+
+    test "an approved member with a confirmed address is refused", %{actor: actor} do
+      member = McEmcommFixtures.member_fixture()
+
+      assert {:error, :not_correctable} =
+               Members.correct_account(member, %{"email" => "right@example.com"}, actor)
+    end
+
+    test "a merged account is refused", %{actor: actor} do
+      member = McEmcommFixtures.pending_member_fixture()
+
+      member.user_id
+      |> Accounts.get_user!()
+      |> Accounts.User.deactivate_changeset(actor)
+      |> McEmcomm.Repo.update!()
+
+      assert {:error, :not_correctable} =
+               Members.correct_account(member, %{"call_sign" => "W2NEW"}, actor)
+    end
+
+    test "an approved member who never confirmed is invited at the new address", ctx do
+      {:ok, member} =
+        Members.invite_member(%{email: "wrong@example.com", name: "Ivy Invitee"}, ctx.actor)
+
+      assert {:ok, _} =
+               Members.correct_account(member, %{"email" => "right@example.com"}, ctx.actor)
+
+      assert_receive {:email,
+                      %Swoosh.Email{
+                        subject: "You're invited" <> _,
+                        to: [{_, "right@example.com"}]
+                      }}
     end
   end
 

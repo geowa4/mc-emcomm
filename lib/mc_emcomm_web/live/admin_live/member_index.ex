@@ -6,6 +6,7 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
   alias McEmcomm.Members
   alias McEmcommWeb.LicenseSyncComponents
   alias McEmcommWeb.ParamHelpers
+  alias McEmcommWeb.UserAuth
 
   @impl true
   def mount(_params, _session, socket) do
@@ -18,7 +19,9 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
        audit_for: nil,
        invite_form: nil,
        sync_for: nil,
-       sync: nil
+       sync: nil,
+       correct_for: nil,
+       correct_form: nil
      )
      |> load_members()}
   end
@@ -99,6 +102,15 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
               phx-value-id={m.id}
               phx-value-to="rejected"
             >Reject<span class="sr-only">{m.name}</span></button>
+          </:action>
+          <:action :let={m}>
+            <button
+              id={"correct-account-#{m.id}"}
+              type="button"
+              class="link link-hover"
+              phx-click="correct_account"
+              phx-value-id={m.id}
+            >Edit email or call sign<span class="sr-only">{m.name}</span></button>
           </:action>
           <:action :let={m}>
             <button type="button" class="link link-hover" phx-click="show_audit" phx-value-id={m.id}>Audit<span class="sr-only">{m.name}</span></button>
@@ -197,6 +209,16 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
           >Sync license<span class="sr-only">{m.name}</span></button>
         </:action>
         <:action :let={m}>
+          <button
+            :if={Members.account_correctable?(m)}
+            id={"correct-account-#{m.id}"}
+            type="button"
+            class="link link-hover"
+            phx-click="correct_account"
+            phx-value-id={m.id}
+          >Edit email or call sign<span class="sr-only">{m.name}</span></button>
+        </:action>
+        <:action :let={m}>
           <button type="button" class="link link-hover" phx-click="show_audit" phx-value-id={m.id}>Audit<span class="sr-only">{m.name}</span></button>
         </:action>
       </.table>
@@ -223,6 +245,47 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
           <div class="modal-action">
             <button type="button" phx-click="cancel_reason" class="btn btn-ghost">Cancel</button>
             <.button class="btn btn-primary">Confirm</.button>
+          </div>
+        </.form>
+      </.modal>
+
+      <.modal
+        :if={@correct_for}
+        id="correct-account-modal"
+        title={"Edit #{@correct_for.name}'s account"}
+        on_close="cancel_correction"
+      >
+        <.form
+          for={@correct_form}
+          id="correct-account-form"
+          phx-change="validate_correction"
+          phx-submit="save_correction"
+        >
+          <.input
+            field={@correct_form[:email]}
+            type="email"
+            label="Email"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
+          <.input
+            field={@correct_form[:call_sign]}
+            type="text"
+            label="Call sign (optional)"
+            autocomplete="off"
+          />
+          <p class="text-sm text-base-content/60">
+            A new email address removes the account's password and logs it out everywhere. The
+            member confirms the address by requesting a login link.
+            <span :if={@correct_for.status == :approved}>They are emailed how to do that.</span>
+            <span :if={@correct_for.status != :approved}>
+              They are not emailed until they are approved.
+            </span>
+          </p>
+          <div class="modal-action">
+            <button type="button" phx-click="cancel_correction" class="btn btn-ghost">Cancel</button>
+            <.button phx-disable-with="Saving..." class="btn btn-primary">Save</.button>
           </div>
         </.form>
       </.modal>
@@ -317,6 +380,50 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
     transition(socket, Members.get_member!(id), to, reason)
   end
 
+  def handle_event("correct_account", %{"id" => id}, socket) do
+    member = Members.get_member_with_user!(id)
+
+    {:noreply,
+     socket
+     |> assign(correct_for: member)
+     |> assign_correct_form(Members.change_account_correction(member))}
+  end
+
+  def handle_event("cancel_correction", _params, socket), do: {:noreply, close_correction(socket)}
+
+  def handle_event("validate_correction", %{"correction" => params}, socket) do
+    changeset = Members.change_account_correction(socket.assigns.correct_for, params)
+    {:noreply, assign_correct_form(socket, Map.put(changeset, :action, :validate))}
+  end
+
+  def handle_event("save_correction", %{"correction" => params}, socket) do
+    case Members.correct_account(
+           socket.assigns.correct_for,
+           params,
+           socket.assigns.current_scope.user
+         ) do
+      {:ok, %{member: member, expired_tokens: expired_tokens}} ->
+        UserAuth.disconnect_sessions(expired_tokens)
+
+        {:noreply,
+         socket
+         |> close_correction()
+         |> put_flash(:info, "#{member.name}'s account was updated.")
+         |> load_members()}
+
+      {:error, :not_correctable} ->
+        # The list is out of date: they were approved or confirmed meanwhile.
+        {:noreply,
+         socket
+         |> close_correction()
+         |> put_flash(:error, "That account can no longer be edited here.")
+         |> load_members()}
+
+      {:error, changeset} ->
+        {:noreply, assign_correct_form(socket, changeset)}
+    end
+  end
+
   # `LicenseSync` itself refuses anyone who is not approved.
   def handle_event("sync_license", %{"id" => id}, socket) do
     member = Members.get_member!(id)
@@ -378,6 +485,12 @@ defmodule McEmcommWeb.AdminLive.MemberIndex do
   defp assign_invite_form(socket, changeset) do
     assign(socket, invite_form: to_form(changeset, as: "invitation"))
   end
+
+  defp assign_correct_form(socket, changeset) do
+    assign(socket, correct_form: to_form(changeset, as: "correction"))
+  end
+
+  defp close_correction(socket), do: assign(socket, correct_for: nil, correct_form: nil)
 
   defp load_members(socket) do
     {pending, others} = Enum.split_with(Members.list_members(), &(&1.status == :pending))

@@ -16,7 +16,9 @@ defmodule McEmcomm.Members do
 
   require Logger
 
+  alias McEmcomm.Accounts
   alias McEmcomm.Accounts.User
+  alias McEmcomm.Accounts.UserToken
   alias McEmcomm.Members.Member
   alias McEmcomm.Members.MemberNotifier
   alias McEmcomm.Members.MemberPosition
@@ -33,6 +35,7 @@ defmodule McEmcomm.Members do
   }
 
   @invitation_types %{email: :string, name: :string, call_sign: :string}
+  @correction_types %{email: :string, call_sign: :string}
   @invitation_reason "Invited by an administrator"
 
   def legal_transitions, do: @legal_transitions
@@ -43,6 +46,9 @@ defmodule McEmcomm.Members do
   end
 
   def get_member!(id), do: Repo.get!(Member, id)
+
+  @doc "Like `get_member!/1`, with the account preloaded on `user`."
+  def get_member_with_user!(id), do: Member |> Repo.get!(id) |> Repo.preload(:user)
 
   @doc "Like `get_member!/1` but `nil` for an unknown id, with positions preloaded."
   def get_member(id) do
@@ -210,6 +216,120 @@ defmodule McEmcomm.Members do
     Enum.reduce(errors, %{invitation | action: :insert}, fn {field, {message, opts}}, acc ->
       Ecto.Changeset.add_error(acc, field, message, opts)
     end)
+  end
+
+  @doc """
+  True when an administrator may correct the member's email address and call
+  sign: the membership is not `approved`, or the address was never confirmed.
+  An approved member who has confirmed theirs changes both themselves, so an
+  administrator cannot take over an account in use. The account a merge
+  retired (§29) is never correctable. Needs `user` preloaded.
+  """
+  @spec account_correctable?(Member.t()) :: boolean()
+  def account_correctable?(%Member{user: %User{deactivated_at: %DateTime{}}}), do: false
+
+  def account_correctable?(%Member{status: status, user: %User{confirmed_at: confirmed_at}}),
+    do: status != :approved or is_nil(confirmed_at)
+
+  @doc """
+  A schemaless changeset over the correction form, starting from the member's
+  current email address and call sign. Needs `user` preloaded.
+  """
+  @spec change_account_correction(Member.t(), map()) :: Ecto.Changeset.t()
+  def change_account_correction(%Member{user: %User{} = user} = member, attrs \\ %{}) do
+    {%{email: user.email, call_sign: member.call_sign}, @correction_types}
+    |> Ecto.Changeset.cast(attrs, Map.keys(@correction_types))
+    |> Ecto.Changeset.validate_required([:email])
+  end
+
+  @doc """
+  Corrects the email address, the call sign, or both of a member who mistyped
+  them when signing up, admin-only. Only the fields in `attrs` change; a blank
+  call sign clears it, which frees it for another profile.
+
+  A new address ends every way into the account through the old one and has to
+  be confirmed through a login link (`Accounts.replace_unproven_email/2`). An
+  already approved member is sent the invitation there, since whatever told
+  them they were approved went to the old address. Nobody else is emailed:
+  approval does that.
+
+  Writes one `membership_audit` row, with the status unchanged, naming the old
+  and new values; a correction that changes nothing writes nothing. Returns
+  `{:error, :not_correctable}` when `account_correctable?/1` is false for the
+  member as they are now, and otherwise errors on the
+  `change_account_correction/2` changeset. The caller disconnects the LiveViews
+  of `expired_tokens`.
+  """
+  @spec correct_account(Member.t(), map(), User.t()) ::
+          {:ok, %{member: Member.t(), expired_tokens: [UserToken.t()]}}
+          | {:error, :not_correctable | Ecto.Changeset.t()}
+  def correct_account(%Member{id: id}, attrs, %User{} = actor) do
+    result =
+      Repo.transact(fn ->
+        member = lock_member!(id)
+        # The profile first, then the account, in the order a merge locks them.
+        user = Repo.one!(from u in User, where: u.id == ^member.user_id, lock: "FOR UPDATE")
+        member = %{member | user: user}
+        correction = change_account_correction(member, attrs)
+
+        cond do
+          not account_correctable?(member) -> {:error, :not_correctable}
+          not correction.valid? -> {:error, %{correction | action: :update}}
+          true -> apply_correction(member, correction, actor)
+        end
+      end)
+
+    with {:ok, {member, expired_tokens, email_changed?}} <- result do
+      if email_changed? and member.status == :approved,
+        do: notify_member_invited(member, member.user)
+
+      {:ok, %{member: member, expired_tokens: expired_tokens}}
+    end
+  end
+
+  defp apply_correction(member, correction, actor) do
+    with {:ok, updated} <- correct_call_sign(member, correction),
+         {:ok, {user, expired_tokens}} <- correct_email(member.user, correction),
+         updated = %{updated | user: user},
+         {:ok, _audit} <- audit_correction(member, updated, actor) do
+      {:ok, {updated, expired_tokens, user.email != member.user.email}}
+    else
+      {:error, changeset} -> {:error, %{copy_errors(correction, changeset) | action: :update}}
+    end
+  end
+
+  defp correct_call_sign(member, %{changes: %{call_sign: call_sign}}),
+    do: member |> Member.call_sign_changeset(%{call_sign: call_sign}) |> Repo.update()
+
+  defp correct_call_sign(member, _correction), do: {:ok, member}
+
+  defp correct_email(user, %{changes: %{email: email}}),
+    do: Accounts.replace_unproven_email(user, email)
+
+  defp correct_email(user, _correction), do: {:ok, {user, []}}
+
+  defp audit_correction(before, updated, actor) do
+    changes =
+      for {field, old, new} <- [
+            {"email", before.user.email, updated.user.email},
+            {"call sign", before.call_sign, updated.call_sign}
+          ],
+          old != new,
+          do: "#{field} from #{old || "none"} to #{new || "none"}"
+
+    if changes == [] do
+      {:ok, nil}
+    else
+      %MembershipAudit{}
+      |> MembershipAudit.changeset(%{
+        member_id: updated.id,
+        actor_user_id: actor.id,
+        from_status: to_string(updated.status),
+        to_status: to_string(updated.status),
+        reason: "Corrected " <> Enum.join(changes, "; ")
+      })
+      |> Repo.insert()
+    end
   end
 
   # Delivery runs under `McEmcomm.TaskSupervisor` so a mail outage can never

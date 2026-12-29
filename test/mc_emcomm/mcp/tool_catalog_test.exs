@@ -28,7 +28,8 @@ defmodule McEmcomm.MCP.ToolCatalogTest do
        ~w(invite_member approve_member create_asset update_asset create_catalog_item
           update_catalog_item create_location update_location create_position
           update_position reorder_positions),
-       ~w(transition_member assign_position vacate_position delete_position accept_member_sync)}
+       ~w(transition_member correct_member_account assign_position vacate_position
+          delete_position accept_member_sync)}
   }
 
   test "every tool is in the tier and has the effect written down for it" do

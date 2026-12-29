@@ -60,6 +60,7 @@ defmodule McEmcomm.MCP.Tools.Registry do
     Tools.InviteMember,
     Tools.ApproveMember,
     Tools.TransitionMember,
+    Tools.CorrectMemberAccount,
     Tools.GetMember,
     Tools.ProposeMemberSync,
     Tools.AcceptMemberSync,

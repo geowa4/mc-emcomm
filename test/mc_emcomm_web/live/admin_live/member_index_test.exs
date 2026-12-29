@@ -114,6 +114,49 @@ defmodule McEmcommWeb.AdminLive.MemberIndexTest do
     assert Members.get_member!(member.id).status == :approved
   end
 
+  test "correcting a deactivated member's email and call sign", %{conn: conn} do
+    taken = McEmcommFixtures.member_fixture(%{call_sign: "W2TAKEN"})
+    member = McEmcommFixtures.member_fixture(%{call_sign: "W2TYPO"})
+    actor = McEmcommFixtures.admin_scope_fixture().user
+    {:ok, _} = Members.transition_status(member, :inactive, actor, "Wrong email")
+
+    {:ok, lv, _html} = live(conn, ~p"/admin/members")
+    refute has_element?(lv, "#correct-account-#{taken.id}")
+    lv |> element("#correct-account-#{member.id}") |> render_click()
+    assert has_element?(lv, "#correct-account-form input[value='W2TYPO']")
+
+    correct = fn call_sign ->
+      lv
+      |> form("#correct-account-form",
+        correction: %{email: "right@example.com", call_sign: call_sign}
+      )
+      |> render_submit()
+    end
+
+    assert correct.("W2TAKEN") =~ "has already been taken"
+    correct.("W2OK")
+
+    refute has_element?(lv, "#correct-account-modal")
+    assert has_element?(lv, "#members-#{member.id}", "W2OK")
+    assert McEmcomm.Accounts.get_user_by_email("right@example.com").id == member.user_id
+  end
+
+  test "correcting a pending member who was approved meanwhile is refused", %{conn: conn} do
+    member = McEmcommFixtures.pending_member_fixture()
+    actor = McEmcommFixtures.admin_scope_fixture().user
+    {:ok, lv, _html} = live(conn, ~p"/admin/members")
+    lv |> element("#correct-account-#{member.id}") |> render_click()
+
+    {:ok, _} = Members.transition_status(member, :approved, actor)
+
+    lv
+    |> form("#correct-account-form", correction: %{email: "right@example.com"})
+    |> render_submit()
+
+    refute has_element?(lv, "#correct-account-modal")
+    assert McEmcomm.Accounts.get_user_by_email("right@example.com") == nil
+  end
+
   test "clicking the modal backdrop cancels the reason prompt", %{conn: conn} do
     McEmcommFixtures.member_fixture()
     {:ok, lv, _html} = live(conn, ~p"/admin/members")

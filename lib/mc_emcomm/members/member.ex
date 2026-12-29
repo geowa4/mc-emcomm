@@ -71,6 +71,13 @@ defmodule McEmcomm.Members.Member do
     |> unique_constraint(:user_id)
   end
 
+  @doc "Changeset for the call sign alone, corrected by an administrator."
+  def call_sign_changeset(member, attrs) do
+    member
+    |> cast(attrs, [:call_sign])
+    |> validate_call_sign()
+  end
+
   @doc false
   def status_changeset(member, to_status) do
     change(member, status: to_status)
