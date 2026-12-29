@@ -115,6 +115,14 @@ defmodule McEmcommWeb.OperationLive.Show do
           <span class="badge badge-sm badge-ghost ml-2">{@operation.visibility}</span>
         </:subtitle>
         <:actions>
+          <.link
+            :if={@admin?}
+            id="admin-view-link"
+            navigate={~p"/admin/operations/#{@operation.id}/edit"}
+            class="btn btn-outline btn-sm"
+          >
+            Admin View
+          </.link>
           <.button
             :if={@member && @member.status == :approved && Operations.started?(@operation)}
             phx-click="mark_attendance"

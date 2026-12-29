@@ -26,6 +26,23 @@ defmodule McEmcommWeb.OperationLive.ShowTest do
     assert has_element?(lv, "#rsvp-form")
   end
 
+  test "only an administrator is linked to the operation's admin view", %{conn: conn} do
+    admin = McEmcommFixtures.admin_scope_fixture()
+    member = McEmcommFixtures.member_fixture()
+    operation = McEmcommFixtures.operation_fixture()
+    path = ~p"/app/operations/#{operation.id}"
+
+    {:ok, member_lv, _html} = conn |> log_in_user(member.user) |> live(path)
+    refute has_element?(member_lv, "#admin-view-link")
+
+    {:ok, admin_lv, _html} = conn |> log_in_user(admin.user) |> live(path)
+
+    assert has_element?(
+             admin_lv,
+             ~s|#admin-view-link[href="/admin/operations/#{operation.id}/edit"]|
+           )
+  end
+
   describe "nearest stations (§32)" do
     defp check_in_at(session, call_sign, lat) do
       location =
