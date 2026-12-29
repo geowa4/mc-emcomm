@@ -298,7 +298,8 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
 
     test "shows the date and a link to the file instead of the form", ctx do
       %{lv: lv, course: course} = ctx
-      assert has_element?(lv, "#courses", "Completed 2026-01-15")
+      assert has_element?(lv, "#course-record-#{course.id}", "Completed 2026-01-15")
+      assert has_element?(lv, "#course-evidence-#{course.id}.truncate[title='proof.pdf']")
       refute has_element?(lv, "#course-form-#{course.id}")
 
       expect(StorageMock, :presign_download_url, fn "member-uploads/proof.pdf" ->

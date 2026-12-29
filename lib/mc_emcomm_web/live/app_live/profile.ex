@@ -230,26 +230,9 @@ defmodule McEmcommWeb.AppLive.Profile do
             current_scope={@current_scope}
           />
           <li :for={course <- @courses} class="list-row">
-            <div class="list-col-grow flex flex-col gap-3">
-              <div class="flex flex-wrap items-center gap-2">
+            <div class="list-col-grow min-w-0 flex flex-col gap-3">
+              <div class="flex items-center gap-2">
                 <span class="font-medium">{course.name}</span>
-                <span :if={mc = member_course(@member_courses, course.id)} class="contents">
-                  <span :if={mc.completed_on} class="badge badge-sm badge-success">
-                    Completed {mc.completed_on}
-                  </span>
-                  <span :if={mc.verified} class="badge badge-sm badge-info">Verified</span>
-                  <button
-                    :if={mc.evidence_key}
-                    type="button"
-                    id={"course-evidence-#{course.id}"}
-                    phx-click="view_course_evidence"
-                    phx-value-course_id={course.id}
-                    class="link text-sm break-all text-left"
-                  >
-                    <span class="sr-only">{course.name} evidence:</span>
-                    {mc.evidence_filename || "View evidence"}
-                  </button>
-                </span>
                 <.button
                   :if={!course_form_open?(@member_courses, @editing_courses, course.id)}
                   id={"course-update-#{course.id}"}
@@ -259,6 +242,28 @@ defmodule McEmcommWeb.AppLive.Profile do
                 >
                   Update<span class="sr-only">{course.name}</span>
                 </.button>
+              </div>
+              <div
+                :if={mc = recorded_course(@member_courses, course.id)}
+                id={"course-record-#{course.id}"}
+                class="flex items-center gap-2"
+              >
+                <span :if={mc.completed_on} class="badge badge-sm badge-success shrink-0">
+                  Completed {mc.completed_on}
+                </span>
+                <span :if={mc.verified} class="badge badge-sm badge-info shrink-0">Verified</span>
+                <button
+                  :if={mc.evidence_key}
+                  type="button"
+                  id={"course-evidence-#{course.id}"}
+                  phx-click="view_course_evidence"
+                  phx-value-course_id={course.id}
+                  title={mc.evidence_filename}
+                  class="link text-sm truncate min-w-0"
+                >
+                  <span class="sr-only">{course.name} evidence:</span>
+                  {mc.evidence_filename || "View evidence"}
+                </button>
               </div>
               <form
                 :if={course_form_open?(@member_courses, @editing_courses, course.id)}
@@ -425,6 +430,12 @@ defmodule McEmcommWeb.AppLive.Profile do
 
   defp member_course(member_courses, course_id),
     do: Enum.find(member_courses, &(&1.course_id == course_id))
+
+  # The member's record, when it holds anything to show beneath the course name.
+  defp recorded_course(member_courses, course_id) do
+    mc = member_course(member_courses, course_id)
+    if mc && (mc.completed_on || mc.verified || mc.evidence_key), do: mc
+  end
 
   defp course_form_open?(member_courses, editing_courses, course_id) do
     MapSet.member?(editing_courses, course_id) or
