@@ -200,7 +200,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         class="list bg-base-100 rounded-box border border-base-300"
       >
         <li :for={att <- @operation.attachments} class="list-row items-center">
-          <div class="flex-1">
+          <div class="list-col-grow">
             <div class="font-semibold">{att.filename}</div>
             <div class="text-sm text-base-content/60">{att.description}</div>
           </div>
@@ -231,7 +231,7 @@ defmodule McEmcommWeb.OperationLive.Show do
             id={"tactical-call-sign-#{t.id}"}
             class="list-row"
           >
-            <div class="flex-1">
+            <div class="list-col-grow">
               <strong>{t.tactical_call_sign}</strong>
               &middot; {t.member.name}
               <span :if={t.member.call_sign} class="font-mono text-base-content/60">
@@ -292,7 +292,7 @@ defmodule McEmcommWeb.OperationLive.Show do
         class="list bg-base-100 rounded-box border border-base-300 mt-2"
       >
         <li :for={r <- @rsvps} id={"rsvp-#{r.id}"} class="list-row">
-          <div class="flex-1">
+          <div class="list-col-grow">
             {r.member.name} <span :if={r.member.call_sign}>({r.member.call_sign})</span>
             <span class="badge badge-sm badge-ghost ml-2">{response_label(r.response)}</span>
             <span

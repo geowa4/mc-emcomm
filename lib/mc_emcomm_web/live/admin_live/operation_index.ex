@@ -165,7 +165,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           <h2 class="text-lg font-semibold mt-8">Locations to copy</h2>
           <ul id="copy-locations" class="list bg-base-100 rounded-box border border-base-300 mt-2">
             <li :for={loc <- @operation.locations} class="list-row">
-              <div class="flex-1">
+              <div class="list-col-grow">
                 <strong>{loc.name}</strong> &middot; {loc.geofence_radius_m}m
               </div>
             </li>
@@ -177,7 +177,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           <h2 class="text-lg font-semibold mt-8">Attachments to copy</h2>
           <ul id="copy-attachments" class="list bg-base-100 rounded-box border border-base-300 mt-2">
             <li :for={att <- @operation.attachments} class="list-row">
-              <div class="flex-1">
+              <div class="list-col-grow">
                 <div class="font-semibold">{att.filename}</div>
                 <div class="text-sm text-base-content/60">{att.description}</div>
               </div>
@@ -225,7 +225,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
 
           <ul class="list bg-base-100 rounded-box border border-base-300 mt-2">
             <li :for={loc <- @operation.locations} class="list-row">
-              <div class="flex-1">
+              <div class="list-col-grow">
                 <strong>{loc.name}</strong> &middot; {loc.geofence_radius_m}m
               </div>
               <button
@@ -263,7 +263,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
 
           <ul class="list bg-base-100 rounded-box border border-base-300 mt-2">
             <li :for={att <- @operation.attachments} class="list-row">
-              <div class="flex-1">
+              <div class="list-col-grow">
                 <div class="font-semibold">{att.filename}</div>
                 <div class="text-sm text-base-content/60">{att.description}</div>
               </div>
@@ -393,7 +393,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
           </p>
           <ul id="operation-routes" class="list bg-base-100 rounded-box border border-base-300 mt-2">
             <li :for={route <- @operation.routes} id={"operation-route-#{route.id}"} class="list-row">
-              <div class="flex-1">
+              <div class="list-col-grow">
                 <strong>{route.name}</strong>
                 &middot; {MapHelpers.distance_label(route.length_m)}
                 <div class="text-sm text-base-content/60">
@@ -453,7 +453,7 @@ defmodule McEmcommWeb.AdminLive.OperationIndex do
               id={"tactical-call-sign-#{t.id}"}
               class="list-row items-center"
             >
-              <div class="flex-1">
+              <div class="list-col-grow">
                 <strong>{t.tactical_call_sign}</strong> &middot; {MemberHelpers.label(t.member)}
               </div>
               <button

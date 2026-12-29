@@ -77,7 +77,7 @@ defmodule McEmcommWeb.PublicLive.Resources do
 
       <ul :if={@documents != []} class="list bg-base-100 rounded-box border border-base-300 mt-4">
         <li :for={doc <- @documents} class="list-row items-center">
-          <div class="flex-1">
+          <div class="list-col-grow">
             <div class="font-semibold">{doc.title}</div>
             <div class="text-sm text-base-content/60">
               {doc.filename}
