@@ -1,6 +1,7 @@
 defmodule McEmcommWeb.AppLive.ProfileTest do
   use McEmcommWeb.ConnCase, async: true
 
+  import Mox
   import Phoenix.LiveViewTest
 
   alias McEmcomm.Capabilities
@@ -8,6 +9,9 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
   alias McEmcomm.Courses
   alias McEmcomm.McEmcommFixtures
   alias McEmcomm.Members
+  alias McEmcomm.StorageMock
+
+  setup :verify_on_exit!
 
   test "redirects a logged-in user with no member profile", %{conn: conn} do
     user = McEmcomm.AccountsFixtures.user_fixture()
@@ -271,6 +275,111 @@ defmodule McEmcommWeb.AppLive.ProfileTest do
     assert has_element?(lv, "#flash-group", "IS-100 saved.")
     assert [mc] = Courses.list_member_courses(member.id)
     assert mc.completed_on == ~D[2026-01-15]
+  end
+
+  describe "a course with evidence on file" do
+    setup %{conn: conn} do
+      member = McEmcommFixtures.member_fixture()
+      course = McEmcommFixtures.course_fixture(%{name: "IS-100"})
+
+      {:ok, _} =
+        Courses.add_member_course(%{
+          member_id: member.id,
+          course_id: course.id,
+          completed_on: ~D[2026-01-15],
+          evidence_key: "member-uploads/proof.pdf",
+          evidence_filename: "proof.pdf",
+          evidence_content_type: "application/pdf"
+        })
+
+      {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/profile")
+      %{lv: lv, member: member, course: course}
+    end
+
+    test "shows the date and a link to the file instead of the form", ctx do
+      %{lv: lv, course: course} = ctx
+      assert has_element?(lv, "#courses", "Completed 2026-01-15")
+      refute has_element?(lv, "#course-form-#{course.id}")
+
+      expect(StorageMock, :presign_download_url, fn "member-uploads/proof.pdf" ->
+        "https://bucket.example.com/proof.pdf?signed=1"
+      end)
+
+      assert {:error, {:redirect, %{to: "https://bucket.example.com/proof.pdf?signed=1"}}} =
+               lv |> element("#course-evidence-#{course.id}", "proof.pdf") |> render_click()
+    end
+
+    test "Update reopens the form, and saving closes it and keeps the file", ctx do
+      %{lv: lv, member: member, course: course} = ctx
+      lv |> element("#course-update-#{course.id}") |> render_click()
+      refute has_element?(lv, "#course-update-#{course.id}")
+      assert has_element?(lv, "#course-completed-on-#{course.id}[value='2026-01-15']")
+
+      lv
+      |> element("#course-form-#{course.id}")
+      |> render_submit(%{"completed_on" => "2026-02-01"})
+
+      refute has_element?(lv, "#course-form-#{course.id}")
+      assert has_element?(lv, "#courses", "Completed 2026-02-01")
+
+      assert [%{evidence_key: "member-uploads/proof.pdf"}] =
+               Courses.list_member_courses(member.id)
+    end
+
+    test "Cancel discards the typed date and the chosen file", %{lv: lv, course: course} do
+      stub(StorageMock, :presign_upload, fn _key, _type ->
+        %{url: "https://bucket.example.com", fields: %{}}
+      end)
+
+      lv |> element("#course-update-#{course.id}") |> render_click()
+
+      lv
+      |> element("#course-form-#{course.id}")
+      |> render_change(%{"completed_on" => "2026-02-01"})
+
+      lv
+      |> file_input("#course-form-#{course.id}", :"course_evidence_#{course.id}", [
+        %{name: "new.pdf", content: "a", type: "application/pdf"}
+      ])
+      |> render_upload("new.pdf")
+
+      lv |> element("#course-cancel-#{course.id}") |> render_click()
+      refute has_element?(lv, "#course-form-#{course.id}")
+      assert has_element?(lv, "#courses", "Completed 2026-01-15")
+
+      lv |> element("#course-update-#{course.id}") |> render_click()
+      assert has_element?(lv, "#course-completed-on-#{course.id}[value='2026-01-15']")
+
+      lv
+      |> element("#course-form-#{course.id}")
+      |> render_submit(%{"completed_on" => "2026-01-15"})
+
+      assert has_element?(lv, "#course-evidence-#{course.id}", "proof.pdf")
+    end
+  end
+
+  test "a new upload replaces the form with its link once saved", %{conn: conn} do
+    member = McEmcommFixtures.member_fixture()
+    course = McEmcommFixtures.course_fixture(%{name: "IS-100"})
+    {:ok, lv, _html} = conn |> log_in_user(member.user) |> live(~p"/app/profile")
+
+    expect(StorageMock, :presign_upload, fn _key, _type ->
+      %{url: "https://bucket.example.com", fields: %{}}
+    end)
+
+    lv
+    |> file_input("#course-form-#{course.id}", :"course_evidence_#{course.id}", [
+      %{name: "proof.pdf", content: "a", type: "application/pdf"}
+    ])
+    |> render_upload("proof.pdf")
+
+    lv
+    |> element("#course-form-#{course.id}")
+    |> render_submit(%{"completed_on" => "2026-01-15"})
+
+    refute has_element?(lv, "#course-form-#{course.id}")
+    assert has_element?(lv, "#course-evidence-#{course.id}", "proof.pdf")
+    assert has_element?(lv, "#courses", "Completed 2026-01-15")
   end
 
   test "course and certification rows are landmarks with distinctly named save buttons", %{

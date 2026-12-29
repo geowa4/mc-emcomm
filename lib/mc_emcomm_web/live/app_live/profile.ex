@@ -79,6 +79,9 @@ defmodule McEmcommWeb.AppLive.Profile do
       # would be wiped the moment the member picks a file.
       course_drafts: %{},
       certification_drafts: %{},
+      # Courses whose form was reopened with Update. A course with evidence on
+      # file shows a link to it in place of the form.
+      editing_courses: MapSet.new(),
       # See `McEmcommWeb.LicenseSyncComponents`.
       sync: nil,
       tile_url: MapHelpers.tile_url()
@@ -235,9 +238,30 @@ defmodule McEmcommWeb.AppLive.Profile do
                     Completed {mc.completed_on}
                   </span>
                   <span :if={mc.verified} class="badge badge-sm badge-info">Verified</span>
+                  <button
+                    :if={mc.evidence_key}
+                    type="button"
+                    id={"course-evidence-#{course.id}"}
+                    phx-click="view_course_evidence"
+                    phx-value-course_id={course.id}
+                    class="link text-sm break-all text-left"
+                  >
+                    <span class="sr-only">{course.name} evidence:</span>
+                    {mc.evidence_filename || "View evidence"}
+                  </button>
                 </span>
+                <.button
+                  :if={!course_form_open?(@member_courses, @editing_courses, course.id)}
+                  id={"course-update-#{course.id}"}
+                  phx-click="edit_course"
+                  phx-value-course_id={course.id}
+                  class="btn btn-sm btn-secondary ml-auto"
+                >
+                  Update<span class="sr-only">{course.name}</span>
+                </.button>
               </div>
               <form
+                :if={course_form_open?(@member_courses, @editing_courses, course.id)}
                 id={"course-form-#{course.id}"}
                 phx-change="validate_course"
                 phx-submit="save_course"
@@ -254,15 +278,28 @@ defmodule McEmcommWeb.AppLive.Profile do
                     value={
                       Map.get(@course_drafts, course.id, completed_on(@member_courses, course.id))
                     }
+                    phx-mounted={MapSet.member?(@editing_courses, course.id) && JS.focus()}
                     class="input w-full"
                   />
                 </div>
                 <div class="fieldset">
                   <.upload_field upload={@uploads[course_upload_name(course.id)]} label="Evidence" />
                 </div>
-                <.button class="btn btn-secondary mb-1">
-                  Save<span class="sr-only">{course.name}</span>
-                </.button>
+                <div class="flex gap-2 mb-1">
+                  <.button class="btn btn-secondary">
+                    Save<span class="sr-only">{course.name}</span>
+                  </.button>
+                  <button
+                    :if={MapSet.member?(@editing_courses, course.id)}
+                    type="button"
+                    id={"course-cancel-#{course.id}"}
+                    phx-click="cancel_course_edit"
+                    phx-value-course_id={course.id}
+                    class="btn btn-ghost"
+                  >
+                    Cancel<span class="sr-only">updating {course.name}</span>
+                  </button>
+                </div>
               </form>
             </div>
           </li>
@@ -388,6 +425,14 @@ defmodule McEmcommWeb.AppLive.Profile do
 
   defp member_course(member_courses, course_id),
     do: Enum.find(member_courses, &(&1.course_id == course_id))
+
+  defp course_form_open?(member_courses, editing_courses, course_id) do
+    MapSet.member?(editing_courses, course_id) or
+      not match?(
+        %{evidence_key: key} when is_binary(key),
+        member_course(member_courses, course_id)
+      )
+  end
 
   defp completed_on(member_courses, course_id),
     do:
@@ -523,6 +568,36 @@ defmodule McEmcommWeb.AppLive.Profile do
     end
   end
 
+  def handle_event("edit_course", %{"course_id" => course_id}, socket) do
+    case ParamHelpers.known_id(socket.assigns.courses, course_id) do
+      nil -> {:noreply, socket}
+      course_id -> {:noreply, update(socket, :editing_courses, &MapSet.put(&1, course_id))}
+    end
+  end
+
+  def handle_event("cancel_course_edit", %{"course_id" => course_id}, socket) do
+    case ParamHelpers.known_id(socket.assigns.courses, course_id) do
+      nil ->
+        {:noreply, socket}
+
+      course_id ->
+        {:noreply, socket |> discard_course_upload(course_id) |> close_course(course_id)}
+    end
+  end
+
+  # Looked up among the member's own records, so no one else's file is reachable.
+  def handle_event("view_course_evidence", %{"course_id" => course_id}, socket) do
+    course_id = ParamHelpers.known_id(socket.assigns.courses, course_id)
+
+    case member_course(socket.assigns.member_courses, course_id) do
+      %{evidence_key: key} when is_binary(key) ->
+        {:noreply, redirect(socket, external: Storage.presign_download_url(key))}
+
+      _ ->
+        {:noreply, put_flash(socket, :error, "That evidence is no longer available.")}
+    end
+  end
+
   def handle_event("save_certification", %{"certification_id" => cert_id} = params, socket) do
     case ParamHelpers.known_id(socket.assigns.certifications, cert_id) do
       nil -> {:noreply, socket}
@@ -565,6 +640,18 @@ defmodule McEmcommWeb.AppLive.Profile do
      |> assign(member_capabilities: Capabilities.list_member_capabilities(member.id))}
   end
 
+  # Drops a file chosen but not saved, so reopening the form starts clean.
+  defp discard_course_upload(socket, course_id) do
+    name = course_upload_name(course_id)
+    Enum.reduce(socket.assigns.uploads[name].entries, socket, &cancel_upload(&2, name, &1.ref))
+  end
+
+  defp close_course(socket, course_id) do
+    socket
+    |> update(:editing_courses, &MapSet.delete(&1, course_id))
+    |> update(:course_drafts, &Map.delete(&1, course_id))
+  end
+
   defp save_course(socket, course_id, params) do
     member = socket.assigns.member
 
@@ -600,10 +687,8 @@ defmodule McEmcommWeb.AppLive.Profile do
         {:noreply,
          socket
          |> put_flash(:info, "#{course.name} saved.")
-         |> assign(
-           member_courses: Courses.list_member_courses(member.id),
-           course_drafts: Map.delete(socket.assigns.course_drafts, course_id)
-         )}
+         |> assign(member_courses: Courses.list_member_courses(member.id))
+         |> close_course(course_id)}
 
       {:error, changeset} ->
         {:noreply,
