@@ -94,6 +94,17 @@ To change the version, run `npm install --save-exact openwiki@X.Y.Z` in
 installed separately; pin it to the same version, for example
 `pi install npm:openwiki@X.Y.Z`.
 
+### Dependency updates
+
+`.github/workflows/renovate.yml` runs Renovate daily, configured by
+`renovate.json`. It needs a repository secret, `RENOVATE_TOKEN`: a token with
+write access to contents, pull requests, issues, and workflows. Its pull
+requests are merged by hand.
+
+`mix audit` still gates CI. Renovate shortens the time a vulnerable package stays
+locked but cannot rule it out: an advisory can be published before the next run
+or have no fixed release, and a retired package may need replacing.
+
 ## Project checks
 
 Conventions are enforced, not documented:

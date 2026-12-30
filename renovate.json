@@ -1,0 +1,63 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": { "labels": ["security"] },
+  "lockFileMaintenance": { "enabled": true, "schedule": ["at any time"] },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Erlang/OTP pins that must match mise.toml",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/ci\\.yml$/",
+        "/^deploy/do/(bootstrap|deploy)\\.sh$/"
+      ],
+      "matchStrings": [
+        "otp-version: \"(?<currentValue>[^\"]+)\"",
+        "ERLANG_VERSION:-(?<currentValue>[^}]+)\\}"
+      ],
+      "depNameTemplate": "erlang",
+      "packageNameTemplate": "erlang/otp",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^OTP-(?<version>\\S+)",
+      "versioningTemplate": "regex:^(?<major>\\d+?)\\.(?<minor>\\d+?)(\\.(?<patch>\\d+))?$"
+    },
+    {
+      "customType": "regex",
+      "description": "CI's Elixir pin, which has no -otp-N suffix",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["elixir-version: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "elixir",
+      "packageNameTemplate": "elixir-lang/elixir",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\S+)"
+    },
+    {
+      "customType": "regex",
+      "description": "Deploy scripts' Elixir pin, spelled as in mise.toml",
+      "managerFilePatterns": ["/^deploy/do/(bootstrap|deploy)\\.sh$/"],
+      "matchStrings": ["ELIXIR_VERSION:-(?<currentValue>[^}]+)\\}"],
+      "depNameTemplate": "elixir",
+      "datasourceTemplate": "hexpm-bob"
+    },
+    {
+      "customType": "regex",
+      "description": "Local PostGIS image, which must match CI's",
+      "managerFilePatterns": ["/^dev/mix/tasks/podman\\.up\\.ex$/"],
+      "matchStrings": ["@pg_image \"(?<depName>[^:\"]+):(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "test/project/pipeline_test.exs requires these pins to agree",
+      "matchDepNames": ["erlang", "elixir"],
+      "matchManagers": ["mise", "custom.regex"],
+      "groupName": "BEAM toolchain"
+    },
+    {
+      "matchDepNames": ["postgis/postgis"],
+      "groupName": "PostGIS image"
+    }
+  ]
+}
