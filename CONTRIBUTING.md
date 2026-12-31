@@ -4,7 +4,7 @@ Contributor reference for humans and coding agents.
 
 ## Setup
 
-- Toolchain: Erlang/OTP 29.2 and Elixir 1.20.5-otp-29 (pinned in `mise.toml`; `mise install`).
+- Toolchain: Erlang/OTP 29.2.1 and Elixir 1.20.5-otp-29 (pinned in `mise.toml`; `mise install`).
   `mise.toml` also pins Node, used only for the OpenWiki tasks below.
 - Install and set up everything: `mix setup` (deps, database create/migrate/seed,
   assets). Requires the containers below to be running.

@@ -9,7 +9,7 @@ set -euo pipefail
 APP_DIR=/opt/mc-emcomm
 ENV_FILE=/etc/mc-emcomm/app.env
 # Pinned Erlang/Elixir installed by deploy/do/bootstrap.sh (same versions as mise.toml).
-ERLANG_VERSION="${ERLANG_VERSION:-29.2}"
+ERLANG_VERSION="${ERLANG_VERSION:-29.2.1}"
 ELIXIR_VERSION="${ELIXIR_VERSION:-1.20.5-otp-29}"
 export PATH="/usr/local/elixir/$ELIXIR_VERSION/bin:/usr/local/erlang/$ERLANG_VERSION/bin:$PATH"
 

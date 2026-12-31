@@ -1,10 +1,10 @@
 [tools]
-erlang = "29.2"
+erlang = "29.2.1"
 elixir = "1.20.5-otp-29"
 cloudflare-cf = "latest"
 doctl = "latest"
 # Only runs the OpenWiki tasks below; the app itself has no Node toolchain.
-node = "24.24.0"
+node = "26.15.1"
 
 # OpenWiki's version is pinned in tools/openwiki/package.json, and the OpenWiki
 # Update workflow runs these same tasks, so local and CI runs match.
