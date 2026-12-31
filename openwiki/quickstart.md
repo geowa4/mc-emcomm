@@ -4,11 +4,9 @@ title: Quickstart
 description: Entry point for mc_emcomm, the Monroe County EmComm Phoenix LiveView portal. Covers what the app is, the commands to run and test it, the non-negotiable rules, and a task-to-page routing map into the wiki.
 tags: [quickstart, onboarding, phoenix, liveview, commands, routing-map]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-27T15:13:20.131Z
+  - by: openwiki/0.10.1
+    at: 2026-12-31T20:05:15.603Z
 sources:
-  - id: openwiki-source-164e2da859b5277df81c7d94
-    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-91b4cf076019f5e7fc6dbce5
@@ -57,21 +55,21 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Quickstart
 
 ## What mc_emcomm is
 
-`mc_emcomm` is the website and member portal for **Monroe County EmComm**, a volunteer amateur-radio emergency-communications group (ARES/RACES) in Monroe County, NY. It is a single production-shaped Elixir 1.20.5 / Erlang OTP 29.2 application: Phoenix 1.8 with LiveView, Ecto on PostgreSQL 18 with PostGIS, served by Bandit. The stage instance runs on a DigitalOcean droplet (managed PostgreSQL, a Spaces bucket for files) behind a Cloudflare Tunnel and is deployed manually (`deploy/do/`, `DEPLOY.md`); the earlier Fly.io and Sprite deployments have been removed. There is no Node build for assets (esbuild and Tailwind run as Mix tools).
+`mc_emcomm` is the website and member portal for **Monroe County EmComm**, a volunteer amateur-radio emergency-communications group (ARES/RACES) in Monroe County, NY. It is a single production-shaped Elixir 1.20.5 / Erlang OTP 29.2.1 application: Phoenix 1.8 with LiveView, Ecto on PostgreSQL 18 with PostGIS, served by Bandit. The stage instance runs on a DigitalOcean droplet (managed PostgreSQL, a Spaces bucket for files) behind a Cloudflare Tunnel and is deployed manually (`deploy/do/`, `DEPLOY.md`); the earlier Fly.io and Sprite deployments have been removed. There is no Node build for assets (esbuild and Tailwind run as Mix tools).
 
 Three audiences use it, and the route tree in `lib/mc_emcomm_web/router.ex` is organised around them:
 
 | Tier | Where | What it gets |
 |---|---|---|
 | Public | `/`, `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations` | Group info and public operations; never member PII |
-| Member | `/app/*` | Profile, directory, operations with RSVPs, equipment inventory, live net logger |
+| Member | `/app/*` | Profile (pending members too), directory, operations with RSVPs, frequency list and radio plans, equipment inventory, live net logger |
 | Admin | `/admin/*` | Membership approval, catalogs, operations, inventory, documents |
 | Claude | `/mcp` plus `/oauth/*` | A hand-rolled MCP connector and OAuth 2.1 server acting as the signed-in member; its tools cover nets, operations, membership and leadership positions, profiles and the directory, equipment and catalogs |
 
@@ -80,7 +78,7 @@ Equipment QR codes open a sighting page (`/a/:public_id/s`) that requires login,
 ## Run it
 
 ```bash
-mise install          # Erlang/OTP 29.2 + Elixir 1.20.5 (pinned in mise.toml;
+mise install          # Erlang/OTP 29.2.1 + Elixir 1.20.5 (pinned in mise.toml;
                       # it also pins Node, used only by the OpenWiki tasks)
 mix dev.server        # one command: podman containers, DB create/migrate/seed,
                       # then mix phx.server with S3Mock env
@@ -92,7 +90,7 @@ mix dev.server        # one command: podman containers, DB create/migrate/seed,
 - **Plain Postgres will not work.** The first migration creates the `postgis` extension and the app uses `geography(Point,4326)` columns with `ST_DWithin`/`ST_Distance`. Local, CI and stage all use PostgreSQL 18; the default connection is `postgres`/`postgres` on `localhost:5432`.
 - The PostGIS container (`postgis/postgis:18-3.7-alpine`) is pinned to `--platform linux/amd64` because the image has no arm64 build, so it runs under emulation on Apple Silicon. Its volume mounts at `/var/lib/postgresql`; a volume left over from an older PostgreSQL major will not start, so recreate it with `mix podman.down` then `mix podman.up` (this deletes the local database). If port 5432 is taken, publish the container elsewhere and `export PGPORT` to match.
 - Uploads: presigning raises unless `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set. Without `AWS_ENDPOINT_URL_S3` the URLs point at AWS, and `BUCKET_NAME` defaults to `mc-emcomm-dev` in dev (it is required in prod, `config/runtime.exs`). Everything else works without them. `mix dev.server` points all of them at S3Mock, which does not validate signatures or enforce POST-policy conditions such as the `content-length-range` cap; its store is wiped when the container stops. Tests never touch real storage.
-- Seeds (`priv/repo/seeds.exs`, idempotent) create an admin account, members across leadership positions, the four quadrant rally-point locations, catalogs, two operations and sample assets, and print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
+- Seeds (`priv/repo/seeds.exs`, idempotent) create an admin account, members across leadership positions, the four quadrant rally-point locations, catalogs, a sample frequency list, two operations and sample assets, and print the admin login. Dev-only extras: Tidewave MCP at `http://localhost:4000/tidewave/mcp`, `/dev/mailbox`, `/dev/dashboard` (admin login required).
 - The MCP connector is always on, in every environment; there is no switch to turn it off.
 
 ### Updating the wiki itself
@@ -140,7 +138,7 @@ Most of these fail `mix precommit` when broken. A request does not override a MU
 
 `McEmcommWeb.Router` defines these pipelines and `live_session`s:
 
-- `:browser` (session, CSRF, per-request CSP nonce, `cache-control: no-store`, current scope) feeds the `:public`, `:sighting`, `:member`, `:admin`, `:oauth_consent`, `:require_authenticated_user` and `:current_user` live_sessions. `/app` and `/admin` are gated by the `MemberAuth` `:require_member` / `:require_admin` on_mount hooks on top of the HTTP-level `require_authenticated_user` plug.
+- `:browser` (session, CSRF, per-request CSP nonce, `cache-control: no-store`, current scope) feeds the `:public`, `:sighting`, `:member`, `:profile`, `:admin`, `:oauth_consent`, `:require_authenticated_user` and `:current_user` live_sessions. `/app` and `/admin` are gated by the `MemberAuth` `:require_member` / `:require_profile` / `:require_admin` on_mount hooks on top of the HTTP-level `require_authenticated_user` plug.
 - `:sighting` adds `x-robots-tag: noindex`, then `require_authenticated_user`, then the `RecordSighting` plug on `/a/:public_id/s`, so an anonymous scan is sent to log in and records nothing.
 - `:mcp_api` (CORS, per-IP rate limit; no session, no CSRF) serves `.well-known`, `/oauth/register|token|revoke`; `:mcp_auth` adds bearer auth and a per-token limiter for `POST /mcp`.
 - `:resend_webhook` verifies the signature for `POST /webhooks/resend`.
@@ -165,6 +163,7 @@ Most of these fail `mix precommit` when broken. A request does not override a MU
 | **Record another member's attendance as an administrator** (the operation page, or `record_op_attendance`) | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
 | Debug a QR scan or attendance | [Geofencing and Sightings](concepts/geofencing-and-sightings.md), [QR Sighting Flow](workflows/qr-sighting-flow.md) |
 | Work on operations, RSVPs, locations | [Operations and RSVPs](concepts/operations-and-rsvps.md) |
+| **Frequencies and radio plans** (ICS 217A list, ICS 205 per operation, printing) | [Frequencies and Radio Plans](concepts/frequencies-and-radio-plans.md) |
 | **GPX routes**: a `.gpx` operation attachment becoming map lines and waypoint suggestions, `list_op_routes`, `list_op_waypoints`, `import_op_waypoints` | [GPX Routes on Operations](concepts/gpx-routes.md), then [Storage and Uploads](architecture/storage-and-uploads.md) and [Maps and Client Hooks](architecture/maps-and-client-hooks.md) |
 | **Tactical call signs or "nearest to" stations** (net page, operation page, `nearest_stations` MCP tool) | [Tactical Call Signs and Nearest Stations](concepts/tactical-call-signs-and-nearest-stations.md), then [Net Logger](concepts/net-logger.md) |
 | Edit catalogs, documents, public copy, SEO | [Catalogs and Content](concepts/catalogs-and-content.md) |
@@ -181,7 +180,7 @@ Most of these fail `mix precommit` when broken. A request does not override a MU
 
 ## Source-of-truth documents
 
-`SPEC.md` records intent, permissions, and policy, and leaves columns, routes, tools and environment variables to the code (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33, call-sign lookup §34); `CONTRIBUTING.md` holds setup (including the OpenWiki tasks), testing, migration policy, inbound webhooks, MCP, configuration and privacy detail; `DEPLOY.md` is the reference for the DigitalOcean stage (resources, file locations, database TLS, systemd units, Cloudflare Tunnel, Spaces, Resend). Step-by-step procedures are skills in `.claude/skills/`, also linked from `.agents/skills/`.
+`SPEC.md` records intent, permissions, and policy, and leaves columns, routes, tools and environment variables to the code (MCP is §28, multi-email §29, GPX routes §31, nearest stations §32, tactical call signs §33, call-sign lookup §34, frequencies and radio plans §35); `CONTRIBUTING.md` holds setup (including the OpenWiki tasks), testing, migration policy, inbound webhooks, MCP, configuration and privacy detail; `DEPLOY.md` is the reference for the DigitalOcean stage (resources, file locations, database TLS, systemd units, Cloudflare Tunnel, Spaces, Resend). Step-by-step procedures are skills in `.claude/skills/`, also linked from `.agents/skills/`.
 
 `AGENTS.md` is the always-loaded agent file. It is kept to what no check can express, and has two parts:
 

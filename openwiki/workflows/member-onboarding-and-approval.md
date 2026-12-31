@@ -5,7 +5,7 @@ description: End-to-end trace of how a visitor registers, confirms their email t
 tags: [onboarding, registration, magic-link, member-approval, invitations, email-notifications, workflow]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -47,12 +47,12 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-a181d4cb6e2d594e0edc387f
     resource: repo://test/mc_emcomm/account_merge_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Workflow: Registration to Approved Member
 
-A person becomes a usable member of the portal through two independent gates: **email ownership** (proved by a magic link) and **membership approval** (an admin decision recorded on the member profile). Neither implies the other. A user can confirm their email and log in while still `pending`, and an admin can approve a profile whose email was never confirmed. Only an approved member (or an admin) gets past the `/app` gate.
+A person becomes a usable member of the portal through two independent gates: **email ownership** (proved by a magic link) and **membership approval** (an admin decision recorded on the member profile). Neither implies the other. A user can confirm their email and log in while still `pending`, and an admin can approve a profile whose email was never confirmed. Only an approved member (or an admin) gets past the `/app` gate; a pending member can reach just their own profile, `/app/profile`, so that it is complete when an admin reviews them.
 
 See [Membership and Accounts](../concepts/membership-and-accounts.md) for the data model, [Permissions and Tiers](../concepts/permissions-and-tiers.md) for what each tier may reach, and [Resend Email and Webhooks](../integrations/resend-email-and-webhooks.md) for how mail is actually delivered.
 
@@ -141,7 +141,7 @@ The confirmation email is produced by `UserNotifier.deliver_login_instructions/3
 - If the user has TOTP enabled, `UserSessionController` parks the login and sends them to the two-factor challenge before a session is minted.
 - `UserAuth.log_in_user/3` redirects to the stored `:user_return_to` path if one exists and otherwise to `signed_in_path/1`, which for a fresh login resolves to `/`.
 
-At this point the user is authenticated but their `Member` is still `pending`. Nothing else changes until an admin acts.
+At this point the user is authenticated but their `Member` is still `pending`. They can edit their own profile, on the website or through the MCP connector, but nothing else opens until an admin acts.
 
 ## 4. Admin approval
 
@@ -154,6 +154,10 @@ Admins work in `McEmcommWeb.AdminLive.MemberIndex` (`/admin/members`, behind the
 `transition_status/4` enforces the legal transition map: `pending → approved|rejected`, `approved → inactive`, `inactive → approved`, `rejected → pending`. It starts from the status in the database, read under a lock on the member's row, not from the one the page shows, because another admin may have decided meanwhile. Anything else returns `{:error, :illegal_transition}`, as does any transition of a merged account's profile; the LiveView flashes "That status change isn't allowed." and reloads the list. A successful transition runs one transaction that updates `members.status` and inserts a `membership_audit` row (from/to status, acting admin, reason). Moving to any status other than `approved` also deletes all of the member's position assignments in the same transaction, which removes any position-derived admin access, clears the admin flag, and vacates net control of any net on the air.
 
 Only after the transaction commits does the code, for transitions to `approved`, load the `User` and start `MemberNotifier.deliver_membership_approved/2` under `McEmcomm.TaskSupervisor`. The email is sent on first approval and on reactivation, never on rejection, and a mail failure cannot undo the already committed transition. It greets the member by name and links to `/users/log-in` (not a one-time token).
+
+### Correcting a mistyped email or call sign
+
+`Members.correct_account/3` lets an admin fix the primary email address or call sign of a member who mistyped them, while the membership is not `approved` or the address was never confirmed (`account_correctable?/1`; a merged account is never correctable). It is reached from the member list (`#correct-account-<id>`) and the `correct_member_account` MCP tool. A new address ends every session and token tied to the old one and has to be confirmed through a login link, an already approved member is sent the invitation there, and one `membership_audit` row records the old and new values.
 
 ## 5. Invitation shortcut
 
@@ -168,8 +172,9 @@ The "Invite member" modal on the same page calls `Members.invite_member/2`. It s
 `/app` is a `live_session :member` behind `pipe_through [:browser, :require_authenticated_user]` and the `MemberAuth :require_member` hook.
 
 - An anonymous visit to `/app` is stopped by the plug, which stores the requested path as `:user_return_to` (GET only) and redirects to `/users/log-in`; after login the user lands back on it.
+- A pending member's profile has its own `:profile` live session (`MemberAuth :require_profile`); the layout's "My Profile" link shows for pending and approved members.
 - For socket navigation the hook repeats the authentication check and then requires `Scope.approved_member?/1` or `Scope.admin?/1`. A confirmed user whose member status is not `approved` is redirected to `/` with "You must be an approved member to access this page."
-- Once approved, `/app` shows the dashboard. The layout's user menu shows a "Member Portal" link for any signed-in user, and "My Profile" only for approved members.
+- Once approved, `/app` shows the dashboard. The layout's user menu shows a "Member Portal" link for any signed-in user.
 
 The gate checks the member status carried on the current scope (`Scope.approved_member?/1` matches `%Member{status: :approved}`), so it is evaluated from the loaded membership rather than from anything stored in the session cookie.
 

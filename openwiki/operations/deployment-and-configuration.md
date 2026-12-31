@@ -5,7 +5,7 @@ description: How the stage instance is provisioned on a DigitalOcean droplet wit
 tags: [deployment, digitalocean, managed-postgres, spaces, systemd, cloudflare-tunnel, release, runtime-config, runbook, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-e861243df8e6d1148ae35cb0
     resource: repo://.claude/skills/deploy-stage/SKILL.md
@@ -49,7 +49,7 @@ sources:
     resource: repo://SPEC.md
   - id: openwiki-source-9085e1350fbb26fe4071bfd3
     resource: repo://test/deploy_scripts_test.exs
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Deployment and Configuration
@@ -105,7 +105,7 @@ An exit trap covers failures and interrupts: it deletes the full-access `NAME-ad
 
 Optional inputs: `DROPLET_NAME` (default `NAME` when no argument is given), `DO_REGION` (default `nyc3`; droplet, database and Space share it), `BUCKET_NAME` (default `NAME`), `DB_CLUSTER` (default `NAME-db`), `APP_HOST` (default the stage host, used for the CORS origin).
 
-**Toolchain pins must agree.** `mise.toml` (Erlang `29.2`, Elixir `1.20.5-otp-29`, for local dev), the `otp-version` / `elixir-version` inputs in `.github/workflows/ci.yml` (CI does not read `mise.toml`), and the `ERLANG_VERSION` / `ELIXIR_VERSION` defaults in both `bootstrap.sh` and `deploy.sh` must name the same versions, which `test/project/pipeline_test.exs` checks. Bootstrap installs exactly those builds, and `deploy.sh` puts their directories first on `PATH`. A version bump changes all three in one commit, followed by re-running `bootstrap.sh` on the droplet (`ssh root@HOST bash -s < deploy/do/bootstrap.sh`).
+**Toolchain pins must agree.** `mise.toml` (Erlang `29.2.1`, Elixir `1.20.5-otp-29`, for local dev), the `otp-version` / `elixir-version` inputs in `.github/workflows/ci.yml` (CI does not read `mise.toml`), and the `ERLANG_VERSION` / `ELIXIR_VERSION` defaults in both `bootstrap.sh` and `deploy.sh` must name the same versions, which `test/project/pipeline_test.exs` checks. Bootstrap installs exactly those builds, and `deploy.sh` puts their directories first on `PATH`. A version bump changes all three in one commit, followed by re-running `bootstrap.sh` on the droplet (`ssh root@HOST bash -s < deploy/do/bootstrap.sh`).
 
 ### Database access and TLS
 
@@ -152,6 +152,10 @@ Because `set -euo pipefail` is on, a failed build or migration exits before step
 ### Spaces (file storage)
 
 The app's Spaces key is scoped read/write to the one bucket and cannot change bucket settings. Browsers POST uploads straight to the Space with a form the app presigns, which is a cross-site request, so the bucket's CORS rule must allow the app origin. `provision.sh` sets it on a new Space, and the `provision-stage` skill checks and repairs it with a temporary full-access key. The `rotate-stage-secrets` skill replaces the app key. DigitalOcean does not back up Spaces objects.
+
+### The Erlang cookie
+
+`deploy.sh` creates `/root/.erlang.cookie` (random, mode `0400`) when it is missing or empty. The `cookie_from_home` release step in `mix.exs` removes the `--cookie` argument from the generated start script and deletes `releases/COOKIE`, so the cookie never shows in `ps` or `systemctl status`, and `bin/mc_emcomm` must run as root with `HOME=/root`. To rotate it, delete the file and deploy, or replace it and restart the app.
 
 ## Build: the release
 

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:d308859454f6a1a6e63095e01c5bee3e541b6fecc9167a22f476ae3f62592bd0",
+  "claims": [
+    {
+      "id": "claim_47d276c0be52469eaef9d11690fa5e50",
+      "statement": "Administrators edit the frequency list and radio plans under /admin, while approved members and admins view and print them under /app; SPEC section 35 keeps both off public pages.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L643-L645",
+          "version": "repo-lines-v1:sha256:3efc1326ab0079e0792b5fa34c3155c1faa54d62e5bfa024ee533f540b616657:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDg0NGNjYzY3MjYzNjlhZmUxNmQ3OGE4Mjc5MGRmZTY1NjcxNWQwMDQzYWFjOGE5NDI3NjhmNjM5N2I2NjcyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWNjZjBiYzRiYTlkNTkyZmZkZTlkMGY0ZDM5ZDQ0YzFkMTJmMDMzY2MwNGRmNGU3ZmM0ODAyZmNmMTI0NThjNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWRjZDQ4NWJlMjBjYmFjZDdiZDNiOWEwNTU4YmI3NTUwZmZlMmEyNTg3NGU2NGZiMTVhNzFjMzZlYzQwM2ZlNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjhhMzIwMjFmMmM5ZjVhNDhhMmExNGQzZjQzNmNkNTZkYmQ4ZWEzOWZkYjcwMzI5NjViNTkyNWJmZTU5NzI0OCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L109-L159",
+          "version": "repo-lines-v1:sha256:63ac45edce5b3860c323121b1fd30a5e77aee3d27f180c5d8cae87f99b605534:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMDk5Mzc3NzQwNjBhNTkzYmI0MzNhZTBiOGNiZTJiZjVlZDI3NmVlY2QyMmNlMjZiOTQwMGYxYmM1ODdmYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MDY3ZjhhYWVmOTEwNjlkMTc1NTJiOGM2MGVmZjBhMmE5MTlmMzEyNDA3OTZhZTljMWMxMDY3ODdhZGRhZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYzdmNDUzMTYzMGY2NmI3MzlkZGM1OWI3N2M5MjU1ZjE0MTJlY2NkNmVkMzRhZTcxMWZmYzdjNDBjYzZlZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0Njk5NTBkZWUwZDMxOGY1M2ZmNDAyOWE2ODIzNjg3MzhlN2QyMzc1ZTg2MzQ4OTBkZGNlMWMwYzQyODk4NjcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_77cfe8e6afae4c0690f016b6e1339bef",
+      "statement": "A frequency with more than four decimals is refused rather than rounded, its receive frequency is required except under the other band, and it must lie inside its band's range.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/frequencies/band.ex#L11-L46",
+          "version": "repo-lines-v1:sha256:b3cfd8d73b7235bd2ab4738cb1806c3b6b0031452055e194a1df022bd40bc96d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZDgyMWZmYmE1YjI4ZjZiYjRmNzY2ODAzMjlmNmVhMWFmM2Q0YjlmZTc5OWFjNjM2ZDRkZjdlNWZhMDdhNzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZTA0ZWQ2NjU4N2MwZTRlNThkMWVkMzI3MWEwNDZiZjNiYTA0NjhlZGViZDViYzU5ZGYxZmY2NzBlMWIwNWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzNTUzZDIyY2E4MzdhN2Q0YjhkMmE4MTJmZGM1OGU2N2UyZGJkZmExOTc1NTQ1ZjlmYWExNDQ3NmExMzRlZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYTY5MGIwNDczNjU3YjQ3ZDM5NDgwMjE3MTVlNDgxMTdjMjEzY2EzNWM2YWY1YTZiMWYzMDg1YTZmNTVlZTAifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/frequencies/frequency.ex#L51-L99",
+          "version": "repo-lines-v1:sha256:b068c2f7af44c06dba0ebd742483abd878616316488eae24ca729991c95d9dc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5OTc0MjdlZjAwMzVkMDFmNjYwNDI2N2FlMTJiYWM3ODgyZDFhOWVkZTBjNjY5MmM2NzlkNDBkNjY5ODg4MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRmZjU1NDUzNGI3OTMzZGIxZjI4MmU3NzJmNTcyNTI0ZTYwY2M2MWZjY2U5Njc5YTljMjlmODFiOWNkODI5MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_15028d581de5455c8eb810043c39ea9f",
+      "statement": "Each operation has at most one radio plan, created by the first valid save or first channel added and never by opening the editor, with concurrent creation resolved by an on-conflict insert.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/operations.ex#L683-L725",
+          "version": "repo-lines-v1:sha256:5aae793b93993a4db375b6c196f7da6c32b9786211cd0bf8fa24d3ac9f28e5c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViNmY4ZmNhNmNjMzI4ZGI2NTEyZTdiMjUyMWNkNTJlMzJhY2RkNzNkZjY0NjVmMTljMTIyMjlmYzIwOTVlYTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZGFjNzExYzA3MmIxNjkyZjliODAyYzlmYTFjNTMyYTYyN2Y1Nzg0MDFlNmU3ZmZmMDY4ZGU1NjUyMThmNzIifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/radio_plan.ex#L24-L53",
+          "version": "repo-lines-v1:sha256:9ba00ee91737b530d8db2d36682b3e848ca952a4137184d148dc9e43af1b7a0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNDI4NDcwOTY0MjJmNTM5ZWI0NjU5OTkzZTYwODU3ODVkOGNiYWE4ZDNmODA4NGRkMjAyODQ1NWI1ZGVlYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmM2I0ZDhmNDY3MmRhMmJiYWI4Zjk2ZDc1Zjk4YTk5NjU1MWRkMWQ1MzViNGJlNGZkOTY2MjZhNDZjNjJlMmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNjAyMGEwODA5OWE4ZjljNzY1ODljNzg4ZjliZWRiNDU2Y2JjMjY1YTc0NWE3ZDljYTcxZDQ1ZGQ2NTM1YWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2MmE0YTUxMDc2ZmUyODAzNTExMWI1YTg5YzU1YWZhYmE5MzFhZjUwNTNlNTg4NjE1ZjM3MjdkNDFlMzI2NTkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b3ea8d0c0ee46588bedf30f848e3017",
+      "statement": "Adding frequencies to a plan copies their details under a row lock, skipping those already present, so later changes or deletion of a frequency never change the plan.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/frequencies.ex#L1-L6",
+          "version": "repo-lines-v1:sha256:9afef95fcfa8906fb1031770bccc1d983a583eea7d4260a1713a5f4a062195fc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDNlNDcyZDdmNDY1OTQxOThmNWJhYTI1MTIyNWUwMjc3MmIzZjZjYTg0MGNmNTU4ZTAxMjY4MTYxYzdmOTFiMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGJlNDk3ZmY0MWU0ZWU0OTgxNTU4ZTlkYmM3YjQ0ZjI4MTJhMGE4ODFjOTgyZTFlYzcxZDU3NjFjY2ViN2QzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM2YzhkMzBmM2FkOThhMGQzZTE5ZWY5ZGQ5ZDBmNzhlZGViY2ExOTQxZGIzZDcyNjhhMzU3NTViNGY1NzFmNCJ9"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm/operations.ex#L727-L779",
+          "version": "repo-lines-v1:sha256:f12a47ece3fc9a701f7678cf74d5b64140a1df1d542f2a375663769618a82c79:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMmM1YjhlOTExNDJlM2ZhM2Q1ZjM2ZTg5YTYyYmFmZjkzYTgyNjExMDEyZThmMzM4YzkzMmQ5OTcyZmE1YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZDAzMzQwMzU0MWExNDEwN2ZjN2UzYTVjYzcxYWJiMjEwYWQ4YThkNGQ0OTNkNmUzMWYyMGU0ODk2ZTQ4NWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e279f28eeca548e598e943bb7f827a73",
+      "statement": "The ICS forms are printed through the browser: a print button dispatches mc:print, and pages holding an ICS form print only the form on landscape Letter.",
+      "evidence": [
+        {
+          "resource": "repo://SPEC.md#L661-L661",
+          "version": "repo-lines-v1:sha256:78c79a7eb7f27602933c3368e52eb17bb4d5150c35e19c5832b0f7a73b2da125:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhjNzlhN2ViN2YyNzYwMjkzM2MzMzY4ZTUyZWIxN2JiNGQ1MTUwYzM1ZTE5YzU4MzJiMGY3YTczYjJkYTEyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzhjNzlhN2ViN2YyNzYwMjkzM2MzMzY4ZTUyZWIxN2JiNGQ1MTUwYzM1ZTE5YzU4MzJiMGY3YTczYjJkYTEyNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGJjZDE1NGRhZDE3ZTc2YTZmNjUxMWFhMjc5Yjg5MGJmZTRkYjAyOWRmYzI3YzMzY2QzM2EyYzBmMWY1NTMwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE2MjUwY2I4NDk4MTI1YjRiZjA4YjI3NTQ2MWFkYzM1YjYyMzEwNWQyMjRkZmY3ZDk3YmI1ZTQyOGExOWQ4NCJ9"
+        },
+        {
+          "resource": "repo://assets/css/app.css#L328-L365",
+          "version": "repo-lines-v1:sha256:810339707b81bd5efcbf0d04b9137cacfbfc754baea8f2429b3f38d60d9cce07:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmM2IwNzE2MjFmMDkxMmMyMDYwOGJlZDg1OGQ1MDQ5MjY2YjU5NGJmNjY4YjdmNmU2ZGY4ZjZjNGQ0NDM5MjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxYWQ4OWM4OTEyNzY4MTFhOTczNDAzNDE2MzQyZDU3YWI0MDJiNDgwN2Y5OWI4NzJlZGUzOTBkZTgwZjJkYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiNGUxMjI4NWMwNWUxZDJmYzIyZDYzY2NkMmMwYWJlZTE2YWFlNGMzYjA3NGZlMDE0ZDJjM2EyNjI4Yzk5MGMifQ"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/components/frequency_components.ex#L124-L141",
+          "version": "repo-lines-v1:sha256:d70c8087ab5f96eed94f05dceac6f1a54b55096e4a38224d34f376691a116cab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzOGE0ZjY2ZTY1YTI5YmIxM2UwYjM3YjAwYzQ4Y2FjZjkxNjQzNjgyNTE4NzEyZDU5MDJiNDhjMTRiOTllYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ZmE1YjkxODU2MDU5ZTZlYjY5MGNlYjlmYjJiY2Q4NTZkNDk0ZWQ1ZGRhYTEyYzY0NmVkZGUxNGEzNWZlN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmOWI1MGU1MDc3ZjMzZTIzNzQwOTg4MzBhYmNlNDcxMDg1ZjJhZmUzMjZhODk4NjEwN2Y0MDJmOGU3NDk4YTcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-31T20:05:15.603Z"
+  }
+}

@@ -5,7 +5,7 @@ description: How Leaflet maps (static_map markers and GPX route lines, map_picke
 tags: [maps, leaflet, liveview-hooks, accessibility, osm, csp, geolocation]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-01eba2bb730584b725b997f1
     resource: repo://assets/css/app.css
@@ -57,7 +57,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/app_live/profile_test.exs
   - id: openwiki-source-d968407bafd60b03233b2feb
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Maps and Client-Side Hooks
@@ -99,6 +99,7 @@ Other `app.js` behavior that affects client code:
 - It also passes `uploaders` from `assets/js/uploaders.js`. The `S3` uploader implements LiveView's `external:` upload contract: it POSTs each entry straight to the presigned URL and fields in `entry.meta` with `XMLHttpRequest`, reports progress to the entry (below 100% while in flight, 100 on a 2xx response), and calls `entry.error()` otherwise. Server-side, the upload pages (documents, inventory, operations, profile) set `uploader: "S3"` in the entry meta. See [Storage and Uploads](storage-and-uploads.md).
 - A `dom.onBeforeElUpdated` callback keeps two pieces of browser-only state across patches. First, it re-adds the `open` attribute to a `<dialog>` that the `Modal` hook opened with `showModal()`. The server never renders that attribute, so without this the next patch would strip it and close the dialog. Second, for `<input type="file">` it keeps the selected files while the server still has an upload entry for them (`data-phx-active-refs`), and empties LiveView's pending copy when a failed upload has cleared the input, because a script may not write a file name into an input and trying aborts the patch.
 - Header `<details class="dropdown">` menus get global Escape, outside-click and focus-out closing behavior.
+- A window `mc:print` listener calls `window.print()` for the print buttons on the ICS 205 and 217A pages, because the CSP forbids inline handlers (see [Frequencies and Radio Plans](../concepts/frequencies-and-radio-plans.md)).
 - A `topbar` progress bar shows on `phx:page-loading-start` and hides on `phx:page-loading-stop`. `window.liveSocket` is exposed for console debugging.
 
 ## `static_map`: read-only marker map
@@ -137,7 +138,7 @@ The net map shows only open check-ins while the net is live, and every check-in 
 
 1. An instructions paragraph `#<id>-instructions`.
 2. A `div` with `phx-hook="LeafletPicker"`, `phx-update="ignore"`, `role="application"`, `aria-label`, `aria-describedby` pointing at the instructions, and `data-lat`, `data-lng`, `data-tile-url`.
-3. A coordinate form `#<id>-coordinates` with number inputs for latitude (`min=-90`, `max=90`) and longitude (`min=-180`, `max=180`), both `step="any"` and `required`, and a "Set point" submit button. The form submits the event named by `on_submit` (default `"set_point"`).
+3. A coordinate form `#<id>-coordinates` with number inputs for latitude (`min=-90`, `max=90`) and longitude (`min=-180`, `max=180`), both `step="any"` and `required`, and a "Drop pin" submit button. The two inputs and the button share one row. The form submits the event named by `on_submit` (default `"set_point"`).
 
 ### Keyboard and screen-reader equivalents
 
@@ -175,7 +176,7 @@ Current pickers and their events:
 
 | Page | Map id | Click handling | Typed handling |
 |---|---|---|---|
-| Member profile (QTH) | `qth-map` | `point_selected` delegates to `set_qth_point`, which parses the point and saves it immediately via `save_qth_point/2`, keeping other unsaved form input. A looked-up license can supply the point too, through `use_license_point` (see [Call-Sign License Lookup](../integrations/call-sign-lookup.md)) | `set_qth_point` |
+| Member profile (QTH) | `qth-map` | `point_selected` delegates to `set_qth_point`, which parses the point and saves it immediately via `save_qth_point/2`, keeping other unsaved form input. Accepting the location proposed by a license sync also saves a point (see [Call-Sign License Lookup](../integrations/call-sign-lookup.md)) | `set_qth_point` |
 | Admin operation locations | `location-map` | `point_selected` stores `pending_point` until "add location" | `set_point` |
 | Admin default locations | `default-location-map` | `point_selected` stores `pending_point` until the form is saved | `set_point` |
 | Net console "Nearest to" (only while "Point on map…" is chosen) | `nearest-map` | `point_selected` delegates to `nearest_set_point`, which parses the point and calls `set_nearest_point/2` immediately | `nearest_set_point` |

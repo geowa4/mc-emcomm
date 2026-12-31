@@ -4,8 +4,8 @@ title: "Workflow: Claude Connects to the Connector"
 description: End-to-end trace of how an MCP client such as Claude discovers the /mcp connector from a 401 challenge, registers dynamically, gets user consent, exchanges a PKCE code for audience-bound tokens, rotates refresh tokens, and makes its first authenticated tools/call.
 tags: [mcp, oauth, authorization, pkce, dynamic-client-registration, refresh-token, workflow]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-27T15:13:20.131Z
+  - by: openwiki/0.10.1
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -53,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm_web/controllers/oauth_controller_test.exs
   - id: openwiki-source-4bfe8defae8b996894b5322f
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Workflow: Claude Connects to the Connector
@@ -129,7 +129,7 @@ The client sends the user's browser to `GET /oauth/authorize` with `client_id`, 
 
 The redirect URI must match a registered one exactly, except that a registered loopback URI matches any port (host, path, and query must still match).
 
-If validation passes, the screen shows the client name, the host publishing its metadata document if it has one, the redirect host (with a warning if it is loopback), the scopes that will be granted, and any requested scopes withheld because of the account's tier. Granted scopes are `Scopes.effective/2`: the requested set (empty means all) intersected with what the user's live role permits. Approved members get `emcomm:member` and `emcomm:operations`, admins also `emcomm:membership`, and everyone else gets nothing. With nothing grantable, only Deny is offered (a forged `approve` event is treated as deny).
+If validation passes, the screen shows the client name, the host publishing its metadata document if it has one, the redirect host (with a warning if it is loopback), the scopes that will be granted, and any requested scopes withheld because of the account's tier. Granted scopes are `Scopes.effective/2`: the requested set (empty means all) intersected with what the user's live role permits. Approved members get `emcomm:member` and `emcomm:operations`, admins also `emcomm:membership`, a member waiting for approval gets `emcomm:member` only (and the screen says it reaches just their own profile, `#consent-pending`), and everyone else gets nothing. With nothing grantable, only Deny is offered (a forged `approve` event is treated as deny).
 
 Each granted scope is listed with its text from `Scopes.description/1`. A withheld scope shows only "administrators only" (`emcomm:membership`) or "approved members only" (the other two). The descriptions tell the user:
 
@@ -195,6 +195,6 @@ The Inspector runs through `npx` and needs a current Node; the version pinned in
 
 ## Tests that pin the contract
 
-The registry-side half is pinned by the "scope enforcement" tests in `test/mc_emcomm/mcp/tools_test.exs`: a member-only token calling an operations tool gets `{:error, {:insufficient_scope, "emcomm:operations"}}` while a member tool still works, every tool denies a pending member and admin tools deny an approved member even with every scope, an unknown tool is a protocol error, and every declared `required_scope/0` is one of `Scopes.all()`.
+The registry-side half is pinned by the "scope enforcement" tests in `test/mc_emcomm/mcp/tools_test.exs`: a member-only token calling an operations tool gets `{:error, {:insufficient_scope, "emcomm:operations"}}` while a member tool still works, every tool but the own-profile ones denies a pending member and admin tools deny an approved member even with every scope, an unknown tool is a protocol error, and every declared `required_scope/0` is one of `Scopes.all()`.
 
 `test/mc_emcomm_web/controllers/oauth_controller_test.exs` covers the machine-facing half: both discovery documents (and the `/mcp`-suffixed one), CORS allow and deny by origin, public and confidential registration, allowlist rejection, code redemption with PKCE and audience binding, `no-store` headers, wrong verifier / reused code / inexact redirect as `invalid_grant`, vanished client as 401, Basic and post authentication, the static client, refresh rotation with family revocation on reuse, and revocation answering 200 regardless. See [MCP Testing](../testing/mcp-testing.md) for the surrounding fixtures and the consent LiveView and `/mcp` tests.

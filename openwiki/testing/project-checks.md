@@ -4,8 +4,8 @@ title: Project Checks and Contract Tests
 description: The executable conventions of mc_emcomm - the seven Credo checks MC0001 to MC0007, the test/project consistency tests, and the schema, route, MCP tool and template contract tests. Covers what each one refuses, what to do when it fails, how to make an exception, and how to add a new check.
 tags: [testing, credo, conventions, contract-tests, licensing, agents-md, ci]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-28T18:47:51.315Z
+  - by: openwiki/0.10.1
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-48eda04c6ae615dddb2e46a3
     resource: repo://.claude/skills/write-migration/SKILL.md

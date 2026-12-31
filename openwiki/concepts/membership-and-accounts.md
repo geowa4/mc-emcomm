@@ -5,7 +5,7 @@ description: How McEmcomm models users versus members, the audited membership st
 tags: [membership, accounts, authentication, two-factor, account-merge, directory, positions]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-c61de00df69b9aecaee7714e
     resource: repo://lib/mc_emcomm_web/controllers/user_session_controller.ex
@@ -49,6 +49,8 @@ sources:
     resource: repo://lib/mc_emcomm/members.ex
   - id: openwiki-source-796369250c8bc504dea5e782
     resource: repo://lib/mc_emcomm/members/membership_audit.ex
+  - id: openwiki-source-f876933f57c8d63be4dc43b4
+    resource: repo://lib/mc_emcomm/net.ex
   - id: openwiki-source-a21487de0348af808875a97c
     resource: repo://lib/mc_emcomm/release.ex
   - id: openwiki-source-576ccf87137431d982546b3e
@@ -63,7 +65,7 @@ sources:
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-20e5af8cbe5e70d17cb54a6e
     resource: repo://test/mc_emcomm/state_race_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Membership, Accounts, Two-Factor and Account Merge
@@ -99,7 +101,7 @@ Key properties of `Members.transition_status/4`:
 - **Approval email.** Reaching `approved` (first approval and reactivation alike) sends `MemberNotifier.deliver_membership_approved/2` from a task under `McEmcomm.TaskSupervisor` after commit, so a mail outage never fails the transition.
 - `list_audit_for_member/1` returns the audit trail newest first.
 
-Account merge also writes audit rows (see below), using the same table but bypassing `transition_status/4`.
+Account correction and account merge also write audit rows (see below), using the same table but bypassing `transition_status/4`.
 
 ## Positions
 
@@ -121,11 +123,20 @@ Positions (`positions`: `name`, unique `sort_order`, `grants_admin`, `notify_on_
 
 **Invitation** (`Members.invite_member/2`, admin-only; used by the admin UI and the `invite_member` MCP tool): validates through `change_invitation/1`, then:
 
-- If the email already has a **pending** profile, it is approved through `transition_status/4` (member keeps their registered name and call sign and gets the normal approval email).
+- If the email already has a **pending** profile, it is approved through `transition_status/4` (member keeps the name and call sign on their profile and gets the normal approval email).
 - If the email already has any other account, the error is "has already been taken" on the invitation changeset.
 - Otherwise, one `Multi` creates a password-less, unconfirmed user, an `approved` member, and a `membership_audit` row (`pending -> approved`, reason "Invited by an administrator", actor = the admin). `MemberNotifier.deliver_invitation/2` is sent after commit, with no token in the mail (login links expire in minutes; the invitee requests one from the login page). Leadership is not notified for invitations.
 
 The invitee still has to prove mailbox ownership via a login link before a session exists.
+
+## Account correction
+
+`Members.correct_account/3` lets an administrator fix a mistyped primary email address or call sign without the emailed proof the member would give (`SPEC.md` §4). The members page and the `correct_member_account` MCP tool call it.
+
+- **Who is correctable** (`account_correctable?/1`): any member who is not `approved`, or an approved member who never confirmed their address. An approved member with a confirmed address is refused with `{:error, :not_correctable}`, so an administrator cannot take over an account in use, and so is the retired profile of a merged account. The check is made on rows locked in the transaction (profile first, then user, the order a merge uses).
+- **A new address** goes through `Accounts.replace_unproven_email/2`, which ends every way in through the old one: password, sessions, emailed links, and connector tokens and authorization codes. Two-factor stays, and the old address is not kept. The new address must be confirmed by a login link.
+- **A blank call sign** clears it, freeing it for another profile.
+- Each correction writes one `membership_audit` row with equal from and to status naming the old and new values; a correction that changes nothing writes nothing. An approved member whose address changed is sent the invitation email at the new one.
 
 ## Login, sessions and sudo mode
 
@@ -222,7 +233,7 @@ The row is kept so audit rows keep resolving. Deactivated users are filtered out
 - Search (trimmed, capped at 100 characters, escaped `ILIKE`) matches name, call sign, or **primary** email. Additional emails are not searched, because a match would reveal one.
 - Sort by name or call sign, either direction; call signs sort nulls last; `id` breaks ties so ordering is stable and can use the partial `members_directory_name_index`. Unknown sort or direction falls back to defaults. 25 per page; a page past the end returns the last page.
 - `list_directory_locations/1` returns every approved matching member with a `qth_point`, unpaged, for the map.
-- `nearest_members/2` reuses the same approved-only query to rank members by `ST_Distance` (geography, meters) from a point, ties broken by name then id, default limit 10. Each result carries only `id`, `name`, `call_sign` and `qth_point`, and the answer includes `unlocated_count`, the approved members with no home location who could not be ranked. The operation page (`OperationLive.Show`) uses it when no net is on the air.
+- `nearest_members/2` reuses the same approved-only query to rank members by `ST_Distance` (geography, meters) from a point, ties broken by name then id, default limit 10. Each result carries only `id`, `name`, `call_sign` and `qth_point`, and the answer includes `unlocated_count`, the approved members with no home location who could not be ranked. `Net.nearest_for_operation/3` falls back to it when no net on the air is assigned to the operation, for both the operation page and the `nearest_stations` MCP tool.
 
 ## Leaving: deactivation, not deletion
 

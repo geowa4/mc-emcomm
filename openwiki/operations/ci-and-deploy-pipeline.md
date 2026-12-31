@@ -4,8 +4,8 @@ title: CI and Deployment Guards
 description: How the GitHub Actions CI workflow (test and dialyzer jobs), the repository lint that forbids any automatic deploy workflow (stage deploys are manual), the scheduled OpenWiki update workflow that commits regenerated docs and a static docs/ export straight to trunk through a Workload Identity Federation proxy for the Claude API and then asks GitHub Pages to rebuild, the precommit/prepush Mix aliases, the 90% coverage threshold and the opt-in git hooks fit together.
 tags: [ci, github-actions, deployment, manual-deploy, dialyzer, coverage, git-hooks, credo, mix-aliases, openwiki, agents-md]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-28T18:47:51.315Z
+  - by: openwiki/0.10.1
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
@@ -47,7 +47,7 @@ sources:
     resource: repo://tools/openwiki/package-lock.json
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "openwiki/0.11.0", at: "2026-12-28T18:47:51.315Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # CI and Deployment Guards
@@ -78,7 +78,7 @@ CI and the stage deploy are not connected: a green CI run deploys nothing, and n
 
 ### `test` job
 
-The job runs on `ubuntu-latest` with `MIX_ENV=test` and a PostgreSQL service container on port 5432, which the defaults in `config/test.exs` reach without a `DATABASE_URL`. The container is `postgis/postgis:18-3.7`, so geofence tests run against real PostGIS, not a mock. Toolchain is pinned through `erlef/setup-beam` (Elixir 1.20.5, OTP 29.2, matching `mise.toml`), and `deps` and `_build` are cached keyed on `mix.lock`.
+The job runs on `ubuntu-latest` with `MIX_ENV=test` and a PostgreSQL service container on port 5432, which the defaults in `config/test.exs` reach without a `DATABASE_URL`. The container is `postgis/postgis:18-3.7`, so geofence tests run against real PostGIS, not a mock. Toolchain is pinned through `erlef/setup-beam` (Elixir 1.20.5, OTP 29.2.1, matching `mise.toml`), and `deps` and `_build` are cached keyed on `mix.lock`.
 
 Steps run in this order, and any failure fails the job:
 
@@ -183,7 +183,7 @@ This workflow maintains the documentation and is independent of CI and of the st
 The OpenWiki CLI is pinned in one place that contributors and CI share, `tools/openwiki/`:
 
 - [`tools/openwiki/package.json`](../../tools/openwiki/package.json) is a private, non-app package that pins exact versions of `openwiki` (0.11.0), `mermaid` (11.16.0) and `jsdom` (29.1.1), and allows the install script of `better-sqlite3@12.11.1`. `package-lock.json` beside it resolves `openwiki` to 0.11.0, and `/tools/openwiki/node_modules/` is git-ignored.
-- [`mise.toml`](../../mise.toml) pins Node 24.24.0 only to run these tasks (the app has no Node toolchain) and defines three tasks:
+- [`mise.toml`](../../mise.toml) pins Node 26.15.1 only to run these tasks (the app has no Node toolchain) and defines three tasks:
   - `openwiki:install` runs `npm ci --no-audit --no-fund` in `tools/openwiki`.
   - `openwiki:update` depends on the install and runs `tools/openwiki/node_modules/.bin/openwiki code --update --print`. It needs a configured model provider.
   - `openwiki:export` depends on the install, runs `openwiki visualize openwiki --export docs`, touches `docs/.nojekyll` so Pages serves the files without a Jekyll build, and restores the committed `docs/graph.json` when only its `generatedAt` stamp differs, so quiet days produce no commit.

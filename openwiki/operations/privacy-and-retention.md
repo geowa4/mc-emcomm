@@ -5,7 +5,7 @@ description: How member PII and sighting telemetry (recorded against the authent
 tags: [privacy, retention, sightings, member-deletion, directory, logging, redaction, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -57,12 +57,12 @@ sources:
     resource: repo://test/mc_emcomm/schema_contract_test.exs
   - id: openwiki-source-7bbc4f28fcea57caa3163138
     resource: repo://test/mc_emcomm/sightings_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Privacy and Retention
 
-This page is the operator and contributor view of what data each audience can see and how long raw data lives. The rules originate in SPEC.md §20 and the "Privacy & retention" section of `CONTRIBUTING.md`. They are enforced mainly in the data layer (`McEmcomm.Sightings`, `McEmcomm.Members`) rather than only in templates, so a new UI or MCP tool that reuses those query functions inherits the protection.
+This page is the operator and contributor view of what data each audience can see and how long raw data lives. The rules originate in SPEC.md §20 and §34 and the "Privacy & retention" section of `CONTRIBUTING.md`. They are enforced mainly in the data layer (`McEmcomm.Sightings`, `McEmcomm.Members`) rather than only in templates, so a new UI or MCP tool that reuses those query functions inherits the protection.
 
 Related pages: [Geofencing and Sightings](../concepts/geofencing-and-sightings.md) (how sightings are recorded), [Membership and Accounts](../concepts/membership-and-accounts.md), [Permissions and Tiers](../concepts/permissions-and-tiers.md), [Security Hardening and Invariants](../concepts/security-hardening.md), and [Data Model and Persistence](../architecture/data-model-and-persistence.md).
 
@@ -177,7 +177,7 @@ The LiveView test [`test/mc_emcomm_web/live/app_live/directory_test.exs`](../../
 
 ## What leaves for third parties
 
-A call sign that is looked up is sent to callook.info or HamDB, and nothing else about a person is (SPEC.md §20, §34). A guest's address and coordinates from a license record are never shown, stored or logged: `Callsigns.identify/1` drops both before anything is kept, and its cache is in memory only. A member's own lookup shows them their address, and saves nothing until they ask. See [Call-Sign License Lookup](../integrations/call-sign-lookup.md).
+A call sign that is looked up is sent to callook.info or HamDB, and nothing else about a person is (SPEC.md §20, §34). A guest's address and coordinates from a license record are never shown, stored or logged: `Callsigns.identify/1` drops both before anything is kept, and its cache is in memory only. License sync, for an approved member by themselves or by an administrator, shows the record's address and estimated location, and saves only the values the person chooses; a pending member cannot be synced. See [Call-Sign License Lookup](../integrations/call-sign-lookup.md).
 
 ## Backups and copies
 

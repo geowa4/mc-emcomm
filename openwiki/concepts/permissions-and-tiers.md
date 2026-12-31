@@ -5,7 +5,7 @@ description: How the app's three access tiers (public, member, admin) are derive
 tags: [permissions, authorization, scope, live_session, admin, member-auth, nets, tactical-call-signs, operations]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -75,12 +75,12 @@ sources:
     resource: repo://test/mc_emcomm/mcp/net_checkin_tools_test.exs
   - id: openwiki-source-7ec511b76b3b710ccb295e49
     resource: repo://test/mc_emcomm/mcp/position_tools_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Permissions, Tiers and Scope
 
-The app has three tiers on a single account model: **public** (anonymous), **member** (authenticated *and* `members.status = approved`), and **admin**. The tier is never stored as one field. It is computed from an `McEmcomm.Accounts.Scope` struct that is assigned as `current_scope` on every conn and socket. Route access is then enforced by `live_session` `on_mount` hooks, not by hiding links. The normative rules are in `SPEC.md` §3.
+The app has three tiers on a single account model: **public** (anonymous), **member** (authenticated *and* `members.status = approved`), and **admin**. A **pending** member is not a fourth tier: a pending profile opens only that person's own profile, on the web and through the connector. The tier is never stored as one field. It is computed from an `McEmcomm.Accounts.Scope` struct that is assigned as `current_scope` on every conn and socket. Route access is then enforced by `live_session` `on_mount` hooks, not by hiding links. The normative rules are in `SPEC.md` §3.
 
 Related pages: [Web layer and routing](../architecture/web-layer-and-routing.md), [Membership and accounts](membership-and-accounts.md), [Operations and RSVPs](operations-and-rsvps.md), [Security hardening](security-hardening.md), [MCP connector](../integrations/mcp-connector.md).
 
@@ -90,6 +90,7 @@ Related pages: [Web layer and routing](../architecture/web-layer-and-routing.md)
 
 - `Scope.for_user/1` loads the user's member profile once via `Members.get_member_by_user_id/1` and precomputes `position_admin`. Call sites therefore need no further query. `for_user(nil)` returns `nil`.
 - `approved_member?/1` is true only when the loaded member has status `:approved`.
+- `pending_member?/1` is true for status `:pending`, and `profile_holder?/1` for an approved or pending member.
 - `admin?/1` is true in either of two independent cases:
   1. `users.is_admin` is true. It is set only through `Accounts.promote_to_admin/1` or `McEmcomm.Release.promote_admin/1`, and is never castable from user input.
   2. `position_admin` is true: the user is an approved member holding a leadership position with `grants_admin = true`. `Members.holds_admin_position?/1` does this check with a join on member positions and positions.
@@ -97,9 +98,9 @@ Related pages: [Web layer and routing](../architecture/web-layer-and-routing.md)
 
 Position-derived admin follows the position. It appears on assignment and disappears when the position is vacated, reassigned, or the holder leaves approved status. Leaving approved status deletes the member's position assignments in the same transaction. The `:approved` check in `Scope.position_admin?/1` is only defense in depth.
 
-Granting admin this way is a browser-only action. The MCP position tools can neither set nor clear `grants_admin`, and refuse to assign or vacate a position that has it. The one connector call that can remove position-derived admin is `transition_member`, because leaving approved status vacates every position. See [MCP Connector](../integrations/mcp-connector.md).
+Granting admin this way is a browser-only action. The MCP position tools can neither set nor clear `grants_admin`, and refuse to assign, vacate or delete a position that has it. The one connector call that can remove position-derived admin is `transition_member`, because leaving approved status vacates every position. See [MCP Connector](../integrations/mcp-connector.md).
 
-Because the scope is computed per request (plug) or per socket mount (`mount_current_scope`), a demotion takes effect on the next request or mount. A page that is already open is re-evaluated too: in the `:member` and `:admin` sessions, `MemberAuth` reads the scope again (`Scope.refresh/1`) before every event and redirects when the tier no longer holds. A log-out or session deletion also broadcasts `disconnect` on the session topic.
+Because the scope is computed per request (plug) or per socket mount (`mount_current_scope`), a demotion takes effect on the next request or mount. A page that is already open is re-evaluated too: in the `:member`, `:profile` and `:admin` sessions, `MemberAuth` reads the scope again (`Scope.refresh/1`) before every event and redirects when the tier no longer holds. A log-out or session deletion also broadcasts `disconnect` on the session topic.
 
 ## Condensed permissions matrix
 
@@ -118,7 +119,12 @@ Because the scope is computed per request (plug) or per socket mount (`mount_cur
 | Net console and net pages (`/app/net`, `/app/net/:id`), past nets | no | yes (any approved member) | yes (view and edit) |
 | Start a net, take or assign net control | no | yes (approved member profile) | only with an approved member profile |
 | Edit a check-in's tactical call sign on a net | no | yes (any approved member) | yes |
-| Own profile, capabilities, courses, certifications, emergency contact | no | own | own |
+| Own profile, capabilities, courses, certifications, emergency contact (`/app/profile`; a pending member too) | no | own | own |
+| Sync a profile from license records (approved members only) | no | own | any approved member |
+| Frequency list and ICS 205 radio plans, view and print | no | yes | yes |
+| Frequency list and radio plan editing | no | no | yes |
+| Record another member's attendance | no | no | yes |
+| Correct a mistyped email or call sign | no | no | yes |
 | Member directory (`/app/directory`) | no | yes | yes |
 | Catalog CRUD, membership approvals and audit, emergency contacts, leadership positions | no | no | yes |
 | Account settings, password, email, two-factor | own (any authenticated user) | own | own |
@@ -136,7 +142,8 @@ Because the scope is computed per request (plug) or per socket mount (`mount_cur
 |---|---|---|---|
 | `:public` | `/about`, `/training`, `/resources`, `/calendar`, `/donations`, `/operations`, `/operations/:id` | `UserAuth :mount_current_scope` | everyone |
 | `:sighting` | `/a/:public_id/s` | `UserAuth :require_authenticated` (plus the `:sighting` pipeline, which runs `require_authenticated_user` before recording the visit) | any logged-in account; anonymous scans go to `/users/log-in` and return |
-| `:member` | `/app/*` (dashboard, profile, directory, operations, inventory, net) | `MemberAuth :require_member` | approved member **or** admin |
+| `:member` | `/app/*` (dashboard, directory, operations, frequencies, inventory, net) | `MemberAuth :require_member` | approved member **or** admin |
+| `:profile` | `/app/profile` | `MemberAuth :require_profile` | pending or approved member, **or** admin |
 | `:admin` | `/admin/*` | `MemberAuth :require_admin` | admin only |
 | `:require_authenticated_user` | `/users/settings*` | `UserAuth :require_authenticated` | any logged-in user |
 | `:oauth_consent` | `/oauth/authorize` | `UserAuth :require_authenticated` | any logged-in user |
@@ -147,7 +154,7 @@ Every `live_session` also mounts `McEmcommWeb.ActiveNet`. It is not a gate: it o
 Every protected group is guarded twice:
 
 1. **HTTP pipeline.** `/app`, `/admin`, `/oauth`, and `/dev` pipe through `UserAuth.require_authenticated_user/2`. It rejects an anonymous request before any LiveView mounts. For GET requests it stores the current path in `:user_return_to`, so login returns the user to the page they wanted. The plug redirects to `/users/log-in` with "You must log in to access this page."
-2. **`on_mount` hook.** The hook repeats the check for socket (live) navigation and adds the tier test. `MemberAuth.on_mount/4` first runs `UserAuth.on_mount(:require_authenticated, ...)`. If that halts, the halt passes through unchanged. Otherwise it applies the member or admin check. This is what makes `/app/*` and `/admin/*` unreachable for the wrong tier, not merely unlinked. The same hook attaches the per-event re-check described above.
+2. **`on_mount` hook.** The hook repeats the check for socket (live) navigation and adds the tier test. `MemberAuth.on_mount/4` first runs `UserAuth.on_mount(:require_authenticated, ...)`. If that halts, the halt passes through unchanged. Otherwise it applies the member, profile or admin check. This is what makes `/app/*` and `/admin/*` unreachable for the wrong tier, not merely unlinked. The same hook attaches the per-event re-check described above.
 
 `/dev/dashboard` is a non-LiveView-session route, so it uses `MemberAuth.require_admin_user/2`, a plug that checks `Scope.admin?/1`. LiveDashboard exposes process state, ETS contents, and the application environment (Resend key, webhook secret, database URL). Registration is open, so being logged in is not enough. This applies in every environment.
 
@@ -170,7 +177,8 @@ flowchart TD
 |---|---|---|
 | Anonymous | `/users/log-in` | `/users/log-in` |
 | Logged in, no member profile | `/` ("You must be an approved member to access this page.") | `/` ("You must be an administrator to access this page.") |
-| Pending, rejected, or inactive member | `/` (approved-member message) | `/` (administrator message) |
+| Pending member | `/` (approved-member message), except `/app/profile` | `/` (administrator message) |
+| Rejected or inactive member | `/` (approved-member message) | `/` (administrator message) |
 | Approved member, not admin | allowed | `/` (administrator message) |
 | Admin, with or without a member profile | allowed | allowed |
 
@@ -204,6 +212,7 @@ Nets live under the `:member` gate (`/app/net` console, `/app/net/:id`), so the 
 - Anonymous access to `/about`.
 - Anonymous, no-profile, pending, approved, and admin-without-profile cases on `/app`.
 - Anonymous, approved-non-admin, and admin cases on `/admin`.
+- The `:profile` gate: pending and approved members allowed; rejected, inactive and profile-less users redirected.
 
 `test/mc_emcomm_web/live/operation_live/show_test.exs` covers the member operation page (including the attendance control).
 
@@ -227,7 +236,7 @@ When adding a new view or MCP tool over sightings or other sensitive data, selec
 ## Other consumers of Scope
 
 - **UI affordances.** Layout nav links, the profile page, and the resources page (`members-only documents`) branch on `Scope.admin?/1` or `approved_member?/1`. These are conveniences. The route and query gates are the actual protection.
-- **MCP connector.** `McEmcomm.OAuth.Scopes.permitted_for/1` maps the live role to OAuth scopes: admins get all, approved members get `emcomm:member` and `emcomm:operations`, and everyone else gets nothing. The tool registry re-checks the live role on each `tools/call` with `Scope.admin?` and `Scope.approved_member?` according to each tool's `required_role` (`:member` or `:admin`), so a token does not outlive a demotion. A scope is an area, not a role: operation-editing tools such as `set_op_tactical_call_sign` use `emcomm:operations`, which members can hold, yet still require the admin role. See [MCP connector](../integrations/mcp-connector.md).
+- **MCP connector.** `McEmcomm.OAuth.Scopes.permitted_for/1` maps the live role to OAuth scopes: admins get all, approved members get `emcomm:member` and `emcomm:operations`, pending members get `emcomm:member`, and everyone else gets nothing. The tool registry re-checks the live role on each `tools/call` with `Scope.admin?` and `Scope.approved_member?` according to each tool's `required_role` (`:admin`, `:member`, or `:pending`, which admits pending and approved members and admins; only the own-profile tools use it), so a token does not outlive a demotion. A scope is an area, not a role: operation-editing tools such as `set_op_tactical_call_sign` use `emcomm:operations`, which members can hold, yet still require the admin role. See [MCP connector](../integrations/mcp-connector.md).
 - **Admin-only toggles within shared tools.** For example `list_assets` and `list_catalog` honor `include_inactive` only for admins.
 
 ## Extension notes

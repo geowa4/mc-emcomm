@@ -4,8 +4,8 @@ title: Net Logger and APRS Check-ins
 description: How net sessions, check-ins with location snapshots and tactical call signs, net control, leave/return stints and "nearest to" ranking work in McEmcomm.Net, the PubSub contract (net_session:<id> and nets), the ActiveNet hook, and how the receive-only APRS-IS client, filter builder and packet parser turn position reports into check-ins.
 tags: [net-logger, aprs, aprs-is, pubsub, check-ins, net-control, liveview, tactical-call-signs, nearest-stations]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-27T15:13:20.131Z
+  - by: openwiki/0.10.1
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-623d21656e31ebf3d3869697
     resource: repo://config/runtime.exs

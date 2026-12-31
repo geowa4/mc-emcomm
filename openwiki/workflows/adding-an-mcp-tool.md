@@ -5,7 +5,7 @@ description: Step-by-step recipe for implementing a new MCP tool (or changing on
 tags: [mcp, tools, registry, json-schema, oauth-scopes, pagination, workflow, elixir]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-5a0b89229d356d4ad9d06e0e
     resource: repo://lib/mc_emcomm/mcp/cursor.ex
@@ -21,8 +21,6 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/create_op.ex
   - id: openwiki-source-5c79bb78c731b886fb305adb
     resource: repo://lib/mc_emcomm/mcp/tools/delete_op.ex
-  - id: openwiki-source-5f91c9636a2e55734dea3c3c
-    resource: repo://lib/mc_emcomm/mcp/tools/list_ops.ex
   - id: openwiki-source-2d4871b3fc9ae78c52999792
     resource: repo://lib/mc_emcomm/mcp/tools/nearest_stations.ex
   - id: openwiki-source-ea740fc230b09dc20bbe9500
@@ -55,7 +53,7 @@ sources:
     resource: repo://test/mc_emcomm/mcp/tools_test.exs
   - id: openwiki-source-05cd7e257c2a2b8ee8c72cd8
     resource: repo://test/support/mcp_helpers.ex
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Adding or Changing an MCP Tool
@@ -74,7 +72,7 @@ For the surrounding system see [MCP Connector](../integrations/mcp-connector.md)
 
 ## The Tool behaviour
 
-`McEmcomm.MCP.Tool` defines the callbacks every tool implements: `name/0`, `title/0`, `description/0`, `input_schema/0`, `output_schema/0`, `annotations/0`, `required_scope/0`, `required_role/0` (`:member` or `:admin`), and `run/2`. `use McEmcomm.MCP.Tool` declares the behaviour and also imports `McEmcomm.MCP.Tools.Support` and aliases `Context` and `Schemas`, so tool modules reference `Schemas.object/2`, `fetch/3`, `page/4`, and so on directly.
+`McEmcomm.MCP.Tool` defines the callbacks every tool implements: `name/0`, `title/0`, `description/0`, `input_schema/0`, `output_schema/0`, `annotations/0`, `required_scope/0`, `required_role/0` (`:pending`, `:member` or `:admin`), and `run/2`. `use McEmcomm.MCP.Tool` declares the behaviour and also imports `McEmcomm.MCP.Tools.Support` and aliases `Context` and `Schemas`, so tool modules reference `Schemas.object/2`, `fetch/3`, `page/4`, and so on directly.
 
 `run(args, context)` receives the already-validated string-keyed argument map and a `McEmcomm.MCP.Context` (the caller's `Accounts.Scope`, the token's granted scopes, client id, token id). It returns `{:ok, map}` (the `structuredContent`) or `{:error, reason}` where `reason` may be a string, an `Ecto.Changeset`, or an atom. The context is built fresh per request and carries nothing between requests.
 
@@ -153,7 +151,7 @@ Scope names the API *area*; role names the *tier* the live account must hold. Bo
 | Operations reads, RSVP, own attendance | `Scopes.operations()` | `:member`; operation writes use `:admin` |
 | Membership administration and catalog/equipment writes | `Scopes.membership()` | `:admin` |
 
-`:member` means an approved member **or** an admin; `:admin` means `Scope.admin?/1` is true, either through the `users.is_admin` flag or through a held position that grants admin. Use `Scopes.*` helpers, not string literals. Tools that need the caller's own member record (nets, RSVP, attendance, profile) call `approved_member(context)` in `run/2`; an admin without a profile gets an actionable message instead of a crash. If a read tool exposes a more privileged variant through an argument (as `search_members` does with `status`), the context-level gate lives in `run/2` using `context.scopes` and `Scope.admin?/1`, because the registry only checks the tool's single declared scope. Keep that to the minimal case.
+`:pending` also admits a member waiting for approval and is only for the caller's own profile (with `own_profile(context)` from `Support`); `:member` means an approved member **or** an admin; `:admin` means `Scope.admin?/1` is true, either through the `users.is_admin` flag or through a held position that grants admin. Use `Scopes.*` helpers, not string literals. Tools that need the caller's own member record (nets, RSVP, attendance, profile) call `approved_member(context)` in `run/2`; an admin without a profile gets an actionable message instead of a crash. If a read tool exposes a more privileged variant through an argument (as `search_members` does with `status`), the context-level gate lives in `run/2` using `context.scopes` and `Scope.admin?/1`, because the registry only checks the tool's single declared scope. Keep that to the minimal case.
 
 ### 4. Set annotation hints
 
@@ -178,13 +176,13 @@ Compose context calls with `with`, using the `Support` helpers:
 - `parse_datetime/2`, `parse_date/2`, and `to_point/1` coerce wire values to `DateTime`, `Date`, and `%Geo.Point{}` (SRID 4326, longitude first).
 - Set ownership from the context (`created_by_id` comes from `context.scope.user.id`), never from an argument.
 - Re-read after writing when the output includes associations (`create_op` returns `Present.operation(Operations.get_operation!(op.id))`).
-- Return the context's `{:error, changeset}` or error atom unchanged. `Support.format_error/1` turns changesets into "Validation failed: field message; ..." and known atoms (`:illegal_transition`, `:ended`, `:not_approved`, `:operation_ended`, `:not_started`, `:not_on_net`) into one actionable sentence. If your context introduces a new error atom a model should act on, add a clause there; otherwise it falls back to a generic "The request failed" message.
+- Return the context's `{:error, changeset}` or error atom unchanged. `Support.format_error/1` turns changesets into "Validation failed: field message; ..." and known atoms (`:illegal_transition`, `:ended`, `:not_approved`, `:not_correctable`, `:position_held`, `:operation_ended`, `:not_started`, `:not_on_net`) into one actionable sentence. If your context introduces a new error atom a model should act on, add a clause there; otherwise it falls back to a generic "The request failed" message.
 
-Because the schema subset has no `oneOf`, a rule such as "exactly one of these arguments" has to be enforced in `run/2`. `nearest_stations` declares `location_id`, `default_location_id`, and `point` as optional properties, then takes whichever of the three are present with `Map.take/2` and answers "Give exactly one of location_id, default_location_id, or point." for none or several. It resolves a named place through `Net.nearest_target/2` (the shared `op:<id>` / `default:<id>` references, so a location of an operation the net is not assigned to is "not found"), refuses an ended net, bounds `limit` in the schema (1 to 50, default 10), and shapes the result with `Present.net/1`, `Present.point/1`, and `Present.nearest_station/1`. Write the description so the model knows these rules (it also tells the assistant to answer with a station's `tactical_call_sign` first).
+Because the schema subset has no `oneOf`, a rule such as "exactly one of these arguments" has to be enforced in `run/2`. `nearest_stations` declares `net_id`, `operation_id`, `location_id`, `default_location_id` and `point` as optional properties, then takes whichever are present with `Map.take/2`: exactly one of `net_id` or `operation_id`, and, with a net, exactly one of the three places; with an operation, only its `location_id`. Anything else is answered with a sentence saying what to give. It resolves a net's named place through `Net.nearest_target/2`, refuses an ended net, ranks an operation through `Net.nearest_for_operation/3`, bounds `limit` in the schema (1 to 50, default 10), and shapes the result with `Present`. Write the description so the model knows these rules.
 
 Rules that two tools share go in one module beside them. `McEmcomm.MCP.Tools.CheckinLocation.ref/2` resolves the `location` name for `add_checkin` and `edit_checkin`, and `McEmcomm.MCP.Tools.Waypoints.read/1` reads a GPX attachment's waypoints for `list_op_waypoints` and `import_op_waypoints`.
 
-A tool may also be deliberately stricter than the website when SPEC.md §28 says so. The leadership position tools are the example: `McEmcomm.MCP.Tools.Positions` holds the attributes they may write (`grants_admin` is left out, so the input schema rejects it) and `fetch_for_holder_change/1`, which refuses a position that grants administrator access and names the page to use instead. Put such a rule in one shared module, and test each refusal in its own test, because the registry-wide denial tests only cover role and scope.
+A tool may also be deliberately stricter than the website when SPEC.md §28 says so. The leadership position tools are the example: `McEmcomm.MCP.Tools.Positions` holds the attributes they may write (`grants_admin` is left out, so the input schema rejects it) and `fetch_for_holder_change/1` and `fetch_for_deletion/1`, which refuse a position that grants administrator access and name the page to use instead. Put such a rule in one shared module, and test each refusal in its own test, because the registry-wide denial tests only cover role and scope.
 
 Do not rescue exceptions in the tool. The registry catches any raise, logs it with a stack trace, and returns a generic "failed unexpectedly" tool error without internal detail.
 
@@ -240,7 +238,7 @@ Consequences for tool authors:
 Add tests in the same change.
 
 1. **Tool behavior** in `test/mc_emcomm/mcp/tools_test.exs`, or in a file for the feature beside it (`net_checkin_tools_test.exs`, `waypoint_tools_test.exs`). These drive `Registry.call/3` directly with a `%Context{}` built from a real user (`Scope.for_user/1`, scopes from `Scopes.permitted_for/1`), using `call!/3` (asserts `isError: false` and returns `structuredContent`) and `error!/3` (asserts `isError: true` and returns the text). Cover the happy path, a not-found id, a business-rule refusal, an `admin` denial for member contexts on admin tools, and, for list tools, cursor paging past 50 items. `nearest_stations` is a good model for a tool with argument rules: its tests cover ranking from a catalog location and from a raw point, the `unlocated_count`, and refusals for zero or several targets, a foreign-operation location, unknown ids, and an ended net. Because calls go through the registry, output-schema conformance is checked for free.
-2. **Catalog-wide guards already apply** to your tool once it is registered: every tool denies a pending member with an "approved member" or "administrator" message, every `:admin` tool denies an approved member holding every scope, every declared scope is one the server issues, names are at most 30 characters, and names are unique. These guards call each tool with `%{}`, so role denial must come before argument validation, which the registry guarantees.
+2. **Catalog-wide guards already apply** to your tool once it is registered: every tool but the own-profile ones denies a pending member with an "approved member" or "administrator" message, every `:admin` tool denies an approved member holding every scope, every declared scope is one the server issues, names are at most 30 characters, and names are unique. These guards call each tool with `%{}`, so role denial must come before argument validation, which the registry guarantees.
 3. **Scope step-up** coverage lives in the "scope enforcement" tests; add a case only if your tool introduces new scope behavior.
 4. **Transport and list shape** in `test/mc_emcomm_web/mcp/transport_test.exs` assert that `tools/list`, read over all its pages, equals `Registry.all()` order and that every tool has a title, both schemas of type `object`, and boolean `readOnlyHint`/`destructiveHint`/`idempotentHint`. Use `McEmcommWeb.MCPHelpers` (`call_tool/4`, `list_tools/3`, `structured/1`, `tool_error/1`) only when you need to exercise the HTTP path with a bearer token; it builds the `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and `_meta` envelope for you.
 5. **Catalog** in `test/mc_emcomm/mcp/tool_catalog_test.exs`: add the tool's name under its scope and role, as a read, a write or a destructive write. The test fails until you do, and that line is what a reviewer checks.

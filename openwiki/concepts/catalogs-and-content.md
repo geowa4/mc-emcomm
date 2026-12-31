@@ -5,7 +5,7 @@ description: How admin-managed catalogs (capabilities, courses, certifications, 
 tags: [catalogs, capabilities, courses, certifications, documents, public-pages, seo, sitemap, profile]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-62c3dcd4dcfe2b963d8527b2
     resource: repo://lib/mc_emcomm_web/components/layouts.ex
@@ -67,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm_web/live/public_live/about_test.exs
   - id: openwiki-source-f607d4dab537f35b839ce504
     resource: repo://test/mc_emcomm_web/live/public_live/resources_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Catalogs, Documents and Public Pages
@@ -91,7 +91,7 @@ Related pages: [Storage and Uploads](../architecture/storage-and-uploads.md) (pr
 
 ### Positions
 
-`McEmcomm.Members.Position` is the leadership catalog: `name`, a unique positive `sort_order`, and the flags `grants_admin` and `notify_on_new_member`. Members are linked through `MemberPosition`. `Members.list_positions/0` returns every position in `sort_order` and preloads only **approved** holders. A position with no approved holder still appears, so the public page can show it as vacant. Passing `holders: :all` includes non-approved holders for the admin page. Because `grants_admin` lives on a position, editing positions also changes who is an admin; see [Membership and Accounts](./membership-and-accounts.md). The MCP connector can list, create, update, assign and vacate positions, except that it never changes `grants_admin` or the holder of a position that has it.
+`McEmcomm.Members.Position` is the leadership catalog: `name`, a unique positive `sort_order`, and the flags `grants_admin` and `notify_on_new_member`. Members are linked through `MemberPosition`. `Members.list_positions/0` returns every position in `sort_order` and preloads only **approved** holders. A position with no approved holder still appears, so the public page can show it as vacant. Passing `holders: :all` includes non-approved holders for the admin page. Because `grants_admin` lives on a position, editing positions also changes who is an admin; see [Membership and Accounts](./membership-and-accounts.md). The MCP connector can list, create, update, reorder, assign, vacate and delete positions, except that it never changes `grants_admin`, or changes the holder of or deletes a position that has it. Like the web, `delete_position` refuses a held position, and `reorder_positions` requires every position id and refuses a list that does not match.
 
 ### Default locations
 
@@ -103,10 +103,10 @@ Related pages: [Storage and Uploads](../architecture/storage-and-uploads.md) (pr
 
 ## Member records and verified flags
 
-Members record their own data on `AppLive.Profile` (`/app/profile`). The profile is only for approved members. A scope without a `member` is redirected to `/app` with an error flash.
+Members record their own data on `AppLive.Profile` (`/app/profile`). The profile is open to pending and approved members (and admins with a profile); a pending member sees a `#profile-pending` notice and everything except license sync. A scope without a `member` is redirected to `/app` with an error flash.
 
 - **Capabilities** are toggled with a switch. `toggle_capability` adds or removes a `MemberCapability` row immediately.
-- **Courses**: a member sets `completed_on` and may upload evidence. `MemberCourse` is unique per `(member_id, course_id)`. Saving creates the row or updates the existing one.
+- **Courses**: a member sets `completed_on` and may upload evidence. `MemberCourse` is unique per `(member_id, course_id)`. Saving creates the row or updates the existing one. Once a course has evidence on file, its row shows the completion date and the file name as a link (a presigned URL, looked up only among the member's own records) in place of the form; Update reopens the form and Cancel discards anything typed or chosen.
 - **Certifications**: a member sets `issued_on` and may upload a task book and a certificate. `MemberCertification` is unique per `(member_id, certification_id)` and also has `expires_on` and `notes`.
 - **Prerequisite display**: a certification with a prerequisite course shows "met" or "not yet". It is met when the member has that course with a non-nil `completed_on`. `Certifications.prerequisite_met?/2` implements this, and the profile LiveView repeats the check over its already-loaded rows. It is a display aid only; nothing in these contexts blocks saving a certification when the prerequisite is unmet.
 - **Verified flag**: `MemberCourse` and `MemberCertification` each have `verified`, default `false`. `member_changeset/2` does **not** cast `verified`, so members cannot self-verify, and no other application code writes it. The profile shows a "Verified" badge when the flag is set, but today nothing sets it. Admin verification is future work (`SPEC.md` §22) and would need its own changeset and context function.

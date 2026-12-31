@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9b053b8a811bb0d3ea47b834672aa12af8d9fec72a62c538bac7d7e995e03235",
+  "pageVersion": "sha256:ae34d8a9a9dbb20a3a71b295664f2d2a59b011e37b7715eb6164efa527158417",
   "claims": [
     {
       "id": "claim_5de1c7626f0548e4b37a0c161dca7fcc",
@@ -175,7 +175,7 @@
       "statement": "The project rule is to assert on element IDs and semantic selectors (has_element?, element, form, LazyHTML queries for components), not raw HTML, which the MarkupAssertion Credo check enforces; accessibility requirements (skip link and main landmark, labelled nav, native details menus, aria-invalid/aria-describedby input wiring, modal labelling, application-role maps, named buttons) are enforced by such selector assertions in layouts, core components and LiveView tests.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L351-L351",
+          "resource": "repo://SPEC.md#L375-L375",
           "version": "repo-lines-v1:sha256:8e267d3821f92728621db4a615cc67c58c51085b9dcbd5a8775bb0cf7621e62a:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUyNjdkMzgyMWY5MjcyODYyMWRiNGE2MTVjYzY3YzU4YzUxMDg1YjlkY2JkNWE4Nzc1YmIwY2Y3NjIxZTYyYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGUyNjdkMzgyMWY5MjcyODYyMWRiNGE2MTVjYzY3YzU4YzUxMDg1YjlkY2JkNWE4Nzc1YmIwY2Y3NjIxZTYyYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTBkNzM4MWE5YWRjNTVlOTg3ZGRiYTI4ZmUyMGRlMTQ4N2FkMTRiYzU5YzY5YWQ0OWEwYjFmNTc4OWZmYWQ0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA0ZDExMzljY2Y3M2IwMjkwNzRlODE0MTM2MTZiNjgxOTUyN2NhY2QxYWY3MWNlODA3ZGFjYzViODZjNzg4NCJ9"
         },
         {
@@ -191,18 +191,18 @@
           "version": "repo-lines-v1:sha256:b33ace4c4f8c5cf9fae6d42b2f350555a85b92a873547511a1d434f7cb778e93:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjMzYWNlNGM0ZjhjNWNmOWZhZTZkNDJiMmYzNTA1NTVhODViOTJhODczNTQ3NTExYTFkNDM0ZjdjYjc3OGU5MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjMzYWNlNGM0ZjhjNWNmOWZhZTZkNDJiMmYzNTA1NTVhODViOTJhODczNTQ3NTExYTFkNDM0ZjdjYjc3OGU5MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGZkNjRlYzRkMWFiM2QzOTUwOWNmMTkwMzA4MWFkYzcyN2VmMzkwYmRiYTRkZjI4MDUzNTlkMmEwMGVjOWIwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFiZDFhYjc1Zjc1NjM1YTdiMTNmNmFhMWE5ZTJkNWI3NTQ1OWZiN2NiZDFjZDcyMjg4OTJhZDRiOGE3ZWExOCJ9"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/live/app_live/profile_test.exs#L125-L125",
+          "resource": "repo://test/mc_emcomm_web/live/app_live/profile_test.exs#L130-L130",
           "version": "repo-lines-v1:sha256:b21807a00c299b317bce3326534ca1c9b61e1a1d0c18fbc5fea492ef4a4ccc96:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIxODA3YTAwYzI5OWIzMTdiY2UzMzI2NTM0Y2ExYzliNjFlMWExZDBjMThmYmM1ZmVhNDkyZWY0YTRjY2M5NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjIxODA3YTAwYzI5OWIzMTdiY2UzMzI2NTM0Y2ExYzliNjFlMWExZDBjMThmYmM1ZmVhNDkyZWY0YTRjY2M5NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGRmMjM2NGI4ZDEwZDQ0MTFhYWNjNDc5MmIyODYwYjdhMmQ0OTM5MGRhZjc4MmZhYTgwOGVhNDI2NzM2MTkxZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGFlNTdjM2EyYTdkNzI0NzcyMTFhN2E5NmE5ZmZhYWMyODJjMjNmNDliMjQ3YTQwNDJkZGQwYTEzZmYwMmQxZSJ9"
         }
       ]
     },
     {
       "id": "claim_9d73236e19b44c7eab734016124d3740",
-      "statement": "live_session_auth_test.exs holds one authorization test per live_session gate: :public is open; :member redirects anonymous users to /users/log-in and users without an approved member profile to /, but admits approved members and admins; :admin redirects anonymous to /users/log-in and non-admins to /, asserted on live/2 redirect results.",
+      "statement": "live_session_auth_test.exs holds authorization tests per live_session gate: :public is open; :member redirects anonymous users to /users/log-in and users without an approved member profile to /, but admits approved members and admins; :profile also admits pending members; :admin redirects anonymous to /users/log-in and non-admins to /, asserted on live/2 redirect results.",
       "evidence": [
         {
-          "resource": "repo://test/mc_emcomm_web/live_session_auth_test.exs",
-          "version": "repo-file-v1:sha256:ae20d70ac58fc821bf1eb965cc1b880788ca2cca7986e6f50e73ac7038044a38"
+          "resource": "repo://test/mc_emcomm_web/live_session_auth_test.exs#L14-L104",
+          "version": "repo-lines-v1:sha256:a57fe80bbadd28e0d45912eee4ede493b819677d383f575e89035caba836dc09:eyJzZWxlY3RlZExpbmVDb3VudCI6OTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MjQ4NmIyODcwZmM0NDJkZDM5OTczMzYzYTBiN2JlNTlhMThjYTY5OWNjMWVhOGNmOWQ4NmZjZTc5MWMzZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdjMjY2ZDNhNzJjOTIxNDE0YTExZGQ4NmNkNmU1ZGIxNmYwMjU2NmVlNzJiMTQzMmE2NjdmOTUwYzk0YzFjNzIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -215,7 +215,7 @@
           "version": "repo-lines-v1:sha256:1236f74b1d5aab6f463c0cb040c7ac10a4cea685d4842c785ae2cb3cc6dccae9:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTIzNmY3NGIxZDVhYWI2ZjQ2M2MwY2IwNDBjN2FjMTBhNGNlYTY4NWQ0ODQyYzc4NWFlMmNiM2NjNmRjY2FlOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTIzNmY3NGIxZDVhYWI2ZjQ2M2MwY2IwNDBjN2FjMTBhNGNlYTY4NWQ0ODQyYzc4NWFlMmNiM2NjNmRjY2FlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWUzZWNkNjA1NjkwMWZhYmQ5NGE1YmZkMzVhZDJlMTY2YjA1OTkxOTRjNTIyZjFhNGM0MTQxN2E0NDY5ODVlYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWM5ZjQwYTkyZmVjZmZlZmZmOGNkNzNiYTc2MzkwYWUyYTFmZTgwZjIwZDYyM2RiODJiYWQ5ZTdlYjM5OGFlYyJ9"
         },
         {
-          "resource": "repo://SPEC.md#L348-L348",
+          "resource": "repo://SPEC.md#L372-L372",
           "version": "repo-lines-v1:sha256:4b72458185450d1ef75098344c1dd58857c30846a5e0a2e63575518437197ebd:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI3MjQ1ODE4NTQ1MGQxZWY3NTA5ODM0NGMxZGQ1ODg1N2MzMDg0NmE1ZTBhMmU2MzU3NTUxODQzNzE5N2ViZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI3MjQ1ODE4NTQ1MGQxZWY3NTA5ODM0NGMxZGQ1ODg1N2MzMDg0NmE1ZTBhMmU2MzU3NTUxODQzNzE5N2ViZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2UxMmViYzZjNTNjMDNlYTI1OTZiMzQ2M2NhMGQ1MTM4YWU5YmExNDkyZTc1NzVhYjQ3N2U0ZTY2MTc5NmYwOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTA0NTU2YjkxMzY2NmYxM2YzOTliMGQ4YzEzMjAyNTdkYjk2ZTA4OTM5MDM1ZmQ4MGFjNDFjNDY5NmQ3ZmJkYSJ9"
         },
         {
@@ -315,7 +315,7 @@
           "version": "repo-lines-v1:sha256:83f3cbd1ba368c682c0cbc12b9551e314d4d26fcd08190c848da77095bf00724:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyZDQ1MzQyNWMzYTYyZjM0ZjgxZTA2MGJlNGRlMTU3NGFjMjdmODBmMWJjOGFhOTEzYzE5OTU3NjUyNGM2ZmIxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJlNGQzODk3YTBmOWQ2OWM5ZGI4MWJjOTc3NDE1ZTQwYjcyMmE1ZDQ0ZGRlNWJkOGY3MjY0NTFiYWVkMjQ4YTQwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0ZjQ0ZWI4MDU1M2M4OTE3YTZhZTdlZTdhMTg0M2QwNDBiYTE5NDgyMDYyOTY1ZjI3YWQxMWJlNWUyMmE1N2UyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzYmI3NDcyMGM5NmJmMDNkNTZmZjJmYWJlNWYwYTExNzFjMDdlMGMzODViNjBjNjQ1YjM3YzVkNGJkZjE5YjAyIn0"
         },
         {
-          "resource": "repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs#L20-L35",
+          "resource": "repo://test/mc_emcomm_web/live/operation_live/public_show_test.exs#L35-L50",
           "version": "repo-lines-v1:sha256:cc6af11643566c76816197184d38b6ef060afe369c57ddf4cbc4363a8d3d0381:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZGJkZjhmODQ2ZDkyYzQ3YzU0YTIzYjYzODU0ZGUzMDAzMzkzN2ExZmMxNzFkMDg2ZmJlMGE2OWIyZmJhM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2M2U1ZTBlNzk5M2FjOWQ3NmY4OTk4ZTAyNzAzMzk5MGM3MmVjZjQ0MmVkOWIxNjhkNTBlN2E5NDAwZWMwZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2NDYwNWZiYjJkNjdjMGZiZGNjOGU4NjJkMjRhOWQwN2ZhODg5MTI0MzBjOGNhNjg3NjEwMzYwNWQ3MGVhNDcifQ"
         },
         {
@@ -336,11 +336,11 @@
     },
     {
       "id": "claim_2c973d2cf6eb424ea9084c56185d53fa",
-      "statement": "test/deploy_scripts_test.exs is a repository lint over deploy/do: four executable scripts that parse with bash -n and pass shellcheck when installed, provision.sh sizing and extensions, and systemd units that read the root env files without a local postgresql dependency; it also runs provision.sh against stub doctl, aws and ssh commands to check reruns and failures.",
+      "statement": "test/deploy_scripts_test.exs is a repository lint over deploy/do: four executable scripts that parse with bash -n and pass shellcheck when installed, provision.sh sizing and extensions, the Erlang cookie handling, and systemd units that read the root env files without a local postgresql dependency; it also runs provision.sh against stub doctl, aws and ssh commands to check reruns and failures.",
       "evidence": [
         {
-          "resource": "repo://test/deploy_scripts_test.exs#L1-L134",
-          "version": "repo-lines-v1:sha256:eac140cc27aa9d3ebb6c3a26abf8714a164b447d0801353fade46072ef72442b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YTgxNmFlYTlhMDk5MzY1NTJiNmMwNDdjMTliZGFiMDkwNzYyYzg1YzE2MGFkYzE0YTc5NTVjMzI3ODhjMDE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://test/deploy_scripts_test.exs#L1-L166",
+          "version": "repo-lines-v1:sha256:2548a783cd2b155e1c5fb85e3a5f3d244127ba7c13055638d0ce0a7d962be296:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY2LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0YTgxNmFlYTlhMDk5MzY1NTJiNmMwNDdjMTliZGFiMDkwNzYyYzg1YzE2MGFkYzE0YTc5NTVjMzI3ODhjMDE1IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -419,6 +419,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-27T00:32:13.457Z"
+    "at": "2026-12-31T20:05:15.603Z"
   }
 }

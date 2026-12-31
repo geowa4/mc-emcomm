@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e58a4b5ee0a5826c81ddc68464cdc0d507faa713117093eb12c6c62f0d942a79",
+  "pageVersion": "sha256:de8f0f29da7343495dd5b6dcef2b16c1362f753386a57694e276dc94dd5f24ad",
   "claims": [
     {
       "id": "claim_3b27f67d58d444f1af0f50a8c078426f",
@@ -113,11 +113,11 @@
       "statement": "Members.list_directory/1 restricts exposure by column selection: members are structs of only id, user_id, name, call_sign, license_class, qth_point and status, the preloaded user carries only id and email, approved is the default status, and search matches name, call sign and primary email only (never additional addresses), with trimmed, length-capped input and escaped LIKE wildcards; list_directory_locations/1 returns only id, name, call_sign and qth_point for approved members with a QTH point.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L353-L430",
+          "resource": "repo://lib/mc_emcomm/members.ex#L473-L550",
           "version": "repo-lines-v1:sha256:6c2150dfdd5d35ea54b7eee3ecada7e9e0c4b36dcd559b3db884c037bc217d4a:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhMjkyZDJhZmYwNzI4Y2Y0YTFiOGEyZTkwYjZhZmU1YzlhMTM5NTUxMWQ2ODI2MGY4OWNhNGM4ZjIyZDE1NjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5MDM0NTBkYmUzOWUxOGJiMjUyYWUzYzg1YmFkN2IyZmU3YzIwZjRhZDBlNTAxOTkwNWQ4MzJjZjZhMmZlNTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NWRmMDdmMjA0Mjc1NmM4MGIyNWI2MTc3YWM1YzhkNzcwYTE4MmRkZTRhZTAwODczODI3MzlmYzZkODdkNzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJmNTkwNzM2NzcyYzc5MTg1MzNmZDI1NDY2MmEwODU1NDI4ZjQ0NjliMDliZDk0NTExZGVhMzNiMWM3ZTUwMTgifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L476-L508",
+          "resource": "repo://lib/mc_emcomm/members.ex#L596-L628",
           "version": "repo-lines-v1:sha256:8dddc9a22c4a7848243d31fdb06634753188c2c2f6217463ee054c5a720675d2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYzU2MWY4NmYwYTg5NDNmN2VjMGU1YjBiNTcwYjAwYmMyNGIxN2RiM2ZjMzQzNjhiZjg3ODZmYTE3YTMxZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwYjE5ZjM2NDAzNjI0MDllMzhhZmY5NTQ4ZWE3MDJjYjM4ZDMyZjNmNDg3ZGM0YWVlOTE0NTA1YjhlZjhiNTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2ZWVjY2MwYzAzOGRmZDYwZTg3MmNmOWE5OTAwYzRmNjBhYTJmM2RlMzgxOWRjZTYxNmRiNjNmNjVhOGQ5OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyZDQ1ZWE0YWY4MTZmOGFjMDU4ZWMyNjU2MDUwNjgzNDFlM2E4NTY1MzU0NjYyZjkyYzQxNTdlNGY1OTcyMmEifQ"
         },
         {
@@ -167,7 +167,7 @@
           "version": "repo-lines-v1:sha256:2ec2657e6be62dac17884196a5914fbb20122d3360d06625ce5c64d73c1b6359:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NWRjZjFjMzg3OTUyYzI2MjBmNzg1NzI5OTVlNzg3MjUwMjI1MTZjODA2MTg0OWRmMDFhMTgyNjdhZjQ1MjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://test/mc_emcomm/schema_contract_test.exs#L49-L60",
+          "resource": "repo://test/mc_emcomm/schema_contract_test.exs#L50-L61",
           "version": "repo-lines-v1:sha256:6c82a733018997bf3e2042d36e4f10d1226ac509370e04b90ff90fef9bdc6241:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZTUzYWIyYzYzNmZkNmI1ZWM5M2VhNmU0OWE5ODI5ZjFlNDI0NjIzYjA5NmRkMjU5YmRmNjcxZWVhNmE1MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUifQ"
         }
       ]
@@ -177,12 +177,12 @@
       "statement": "Member PII never renders on public routes (only approved leadership holders' name and call sign), approved members see one another through the directory subset, a sighting shows its submitter's email and call sign to members only while that submitter is approved, and emergency contacts and sighting IP/UA/geolocation data are restricted, with sighting telemetry excluded from member-facing queries at the query layer.",
       "evidence": [
         {
-          "resource": "repo://CONTRIBUTING.md#L311-L315",
-          "version": "repo-lines-v1:sha256:97268a2be0d43404b92510051b2d5cd68650ea69acbb1112f362bfe561b50aa8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGQ3M2FhZDI5MzhmZGI1MDhjZWQzZTQ3YjFjZDQ3NDA5MzhkODM5NDY3MGM1MmU0MDFjMTk0YTE2NmQ2MDdlNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjlhZDUxZDQyNzgzY2NkNzNjNjRlMmQ5MTBjNzQzOTljZjQyNTA2YWYzNTE3NmZlNjAxMWI1MzIzNDczMWNmNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGViY2E2NDEyOWZlMDhkMTMyOTc1YzI4ZTFhMTI4NjU5OTZkZjc0MjFhNDYyNjIwZjFlNGU0NTNlZTM1ODVlNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGE0NDQ2ZjY5NDRiMWQ2NzJjNWUwYjBlYThkM2NhMDgyYjdjN2IwYmE0MjgzZjExNzQ5ZmU4NjdkNzVhNjk5MCJ9"
+          "resource": "repo://CONTRIBUTING.md#L311-L320",
+          "version": "repo-lines-v1:sha256:483627b9ae849064365c5b2a7606842edbea015b73a1f9fd320b4444f31f1161:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMWZkYTNhYjczN2IyOGMzMzg1YWY3M2Q0NGE4NGM4ZGNjNDEwODRlZDBlYTBmOGIwZTIyOWNjNzM2YjVjZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYTVlOGE3ZWZhNWQ3MWIzNTNiMGQ5NWRiMDM3MDQ4OTRiMmY1N2Q1YzBjOGI1MTNiOTg4NzdiZTc3MDVlOTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEyNTQ1ZDZjYWFjOGQ1MGM2NTgzZjRkM2M3MzZmZjdmYWFmODZmZWE4MmQxNzYzNTI5Y2UyYTg4YzhlOGE0ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEzZDhmYjE5MjNkYjI5MzE2ZDk0YzNmN2EzMjM0MDU1NTZiMjNiMzlkZDU3YjhhNzdhMmQ5ZTlkYWNiMGY4ZGQifQ"
         },
         {
-          "resource": "repo://SPEC.md#L360-L360",
-          "version": "repo-lines-v1:sha256:528c72c41b58720108ba126e2f17d4abefcb67f016c79043d813ea7fd0ae30ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI4YzcyYzQxYjU4NzIwMTA4YmExMjZlMmYxN2Q0YWJlZmNiNjdmMDE2Yzc5MDQzZDgxM2VhN2ZkMGFlMzBhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI4YzcyYzQxYjU4NzIwMTA4YmExMjZlMmYxN2Q0YWJlZmNiNjdmMDE2Yzc5MDQzZDgxM2VhN2ZkMGFlMzBhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyJ9"
+          "resource": "repo://SPEC.md#L384-L384",
+          "version": "repo-lines-v1:sha256:6030cc78d2f99c9e984842794cfefde1a9016f549168c10ac6461a87487fce89:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAzMGNjNzhkMmY5OWM5ZTk4NDg0Mjc5NGNmZWZkZTFhOTAxNmY1NDkxNjhjMTBhYzY0NjFhODc0ODdmY2U4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAzMGNjNzhkMmY5OWM5ZTk4NDg0Mjc5NGNmZWZkZTFhOTAxNmY1NDkxNjhjMTBhYzY0NjFhODc0ODdmY2U4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyJ9"
         }
       ]
     },
@@ -213,11 +213,11 @@
       "statement": "Sighting user agent and sec-ch-ua client hints are stored raw and are never parsed: the sightings table and Sighting schema have no derived browser/OS/device columns, and SPEC states there is no user-agent parsing dependency or crawler detection.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L118-L120",
+          "resource": "repo://SPEC.md#L127-L129",
           "version": "repo-lines-v1:sha256:9b8e5e2c05e331a636ff28bc0d64ce1a84b7d590d61bbbebb747053a2d381db8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTBkNjUyOWM0ZjM2ZTZiZTA2ZTk3OWM1OTQ5ZWU2MTQwMzAzYzU5NGY5ZmY2ZjQyODlmMTgwNDY3NzBkOWViMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODYxY2U3NDQ3ZDY3OWFiODJiNWM2NjQ2YThiNzdhN2FlOGQ4OWE5MzdiNWI5NzE2MDdmNGVlYjU1ZDVhZTM5NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2JhODExODZiYWE2Y2FiMWFiYmM2NzY2MGZlNWViZWUxNGYwOThmMmNhMGIzZjE0MDUyOTQxYzFlY2M5NzBhNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNjYzNiYTY3YmQ2Yzk0MDRjN2MzOTVhZjM4N2RmYWZiMDUxMDdmYmMwNTViNTNmNDNiZWUxMzlkOTAwZTQzMSJ9"
         },
         {
-          "resource": "repo://SPEC.md#L205-L205",
+          "resource": "repo://SPEC.md#L226-L226",
           "version": "repo-lines-v1:sha256:e0b5c3ab7ebc5a29264683ea9fcd407c20ab5b261172d456a5738f15a5f81da6:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiNWMzYWI3ZWJjNWEyOTI2NDY4M2VhOWZjZDQwN2MyMGFiNWIyNjExNzJkNDU2YTU3MzhmMTVhNWY4MWRhNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBiNWMzYWI3ZWJjNWEyOTI2NDY4M2VhOWZjZDQwN2MyMGFiNWIyNjExNzJkNDU2YTU3MzhmMTVhNWY4MWRhNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2NhMDBhODYyY2U4NGU5MDUxNGMzMTA1ZDMzMTk0MzUzZTBkOWZlMzAzY2ZjNWNkNjU4NDliZWExODlkY2Q3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTUxZGYwMjkxNTJlYmVhM2EyNDMxNDA2MmMyZWRhYWEwODQ4OTM5YmUyNjIyMTA4YjA2ZDA3MjhjZGNjNzA2ZCJ9"
         },
         {
@@ -253,7 +253,7 @@
           "version": "repo-lines-v1:sha256:926fe2fb4250f6ba0f267fc44ebb24db02089986a11178b6d7ce82619b33a8df:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmYTBmMGE5ZWRlMjVmMzMxYTdlODQ5NDJlOWU2NWZmNjkzNDA2MzU4ODFhOWQwYzI3NzU1OWRmOWNhNmJlMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0OGQ5MjM5OTdmNzIzMGZjNDBhNmU5NjM4ZmRhOWZiMjZmYTU5MmFjOTE4ZDI5ZTJmYzdiNmUxNDUxZTYxNjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzZjlmNTkwNDE4NWVhOTY3OGZmYjhjNTM2ZjcyNTk4ZGMzNDMwNTAwMWMyN2VmZTdhZjgyMWM0M2VhNGJkYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2MmVkODcyYjkwODk2ZTNkNDk5ZDA4MWU4MmY1Y2VkNTMxMmY5MmQ0ZDk3YzI3YzI3MjIzOTNhZjIzZDg1NzMifQ"
         },
         {
-          "resource": "repo://DEPLOY.md#L211-L217",
+          "resource": "repo://DEPLOY.md#L216-L222",
           "version": "repo-lines-v1:sha256:99148d44ec0129cb0534b30b66abaed5efa73372e21ed984b3e996fce7103b88:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTJiOGU0YjRmYjgzYmQzNTMwNzk4ZTM0YTIwODNiOWZiNjU4ODNjY2E1NjRlZTkxZDM5ZjNiOTFlYWM5ZmQxZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc0NDk2MDNlY2Y4OWZhOTNjMjlhY2I5YmE0MjQwMDJkZWI0MWY4OGMyOWNlNDY2NDU2MThmNmQ5MmNjMDA2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzYxNmE1NjY5NTFjMmU3YWFiMzc4NjRmNzM1YzdiZjc0MjZjZjE1MmU3MDUzNjgxM2VhOTI4MWRhNmZiM2IwMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWY1YzM5MGZlODA0YTRmOTdmM2NlZmZkZDk3ZDQwODAzMDM4Yjk0NjQzODE4NjhhZTAwNTU4OGQxYmM5MTA0NCJ9"
         }
       ]
@@ -263,7 +263,7 @@
       "statement": "The application never deletes a member record; a member who leaves is deactivated, which keeps the profile, its records and its uploaded files and can be reversed.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L364-L364",
+          "resource": "repo://SPEC.md#L388-L388",
           "version": "repo-lines-v1:sha256:2ec9dc447d6b6b214d807d61fd6a793c8e2fae131e343af5e29826528cb1d96f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjOWRjNDQ3ZDZiNmIyMTRkODA3ZDYxZmQ2YTc5M2M4ZTJmYWUxMzFlMzQzYWY1ZTI5ODI2NTI4Y2IxZDk2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjOWRjNDQ3ZDZiNmIyMTRkODA3ZDYxZmQ2YTc5M2M4ZTJmYWUxMzFlMzQzYWY1ZTI5ODI2NTI4Y2IxZDk2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
         }
       ]
@@ -287,12 +287,12 @@
       "statement": "A looked-up call sign is the only thing about a person sent to a license service, and Callsigns.identify/1 drops a guest's address and coordinates before anything is cached or shown.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L360-L360",
-          "version": "repo-lines-v1:sha256:528c72c41b58720108ba126e2f17d4abefcb67f016c79043d813ea7fd0ae30ae:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI4YzcyYzQxYjU4NzIwMTA4YmExMjZlMmYxN2Q0YWJlZmNiNjdmMDE2Yzc5MDQzZDgxM2VhN2ZkMGFlMzBhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI4YzcyYzQxYjU4NzIwMTA4YmExMjZlMmYxN2Q0YWJlZmNiNjdmMDE2Yzc5MDQzZDgxM2VhN2ZkMGFlMzBhZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyJ9"
+          "resource": "repo://SPEC.md#L384-L384",
+          "version": "repo-lines-v1:sha256:6030cc78d2f99c9e984842794cfefde1a9016f549168c10ac6461a87487fce89:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAzMGNjNzhkMmY5OWM5ZTk4NDg0Mjc5NGNmZWZkZTFhOTAxNmY1NDkxNjhjMTBhYzY0NjFhODc0ODdmY2U4OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjAzMGNjNzhkMmY5OWM5ZTk4NDg0Mjc5NGNmZWZkZTFhOTAxNmY1NDkxNjhjMTBhYzY0NjFhODc0ODdmY2U4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzg1NDZiOTc3ZDA4ODNkYzEyMTI5YmMwMTdhMDA4MDk3MGJhOTZkNDE1MmI1YjkyMzAwMTVkOWI4ODY4ZmJmNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/callsigns.ex#L67-L89",
-          "version": "repo-lines-v1:sha256:ef9bffb38ae8d73543f03c66964342afef1cfd7f1d84272bfa3bde5d415defc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRhNzM3OWRlMTM1OWRiYjM4MjRkNDk5MDkzZDM4NWY1OGVhNzU3YjY3M2Q1OTUwMjk5ZWY4MDZkZTRhZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NmE0MjUyMWRhY2QyMTBkNDdkZTUyOWUxNmE3YjFiNGVmODY1Zjg0MDRmZDBiMmQ4ODg1NGNkMTg2MzYwZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmOWMxYTgxZWUyMzJhMzhhOTJkZTA1MDkwMTg4MTMxYmNjYTUzNjRlNDEzYWUwNDQ1NzRmMmVkM2Y0NGU4YjgifQ"
+          "resource": "repo://lib/mc_emcomm/callsigns.ex#L67-L95",
+          "version": "repo-lines-v1:sha256:e1aba31c4f229f1e7bd27e1a000b2e1ff39bdbac4f4abc3cf46253d573af9f57:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRhNzM3OWRlMTM1OWRiYjM4MjRkNDk5MDkzZDM4NWY1OGVhNzU3YjY3M2Q1OTUwMjk5ZWY4MDZkZTRhZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNTBlZWNhYmUzMzdmOTM1NjNmNTZlMzg2OWYwMjlkYzZkODU5YjNhYjVlNmMwODYwZDJjNGQwODg4NjVlODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzZTIyNzlkZGNjMmYwNjJmN2EzMjg4NjgyZjVkMmNiNDg5ZmY0NTkwY2M4NDhiMzcyMzdhYWFhZjJjMTNkNjIifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/callsigns/http.ex#L14-L39",
@@ -303,6 +303,6 @@
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-27T00:32:13.457Z"
+    "at": "2026-12-31T20:05:15.603Z"
   }
 }

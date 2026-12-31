@@ -4,8 +4,8 @@ title: Testing the MCP and OAuth Layer
 description: How the MCP connector and its OAuth server are tested - the layered suites, the MCPHelpers and OAuthFixtures helpers, transport and header rules, PKCE, refresh rotation and reuse cases, per-tool role and scope denial sweeps, the license sync, attendance, position and nearest_stations tool tests, and the rate limiter and telemetry tests.
 tags: [testing, mcp, oauth, exunit, pkce, rate-limiting, telemetry, elixir]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-27T15:13:20.131Z
+  - by: openwiki/0.10.1
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-61814a5e5d63d23d3b866ce8
     resource: repo://.claude/skills/test-mcp-connector/SKILL.md
@@ -67,7 +67,7 @@ sources:
     resource: repo://test/support/mcp_helpers.ex
   - id: openwiki-source-84cb3f6a0a8f77cbe1aae9e3
     resource: repo://test/support/mocks.ex
-generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Testing the MCP and OAuth Layer
@@ -145,7 +145,7 @@ The transport suite is async and gives every test a member with a valid access t
 - `oauth_controller_test.exs` repeats the important cases through `POST /oauth/token`: a public client redeems with PKCE and receives an audience-bound pair (expires_in 900, `Cache-Control: no-store`, `Pragma: no-cache`); wrong verifier, reused code, or inexact redirect URI is 400 `invalid_grant`; an unknown client is 401 `invalid_client` so the client re-registers; a confidential client must send its secret via post or HTTP Basic; the static configured client works with `client_secret_post`; unsupported and missing `grant_type` give `unsupported_grant_type` and `invalid_request`.
 - Registration (RFC 7591) tests cover the public client response (no secret), a confidential registration returning the secret once with `client_secret_expires_at` 0, redirect URIs outside the allowlist refused as `invalid_redirect_uri`, and unsupported auth methods as `invalid_client_metadata`. Discovery tests assert the metadata documents, S256-only challenge methods, and CORS header behaviour.
 - `client_metadata_test.exs` covers which URLs and documents are accepted, with `McEmcomm.ClientMetadataMock` for the fetch, and that `Clients.fetch/1` reads nothing. `client_metadata_http_test.exs` runs the real fetcher against a server on loopback: the checked address is the one connected to, no redirect is followed, size and time are capped, and any address that is not public is refused.
-- `consent_test.exs` drives the LiveView at `/oauth/authorize`: anonymous visitors are redirected to log in with the full query string preserved in `:user_return_to`; an approved member sees granted scopes (`#consent-granted`) and withheld ones (`#consent-withheld`) and the redirect host; approving redirects with `state` and `iss`, and the resulting code redeems with the original verifier and carries only the granted scopes; denying yields `access_denied` and stores no code; a pending member sees no approve button; admins get every scope; a metadata document client is named with its publishing host, and is refused with an error page when its document is unacceptable; an unknown client or unregistered redirect URI is a dead-end error page and never a redirect, while plain PKCE, a missing challenge, a foreign `resource`, a wrong `response_type` and unknown scopes are redirected back as `invalid_request`, `invalid_target`, `unsupported_response_type` and `invalid_scope` with `state` and `iss`.
+- `consent_test.exs` drives the LiveView at `/oauth/authorize`: anonymous visitors are redirected to log in with the full query string preserved in `:user_return_to`; an approved member sees granted scopes (`#consent-granted`) and withheld ones (`#consent-withheld`) and the redirect host; approving redirects with `state` and `iss`, and the resulting code redeems with the original verifier and carries only the granted scopes; denying yields `access_denied` and stores no code; a pending member may approve `emcomm:member` only, for their own profile, while an account without a member profile sees no approve button; admins get every scope; a metadata document client is named with its publishing host, and is refused with an error page when its document is unacceptable; an unknown client or unregistered redirect URI is a dead-end error page and never a redirect, while plain PKCE, a missing challenge, a foreign `resource`, a wrong `response_type` and unknown scopes are redirected back as `invalid_request`, `invalid_target`, `unsupported_response_type` and `invalid_scope` with `state` and `iss`.
 
 ### Token lifecycle (`tokens_test.exs`)
 
@@ -185,7 +185,7 @@ The denial tests encode these rules:
 
 - **Step-up versus tool error.** A token missing a scope the role *could* hold gets `{:error, {:insufficient_scope, "emcomm:operations"}}` from the Registry, and 403 `insufficient_scope` with a `WWW-Authenticate` challenge carrying `scope="emcomm:operations"` and `resource_metadata=` at the transport. A tool the role can never use (a member calling `list_pending_members`) is a normal tool error mentioning "administrator", so clients do not loop through re-authorization.
 - **Sweeps over the whole Registry** protect against a new tool forgetting its guard:
-  - Every tool denies a pending member, even holding `Scopes.all()`, with text containing "approved member" or "administrator", and an unknown name returns `{:error, :unknown_tool}`.
+  - Every tool but their own profile's denies a pending member, even holding `Scopes.all()`, with text containing "approved member" or "administrator", and an unknown name returns `{:error, :unknown_tool}`.
   - Every tool with `required_role() == :admin` denies an approved member who holds every scope.
   - Every tool's `required_scope()` is in `Scopes.all()`, its role is `:member` or `:admin`, names are at most 30 characters and unique.
 - **Per-feature role checks:** members read and admins write operations, assets, catalogs, and locations; `search_members` hides non-approved statuses unless the caller is an admin *and* the token carries the membership scope (a narrow admin token gets "administrators" for `status: "pending"`); an admin without a member profile can read nets but cannot `start_net` (an "approved member profile" error) or `get_my_profile`.

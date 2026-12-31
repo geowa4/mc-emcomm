@@ -5,12 +5,10 @@ description: Entry point to the architecture of mc_emcomm, the Phoenix LiveView 
 tags: [architecture, overview, supervision-tree, contexts, phoenix, otp, constraints, gpx, tactical-call-signs, dependencies]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-6cad4b8eed1eda2e4658d2d0
     resource: repo://.credo.exs
-  - id: openwiki-source-164e2da859b5277df81c7d94
-    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-0bab16f7cc3ad7df249549d6
     resource: repo://config/config.exs
   - id: openwiki-source-623d21656e31ebf3d3869697
@@ -29,10 +27,10 @@ sources:
     resource: repo://lib/mc_emcomm_web/controllers/webhook_controller.ex
   - id: openwiki-source-35e7648cdfb7262dbe3eb892
     resource: repo://lib/mc_emcomm_web/endpoint.ex
-  - id: openwiki-source-c9827791916554caceac2b93
-    resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
   - id: openwiki-source-771dd8f0eb19700d2d8e532d
     resource: repo://lib/mc_emcomm_web/live/oauth_live/consent.ex
+  - id: openwiki-source-1a58fc5a326fbcdb86ff6727
+    resource: repo://lib/mc_emcomm_web/live/user_live/registration.ex
   - id: openwiki-source-b29ac08c20f8fb4276a27713
     resource: repo://lib/mc_emcomm_web/metrics_endpoint.ex
   - id: openwiki-source-c440261b7012131fce595b92
@@ -55,6 +53,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/schema.ex
   - id: openwiki-source-68120bc981fe8db39036d319
     resource: repo://lib/mc_emcomm/members.ex
+  - id: openwiki-source-5a0286e0f6077ec2d655fde6
+    resource: repo://lib/mc_emcomm/members/license_sync.ex
   - id: openwiki-source-f876933f57c8d63be4dc43b4
     resource: repo://lib/mc_emcomm/net.ex
   - id: openwiki-source-25f42e13281012b464052142
@@ -79,7 +79,7 @@ sources:
     resource: repo://test/project/dependencies_test.exs
   - id: openwiki-source-52ab31bc2ae057623128b58f
     resource: repo://test/project/pipeline_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 
@@ -107,7 +107,8 @@ Each context is a plain module that owns its schemas and its `Repo` access. Live
 | Identity | `Accounts` (with `Accounts.Scope`), `AccountMerge` | Users, tokens, magic-link and password login, TOTP and recovery codes, multiple email addresses per user, merging one account into another. |
 | Membership | `Members` | Member profile, QTH point, emergency contact, the pending/approved/rejected/inactive state machine and its audit trail, leadership positions and holders, the directory. |
 | Training | `Capabilities`, `Courses`, `Certifications` | Admin catalogs plus per-member records, with evidence uploads. |
-| Field operations | `Operations`, `Locations`, `Net`, `TacticalCallSign`, `Gpx`, `Aprs.*` | Operations with geofenced locations, RSVPs, attendance, planned tactical call signs and GPX-derived routes. The default rally-point catalog. Net sessions and check-ins. The shared tactical call sign rules. The GPX parser. A single APRS-IS client and packet parser. |
+| Field operations | `Operations`, `Locations`, `Net`, `TacticalCallSign`, `Gpx`, `Aprs.*` | Operations with geofenced locations, RSVPs, attendance, planned tactical call signs, GPX-derived routes and ICS 205 radio plans. The default rally-point catalog. Net sessions and check-ins. The shared tactical call sign rules. The GPX parser. A single APRS-IS client and packet parser. |
+| Communications | `Frequencies` | The ICS 217A frequency list that radio plans copy from (see [Frequencies and Radio Plans](../concepts/frequencies-and-radio-plans.md)). |
 | Inventory | `Assets`, `Sightings` | Assets with a six-character public id. The three-update-point sighting lifecycle and its retention scrub. Sightings are tied to the logged-in account. |
 | Content and files | `Content`, `Storage` (`Storage.Client` behaviour, `Storage.S3`) | Resource documents. Presigned access to the private S3-compatible bucket (DigitalOcean Spaces on stage). |
 | Integrations | `Inbound`, `Mailer`, `Callsigns`, `OAuth.*`, `MCP.*` | Resend webhook dedupe. Outbound mail through Swoosh. Call-sign lookups in license records (callook.info and HamDB). The in-app OAuth 2.1 authorization server and the MCP protocol layer with its tool catalog. |
@@ -163,7 +164,7 @@ Points worth knowing:
 
 The request path is `McEmcommWeb.Endpoint` → `Router`, which splits traffic into pipelines (details in [Web Layer and Routing](web-layer-and-routing.md)):
 
-- **`:browser`** serves the HTML site. It applies the session, CSRF protection, a per-request Content-Security-Policy nonce and `cache-control: no-store`, then loads the current scope. It feeds seven distinct `live_session` groups. `:public` is open. `:sighting` requires a logged-in account (any account, not only members) so each sighting records who made it. `:member` and `:admin` use `MemberAuth` `on_mount` hooks. `:require_authenticated_user` and `:current_user` cover account pages. `/oauth/authorize` has its own `:oauth_consent` session. `ActiveNet` is mounted in all of them to keep the header's `@active_net` current.
+- **`:browser`** serves the HTML site. It applies the session, CSRF protection, a per-request Content-Security-Policy nonce and `cache-control: no-store`, then loads the current scope. It feeds eight distinct `live_session` groups. `:public` is open. `:sighting` requires a logged-in account (any account, not only members) so each sighting records who made it. `:member`, `:profile` (`/app/profile` only, which a pending member may also open) and `:admin` use `MemberAuth` `on_mount` hooks. `:require_authenticated_user` and `:current_user` cover account pages. `/oauth/authorize` has its own `:oauth_consent` session. `ActiveNet` is mounted in all of them to keep the header's `@active_net` current.
 - **`:mcp_api` / `:mcp_auth`** serve `/mcp` and the OAuth endpoints. They use JSON only, with no session and no CSRF. They go through `MCPCors`, an IP-keyed `MCPRateLimit`, and for `POST /mcp` also bearer `MCPAuth` and a token-keyed limiter. The connector is always on in every environment; there is no switch that disables it.
 - **Signature-authenticated and unauthenticated routes:** `/webhooks/resend` is verified by `VerifyResendSignature`, which uses a body cached by `CacheRawBody`. `/healthz/*`, `/robots.txt` and `/sitemap.xml` need no session.
 - **LiveDashboard** at `/dev/dashboard` requires an admin in every environment because it exposes the application environment.
@@ -201,7 +202,7 @@ Caption: children of `McEmcomm.Supervisor` in start order. Dashed edges are conf
 - **`DNSCluster`** takes `:dns_cluster_query` (`DNS_CLUSTER_QUERY`) from the environment and is `:ignore` when unset. Nothing in the single-node DigitalOcean stage droplet sets it since `rel/env.sh.eex` (the Fly clustering hook) was removed.
 - **`Phoenix.PubSub`** is named `McEmcomm.PubSub`. It carries net-session broadcasts and the global nets-changed topic, and the endpoint's `pubsub_server` points at it.
 - **`Task.Supervisor`** is named `McEmcomm.TaskSupervisor`. It runs fire-and-forget work such as emails and webhook persistence.
-- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. Counters are keyed by client IP on every connector route and also by token id on `POST /mcp`. It sweeps counters from past windows each minute. The table is in memory, so counters start empty after a restart. Pages reuse the same limiter with their own keys, for call-sign lookups and for the client metadata documents the consent screen reads.
+- **`MCP.RateLimiter`** owns the node-local `:ets` table for the connector's fixed-window rate limiter. Counters are keyed by client IP on every connector route and also by token id on `POST /mcp`. It sweeps counters from past windows each minute. The table is in memory, so counters start empty after a restart. Pages reuse the same limiter with their own keys, for call-sign lookups (registration and license sync) and for the client metadata documents the consent screen reads.
 - **`Callsigns.Cache`** owns the node-local `:ets` table of call signs already looked up, and sweeps expired entries hourly. See [Call-Sign License Lookup](../integrations/call-sign-lookup.md).
 - **`McEmcommWeb.Endpoint`** is the public server. Bandit is wired in through `adapter: Bandit.PhoenixAdapter`.
 - A **second Bandit listener** serves `McEmcommWeb.MetricsEndpoint` (`GET /metrics` via `PromEx.Plug`, everything else 404) on `:metrics_port` (default 9091). It is never exposed publicly; on the stage droplet the cloud firewall admits inbound SSH only and port 4000 is reached solely through the outbound Cloudflare Tunnel. PromEx's own Cowboy metrics server and Grafana integration are disabled in config.
@@ -224,7 +225,7 @@ Because the tree is `:one_for_one`, a crash in one child restarts only that chil
 
 These are deliberate. `SPEC.md` §2 states them, and most are enforced by Credo checks and by `test/project/dependencies_test.exs`, which refuses named packages (`httpoison`, `tesla`, `hackney`, `oban`, `quantum`, `svix`, the MCP and OAuth frameworks, and others) with the reason for each.
 
-- **Stack:** Elixir 1.20.5 / OTP 29.2 (pinned in `mise.toml`, with CI and `deploy/do/bootstrap.sh` / `deploy/do/deploy.sh` on the same versions; there is no Dockerfile), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 18 with PostGIS and citext (on stage a DigitalOcean managed cluster reached over verified TLS). `geo` and `geo_postgis` supply geography types.
+- **Stack:** Elixir 1.20.5 / OTP 29.2.1 (pinned in `mise.toml`, with CI and `deploy/do/bootstrap.sh` / `deploy/do/deploy.sh` on the same versions; there is no Dockerfile), Phoenix ~> 1.8.11, LiveView ~> 1.2.9, Ecto SQL with Postgrex, and PostgreSQL 18 with PostGIS and citext (on stage a DigitalOcean managed cluster reached over verified TLS). `geo` and `geo_postgis` supply geography types.
 - **One web server, one HTTP client:** Bandit is the only web server, and the same dependency is used for the private metrics listener. `Req` is the only HTTP client, with one exception: `OAuth.ClientMetadata.HTTP` uses Mint directly, because it must connect to an address it has already checked and Req would keep a pool per host. `:httpoison`, `:tesla` and `:httpc` are forbidden. Swoosh uses `Swoosh.ApiClient.Req`, and `req_s3` builds on Req for S3 presigning. `hackney` is not a direct dependency. `mix.lock` names it only as an optional dependency of Swoosh.
 - **Parsing dependencies are single-purpose:** `saxy` was added for GPX uploads and `McEmcomm.Gpx` is its only caller. It is a SAX parser with no DTD or external entity processing and no atoms created from element names, which matters because the file is an untrusted upload. `aprs` (2.x) is used only by `McEmcomm.Aprs.Packet`. `ua_inspector` and `hackney` are not dependencies: there is no user-agent parsing, and the sighting page requires login and records the account instead.
 - **No background job framework:** there is no Oban. Periodic work must be a supervised GenServer or task on a timer, as `RetentionScrubber`, `Health.Probe` and `Aprs.Client` are.
@@ -249,6 +250,7 @@ These are deliberate. `SPEC.md` §2 states them, and most are enforced by Credo 
 
 - Routing, pipelines and plugs in depth: [Web Layer and Routing](web-layer-and-routing.md).
 - Tables, migrations and expand-contract: [Data Model and Persistence](data-model-and-persistence.md).
+- Frequency list and radio plans: [Frequencies and Radio Plans](../concepts/frequencies-and-radio-plans.md).
 - Live nets, check-ins and APRS: [Net Logger](../concepts/net-logger.md). GPX route import: [GPX Routes](../concepts/gpx-routes.md).
 - Who can do what: [Permissions and Tiers](../concepts/permissions-and-tiers.md).
 - Health, metrics and tracing: [Observability and Health](../operations/observability-and-health.md).

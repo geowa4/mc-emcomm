@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4a11f2edeff09fa635b7ebeb1580ad268854feed0ea4cb3cca3f1c242afc1fb5",
+  "pageVersion": "sha256:689ca81c50eb1054efa9ba32686559fe5bd1aa5dc7c2d7717acf9542eb648716",
   "claims": [
     {
       "id": "claim_cc21ac570a81417d82e2a388c14d29ab",
       "statement": "Self-registration in UserLive.Registration validates the form and looks the email up before writing anything. For a new address it inserts a password-less User and a pending Member in one Ecto.Multi transaction, so either failure rolls both back, and only after commit does it call Members.notify_new_member_registered and Accounts.deliver_login_instructions; an address that already has an account gets only a login link. It then navigates to /users/log-in without logging the user in.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members/member.ex#L8-L19",
-          "version": "repo-lines-v1:sha256:3ff39f45d65bcf5f7435285538dcf7249bfdeb1768c9968deb15ab1c93f88790:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmOGI4MGVmOTNiNjY4ZDg2NjU1MDBmNDFkZmViZDU4Mjc2NWE5MTAyZmE5ZTk3YjY0N2RlM2FjMTU0NGMyNzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MTdhMjEwMzM4OTc4ZDQzNDc4MjRlZDhkMDc1OGIyYzZiYjRjZTY5NDk5YjQwNWE4NmNlOGFjYWY2NjRhMTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0YTg5YjI5ZmU0OGJmYTczYzlmZmYxMDRiZjY0MGI4OWI2YmNlOWQwYzdlMWExNDk1MGJjNmU5ZjIzNjhjN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MDNkYWVkNGQxNDUxYjVhNzA1YjdkMDQyMTQ4ZjdlMmZmYzU2NDI0NGQ4M2Q1MzIzNTVjYzVkMjkzYzVlZTgifQ"
+          "resource": "repo://lib/mc_emcomm/members/member.ex#L1-L60",
+          "version": "repo-lines-v1:sha256:a601de108f3206682c7dd4e9bf7bd9f4dae77bcc8e188fd9134c3348a53fdb2d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NjQzZTc1ZjUxYjkzZGNkYzJhNWQ4NmNkZDA4NjAxYmE0YzZlMWE0OGYxNzM3MWQ0MjQxNDBhNjQ3YTg1OGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZTU4NzY4YjVjODRjZTdkM2RjMmI0ZWNkNTdmYzMwMzBmYTA3YjI0NmZmYWRiZmNlNjU3ZmE0NjRiOTUxOGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyMWIzYjc0MGNmMWExZmIxMjk3OTcwNzk0NWVhNGM4ZWQxOTgzMGE3NGIyOWYwMDY4MTNkN2Y1ZWRiMjE5NmMifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/user_live/registration.ex",
-          "version": "repo-file-v1:sha256:e9700c211292bce53a2966dbf1657cafc18c50e7e2b7a7f94294a46b5ddf36a9"
+          "resource": "repo://lib/mc_emcomm_web/live/user_live/registration.ex#L99-L263",
+          "version": "repo-lines-v1:sha256:a44b8b0f84caf53d568b3c5ff7f80ee655cdf54ae8053c76abeceec330d0ff79:eyJzZWxlY3RlZExpbmVDb3VudCI6MTY1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmNTYwOTk3NzY3ZjA1Y2EyZTk3ZTY5NDM2NWJhOTk1MmQwMTU0MmZlMjY3YjhhMmQ1MjUxYWQ4MGVkNWVmNmQ4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlMjI4OTJiYThmZGJlNDg3ZTkzMDZmMzFlMGE1MThlMDFmNmQwZTA5ZDg2MDYyZDk3NWY3OTBkYWIzOWNmYjE0IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         }
       ]
     },
@@ -35,7 +35,7 @@
       "statement": "The new-member notice goes at signup time (before email confirmation) to users who are approved holders of positions flagged notify_on_new_member, each listed once; recipients are resolved synchronously but delivery runs under McEmcomm.TaskSupervisor so mail outages cannot fail registration, failed deliveries are logged by user id, and it is a no-op without a member profile or recipients.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L90-L111",
+          "resource": "repo://lib/mc_emcomm/members.ex#L96-L117",
           "version": "repo-lines-v1:sha256:373069e0d0fe8ee29648c7f0366bcc86432443fa984e9e37d82413b7595c8d66:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDEwNTIyNzVkOTFlNGU2YWM3MGMxMGU0YzY5MGU4YjA1MzU5NmYwN2U5Yjc0NDc3ZWM2YTY5ZjBjZjkzNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNlYzlhNDNmZTY1NGViMjkyNTljYWQ2OTNiODE1M2Y4NzgzN2I3Yzk5MDBhOGM4OGVlYjU4NTcyOGI3MTI4OWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4ZjU1YjUzMTFiNjg0M2RmMmIyZTgxNWNjM2U3ZDEyN2FjNDhhODA2NTQwN2IxZTlkNTRhMTU1ZDBlZWEzM2UifQ"
         },
         {
@@ -85,7 +85,7 @@
       "statement": "Accounts.login_user_by_magic_link confirms an unconfirmed password-less user and deletes all of their tokens including sessions, simply deletes the token for confirmed users, raises for unconfirmed users that have a password (session fixation guard), and TOTP users are diverted to a two-factor challenge before a session is created.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/accounts.ex#L430-L478",
+          "resource": "repo://lib/mc_emcomm/accounts.ex#L454-L502",
           "version": "repo-lines-v1:sha256:5ecfa398b24a6adbbfa1d5bbb17c5a6151dbc04de126971e19360fc160218f78:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5ZDIzM2M0MzI1M2I5ZTVhNGQyYmMwMDllOGU2YzY1MmE3ZWVlYTIwYzdjNmZmMGJmMzVlYmRmMmM0NWFjNjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg1NGIwMDI3MzMwNDgxZmY2ODQ1MDkzMDM2M2YyNjc4YTU4OTQwOGZlMDRlOGU0ODFiNTEwMWIzNWIxMTk0ZjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxNzY3MzNkODVjN2QyMjMzNjkzNjQzYTQ2YTEwNjdjZDE4NjE2ZjY1OGFkMmM2YjU0NmUwMjBhMWM3MmFiZGIifQ"
         },
         {
@@ -113,23 +113,23 @@
       "statement": "Members.transition_status locks the member's row and enforces the legal transition map from its current status (pending to approved or rejected, approved to inactive, inactive to approved, rejected to pending), refuses any transition of a merged account's profile, requires a reason for rejected and inactive, updates the status and inserts a membership_audit row in one transaction, and vacates all positions, clears the admin flag and vacates net control on any transition other than to approved.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L28-L33",
+          "resource": "repo://lib/mc_emcomm/members.ex#L30-L35",
           "version": "repo-lines-v1:sha256:a15dea993ba19052637075d463f11c6b9343b16cf4ff4ff621e7e0c88b4db855:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc2ODZhZDUwNzZjMDQwOGYyOTk4NDEwMjBlZjNiMDg1MTMxYzI4M2RiM2ExNDQ1MmE1MjI4ZTZjMTY0MGNjMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWVjY2VhOGU4ZjdjNTMxNzg2NjQwYTc2NTA0ZGY1Y2I4YWQwMDc2ODdjMTJkNDUxMWEyNmE3NmVjNDZkYzMyZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGI2YmViOTY3OGIwMGE5ODBhOTdjM2MyN2Y4MjRmMjYxZGE0ODc3ZWEzMzE1NGNhYjIzM2VjYTllZDRlMzllNCJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L665-L687",
+          "resource": "repo://lib/mc_emcomm/members.ex#L785-L807",
           "version": "repo-lines-v1:sha256:691ae67883cf4048be16a5cdeeacff48236f5f3dd01f042b8558b9bc529e0d07:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NTYzOTZlMmNmY2FhNGI4M2MyYTA3NjQxMzUxMWY2Y2ViNWE1ZmMyOGIwNTBhNzE1N2UwMzdiZjkwNWM3MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ODFjYmM0MzY4ODE0NTgwZDBhNTlhNDQ2ZDUzZjg0NTA1NzhlZGUxOTg2MDc3NTU4YWZjOTkxYzkyZjM2ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZmRmODQzNmU3MzZhNDEwNjQyMTJjOTFiNzFjZDUxNDYyOTU2OWRkMjgyYmJmNzNiMjY3MjYyZTA1NzEyNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjYjRiYmNiMmQyMTU3ZGQwODNiNjY3Yzk3OTJhZTZlODJhYzRhZDhlNTQwNjczY2YyMDJiOTBiYjE1OTIzYTQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L693-L695",
+          "resource": "repo://lib/mc_emcomm/members.ex#L813-L815",
           "version": "repo-lines-v1:sha256:1f36388bdb2c20264f9c6fd2eb993ee49853533b2bfa262783584b559e7a25c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjFjNzIxN2ZkYmI3Y2Q2ZDNiZGU3MTFkNWFiZmM5Y2QwMmYyOGQzYTkyZTU5NmNjNjI5ZjI0OGRlZjA2Zjk0YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE0NjFjZTRjMjBmYWE0Y2VmN2Y0ZTk2MmQyYjc3MWU5OTEzMmRiM2I2NjYzMjU5YTAyNDBiNjBhMGFhOTNlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTIyNTc4MWExZGVjNDY2YzYwMjRkODdmZDRiY2Y2NzVhZmJhYzk0MjJlYTVmYWE0OTcwNWMxMzU0OTBlZmE4YyJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L697-L713",
+          "resource": "repo://lib/mc_emcomm/members.ex#L817-L833",
           "version": "repo-lines-v1:sha256:72a0273a5423d088d8aca6241645e92e324ea2121f4ef6d898b23cfb5a1e4185:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NzI5ZjAxYTNhZWYxZjFmOTkyYTVlYjBhNGU2N2QwMGFmZWFjZjJkYmY1MWFjODU2YjQ4Y2Q5N2U3MTM3MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ZDVmZjY5ZWQ0ODI3ZjQ3MTU0ZmYzOGFiNmRkYzU2NjliOTgzMmViYmQyMDM0MDhjN2MzNzg3YmQ1YzNmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhODY2NDE3NzMyMWY4MTZiNWM1NmU1MmJmODgwZjc3ZTI5MDBlZjJhOTFjMzg0YjI1NGFkZDdjNDc5ZDYyZDgifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L715-L724",
+          "resource": "repo://lib/mc_emcomm/members.ex#L835-L844",
           "version": "repo-lines-v1:sha256:c1b2aed9ce648184abb099a5a9f88a8c3bebd8297dbcaea5f983748a1c02ff89:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MTZhMWE2ZTMxNTU1MTMxOTUxMWNjNTJjYmEzMTJjMTllZTAxNjdhZmI2MjYzMmJlOWZjMDRmNzVkNzc5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZmQ4ODQ4NWUwODQ4YjU0OWFhYTFhNjJlNzZiMzE5MThjYmNmNWQ2MDQyNjJjZTE4NGM2ZWU3YjY2NWNjNmYifQ"
         },
         {
@@ -143,11 +143,11 @@
       "statement": "Entering the approved state (first approval or reactivation, not rejection) starts MemberNotifier.deliver_membership_approved under McEmcomm.TaskSupervisor after the transaction commits, so a mail failure cannot roll back the transition and is only logged; the email links to /users/log-in rather than carrying a token.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L665-L687",
+          "resource": "repo://lib/mc_emcomm/members.ex#L785-L807",
           "version": "repo-lines-v1:sha256:691ae67883cf4048be16a5cdeeacff48236f5f3dd01f042b8558b9bc529e0d07:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NTYzOTZlMmNmY2FhNGI4M2MyYTA3NjQxMzUxMWY2Y2ViNWE1ZmMyOGIwNTBhNzE1N2UwMzdiZjkwNWM3MGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY1ODFjYmM0MzY4ODE0NTgwZDBhNTlhNDQ2ZDUzZjg0NTA1NzhlZGUxOTg2MDc3NTU4YWZjOTkxYzkyZjM2ZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBlZmRmODQzNmU3MzZhNDEwNjQyMTJjOTFiNzFjZDUxNDYyOTU2OWRkMjgyYmJmNzNiMjY3MjYyZTA1NzEyNTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjYjRiYmNiMmQyMTU3ZGQwODNiNjY3Yzk3OTJhZTZlODJhYzRhZDhlNTQwNjczY2YyMDJiOTBiYjE1OTIzYTQifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L726-L742",
+          "resource": "repo://lib/mc_emcomm/members.ex#L846-L862",
           "version": "repo-lines-v1:sha256:122a9c0f3aa91c0e869133a626cbe27fc6594a26e5c04cd6086cde77c55cddac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0ZjVhM2UzM2FjZGIyMDc3Njk4YzY2MWQ2MmEyMDM1NDI4OThlZmFmYjRlODg2MWZmYzIzNGNjZDQwNTUxYzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwYTI4NjMzMTA5ZDNkNjhmZmNmMmUxN2RlY2NmNjkwNDM0NjNkMmQzM2UwOTdhNWU0NTUxYzUxMTJjMzhmM2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMzYzc4N2ZjZGI1NTYwNTY5YjMyYzAwNmQ5OTI0MDIzNTg2ZTdiMmEzYjdhNjdjMDM4YTViZDA3ZmRhNzU2NTMifQ"
         },
         {
@@ -161,20 +161,16 @@
       "statement": "AdminLive.MemberIndex at /admin/members (behind the :admin live_session and MemberAuth require_admin) drives approval: Approve, Reject with a required reason, Reactivate (not for a merged account's profile), Reopen and Audit, all via Members.transition_status with the current admin as actor, and flashes an error and reloads the list on illegal transitions.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/member_index.ex#L177-L177",
-          "version": "repo-lines-v1:sha256:b9819c21de901e6b13727aee19645421f65bd5828b741f36b26f70a59dbc1424:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk4MTljMjFkZTkwMWU2YjEzNzI3YWVlMTk2NDU0MjFmNjViZDU4MjhiNzQxZjM2YjI2ZjcwYTU5ZGJjMTQyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjk4MTljMjFkZTkwMWU2YjEzNzI3YWVlMTk2NDU0MjFmNjViZDU4MjhiNzQxZjM2YjI2ZjcwYTU5ZGJjMTQyNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzU1Njg0OGI3MjM5Njk3ZmIwNWUwYjA0YjBlMzE1MWQzMzVlN2YyMWUzZTNjM2NmYTQzMTcwMWZjYWI5MTdlNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGZlMDUyMTczNWVjMTlmMmRhNzI2NzMxMTEyZWM2Mjk1MTk3YjYzZDIxNjA0NDg2N2VmZWY5NDdiMzM4OGQ3ZCJ9"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/member_index.ex#L190-L250",
+          "version": "repo-lines-v1:sha256:b005db739be6e77b2dfac98bb4bd673c08caf054b8ae2893f6502005f716d8c5:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZDIxZDY1N2M4MGU5NGJiOTI3Y2E2OTc4MWVkYzJmZmZiNmUxODNmYThiZGRjM2NlZmExNDE2MTBkYTkyZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMzM5ZDg0MzBjNTZiNzRkNTU0MDA3ZTM2ODQ0Y2U5MWYxZGUwZDU4NTJhZDc0YzI1Nzc2MGEzYzEwNjliNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllZDY1YjA1YmM1NTg5MzcyNzkyYTM4MzRkMWJjOGMwYTMwYmNkMDY0YjVhOWM0MjA5Yzg5Mjc2NzUxMzBlOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY2MTUyYmU1NGE3OGFmMTQyNDI1ZGQ3ZmJkMGYxZTBmNDE3NGQwZmZjZTVhMmY3YWU1MGI1NGI4YWM3NzcyZGIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/member_index.ex#L265-L291",
-          "version": "repo-lines-v1:sha256:5cff22224923bfa0f293d9be6a5ce3a603a96401d6f41b5d1f21103dd2bdc781:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMDFiYjdkMzA2YzMzYTU4MDFhZTFkNGE4YTVkMTAwZjI4OTFlMzAyMTlkYWFhMGNkMDgxODk3OTk3MWYyNmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MTg1YmFhNmJhYTQxZjBiOTUxMTE1NGY5ODM5NDAyNDhlMTRiNmU4MmNmNjFjNDFiZTM4N2Y5ZDI1Nzg5NzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA5MmExMjMyNWMxMmNlN2JmNmFiNGM1NGJkOWE5ZmUyNjQzYTg1NmRhOWY2NWM1N2VlMWFmNmI5YWEyMmJhZWIifQ"
+          "resource": "repo://lib/mc_emcomm_web/live/admin_live/member_index.ex#L357-L519",
+          "version": "repo-lines-v1:sha256:c0acdf863ae7811563cfad00b0665aa714103ae75d673c8cfa6703054bba0646:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwYjAxYmI3ZDMwNmMzM2E1ODAxYWUxZDRhOGE1ZDEwMGYyODkxZTMwMjE5ZGFhYTBjZDA4MTg5Nzk5NzFmMjZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI0YTQ2MWNlNGMyMGZhYTRjZWY3ZjRlOTYyZDJiNzcxZTk5MTMyZGIzYjY2NjMyNTlhMDI0MGI2MGEwYWE5M2VmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/admin_live/member_index.ex#L331-L345",
-          "version": "repo-lines-v1:sha256:bddede73aef0ace868a564c117546f2aad1771ee8734b0a92efe88f92a904056:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiYThkNmFlNjJjMWQyNWNjNWFmMzI3ZmE4M2RjMjg2MmUyNDY4YWEyN2M3NGU4NDdjOTcwY2FhYTM1NWRhODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4M2NjNDhiZTQ2NmY5YTFkOTkyMzZmN2ExYjM3NDM2YWU0MTJlNWRhOWJlOTliZWU1YzM2NTA2OGQwMDE5YmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4NjQyZDA1ODI2YTE4NWZlMzUzYjEwYWQ5NDg5ODYzZjE5YmM2OWI2NThhZGExNjk1MzZjMjhjYzFlNjI2MmIifQ"
-        },
-        {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L126-L136",
-          "version": "repo-lines-v1:sha256:46c8e0443e5478031b7d2c1844185d0f07aab8e34dcb1b4cd6d157542c98e352:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxZGJjMTg2MmRkZjc0NWU5YTYzM2U0MzA3YjY3YTNlZDBjODQzNmJkYjFkYTQ4YTMzZmI4Y2VmYjExZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4NTMzODg1OWFmMjU5NzM5OWIxOWRiYmM3MmI1YjhiY2FlODk4ZDkwNmRkZWYxNzRkNzUyMmJjZWE5ZjhiNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwZWNhZjY3ZGE1Y2Q4NDI3NmYzYjE5MGE5NGI5NWYxZjJmODMxNTQxZDZkNWI3ZmMwZjIzNTdiY2M1MmY0ZWUifQ"
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L133-L159",
+          "version": "repo-lines-v1:sha256:8e952cc25ec77cca8db5bd51f57906a3b88a5ea2c449eabc8d1e399718c24163:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwZjMxZGJjMTg2MmRkZjc0NWU5YTYzM2U0MzA3YjY3YTNlZDBjODQzNmJkYjFkYTQ4YTMzZmI4Y2VmYjExZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0MDY3ZjhhYWVmOTEwNjlkMTc1NTJiOGM2MGVmZjBhMmE5MTlmMzEyNDA3OTZhZTljMWMxMDY3ODdhZGRhZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0Njk5NTBkZWUwZDMxOGY1M2ZmNDAyOWE2ODIzNjg3MzhlN2QyMzc1ZTg2MzQ4OTBkZGNlMWMwYzQyODk4NjcifQ"
         }
       ]
     },
@@ -183,8 +179,8 @@
       "statement": "Members.invite_member creates an unconfirmed password-less User, an approved Member, and a pending-to-approved audit row in one transaction then emails a token-less invitation (no leadership notice, no approval email); a pending registrant at that address is approved via transition_status instead and gets the normal approval email, and any other existing account is refused with has already been taken.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L146-L221",
-          "version": "repo-lines-v1:sha256:c3fa86441d9c05bae9749178f54f59919a37a95bbf3fecdc0a80a221773979d1:eyJzZWxlY3RlZExpbmVDb3VudCI6NzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwZTQyYTI2ODY5OWIwYmFjNTc2MjUxMDZiZTQxNDM0MTQxNmYyYTIxMGUxZmUyZmI3NzVkMjZhNTg5OGVlMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhOTYxZjg5YTVjNGVlZDAxNzA4YWQ1ZWE3OGE4ODRlMjQwNjk5NTA4YmIyODJiMmE0MmJlYjVkYzE0OTBkODIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjODNlNjE2ZGI5M2I2OThhNjQwNTU4ODNhMmE2Mzg1ZmE3MzIzZmVkNmY0NGYwMTJjZTBiMzhmYzJiOGZmY2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5NzU0MTkyNmViNDQyNDAwM2FiZjgyZmZiYmY2NzM5NmM4MDFhYmUyMWY3YTI3OTI3YjU5N2JiYmU1ZDQ0ZWIifQ"
+          "resource": "repo://lib/mc_emcomm/members.ex#L150-L219",
+          "version": "repo-lines-v1:sha256:3dc4c548a376a9b56f66bd3cc633598bc2e851c0a842cd8c7a82182d76118946:eyJzZWxlY3RlZExpbmVDb3VudCI6NzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1OTNhYmQ2OTAyOTQ4YTQzNjlhNjBmYTI5YjczZTNhMDUyMGY3ZWIwNzA5NDk3MWMxMGFjZjQ1NWFlMTcwYjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4MjhiYmFkYzg0YTcwN2Q3ZmJjMDAzMzFhOGY5MGUxNDExMGM5MGE4YjQ4MjJlY2E2OTE5MzA3ZTRhMjgwNjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4OWQ1MDBkM2QzYjdjZDMzZmRjOGEwMWI1MzY1ZDkyNDczNzk1Njk1YjQzZmFlZjM0M2U0Y2RlOWM2NGFmNDQifQ"
         },
         {
           "resource": "repo://lib/mc_emcomm/members/member_notifier.ex#L74-L98",
@@ -194,23 +190,19 @@
     },
     {
       "id": "claim_d761757483b64ace81027931dd69ebb7",
-      "statement": "/app is a :member live_session behind require_authenticated_user and MemberAuth :require_member; anonymous visitors are redirected to login, and authenticated users whose scope is neither an approved member nor an admin are redirected to / with an error flash, so a confirmed but pending user cannot reach /app.",
+      "statement": "/app is a :member live_session behind require_authenticated_user and MemberAuth :require_member; anonymous visitors are redirected to login, and authenticated users whose scope is neither an approved member nor an admin are redirected to / with an error flash, so a confirmed but pending user can reach only /app/profile, which has its own :profile live_session.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/accounts/scope.ex#L69-L71",
-          "version": "repo-lines-v1:sha256:1aae88eb8f0cb8fe14ac467f0eb1d8d1235d7ea8e5d5fb2d9263c96bae8a1199:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTQxMTE2NDQ0OWE3OWMxMGEzM2RkNWQ5Y2I0YTNjZTc2MjlhODI0M2MyMDY4Yzk3ZmY3NmQxNTZmMTc2ZTk4ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDE2MWNlMWU0NTAwOGI1YzViYTM4ZTY2YzY0ODg1NTY0NjY4NzI4MDg3ZGMzYmYxYzZhNDU1MWZlZWViNGZlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2FiYTVhZDI2NjZjMWI3YmU3NDIwZGJkYWRiOTU0NThkYjNkZjU0NDRhNDJlNzE1ZWU4YmU5MTRkYTU1MTYxMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVmY2UwOTRhYTJlZDgyZjQxY2I4ZDhiMWQzODc1Zjg2NDc5NmZjMjBjMGFhZGU2YTAyNmIxNjU4ODM3MmFmNyJ9"
+          "resource": "repo://lib/mc_emcomm/accounts/scope.ex#L68-L93",
+          "version": "repo-lines-v1:sha256:554c56ca9a33f2a335fbff4bd96e804fc70bd1755e364e798acdb948848359ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxYzA4ZmYwMzg2N2EyNDY4YzVjNDIwZjE2NjE4YzBiMDQ1MjYyZTBmYTk2YjM4YjQ0NTU4MjM3MjJjYmE1N2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwMTBhOTk2OGNkMWE1NDBlZjZlNDllNTZiOGE1ZjQ3YjkzZmFkOTI4OTliMjQ4ZDk5Y2JjYjQ4ZmRiMjI4YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L46-L57",
-          "version": "repo-lines-v1:sha256:4e7cc29aca97a57123496e610c0b0d7522225739d7fa599bab71bccb74d1718c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMmE3NzYxZThkMTQxOGVkNWM5ZDU1NTYxOTc5YWY4MjMyNWMwOWJkODM0YmY1YTRkNWIyOTY5YjQ4YzlhYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNmI3ODFhNTBkMzBhOTMwMWZlMjE1YmU2NGM5NjA3YWMxYTEwZTg0YmVhZTc2YTk5OWZlM2RhYzg0MzJiOWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3NzZkMmU1M2FlYzZjYTEwZjkwNWJlZDFmMjg1ODM5Yjk0YWQyY2M3YTk0MTU4NzljMzExYTQwNzdmY2VkNjMifQ"
+          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L42-L114",
+          "version": "repo-lines-v1:sha256:bf8363f0a8503818b7462f1e280e2271a302c6643b31bb92ab0823d20e0197d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyOTlmMDU3YjJmYjIwNTYyNWI5NzQ4ZmFlYmU3MDhhMDYwNjFiYWVhZGY4Y2E1MGE3NTc2MmRlMTJiNDkxOWQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4MzMyZmU2NjdiYzUxYWM0YTUxYmEwZWZlNzM0NDQxYzkwZGVmNTVjNjBhMjZkN2RiMjc1ZWNiYmNmNDJmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlZDU1Zjk5YWJmYzM0OTNjMzNjNDdjNjJhZGU4MmIzYWQ1NDRmMWEwOWY0YjhiMDIxNzAyNzg1NDNhM2I2YjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/member_auth.ex#L92-L96",
-          "version": "repo-lines-v1:sha256:61aee7ea9f928c91993b05a571bd2b4ece50966a37a2d0f13ae4fb27757d1e9b:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlkODBlZjNlMDAxYWZhZWEzYmRiYWRjMWI1NmViYTlkNGZhNjUxYjA2ZjEwMTA5MzYyZTk0MDJiOTI4ZTQ0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc5ODExYzVmYmUyNWMzZDRlNWYzZDFmZDM1YWI5ZGE2YmNmOGE2OGM1ZWRmOWQ2YmE5N2Y2ODY4NmMzOTY4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTZiYWMyMWQwZWQzNWViMTE4YzM3MTA5OTlmNjgyZDNhZWE5YThhZmU4ZDUxNDVmODBkNGFjMTczMjQ3MGY5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjEsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDgzMzJmZTY2N2JjNTFhYzRhNTFiYTBlZmU3MzQ0NDFjOTBkZWY1NWM2MGEyNmQ3ZGIyNzVlY2JiY2Y0MmYxNSJ9"
-        },
-        {
-          "resource": "repo://lib/mc_emcomm_web/router.ex#L103-L125",
-          "version": "repo-lines-v1:sha256:804fb40289d96026c2dbd0272a7f02dc73201bc346abc897603953bfa1fbfdfc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4ZjI3MThmNWIxYzRlNDE5NDdkOTllMjZjMDE4ZDk0Y2M1NWQ4ZjkyODRmNGQ2YmFjMzY0ZTZhMGY5MTY0NzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1MzExZTQ5NjYwZjNiMmMxNzcxNTc0N2U5MTA3YTYwMjE3ZGZjM2E3YTZlMTA4NDg0OTM4YWM2NGMzYWRhODcifQ"
+          "resource": "repo://lib/mc_emcomm_web/router.ex#L109-L130",
+          "version": "repo-lines-v1:sha256:a24b4b1f4d48475267258fcea1604e155e097c510316453a17b875faca5c05d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwMDk5Mzc3NzQwNjBhNTkzYmI0MzNhZTBiOGNiZTJiZjVlZDI3NmVlY2QyMmNlMjZiOTQwMGYxYmM1ODdmYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0ZDM4OTdhMGY5ZDY5YzlkYjgxYmM5Nzc0MTVlNDBiNzIyYTVkNDRkZGU1YmQ4ZjcyNjQ1MWJhZWQyNDhhNDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYzdmNDUzMTYzMGY2NmI3MzlkZGM1OWI3N2M5MjU1ZjE0MTJlY2NkNmVkMzRhZTcxMWZmYzdjNDBjYzZlZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY1OTg3ZjE3Y2VjNmFmZDJlNGI2ZDA0NTdmZDA2MGI5YTk2NzExYWIyYjc0OWExY2E1YzQ2OTVhMzdkNjJlM2IifQ"
         }
       ]
     },
@@ -291,22 +283,32 @@
       "statement": "A member record is never deleted by the application: a member who leaves is moved from approved to inactive, which keeps the profile, its records and its uploaded files and can be reversed.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L364-L364",
+          "resource": "repo://SPEC.md#L388-L388",
           "version": "repo-lines-v1:sha256:2ec9dc447d6b6b214d807d61fd6a793c8e2fae131e343af5e29826528cb1d96f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjOWRjNDQ3ZDZiNmIyMTRkODA3ZDYxZmQ2YTc5M2M4ZTJmYWUxMzFlMzQzYWY1ZTI5ODI2NTI4Y2IxZDk2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjOWRjNDQ3ZDZiNmIyMTRkODA3ZDYxZmQ2YTc5M2M4ZTJmYWUxMzFlMzQzYWY1ZTI5ODI2NTI4Y2IxZDk2ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTg4YWRhMjU5MDY4ODM5NmU1Yjg2NzlhNzJmYTgyYWE4NDgxY2IzMTM2YzRhOGE3ZmFiZGVlOTRjN2U3MjY0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU3NWNlNDRmMjE5MzI4N2NhMDExMDY5M2Q3Mzg5MjJiZjAwYjc2YjNjNjAzZjMxYTk0ZWIxYzBjYmI1YmYxMiJ9"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L697-L713",
+          "resource": "repo://lib/mc_emcomm/members.ex#L817-L833",
           "version": "repo-lines-v1:sha256:72a0273a5423d088d8aca6241645e92e324ea2121f4ef6d898b23cfb5a1e4185:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2NzI5ZjAxYTNhZWYxZjFmOTkyYTVlYjBhNGU2N2QwMGFmZWFjZjJkYmY1MWFjODU2YjQ4Y2Q5N2U3MTM3MjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1ZDVmZjY5ZWQ0ODI3ZjQ3MTU0ZmYzOGFiNmRkYzU2NjliOTgzMmViYmQyMDM0MDhjN2MzNzg3YmQ1YzNmMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhODY2NDE3NzMyMWY4MTZiNWM1NmU1MmJmODgwZjc3ZTI5MDBlZjJhOTFjMzg0YjI1NGFkZDdjNDc5ZDYyZDgifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm/members.ex#L715-L724",
+          "resource": "repo://lib/mc_emcomm/members.ex#L835-L844",
           "version": "repo-lines-v1:sha256:c1b2aed9ce648184abb099a5a9f88a8c3bebd8297dbcaea5f983748a1c02ff89:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0MTZhMWE2ZTMxNTU1MTMxOTUxMWNjNTJjYmEzMTJjMTllZTAxNjdhZmI2MjYzMmJlOWZjMDRmNzVkNzc5MjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5ZmQ4ODQ4NWUwODQ4YjU0OWFhYTFhNjJlNzZiMzE5MThjYmNmNWQ2MDQyNjJjZTE4NGM2ZWU3YjY2NWNjNmYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_513755c1b5be45b99c8fb0127d50d0d3",
+      "statement": "An administrator may correct a mistyped primary email or call sign only while the membership is not approved or the address was never confirmed; the correction ends access through the old address, emails the invitation to an already approved member, and writes one membership audit row.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/members.ex#L220-L340",
+          "version": "repo-lines-v1:sha256:71e1bbe477d877293998faa92a4161964467bff23e3410d05bfab9c7080d9604:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkM2RjNDhlMDg5MWEzMWJlMmMzOGRiYzY1NzhhMWU4NDM5OGZmNWU2YjE3YTU4NmU5M2ViNWNiYmExMjgxMjI1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYzcwNTg1MDBiNTM3NGNmMTExN2VjMzM1YmM1NmY1MmYwMjllNjY0NzY4MGY4YzYzMjE4YjY4MWE2MzdhZjJhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjYzY3MTAxNTViOWU2NThjZTNkZDI1YWI4MzQ4ZGMwZjYyY2MzOTJhMzE2NGQ3ZDg2MzU2ZGQxYmZjZDIzNmYxIn0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-27T00:32:13.457Z"
+    "at": "2026-12-31T20:05:15.603Z"
   }
 }

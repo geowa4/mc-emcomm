@@ -4,8 +4,8 @@ title: Data Model and Persistence
 description: How McEmcomm models its data in PostgreSQL/PostGIS through Ecto schemas grouped by context, including geography columns, on_delete referential rules, fields that must never be cast, the migration history, and the expand-contract policy required because a deploy migrates before it restarts, so the old release runs against the new schema.
 tags: [ecto, postgres, postgis, schema, migrations, referential-integrity, changesets, expand-contract]
 verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-29T16:20:34.874Z
+  - by: openwiki/0.10.1
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-3956cbdebbe68ffaa677bd08
     resource: repo://.claude/skills/stage-database/SKILL.md
@@ -77,13 +77,15 @@ sources:
     resource: repo://priv/repo/migrations/20261226190100_widen_operation_rsvp_note.exs
   - id: openwiki-source-d7d713f858e304405e83399d
     resource: repo://priv/repo/migrations/20261227003000_create_users_two_factor_throttles.exs
+  - id: openwiki-source-0fed2856fef9ceb22f8b22b9
+    resource: repo://priv/repo/migrations/20261229170000_create_frequencies_and_radio_plans.exs
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-8552b20f6d4a78456ea108f5
     resource: repo://test/mc_emcomm/member_foreign_keys_test.exs
   - id: openwiki-source-f067984a755eec8f8d1c18b2
     resource: repo://test/mc_emcomm/schema_contract_test.exs
-generated: { by: "openwiki/0.11.0", at: "2026-12-27T15:13:20.131Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Data Model and Persistence
@@ -92,7 +94,7 @@ McEmcomm persists everything in a single PostgreSQL 18 database through `McEmcom
 
 Related pages: [Storage and Uploads](storage-and-uploads.md) (object keys stored in these tables), [Geofencing and Sightings](../concepts/geofencing-and-sightings.md), [Membership and Accounts](../concepts/membership-and-accounts.md), [GPX Routes](../concepts/gpx-routes.md) (`operation_routes`), [Net Logger](../concepts/net-logger.md) (`net_checkins`), [Tactical Call Signs and Nearest Stations](../concepts/tactical-call-signs-and-nearest-stations.md), and the operational procedure in [Database Migrations](../workflows/database-migrations.md).
 
-A note on `SPEC.md` references: its §7 is subdivided as §7.1–§7.31 (tables in §7.1–§7.22 and §7.25–§7.31, the referential-integrity summary in §7.23, the migration history in §7.24), and the cast-rule paragraph sits directly under the `## 7. Data model` heading. It no longer lists columns or indexes, and tables without a rule of their own have no subsection. Cite section numbers, which are stable; `test/project/docs_test.exs` fails on a citation that does not exist.
+A note on `SPEC.md` references: its §7 is subdivided as §7.1–§7.34 (tables in §7.1–§7.22 and §7.25–§7.34, the referential-integrity summary in §7.23, the migration history in §7.24), and the cast-rule paragraph sits directly under the `## 7. Data model` heading. It no longer lists columns or indexes, and tables without a rule of their own have no subsection. Cite section numbers, which are stable; `test/project/docs_test.exs` fails on a citation that does not exist.
 
 ## Repo and type wiring
 
@@ -112,7 +114,8 @@ Each context module under `lib/mc_emcomm/` owns its schemas and is the only plac
 | `Members` | `members`, `positions`, `member_positions`, `membership_audit` | Leadership is relational; there is no `members.role` column. |
 | `Capabilities`, `Courses`, `Certifications` | `capabilities`/`member_capabilities`, `courses`/`member_courses`, `certifications`/`member_certifications` | Admin catalogs plus per-member join rows with a unique `(member_id, catalog_id)`. |
 | `Assets` | `assets` | `public_id` is a unique `char(6)` Crockford code. |
-| `Operations` | `operations`, `operation_locations`, `operation_attachments`, `operation_attendance`, `operation_rsvps`, `operation_routes`, `operation_tactical_call_signs` | Operations own geofenced locations, GPX-derived routes (§7.30) and a per-member tactical call sign plan (§7.31). |
+| `Operations` | `operations`, `operation_locations`, `operation_attachments`, `operation_attendance`, `operation_rsvps`, `operation_routes`, `operation_tactical_call_signs`, `operation_radio_plans`, `operation_radio_plan_channels` | Operations own geofenced locations, GPX-derived routes (§7.30), a per-member tactical call sign plan (§7.31) and at most one ICS 205 radio plan (§7.33, §7.34). |
+| `Frequencies` | `frequencies` | The ICS 217A list (§7.32); see [Frequencies and Radio Plans](../concepts/frequencies-and-radio-plans.md). |
 | `Sightings` | `sightings` | One wide row populated in three update points, then scrubbed; `user_id` records the logged-in scanner. |
 | `Net` | `net_sessions`, `net_checkins` | APRS keyword routing and idempotent check-ins; each check-in may carry a snapshot `tactical_call_sign`. |
 | `Locations` | `default_locations` | Admin catalog of rally points. |
@@ -191,8 +194,8 @@ Caption: main entities and their foreign-key relationships; leaf catalogs (`capa
 
 Foreign-key behaviour is chosen per relationship. `SPEC.md` §7.23 states the principle, and `test/mc_emcomm/schema_contract_test.exs` reads the rules from the database and compares them with its list, so a new `nilify_all` or `nothing` key fails until it is added there:
 
-- **`delete_all`** for owned children: tokens, recovery codes and additional emails of a user; `members.user_id`; positions and catalog join rows; `membership_audit.member_id`; `operation_locations`, attachments, attendance, RSVPs, routes (by both `operation_id` and `attachment_id`) and tactical call sign plan rows (both sides) of an operation; `sightings.asset_id`; `net_checkins.net_session_id`; OAuth codes and tokens by `user_id`. Deleting a user therefore removes their member profile and everything under it.
-- **`nilify_all`** where history should survive the referent: `sightings.{user_id, member_id, operation_id, operation_location_id}`, `operation_attendance.sighting_id`, `net_sessions.{net_control_member_id, operation_id}`, `net_checkins.member_id`, `certifications.prerequisite_course_id`, and `users.merged_into_id`.
+- **`delete_all`** for owned children: tokens, recovery codes and additional emails of a user; `members.user_id`; positions and catalog join rows; `membership_audit.member_id`; `operation_locations`, attachments, attendance, RSVPs, routes (by both `operation_id` and `attachment_id`) tactical call sign plan rows (both sides) and the radio plan of an operation; a radio plan's channels; `sightings.asset_id`; `net_checkins.net_session_id`; OAuth codes and tokens by `user_id`. Deleting a user therefore removes their member profile and everything under it.
+- **`nilify_all`** where history should survive the referent: `sightings.{user_id, member_id, operation_id, operation_location_id}`, `operation_attendance.sighting_id`, `net_sessions.{net_control_member_id, operation_id}`, `net_checkins.member_id`, `certifications.prerequisite_course_id`, `operation_radio_plan_channels.frequency_id` (a channel is a copy, so deleting a frequency only forgets the link), and `users.merged_into_id`.
 - **`nothing`** (the delete is blocked) where deletion would orphan authorship: `membership_audit.actor_user_id`, `operations.created_by_id`, `operation_attachments.uploaded_by_id`, and `net_sessions.started_by_member_id`.
 - The application never deletes a `members` row (a member who leaves is set `inactive`), but the member foreign keys still define what a direct delete would do. `test/mc_emcomm/member_foreign_keys_test.exs` pins it: sightings and check-ins are de-linked, a check-in keeps its call sign text, net control is vacated, and a member who started a net cannot be deleted.
 - OAuth `client_id` on codes and tokens is a plain string, not a foreign key, because the optional static client configured from the environment has no row.
@@ -216,7 +219,9 @@ Fields that must never appear in `cast/3`:
 | `users.is_admin` | `User.admin_changeset/1` via `Accounts.promote_to_admin/1`, reached by `McEmcomm.Release.promote_admin/1` from the release. |
 | `users.totp_secret`, `totp_confirmed_at`, `totp_last_used_at` and users recovery codes | Set only on confirmed enrollment or by `Accounts.disable_totp/1` (`Release.disable_totp/1`). `totp_secret` and `hashed_password` are `redact: true`. |
 | `users.deactivated_at`, `users.merged_into_id` | `User.deactivate_changeset/2` during account merge; it also clears the password and admin flag and swaps the email for a placeholder under `.invalid`. |
+| `members.user_id`, `members.status` on an invitation | Set on the struct; `invitation_changeset/2` casts only `name` and `call_sign`. |
 | `members.status` | `Member.status_changeset/2`, driven by the transition flow that also writes `membership_audit` in the same transaction, under a lock on the member's row. Invitations set `user_id` and `status` on the struct, never cast. |
+| `operation_radio_plans.operation_id`, channel `position` and the copied frequency details | Set by the context; `RadioPlanChannel.changeset/2` casts only `zone_group`, `channel_number`, `function`, `assignment` and `remarks`. |
 | `net_sessions.net_control_member_id` | `NetSession.net_control_changeset/2` uses `change/2`; "the id is never cast from user input". |
 | `net_checkins.aprs_call_sign` and the location snapshot on update | `NetCheckin.aprs_position_changeset/3` uses `change/2` to set `aprs_call_sign`, `location_name: "APRS"` and the point. `update_changeset/2` casts only `call_sign`, `tactical_call_sign` and `notes`; `member_id` is re-matched and the snapshot resolved in the context. |
 | `sightings.verified` | No application code writes it; it is shown, and stays at its default `false`. The submitter's `submit/3` allow-lists `note` and `claimed_responsibility`; `member_id` is resolved server-side, and `operation_id` and `operation_location_id` are set only by `Sighting.match_changeset/3`, which uses `change/2`. |
@@ -237,10 +242,11 @@ When adding a column, decide first whether any user can influence it. If it gran
 
 `priv/repo/migrations/` starts from one baseline migration, `20260831000000_create_initial_schema`. The app was not live when the whole pre-launch history was collapsed into it (last squashed on 2026-12-20, per the migration header), so the baseline enables `citext` and `postgis` and creates every table in its final shape, with every index built inside the transaction because the tables start empty. Its header also records two design facts: positions are relational and single-holder, and secrets (TOTP recovery codes, OAuth client secrets, authorization codes and tokens) are stored only as SHA-256 digests.
 
-Two migrations follow the baseline so far:
+Three migrations follow the baseline so far:
 
 - `20261226190100_widen_operation_rsvp_note` turns `operation_rsvps.note` from `varchar(255)` into `text`, because the changeset allows 500 characters. The limit is enforced only by the changeset, which counts graphemes while PostgreSQL counts code points.
 - `20261227003000_create_users_two_factor_throttles` creates `users_two_factor_throttles` with a `delete_all` key to `users` and a unique index on `(user_id, primary_factor)`, under a 5-second `lock_timeout`. The table is new and the old release never touches it, so the index is built inside the transaction and no later contracting migration is needed.
+- `20261229170000_create_frequencies_and_radio_plans` creates `frequencies`, `operation_radio_plans` (unique on `operation_id`) and `operation_radio_plan_channels` (unique on `(radio_plan_id, frequency_id)`), also new tables that the old release never touches. Frequencies are `decimal(12,4)` MHz.
 
 Databases created before the collapse are not upgraded in place; they are recreated. In development that is `mix podman.down`, `mix podman.up`, `mix ecto.setup`; on stage it is the "Start the database over" procedure of the `stage-database` skill (`.claude/skills/stage-database/SKILL.md`; see [Agent Skills](../workflows/agent-skills.md)). That procedure stops `app`, deletes and recreates the `mc_emcomm_stage` database (which deletes all stage data, including the administrator account), re-enables `citext` and `postgis` and restores the app user's ownership as `doadmin`, then migrates the baseline and creates the first administrator again. The same skill restores a DigitalOcean backup into a new cluster, which is a separate path and does not touch the migration history. `SPEC.md` §7.24 records the collapse and requires every later change to follow the expand-contract rules below.
 

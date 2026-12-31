@@ -5,7 +5,7 @@ description: Cross-cutting security rules of the Phoenix app - per-request nonce
 tags: [security, csp, csrf, cookies, webhooks, sobelow, supply-chain, invariants]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-92bbb210272340ef4bcd4e16
     resource: repo://.claude/skills/rotate-stage-secrets/scripts/rotate.sh
@@ -75,7 +75,7 @@ sources:
     resource: repo://test/mc_emcomm_web/plugs/content_security_policy_test.exs
   - id: openwiki-source-95033c4389f7f9e1917b79de
     resource: repo://test/project/dependencies_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Security Hardening and Invariants
@@ -136,7 +136,7 @@ Fields set programmatically (for example `user_id`) must **not** be listed in `c
 - `id/1` returns an integer, or `nil` when the param is not wholly an integer (`Integer.parse` with an empty remainder) or does not fit a `bigint` id. This avoids `String.to_integer/1`, or Postgrex on a number too wide, raising and crashing the LiveView process.
 - `known_id/2` additionally requires that the id be present in a list of records the socket rendered, so the handler can decline ids the page never offered.
 
-Admin member/operation/position pages, the directory pagination, the member and public operation pages, the net page and user settings use `id/1`; `AppLive.Profile` uses `known_id/2` for capabilities, courses and certifications. That narrowing is what bounds the per-record upload names (`:"course_evidence_#{id}"`) to the catalog rather than to attacker-controlled atom creation, which is the reason Sobelow's `DOS.BinToAtom` finding is acknowledged. New event handlers that take ids should go through these helpers; a new interpolated atom without such narrowing is a regression.
+Admin member/operation/position pages, the directory pagination, the member and public operation pages, the net page and user settings use `id/1`; the member operation page's attendance form also uses `known_id/2` over its approved-member list; `AppLive.Profile` uses `known_id/2` for capabilities, courses and certifications. That narrowing is what bounds the per-record upload names (`:"course_evidence_#{id}"`) to the catalog rather than to attacker-controlled atom creation, which is the reason Sobelow's `DOS.BinToAtom` finding is acknowledged. New event handlers that take ids should go through these helpers; a new interpolated atom without such narrowing is a regression.
 
 ## Authentication invariants
 
@@ -146,6 +146,7 @@ These are the rules not to weaken (`SPEC.md` §24, §27 and §29):
 - Two-factor (TOTP, optional per user): the secret is `users.totp_secret` (redacted); recovery codes are SHA-256 hashed and single-use, and a TOTP code is spent once even by two simultaneous logins (the user's row is locked). Login-challenge codes are verified and sessions minted **only** in `UserSessionController.verify_two_factor/2`; the one code a LiveView checks is the enrollment confirmation (`UserLive.TwoFactor`, via `Accounts.enable_totp/3`). The parked login in the session (`:pending_two_factor`) holds no secrets, expires after 10 minutes and after 5 wrong codes (`UserAuth`). Wrong authenticator codes are also counted per account and login method in the database: the fifth locks that method, for 15 minutes at first and up to a day, while the other method and recovery codes keep working (see [Membership and Accounts](membership-and-accounts.md)). Operator reset is `McEmcomm.Release.disable_totp/1`.
 - Multiple emails: look users up with `Accounts.get_user_by_email/1`, never `Repo.get_by(User, email: …)`, which the Credo check `McEmcomm.Credo.UserEmailLookup` (`MC0002`) refuses. When claiming an address another account holds, that account is merged (`McEmcomm.AccountMerge`). Do not weaken: the emailed link works only from the session of the requesting account; the add-email form answers identically whether or not the address is taken; and an account with 2FA enabled is never absorbed.
 - One address, one account: whoever stores an address takes a lock on it and checks the other table first (`Accounts.EmailClaim`).
+- A pending member can reach only their own profile: the `:profile` live session on the web, and the own-profile tools under `emcomm:member` over MCP.
 - Authorization: a member or admin page that is already open is checked again before every event (`MemberAuth`), members-only resources are hidden from anonymous visitors, and MCP tools re-check `McEmcomm.Accounts.Scope` on every call (see [Permissions and Tiers](permissions-and-tiers.md)).
 
 ## MCP and OAuth secrets

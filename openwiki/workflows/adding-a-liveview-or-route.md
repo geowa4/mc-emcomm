@@ -5,7 +5,7 @@ description: Step-by-step guide to adding a LiveView or controller route in McEm
 tags: [workflow, liveview, router, live_session, on_mount, seo, accessibility, testing]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-eabb0c8e9eb519517e5c57a6
     resource: repo://lib/mc_emcomm_web/active_net.ex
@@ -47,7 +47,7 @@ sources:
     resource: repo://test/mc_emcomm_web/route_policy_test.exs
   - id: openwiki-source-e1f395dcb87108643e23efba
     resource: repo://test/mc_emcomm_web/seo_metadata_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Adding a LiveView or Route
@@ -70,6 +70,7 @@ Every browser-facing LiveView lives in exactly one `live_session` inside a `scop
 | Anyone, anonymous included | `/` | `:browser` | `:public`: `UserAuth :mount_current_scope`, then `ActiveNet` |
 | QR-scan target that records a visit by a logged-in account | `/a/:public_id/s` | `:browser`, `:sighting` (noindex header, `require_authenticated_user`, `RecordSighting`) | `:sighting`: `UserAuth :require_authenticated`, then `ActiveNet` |
 | Approved members and admins | `/app` | `:browser`, `:require_authenticated_user` | `:member`: `MemberAuth :require_member`, then `ActiveNet` |
+| Pending and approved members, and admins: own profile only | `/app/profile` | `:browser`, `:require_authenticated_user` | `:profile`: `MemberAuth :require_profile`, then `ActiveNet` |
 | Admins only | `/admin` | `:browser`, `:require_authenticated_user` | `:admin`: `MemberAuth :require_admin`, then `ActiveNet` |
 | Any logged-in user (account settings) | `/users/settings...` | `:browser`, `:require_authenticated_user` | `:require_authenticated_user`: `UserAuth :require_authenticated`, then `ActiveNet` |
 | Login, registration, and other pre-auth flows | `/users/...` | `:browser` | `:current_user`: `UserAuth :mount_current_scope`, then `ActiveNet` |
@@ -105,8 +106,8 @@ Caption: the two-layer gate for a member page. The plug runs on the HTTP request
 How each layer behaves:
 
 - **HTTP plug (`UserAuth.require_authenticated_user/2`).** It rejects an anonymous visitor on the HTTP request and, for `GET` requests, stores the requested path in the session as `:user_return_to`. After login the visitor therefore lands on the page they asked for. It is attached to `/app`, `/admin`, `/users/settings` and `/oauth` scopes.
-- **`on_mount` hook (`MemberAuth`).** `:require_member` and `:require_admin` first run `UserAuth.on_mount(:require_authenticated, ...)`, which assigns `current_scope` and redirects an anonymous visitor to `/users/log-in`. They then check the tier. A failed tier check halts the socket with an error flash and a redirect to `/`. The hooks exist because navigation over the socket between pages in one `live_session` does not re-run plugs. The same hooks read the scope again before every event, so a user who loses the tier is redirected on their next click. Hiding a link is never the gate.
-- **Tier predicates.** `:require_member` passes when `Scope.approved_member?/1` or `Scope.admin?/1` is true. `:require_admin` needs `Scope.admin?/1`, which is true for `is_admin` users and for position-derived admins. An admin without an approved member profile can still enter `/app`.
+- **`on_mount` hook (`MemberAuth`).** `:require_member`, `:require_profile` and `:require_admin` first run `UserAuth.on_mount(:require_authenticated, ...)`, which assigns `current_scope` and redirects an anonymous visitor to `/users/log-in`. They then check the tier. A failed tier check halts the socket with an error flash and a redirect to `/`. The hooks exist because navigation over the socket between pages in one `live_session` does not re-run plugs. The same hooks read the scope again before every event, so a user who loses the tier is redirected on their next click. Hiding a link is never the gate.
+- **Tier predicates.** `:require_member` passes when `Scope.approved_member?/1` or `Scope.admin?/1` is true. `:require_profile` also passes a pending member (`Scope.profile_holder?/1`); it is only for a member's own profile. `:require_admin` needs `Scope.admin?/1`, which is true for `is_admin` users and for position-derived admins. An admin without an approved member profile can still enter `/app`.
 - **Public pages still mount a scope.** `:public` uses `UserAuth :mount_current_scope`, which assigns `current_scope` from the session token. That value is `nil` for a visitor with no matching user. Public LiveViews must not assume a user is present.
 - **Authorize data as well as pages.** The project rule is that checks live in the query or context, not only in the template. A public LiveView must call a context function that filters by visibility, for example `OperationLive.PublicShow` on `/operations/:id`. Do not hand a public page a record and hide fields in HEEx.
 
@@ -205,6 +206,8 @@ The model is [`live_session_auth_test.exs`](../../test/mc_emcomm_web/live_sessio
 | | Pending member (`McEmcommFixtures.pending_member_fixture/0`) | redirect to `/` |
 | | Approved member (`member_fixture/0`) | mounts |
 | | Admin without a member profile (`admin_scope_fixture/0`) | mounts |
+| `:profile` | Pending or approved member, admin | mounts |
+| | Anonymous; rejected, inactive or profile-less user | redirect |
 | `:admin` | Anonymous | redirect to `/users/log-in` |
 | | Approved non-admin member | redirect to `/` |
 | | Admin | mounts |

@@ -5,7 +5,7 @@ description: How operations (events with a time window, visibility, geofenced lo
 tags: [operations, rsvp, attendance, geofence, visibility, routes, tactical-call-signs, nearest-stations, default-locations, liveview]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-489db8c9861c2ae8b22d0c19
     resource: repo://lib/mc_emcomm_web/controllers/seo_controller.ex
@@ -33,6 +33,8 @@ sources:
     resource: repo://lib/mc_emcomm/mcp/tools/copy_op.ex
   - id: openwiki-source-7de049e05f636e87d84279f6
     resource: repo://lib/mc_emcomm/mcp/tools/mark_op_attendance.ex
+  - id: openwiki-source-0cd7d01eecd5385fcd454e48
+    resource: repo://lib/mc_emcomm/mcp/tools/record_op_attendance.ex
   - id: openwiki-source-98602504c5faab17a07e96e3
     resource: repo://lib/mc_emcomm/mcp/tools/rsvp_op.ex
   - id: openwiki-source-c7705608fa0209e439d44eab
@@ -65,7 +67,7 @@ sources:
     resource: repo://test/mc_emcomm/audit_fixes_test.exs
   - id: openwiki-source-3886ecf80aacdfd396b6706f
     resource: repo://test/mc_emcomm/mcp/update_op_location_tool_test.exs
-generated: { by: "claude-code", at: "2026-12-26T20:26:10.408Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Operations and RSVPs
@@ -118,7 +120,7 @@ The moduledocs draw the line explicitly: an RSVP is intent to attend, recorded b
 | --- | --- |
 | `manual` | The "Mark my attendance" button on the member operation page, and the MCP tool `mark_op_attendance` (idempotent, requires an approved member). |
 | `asset_checkin` | `Sightings.submit/3`, when a scanned asset's point geofence-matches an active operation location and the logged-in submitter's own member profile is approved (the form names nobody, so it cannot credit another member). It carries `sighting_id` and the sighting's `submitted_at`. |
-| `admin` | Declared in the schema's source list. No UI in the reviewed files writes it. |
+| `admin` | An administrator recording another member: the `#attendance-form` on the member operation page (once the operation has started) and the `record_op_attendance` MCP tool. The member must be approved, otherwise `{:error, :not_approved}`. A member already recorded keeps the first record and source. |
 
 ```mermaid
 flowchart TD
@@ -130,12 +132,19 @@ flowchart TD
     D --> E{"Submitter's member is approved?"}
     E -- no --> Z2["Sighting only"]
     E -- yes --> F["record_attendance source asset_checkin"]
+    I2["Admin records another member"] --> I
     G["Member clicks Mark my attendance or MCP tool"] --> H["record_attendance source manual"]
     F --> I[("operation_attendance unique per op and member")]
     H --> I
 ```
 
-Caption: the two code paths that write attendance. Duplicates for the same operation and member are dropped by the unique constraint.
+Caption: the code paths that write attendance. Duplicates for the same operation and member are dropped by the unique constraint.
+
+The attendance form is hidden from non-admins, but any member could send its event, so the `record_attendance` handler also matches on `admin?` and refuses anyone else.
+
+## Radio plan
+
+An operation has at most one ICS 205 radio plan (`has_one :radio_plan`, preloaded with its channels). The member page links to it once it exists, and the admin edit page links to the editor. Copying an operation does not copy the plan. See [Frequencies and Radio Plans](frequencies-and-radio-plans.md).
 
 ## Geofence matching
 
@@ -159,7 +168,9 @@ The member operation page offers a "Nearest stations" button on each location (`
 - **Nets on the air for the operation** (`Net.list_active_sessions_for_operation/1`, newest first): `Net.nearest_stations/3` ranks their open check-ins that carry a position by `ST_Distance` (geography, meters), ties by call sign, at most 10. A call sign with several open check-ins counts once, at its most recent, and positionless stations are reported as `unlocated_count`. The page lists the source nets with links.
 - **No net on the air:** it falls back to `Members.nearest_members/2`, approved members ranked by home location (`qth_point`), ties by name then id, again at most 10 with an unlocated count.
 
-The page subscribes to each active net's topic and re-ranks on `:checkin_added` and `:checkin_updated`; `:nets_changed` reasons `:session_started`, `:session_ended` and `:operation` refresh which nets are followed (via `ActiveNet.attach_before/3`) and unsubscribes from nets that left the list. The `nearest_stations` component in `MapComponents` renders either shape as a text list in an `aria-live` region. The net page (`NetLive.Show`) and the MCP `nearest_stations` tool reuse the same ranking, choosing the target through `Net.nearest_target/2`, which resolves `default:<id>` and own-operation `op:<id>` references only.
+`Net.nearest_for_operation/3` makes this choice for both the page and the MCP `nearest_stations` tool.
+
+The page subscribes to each active net's topic and re-ranks on `:checkin_added` and `:checkin_updated`; `:nets_changed` reasons `:session_started`, `:session_ended` and `:operation` refresh which nets are followed (via `ActiveNet.attach_before/3`) and unsubscribes from nets that left the list. The `nearest_stations` component in `MapComponents` renders either shape as a text list in an `aria-live` region. The net page (`NetLive.Show`) reuses the station ranking, choosing the target through `Net.nearest_target/2`, which resolves `default:<id>` and own-operation `op:<id>` references only; it has no home-location fallback.
 
 ## Creating, editing and copying (admin)
 
@@ -175,11 +186,11 @@ The page subscribes to each active net's topic and re-ranks on `:checkin_added` 
 
 | Audience | Routes | Behavior |
 | --- | --- | --- |
-| Public (anyone) | `/operations`, `/operations/:id` | Only `visibility: :public` operations are listed. The detail page shows title, window and description only. It shows no locations, attachments, routes, RSVPs or attendance. |
+| Public (anyone) | `/operations`, `/operations/:id` | Only `visibility: :public` operations are listed. The detail page shows title, window and description, plus a "Member View" button (`#member-view-link`) shown to everyone, which opens `/app/operations/:id` by way of login when needed. It shows no locations, attachments, routes, RSVPs or attendance. |
 | Approved members (and admins) | `/app/operations`, `/app/operations/:id` | All operations regardless of visibility, with a visibility badge, plus map (locations with geofence circles, and routes), locations, routes list, attachments, tactical call signs, RSVP form and counts, and attendance list. |
 | Admin | `/admin/operations*` | Full CRUD, copy, attachment, GPX and tactical call sign management. |
 
-`OperationLive.PublicShow` treats "does not exist" and "exists but members-only" identically. A members-only id, an unknown id and an id that is not an integer all return `:error` from `fetch_public_operation/1`, which flashes "That operation isn't public." and navigates to `/operations`. A visitor therefore cannot tell a private operation's id from a missing one. The tests assert the same redirect for each case, and that a public operation with imported GPX routes still shows no route list or `data-routes` map. The member detail page uses `get_operation!/1` and relies on the `:member` live session gate (approved members or admins), not on a per-operation check.
+`OperationLive.PublicShow` treats "does not exist" and "exists but members-only" identically. A members-only id, an unknown id and an id that is not an integer all return `:error` from `fetch_public_operation/1`, which flashes "That operation isn't public." and navigates to `/operations`. A visitor therefore cannot tell a private operation's id from a missing one. The tests assert the same redirect for each case, and that a public operation with imported GPX routes still shows no route list or `data-routes` map. An administrator's member page also carries an "Admin View" link to the edit page. The member detail page uses `get_operation!/1` and relies on the `:member` live session gate (approved members or admins), not on a per-operation check.
 
 Public pages also feed SEO. The public show page builds a `meta_description` from the first 160 characters of the description, falling back to a generated sentence. `SeoController.sitemap` lists only public operations, using `updated_at` as `lastmod`, and responses carry a one-hour public cache header. Making an operation `members` removes it from the public list and the sitemap.
 
@@ -198,7 +209,7 @@ Public pages also feed SEO. The public show page builds a `meta_description` fro
 
 ## Programmatic access
 
-The MCP connector exposes parallel tools (`list_ops`, `get_op`, `create_op`, `copy_op`, `update_op`, `delete_op`, `add_op_location`, `update_op_location`, `remove_op_location`, `list_op_rsvps`, `list_op_attendance`, `rsvp_op`, `mark_op_attendance`, `set_op_tactical_call_sign`, `list_op_routes` and `get_op_attachment_url`, and `list_op_waypoints` and `import_op_waypoints` for [GPX waypoints](gpx-routes.md)). They call the same context functions, so the same rules apply, including the ended-operation RSVP refusal, the refusal of attendance before the start, and the idempotent attendance insert.
+The MCP connector exposes parallel tools (`list_ops`, `get_op`, `create_op`, `copy_op`, `update_op`, `delete_op`, `add_op_location`, `update_op_location`, `remove_op_location`, `list_op_rsvps`, `list_op_attendance`, `rsvp_op`, `mark_op_attendance`, `record_op_attendance`, `set_op_tactical_call_sign`, `list_op_routes` and `get_op_attachment_url`, and `list_op_waypoints` and `import_op_waypoints` for [GPX waypoints](gpx-routes.md)). They call the same context functions, so the same rules apply, including the ended-operation RSVP refusal, the refusal of attendance before the start, and the idempotent attendance insert.
 
 - `copy_op` (administrators) calls `copy_operation/3`. `starts_at` and `ends_at` are required; title, description and visibility are the source's unless given.
 - `update_op_location` (administrators) changes the name, point, radius, notes or position of a location and keeps its id. Only the fields sent change. Sightings and check-ins already recorded are not re-matched or moved.

@@ -1,14 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:cbb04d35b7de02101c0672f8b4f76566523a7f9996de77b5a6dc69ab4cbcdf7f",
+  "pageVersion": "sha256:dac70e0ef0b36ea2d2d7257b569cb7ff04ee8c3b4dfb33ddd78138f30a481eb0",
   "claims": [
     {
       "id": "claim_46797fbaba9a4a0b90cbe3b5322bf18a",
-      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2, uses a postgis/postgis:18-3.7 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md @AGENTS.md bridge check, and mix test --cover.",
+      "statement": "CI (ci.yml) runs on pushes to main/trunk and on all pull requests with contents: read permission; its test job pins Elixir 1.20.5 / OTP 29.2.1, uses a postgis/postgis:18-3.7 service so geofence tests hit real PostGIS, and runs in order: deps.get, audit, format check, deps.unlock --check-unused, compile --warnings-as-errors, credo --strict, sobelow --config, the CLAUDE.md @AGENTS.md bridge check, and mix test --cover.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L1-L54",
-          "version": "repo-lines-v1:sha256:498c7634c5759deedbab8a720d2f3ba3dd3542758859ab997a5677e8c8c88490:eyJzZWxlY3RlZExpbmVDb3VudCI6NTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmMyZWFlNWFiNTVjYzljMGE2NjRlYjljNzI0N2FmODdiODJkM2ZlZGQyNDIwYjBmODk2NzE1NzUyNzU5YTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc2ZTI5Njk3NjBmMDZjMjEzNDJlZjk0OWUwM2U0YjViMDhlYTBmMWE0MDI3NjYzMmNjMjZiM2I4MDM1YWI5NzUifQ"
+          "resource": "repo://mise.toml#L1-L7",
+          "version": "repo-lines-v1:sha256:7f86738f8250ecfe3a79fbc6d8d2da4fc062d20f9e774d5b2cfaa54995eb0366:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTgyNmJlYTA1ZmU1MGE3M2E2NDVkOGZiMTJkYzI4MmYyNTM2MzQ0MzI2NmQ5MDE3MzcyZWFmODg0NTk0NjM0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzRjZGE4Mjc4MjQxMDAzODkwY2RkMWMxMTVhMTFmZDg2N2YwOWUzOWM1YTJhMjYwMmY1OWUyZWNhNWI3YzkzYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2JhYzIzZjA2ZTNkNGNhYjUyZDQ0ZjQzYmYyYTQxZGVmZmVmNDJhZWYzMTc3ZmE3YzIwMzUzNjk0NjhmYWUxNyJ9"
+        },
+        {
+          "resource": "repo://mix.exs#L206-L225",
+          "version": "repo-lines-v1:sha256:4758013f208f6598463823cda88f1722f8bf30c6b83c73effd8e4ad681faf425:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0YmQxMWNhMDgwZWFhNjMyYzI3NTFjNTE2OWM5N2UzMzk5MzAwNzk3YjZiMmIzYzVhYmNiNzVhNTI3NjZkNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlY2FkNGExNmQ4ZWE4YjY3YTQ2NzAyMmVhNzNkMGNiNzdkMjU2ZjFhOTlmNjczZjNlMWEyZDUxNzA1M2UxNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZWU0YTYwNTM4ZDVkM2YwNGRkNWNjZjI3MWE5MjVkYzkxYzYyMmYzOGQwNzI1YmQ3M2E0NzM0N2IwZGEwODYifQ"
         }
       ]
     },
@@ -17,8 +21,8 @@
       "statement": "A separate dialyzer CI job runs in MIX_ENV=dev, caches priv/plts keyed on mix.lock, and runs `mix dialyzer --format github`; dialyzer is not part of `mix precommit`, only CI and `mix prepush`.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L56-L75",
-          "version": "repo-lines-v1:sha256:50d96e3ea2a5c7a52e6fcca78064f3c034828eb5379684aa06fd748d979f6d96:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5ZTFmOTJkNjg0NDIwODQyYmQxY2EwMmYwZDY4NTQwZGI2NWNiODYyMjA5MTUxYWNjMzI0NmRjMTlmZGIzOTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ZTM5ZGEzZWQxOGQyNWViMWVjMjg1YmI4NTNiYTc4Yzg0ZGFlYWY2OWQzYzM2ZTc5MDNlYTM3MDEwNDYyZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://mix.exs#L195-L225",
+          "version": "repo-lines-v1:sha256:7c76baf3189d7af3f3147febbdba97e0543e70b725ef98c5bbc1fe8c94d2cfed:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwOWFmMWU0YzBlOTRjYzk1Y2JlZTA5ZWRlZjhmOTA0MjdiODcxMjQ3M2RkNzlkMjZhNmE1OTRkYjg2YTNhYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxZGE0NDUxNzgwNzI2MWFjZjg2NzRhOWExOWU0MTZjNTBjNTMwMTMzMDkxM2UzNTQ2MzMwMmRjYzEyYmFlYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhiZWU0YTYwNTM4ZDVkM2YwNGRkNWNjZjI3MWE5MjVkYzkxYzYyMmYzOGQwNzI1YmQ3M2E0NzM0N2IwZGEwODYifQ"
         },
         {
           "resource": "repo://mix.exs#L317-L326",
@@ -304,23 +308,15 @@
     },
     {
       "id": "claim_93fa4802885c4c6084b7ea7a6a1c9664",
-      "statement": "mise.toml defines the tasks openwiki:install (`npm ci --no-audit --no-fund` in tools/openwiki), openwiki:update (depends on install; runs the pinned `openwiki code --update --print` and needs a configured model provider) and openwiki:export, and pins Node 24.24.0 solely to run them; the workflow runs the same tasks so local and CI runs use one CLI version.",
+      "statement": "mise.toml defines the tasks openwiki:install (`npm ci --no-audit --no-fund` in tools/openwiki), openwiki:update (depends on install; runs the pinned `openwiki code --update --print` and needs a configured model provider) and openwiki:export, and pins Node 26.15.1 solely to run them; the workflow runs the same tasks so local and CI runs use one CLI version.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L105-L111",
-          "version": "repo-lines-v1:sha256:ed3289e841160bc71bff89103178cb72f6babb87b16b454876e2602acda3dcdd:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzBlOGY5ZmE0MGU3YmQwNDk5ZDFjMGQ4M2ZkNzU4YWE4NWIzMDg0MmRiZDYxZjBlYTZiN2FlMTBlZmVjNzZkMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWMwNTQ1MTU0NjdlNDIxNWMxMWQ2OTYyNmNmNTFkY2ZjZDYwNDAyMTUyNmRmNWYxOWRiYWM2YTliZjMyYWIwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzVlOGE4YzYxYTE3M2QxNGM1YWI3ODRmZjRlN2I3MGZjM2NmNGVjZGNmMGM4ZDk5M2EzN2Q2NjNmYTI0NjFiOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGU3YjFjY2Q2MTU5NjQyMGU4ZTg0MWI1Nzg3MjAwYzIwYTQ0OWEzZWNjNDA5OWIwNzQzNGRkYjhjMDg1ZDIzZiJ9"
-        },
-        {
-          "resource": "repo://.github/workflows/openwiki-update.yml#L76-L78",
-          "version": "repo-lines-v1:sha256:551c8ecb5d8f1c1b2e46a44680f41662f155dad3fe61e50810d57d480481ab9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODZjZTBiMGQzYjM4MTIyYmMyNzUxNWE4ZDk2OTYxNWQ5ZTEwZTI4MDY0NGY3NjEyMjFkMDQ0NzlhZDI1MzkzYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzg0NjU5NTU3M2JhYWU1MDUwN2FlOTUzZTE1MjBjYTA5ZmQyODQ4MTdjYTYxMThiYWE5NzBkODIzZGJkMDY2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzkxNTY4YTNkM2ZiMjAwNGY0Y2JiZjc5NjM3ZWNiMDEzODlhMDQwYzQyYmUxMTkxMDM0NTc2OWFkNDE3YjczNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmVkNTBlODQxZWQ0MTY3N2Y3MzQ3ZTExOWIxMGMzYzlhYTc5YTEyMDQ0MjU1YmExODVlMWJiYjU5MWRiY2EyYyJ9"
-        },
-        {
           "resource": "repo://CONTRIBUTING.md#L83-L91",
-          "version": "repo-lines-v1:sha256:4f90554562183102fd2c79bad68e6d03d856b24fa5b9beaf0c609c9e048a89dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQyNzBjZDE1ZjI1YjZjNGJkYjFlM2U4OTNjMDkyZDE1ODU3NTA3ZTVjYTc5NmUxZGVkOWUyNTg2YjQzMWFjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTQyMmFmOTk2ZTI3M2JlYjdlZDFlNzc4NmU4MGFlZDJhYmZlZTIyODgwMGUxOWY4ZGU3YWE4MjQyMDkyMmRjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWJjZDViNmJhZDk3Y2UyYjhkNDBmMDgzOTcwYmQzNGZhYzE0ZDZiOGQ1OTBlMWNkYmEzNThjOTFlMmE4NjY3ZSJ9"
+          "version": "repo-lines-v1:sha256:4f90554562183102fd2c79bad68e6d03d856b24fa5b9beaf0c609c9e048a89dc:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQyNzBjZDE1ZjI1YjZjNGJkYjFlM2U4OTNjMDkyZDE1ODU3NTA3ZTVjYTc5NmUxZGVkOWUyNTg2YjQzMWFjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODc0MzRlODNjNjNmN2U1ODE1MTlhNmYyZTg4OTRkOTNkODc2ZTIyNmQ4MDBiNjJkMzg5Nzc2NDg5ZDE0MWMzZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWJjZDViNmJhZDk3Y2UyYjhkNDBmMDgzOTcwYmQzNGZhYzE0ZDZiOGQ1OTBlMWNkYmEzNThjOTFlMmE4NjY3ZSJ9"
         },
         {
           "resource": "repo://mise.toml#L1-L38",
-          "version": "repo-lines-v1:sha256:bab7c78a77173eb975b88b9c6184b0961b6525c1141c579e58aa81f357477439:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "version": "repo-lines-v1:sha256:d300e18087eff296874f94d4223186965ef70107d1f1cc6ffe365401385bb95e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzMDNlY2RkNGE0ZDEwZjE5YzczZmQ0MmZkMTI0MzdmZDMzNTRhODI2ODE2MDVkYTUyNTVhOTdhMzkwNjhkYmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -381,12 +377,8 @@
       "statement": "The Erlang cookie tests run remove_cookie_argument/1 on fixed sample scripts and match the cookie path and chmod 0400 in deploy.sh's text; they do not build a release or run deploy.sh, and no CI step builds a release, so a changed real start script first fails when the droplet builds the release.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L28-L75",
-          "version": "repo-lines-v1:sha256:c9e0d533773097e8685caf9b963714721a66f8e6eaf9d9145d8d9e3e317eb57c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyYzQ2YjAwZGU3MzA1NTYzOTM3NTE4NWVjYTU5MGRlN2E2ZDU2OGY4OWNhNGVlZTZhN2EyNmFkNmNiYmRjNTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZGY3Yjg3YjhmZThhZmNkMGJjNDJjOWEwNmIxZWIxYjZlODFmOGFhNDcyN2ZjMWEwMTA2N2FkM2E0OTBiMGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
-        },
-        {
-          "resource": "repo://deploy/do/deploy.sh#L63-L69",
-          "version": "repo-lines-v1:sha256:4e5c619d18856c1ed007aaed987587eb81afb71e9b36b4e6f543a21cbb25da77:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODJlMDk0YmZiNDhmZmYxOTQwYzkyNThhMTJlZTczZDMxZGRjY2E1NjgzNWZkNTY0MGU5ZWQyMzliNjRiYjgyZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Y0NTAxNWY4OGE0NDUyODhlN2FjZjM3YzE0YjVjZTlkNjczOTViOWI5OWVlNDFmMDA4NDU5YTIwNTUyMTY4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWJjMjJkMjliZTBmMzQwMzQ1MWNjYmJjZDc2MDA4NDFlYTI5Mjk1ZDgzNGE2MzQ5NGIyYTRjMmE5NjExMjM3NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjFmYTUxYTAyNDMzMTZmNjhlNTdmZTI0MGE1MWJiNmJjNjlhZDlkNzQxODI0MTNmNGMwMWNmMTcyNTMwNDk5MCJ9"
+          "resource": "repo://deploy/do/deploy.sh#L45-L52",
+          "version": "repo-lines-v1:sha256:608e578dba9afd2978e2b0b48462774d1df2cdc0329530ff333712c92bdca51e:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDNjNTRlMzQyNmE4ZGY5MmFkZTdjOTExNDQwNjJlMTY1MGE1YzMzNzNiZWVkOGUwNGUwYThhZmQ2ODllYTUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODMxODU4NTI4ODFjY2MwYTZiYWUwMGNjMmZhN2E3Mjk1ZDg3NzQxZDcwYTQ1NjAzODYxMTFiZDNhMmRmNGEwYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDg0ZjFiMjJlODU0MTIyOGJjMzhkZjM2NDNmNjU1ZmVkZGUyODNmZDJkMDY2MTBkOTJiYjQ3NTVlNmZkNzc1NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGZhYWY5OGZlM2U5M2ZmYTY3MTk3MmZmYjNjNGFjZDhmYmMwZjU0ZjEzZWE2NzJhNzg4YTJiMzEwYzRhZGUyMCJ9"
         },
         {
           "resource": "repo://test/deploy_scripts_test.exs#L37-L67",
@@ -396,7 +388,7 @@
     }
   ],
   "verification": {
-    "by": "openwiki/0.11.0",
-    "at": "2026-12-28T18:47:51.315Z"
+    "by": "openwiki/0.10.1",
+    "at": "2026-12-31T20:05:15.603Z"
   }
 }

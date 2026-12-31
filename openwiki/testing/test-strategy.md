@@ -5,7 +5,7 @@ description: How the mc_emcomm test suite is organized and run, including the Ec
 tags: [testing, sandbox, mox, liveview-test, precommit, coverage]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-164e2da859b5277df81c7d94
     resource: repo://.github/workflows/ci.yml
@@ -97,7 +97,7 @@ sources:
     resource: repo://test/support/race_case.ex
   - id: openwiki-source-cabfd575f099cb008fa280b1
     resource: repo://test/test_helper.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 
@@ -244,6 +244,7 @@ The project rule, enforced by `McEmcomm.Credo.MarkupAssertion` (`MC0005`), is th
 
 - `:public` (`/about`) is reachable anonymously.
 - `:member` (`/app`, via `MemberAuth :require_member`): an anonymous visitor is redirected to `/users/log-in`. A logged-in user with no member profile, or a *pending* member, is redirected to `/`. An approved member and an admin without a member profile are allowed in.
+- `:profile` (`/app/profile`, via `MemberAuth :require_profile`): pending and approved members and admins are allowed in; rejected, inactive and profile-less users are redirected.
 - `:admin` (`/admin`, via `:require_admin`): anonymous goes to `/users/log-in`, a non-admin member goes to `/`, and an admin gets in.
 
 These assert on `{:error, {:redirect, %{to: ...}}}` from `live/2`, so they test the mount-time gate and not just the rendered page.
@@ -297,7 +298,7 @@ Note that `FailingMailAdapter` is not in this list. If you add a new support mod
 | Stale state and races | `state_invariants_test.exs` (core and web), `state_race_test.exs` |
 | Production runtime config | `test/config/runtime_config_test.exs` |
 
-`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. Stage deploys are manual, so it fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`; that is its only check. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`. It also runs `provision.sh` with stub `doctl`, `aws` and `ssh` commands first on `PATH`, using ExUnit's `:tmp_dir`, to check what a rerun and a failure do; copy that pattern to test another script without touching a real service. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
+`deploy_workflow_test.exs` is a repository lint rather than a behaviour test. Stage deploys are manual, so it fails if a `deploy*.yml` workflow triggers on `push`, `workflow_run` or `schedule`; that is its only check. `deploy_scripts_test.exs` lints `deploy/do/`: exactly four executable scripts that pass `bash -n` (and `shellcheck` when it is installed), the droplet and database sizing and extensions in `provision.sh`, systemd units that read the root-only env files and no longer depend on a local `postgresql.service`, and the handling of the Erlang cookie. It also runs `provision.sh` with stub `doctl`, `aws` and `ssh` commands first on `PATH`, using ExUnit's `:tmp_dir`, to check what a rerun and a failure do; copy that pattern to test another script without touching a real service. See [CI and Deployment Guards](../operations/ci-and-deploy-pipeline.md).
 
 `runtime_config_test.exs` evaluates `config/runtime.exs` as `:prod` with `Config.Reader.read!/2` and a controlled set of environment variables, checking the database TLS branches (plain TCP by default, `verify_peer` against `DATABASE_CA_CERT_FILE` with SNI set to the `DATABASE_URL` host, or the OS trust store with `DATABASE_SSL=true`) and that `BUCKET_NAME` becomes `s3_bucket`. It is `async: false` because it mutates the OS environment, and it restores every variable it touched afterwards.
 

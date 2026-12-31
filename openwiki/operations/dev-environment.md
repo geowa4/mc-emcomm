@@ -5,14 +5,12 @@ description: How to stand up the mc_emcomm development environment locally (mise
 tags: [dev-environment, podman, mise, seeds, mix-tasks, postgis, s3mock, openwiki]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-185164adffab5f1ba5c1f5d8
     resource: repo://.claude/skills/run-dev-app/scripts/second-server.sh
   - id: openwiki-source-3d9b0081bb51569afa2e1376
     resource: repo://.claude/skills/run-dev-app/SKILL.md
-  - id: openwiki-source-164e2da859b5277df81c7d94
-    resource: repo://.github/workflows/ci.yml
   - id: openwiki-source-6d4b4e707b8d60b6ccfa3425
     resource: repo://.github/workflows/openwiki-update.yml
   - id: openwiki-source-ea70eb6c045047448e446296
@@ -45,7 +43,7 @@ sources:
     resource: repo://priv/repo/seeds.exs
   - id: openwiki-source-0431c65242fddae40dab270e
     resource: repo://tools/openwiki/package.json
-generated: { by: "claude-code", at: "2026-12-24T18:08:48.884Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Local Dev Environment
@@ -54,7 +52,7 @@ This page covers how a contributor gets a working copy of the app running: the p
 
 ## Toolchain
 
-`mise.toml` pins Erlang `29.2` and Elixir `1.20.5-otp-29`, plus the `cloudflare-cf` and `doctl` CLIs at `latest` (`doctl` is only needed by operators running the DigitalOcean deploy scripts) and Node `24.24.0`; `mise install` provisions them. Node is used only to run the OpenWiki tasks (see [OpenWiki tasks](#openwiki-tasks)); the app itself has no Node toolchain. CI (`.github/workflows/ci.yml`, which does not read `mise.toml`) and the stage bootstrap and deploy scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) pin the same versions separately ([mise.toml](../../mise.toml)); there is no Dockerfile. `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
+`mise.toml` pins Erlang `29.2.1` and Elixir `1.20.5-otp-29`, plus the `cloudflare-cf` and `doctl` CLIs at `latest` (`doctl` is only needed by operators running the DigitalOcean deploy scripts) and Node `26.15.1`; `mise install` provisions them. Node is used only to run the OpenWiki tasks (see [OpenWiki tasks](#openwiki-tasks)); the app itself has no Node toolchain. CI (`.github/workflows/ci.yml`, which does not read `mise.toml`) and the stage bootstrap and deploy scripts (`deploy/do/bootstrap.sh`, `deploy/do/deploy.sh`) pin the same versions separately ([mise.toml](../../mise.toml)); there is no Dockerfile. `mix setup` runs `deps.get`, `ecto.setup` (create, migrate, `run priv/repo/seeds.exs`), `assets.setup` and `assets.build` ([mix.exs](../../mix.exs)). It needs the containers running first, because `ecto.setup` talks to the database.
 
 ## Dev-only tooling in `dev/`
 
@@ -112,7 +110,7 @@ Every step is idempotent.
 
 ## Seed data
 
-`priv/repo/seeds.exs` is idempotent and dev-only (nothing in the deploy path runs it). It runs as part of `mix ecto.setup` (so `mix setup`) and `mix dev.server`; run it alone with `mix run priv/repo/seeds.exs` when no server is running. Beside a running server that command fails, because it starts the whole app and the metrics port 9091 is taken; evaluate the file inside the server instead (see the `run-dev-app` skill). Each record is looked up first (users by email, members by user, positions, courses, certifications, default locations and assets by name, operations by title) and only created when missing, so re-runs never duplicate or reset existing rows. The one exception is the capabilities catalog, whose descriptions are overwritten on every run. Shape of the data:
+`priv/repo/seeds.exs` is idempotent and dev-only (nothing in the deploy path runs it). It runs as part of `mix ecto.setup` (so `mix setup`) and `mix dev.server`; run it alone with `mix run priv/repo/seeds.exs` when no server is running. Beside a running server that command fails, because it starts the whole app and the metrics port 9091 is taken; evaluate the file inside the server instead (see the `run-dev-app` skill). Each record is looked up first (users by email, members by user, positions, courses, certifications, default locations and assets by name, operations by title; frequencies are seeded only into an empty list) and only created when missing, so re-runs never duplicate or reset existing rows. The one exception is the capabilities catalog, whose descriptions are overwritten on every run. Shape of the data:
 
 - **Accounts**: an admin `admin@monroecountyemcomm.org` (member "Alex Rivera", call sign `W2ADM`, `is_admin`, holds Director-at-Large 3, with one fictional emergency contact so the admin members page has data) plus nine members: president, vice-president (who also holds Emergency Coordinator), secretary, treasurer, Director-at-Large 1 and 2, two plain members (`member2` is out of county, west of Batavia), and `pending@...`, left in `pending` status with no QTH point. Emails follow the pattern `president@`, `vice-president@`, `secretary@`, `treasurer@`, `director1@`, `director2@`, `member1@`, `member2@monroecountyemcomm.org`. Every account is created through `Accounts.register_user`, given the shared password `seed-password-12345` and marked confirmed; the other eight members are moved to `approved` through `Members.transition_status` with the admin as actor. All people are fictional analogues that mirror the real roster's shape. Real people are entered through the admin UI, never seeded.
 - **Positions**: the `positions` table ships empty in production, so the seeds are what create the nine-seat catalog with sort orders 1-9 (President, Vice-President, Secretary, Treasurer, Emergency Coordinator, Assistant Emergency Coordinator, Director-at-Large 1-3). Only the Secretary is flagged `notify_on_new_member`, so a new registration in dev shows an email in `/dev/mailbox`. Assistant Emergency Coordinator is deliberately left vacant to exercise the public About page's "Vacant" rendering.
@@ -121,6 +119,8 @@ Every step is idempotent.
 - **Operations**: "Spring Field Day Drill" (one unnamed location with a 500 m geofence, `members` visibility, starts 7 days out, 4 hours long) and "County-Wide Simulated Emergency Test" (`public`, three named locations, EOC, Cobbs Hill Repeater Site and West Irondequoit Shelter, with 200-300 m geofence radii, starts 30 days out, 6 hours long). Both are created by the admin.
 - **Default locations**: four quadrant rally points NW, NE, SW, SE, positioned 1-4.
 - **Assets**: three sample assets (Field Go-Kit #1, Repeater Trailer, APRS Tracker Unit).
+
+- **Frequencies**: seven entries for the ICS 217A list, from HF and fictional 2 m and 70 cm repeaters to the public simplex, mesh, GMRS and NOAA weather channels. See [Frequencies and Radio Plans](../concepts/frequencies-and-radio-plans.md).
 
 The seeds create no sightings, nets, documents or member training records. The script ends by printing the admin login and member count (ten, including the admin). The same accounts are used to try the local `/mcp` connector, with the `test-mcp-connector` skill.
 

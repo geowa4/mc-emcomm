@@ -5,7 +5,7 @@ description: How McEmcomm checks call signs against license records at callook.i
 tags: [integration, call-signs, callook, hamdb, licenses, privacy, caching, liveview]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-27T00:32:13.457Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-c9827791916554caceac2b93
     resource: repo://lib/mc_emcomm_web/live/app_live/profile.ex
@@ -19,11 +19,15 @@ sources:
     resource: repo://lib/mc_emcomm/callsigns/http.ex
   - id: openwiki-source-4ab19c6c5247a1aa27d0652e
     resource: repo://lib/mc_emcomm/callsigns/license.ex
+  - id: openwiki-source-942365b4d224ec4424781099
+    resource: repo://lib/mc_emcomm/mcp/tools/license_sync.ex
+  - id: openwiki-source-5a0286e0f6077ec2d655fde6
+    resource: repo://lib/mc_emcomm/members/license_sync.ex
   - id: openwiki-source-c193d40a6466211099cf8338
     resource: repo://SPEC.md
   - id: openwiki-source-ced7a814a54db7dcaad18afc
     resource: repo://test/mc_emcomm/callsigns_test.exs
-generated: { by: "claude-code", at: "2026-12-27T00:32:13.457Z" }
+generated: { by: "claude-code", at: "2026-12-31T20:05:15.603Z" }
 ---
 
 # Call-Sign License Lookup
@@ -34,7 +38,7 @@ Call signs are typed by hand all over the app. `McEmcomm.Callsigns` (SPEC.md §3
 
 | Function | Returns | Used by |
 |---|---|---|
-| `lookup/1` | The whole record, address and coordinates included. Not cached. | The member's own profile |
+| `lookup/1` | The whole record, address and coordinates included. Not cached. | License sync (`Members.LicenseSync`) |
 | `identify/1` | The record without address or coordinates. Cached. | The net page and registration |
 
 Both answer `{:ok, %License{}}`, `:not_found`, `:unavailable` (could not check) or `:invalid` (not shaped like a call sign, so nothing was sent).
@@ -69,22 +73,34 @@ Caption: which service answers for a call sign, and when HamDB stands in for cal
 
 ## Where it appears
 
-All three pages look up in the background with `start_async`, so a slow or dead service never delays saving.
+The pages look up in the background with `start_async`, so a slow or dead service never delays saving.
 
-- **Profile** (`AppLive.Profile`). The member presses "Look up license" (`#callsign-lookup-button`, 10 a minute per account). For a person, `#callsign-fill` copies name, license class and address into the form for review; nothing is saved until the member saves. `#callsign-use-point` saves the estimated coordinates as the QTH, and takes the point from the lookup held in the socket, never from the event. A club's record offers neither.
+- **License sync** (below), from the member's profile, the admin member list and the MCP sync tools.
 - **Net page** (`NetLive.Show`). While the net is live, `identify_guests/2` looks up each check-in that matches no member, on mount and whenever a check-in is added or changed, and shows the licensee, "Not in license records" or "License not checked" under the call sign. An ended net looks nothing up. Nothing is stored on the check-in, and the MCP tools do not return licensee names.
 - **Registration** (`UserLive.Registration`). The page is public, so the hint says only whether the call sign is in license records or has expired, never a name. All visitors together get 30 lookups a minute, and a failure to check shows nothing.
 
 The per-minute limits use the connector's `MCP.RateLimiter` with their own keys.
 
+## License sync
+
+`McEmcomm.Members.LicenseSync` brings a profile in line with the license record of the **saved** call sign, in two steps with nothing stored in between.
+
+1. `propose(member_id, user)` looks the call sign up and lists what would change among `name`, `license_class`, `qth_address` and `qth_point`. Comparison ignores case, spacing, and coordinate differences past four decimals. A club's license proposes nothing.
+2. `accept(proposal, fields)` locks the member row and saves only the chosen fields. If the profile has changed so that the proposal would read differently, it returns `:stale` and saves nothing.
+
+Only approved members can be synced: a match does not show that whoever typed a call sign holds it, so a pending member must not be handed the licensee's address. Lookups are limited to 10 a minute per acting account.
+
+- **Web.** "Sync from license" (`#license-sync-button`) on the profile, and a per-member button on the admin member list, both open the same review component (`LicenseSyncComponents`). The profile refuses while a new call sign is typed but unsaved, and accepting keeps other unsaved typing.
+- **MCP.** `propose_my_sync` / `accept_my_sync` for the signed-in member and `propose_member_sync` / `accept_member_sync` for administrators. The connector remembers nothing between requests, so accept looks the license up again and saves only if the proposal's `proposal_id` (a digest of member, call sign and changes) matches the one shown. A caller picks fields and never supplies values.
+
 ## Rules to keep
 
 - A lookup must not delay or prevent saving, and "not found" must not reject a check-in or a registration.
-- Use `identify/1`, not `lookup/1`, for anyone but the member looking at their own profile. A guest's address and coordinates must not be shown, stored or logged.
+- Use `identify/1`, not `lookup/1`, anywhere but license sync, which only approved members and administrators reach. A guest's address and coordinates must not be shown, stored or logged.
 - Do not fill the cache in advance: HamDB's terms forbid bulk use.
 
 See [Privacy and Retention](../operations/privacy-and-retention.md) for what leaves for third parties, [Net Logger](../concepts/net-logger.md) for the roster, [Membership and Accounts](../concepts/membership-and-accounts.md) for registration, and [System Overview](../architecture/system-overview.md) for the supervision tree.
 
 ## Tests
 
-`config/test.exs` sets `:callsign_client` to `McEmcomm.CallsignMock`, so no test reaches either service, and `McEmcomm.CallsignFixtures` has answers about fictional licensees. `test/mc_emcomm/callsigns_test.exs` covers normalization, the fallback rules, malformed records and the cache. The page behaviour is in the profile, net page and registration LiveView tests.
+`config/test.exs` sets `:callsign_client` to `McEmcomm.CallsignMock`, so no test reaches either service, and `McEmcomm.CallsignFixtures` has answers about fictional licensees. `test/mc_emcomm/callsigns_test.exs` covers normalization, the fallback rules, malformed records and the cache. License sync is covered by `test/mc_emcomm/members/license_sync_test.exs` and `test/mc_emcomm/mcp/license_sync_tools_test.exs`. The page behaviour is in the profile, admin member list, net page and registration LiveView tests.

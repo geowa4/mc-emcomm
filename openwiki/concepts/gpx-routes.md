@@ -5,7 +5,7 @@ description: How a .gpx operation attachment is parsed on save into simplified o
 tags: [gpx, operations, routes, maps, postgis, mcp]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-26T20:26:10.408Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-3087b38fd88ba535db49bcc0
     resource: repo://assets/js/hooks/leaflet_map.js

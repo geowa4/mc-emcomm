@@ -5,7 +5,7 @@ description: End-to-end checklist for an agent or contributor changing this repo
 tags: [workflow, checklist, precommit, prepush, ci, dependencies, agents-md, contributing, git-hooks]
 verified:
   - by: openwiki/0.10.1
-    at: 2026-12-24T18:08:48.884Z
+    at: 2026-12-31T20:05:15.603Z
 sources:
   - id: openwiki-source-e861243df8e6d1148ae35cb0
     resource: repo://.claude/skills/deploy-stage/SKILL.md

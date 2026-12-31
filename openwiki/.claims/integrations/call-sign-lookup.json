@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:75facabf0e9903466aee42f6b43a6c5f4c2ac486e3fdd4bc6e1ad1204e56699a",
+  "pageVersion": "sha256:10e6c73b0f3d4ccaa70f952d012247d4c1376cf0bf0003e16b7773ffe06314c8",
   "claims": [
     {
       "id": "claim_c291de2dd8774d3c88ce26d09130dd98",
@@ -22,15 +22,15 @@
     },
     {
       "id": "claim_848e6fdc86b24dc7be1733c547306dd2",
-      "statement": "Callsigns.identify/1 drops the address and coordinates before caching or returning a record, while lookup/1 returns the whole record uncached and serves only the member's own profile.",
+      "statement": "Callsigns.identify/1 drops the address and coordinates before caching or returning a record, while lookup/1 returns the whole record uncached and serves license sync, which refuses any member who is not approved.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm/callsigns.ex#L67-L89",
-          "version": "repo-lines-v1:sha256:ef9bffb38ae8d73543f03c66964342afef1cfd7f1d84272bfa3bde5d415defc2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRhNzM3OWRlMTM1OWRiYjM4MjRkNDk5MDkzZDM4NWY1OGVhNzU3YjY3M2Q1OTUwMjk5ZWY4MDZkZTRhZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0NmE0MjUyMWRhY2QyMTBkNDdkZTUyOWUxNmE3YjFiNGVmODY1Zjg0MDRmZDBiMmQ4ODg1NGNkMTg2MzYwZDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVmOWMxYTgxZWUyMzJhMzhhOTJkZTA1MDkwMTg4MTMxYmNjYTUzNjRlNDEzYWUwNDQ1NzRmMmVkM2Y0NGU4YjgifQ"
+          "resource": "repo://lib/mc_emcomm/callsigns.ex#L67-L95",
+          "version": "repo-lines-v1:sha256:e1aba31c4f229f1e7bd27e1a000b2e1ff39bdbac4f4abc3cf46253d573af9f57:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhYTRhNzM3OWRlMTM1OWRiYjM4MjRkNDk5MDkzZDM4NWY1OGVhNzU3YjY3M2Q1OTUwMjk5ZWY4MDZkZTRhZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkNTBlZWNhYmUzMzdmOTM1NjNmNTZlMzg2OWYwMjlkYzZkODU5YjNhYjVlNmMwODYwZDJjNGQwODg4NjVlODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEzZTIyNzlkZGNjMmYwNjJmN2EzMjg4NjgyZjVkMmNiNDg5ZmY0NTkwY2M4NDhiMzcyMzdhYWFhZjJjMTNkNjIifQ"
         },
         {
-          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L638-L650",
-          "version": "repo-lines-v1:sha256:966a40c023f015cf679c702119a7ddbf9ca6f52decc799510ccd025ec7869914:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjOTA3MmFhZDc5ODI1N2YwNDBkY2Q4NjJjMWRkMDM5MjdiNjlmZDIxNzY2MDBmODMwMzhhYmUwZTA3NDA5YTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxMmU4N2M5Njc0NTUyODUxZGNhMzMwOGVmZjQzNmFhY2NhYThjYzE0OTIxZGJmMDE0OWI0MGM2YTJlZDg0MzQifQ"
+          "resource": "repo://lib/mc_emcomm/members/license_sync.ex#L60-L85",
+          "version": "repo-lines-v1:sha256:1a345e51fd916fcd4ed565877b02ef8038ecc645f134c2c1d08dd0499278e57f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzNTgzYmEyNWY5MjM4OTc2ZTM1YmM2Njk0YzczNGM3NzgzMTUzYmRlOTM2ZWRmYjM0NjJlYjE3ZmY3MDhiNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNzM3NDUyNjY3M2EyZDllMDg0YTc0ODcwZGZlMjY3ZjJlMjUwZWMzOWI4NzQ1NWM4YzI5NjgwYTQ5MmJjZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjliMmM1Zjk4OTkwNzZlMDFmOGNlMDhmNDI1MTg5YTRhNTIwMTI5Njc3MjQ1YTkyYzdmNmRkMzVjYWQ1ZjllOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZTY4ZWUzODhjNjI0MmFhZTQzNzU1YzkyMmY3YzljOWMwYWZjOGZiZWE4NjFlYjc0YTBjODVjYmYxMTZlOWIifQ"
         }
       ]
     },
@@ -74,11 +74,15 @@
     },
     {
       "id": "claim_21dbb10a9b3b4ce290a1177645e996aa",
-      "statement": "On the profile, a person's license fills name, class and address into the form for review without saving, and only use_license_point saves the estimated coordinates, taken from the lookup held in the socket rather than from the event.",
+      "statement": "License sync proposes changes to name, license class, address and estimated point from the member's saved call sign without saving, saves only the fields a person chooses, and refuses as stale when the profile has since changed; a club's license proposes nothing.",
       "evidence": [
         {
-          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L508-L549",
-          "version": "repo-lines-v1:sha256:4dd740c38f69caad59a44b126d1e070a1f8dea13af196066074b8f8cdc4b3b07:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZWE1MDcwZjhjOWU0MGNhMDUyMGYwMmQ0NDM2ODM2YWZlZWEzZGNkYTA1OWMzYzNkYTA5ZTc2NjA1MWY1YzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3OTgxMWM1ZmJlMjVjM2Q0ZTVmM2QxZmQzNWFiOWRhNmJjZjhhNjhjNWVkZjlkNmJhOTdmNjg2ODZjMzk2ODAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhNDYxY2U0YzIwZmFhNGNlZjdmNGU5NjJkMmI3NzFlOTkxMzJkYjNiNjY2MzI1OWEwMjQwYjYwYTBhYTkzZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliMmVmOTg4NmI2ZmNmNmNkZjM5NTc1ZTZhODM4YzdlMWMyYjE4MTZlOGI0N2MxNzBjNjhlNGY1Y2VmMjI0OGUifQ"
+          "resource": "repo://lib/mc_emcomm/members/license_sync.ex#L60-L184",
+          "version": "repo-lines-v1:sha256:a71ca254282e023141147e3e766a4b204cbf6c5e0286386769e95553357ef5ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MzU4M2JhMjVmOTIzODk3NmUzNWJjNjY5NGM3MzRjNzc4MzE1M2JkZTkzNmVkZmIzNDYyZWIxN2ZmNzA4YjcxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0ODMzMmZlNjY3YmM1MWFjNGE1MWJhMGVmZTczNDQ0MWM5MGRlZjU1YzYwYTI2ZDdkYjI3NWVjYmJjZjQyZjE1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5YjJjNWY5ODk5MDc2ZTAxZjhjZTA4ZjQyNTE4OWE0YTUyMDEyOTY3NzI0NWE5MmM3ZjZkZDM1Y2FkNWY5ZTlhIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+        },
+        {
+          "resource": "repo://lib/mc_emcomm_web/live/app_live/profile.ex#L491-L527",
+          "version": "repo-lines-v1:sha256:dc1b5e9ed3758252ccebfd88791b8d48e1e70c70da475765f94a28375fcea106:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYwZTE3NGU5MjdiZTRhODcwOWZhZDlmZDA0NzgyZjNjNTYwYWE0Mzk3MmU3ZTdlMWJlYjRlOGMxOTY0NTNhNDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxYWQ0NWFjNzQzYmQzM2JiYTU0OWRjNDVlODk2NmQ2M2ZmOWFmOTdhYzVjZGU2ODdiZDQ0NzE4MGRiMTIzMDQifQ"
         }
       ]
     },
@@ -101,14 +105,24 @@
       "statement": "SPEC.md requires that a lookup never delays or prevents a save, that not-found never rejects a check-in or registration, and that a guest's address and coordinates are never shown, stored or logged.",
       "evidence": [
         {
-          "resource": "repo://SPEC.md#L597-L602",
+          "resource": "repo://SPEC.md#L625-L630",
           "version": "repo-lines-v1:sha256:6571e27bda6aaffb034b4dbeeb6392f85ee51e008e7ea7c2e3db4b2ca57b0dd4:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDMwOTVjNDE4OWUyMjNhMzExNjUwNjJjOWE4MGViNzNiYjk2M2VhNDNiZDVjZTU4N2M1MmE1NWMzYjNhYmYxNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGM4YjQ4YWFlYzg0Yjk4OTE2ZWEyZjU2OTU3ZjNjZTYzZDc1Yzc5M2ZhMjcyNzEzYzYxZmY0YmJkNjc3ZTZkZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzBiZmVmZGZjNDZlZWI2YzFmNzE2ZmY0MjBhYjEyNmVkZWVjMjk2ZjAzYWRmYjdkMDhiMzdjY2M1MGRkMmQ2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWIwOTgyNWQxODY3YzBlMzM2MmFiMDNiN2M4YjQxMGFiMDE1ZGNhOWY2YTBlYjA3MGEwZTUzODk1ZWMzODhiNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3e77967a0f1c4650a523c11f237dca5d",
+      "statement": "The MCP license sync tools keep no state between requests: accepting looks the license up again and saves only if the fresh proposal's proposal_id matches the one shown, so a caller chooses fields but never supplies values.",
+      "evidence": [
+        {
+          "resource": "repo://lib/mc_emcomm/mcp/tools/license_sync.ex#L1-L120",
+          "version": "repo-lines-v1:sha256:94d0efac6a8515f7fbd17d27d1a18c8916d270e97f9274d7770574315a04ab48:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI4Yjg4MDhjNmVlMDZkMDc3MjY1ZjQzYzcxMGIxNzY3YjdiZjc5ODgxYzAyMDIwYmRkMjdiMjdiNmNmOTgyYTRlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5OGUxMWVmYjgzNDc3ZGUyMmRlOWZjYWUwYWFiNDg3ZjRkMzI5ZWU0YmUxMjM1NWExOTdiZDhiNDBhZDc3MDliIn0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.10.1",
-    "at": "2026-12-27T00:32:13.457Z"
+    "at": "2026-12-31T20:05:15.603Z"
   }
 }
